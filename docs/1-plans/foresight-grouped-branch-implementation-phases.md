@@ -529,3 +529,93 @@ Tests:
 
 Exit: repeated analysis, edits, turn changes, and slow responses cannot show
 evidence for the wrong position, and bounded searches remain responsive.
+
+## Phase 10 — verification, fixtures, and release gates
+
+### 10.1 Unit-test matrix
+
+Add focused tests before integration work is considered complete:
+
+| Area | Required cases |
+| --- | --- |
+| Fingerprints | Reordered tiles, blanks, cross-words, direction, and placement changes. |
+| Grouping | Three IXIA scenarios become one; different IXIA placements remain separate. |
+| Bag counts | Repeated letters, blanks, played tiles, empty bag, stale snapshot. |
+| Probability | One tile, two different tiles, duplicate tiles, impossible draw, unavailable bag. |
+| Offensive branches | Hooks, extensions, premium plays, bingos, ordinary continuations. |
+| Offensive cap | Five groups, six groups, many branches under one group, partial search. |
+| Defensive projection | A1, D4, B1=`I`, H/V/Z, horizontal and vertical lanes. |
+| Defensive evidence | Known rack, hidden rack count, blank, S-signal, endgame signal. |
+| Threat grouping | Multiple independent threats under IXIA; duplicate threat merge. |
+| Threat ranking | Legal score, premium access, multiplicity, coverage, blocking value. |
+| Outcome codes | No threat, exposure, multiple exposures, recommended block, unavailable. |
+
+### 10.2 API and adapter tests
+
+- Parse valid grouped Offensive and Defensive responses.
+- Reject missing group identity, coordinates, probability status, or coverage.
+- Preserve five-group and branch-cap metadata through serialization.
+- Prove compatibility adapters do not lose any retained branch or threat.
+- Prove Offensive and Defensive namespaces cannot cross-parse.
+- Verify pending user moves use projected boards.
+- Verify observed opponent moves use only visible validated tiles.
+
+### 10.3 Fixture replay tests
+
+For every grouped fixture, assert:
+
+- expected top-level current-play group count;
+- expected nested branch/threat-group count;
+- exact current-play fingerprints;
+- exact coordinates for every reported branch or reply;
+- expected probability status and bag numerator/denominator when available;
+- expected outcome or result code;
+- expected coverage label and uncertainty wording;
+- absence of duplicate current-play rows.
+
+The IXIA fixture must specifically assert one IXIA parent, separate A1 and D4
+threat groups, and a separate high-value-tile group when the search finds them.
+It must not assert that H, V, or Z is held by the opponent unless a known
+opponent rack is part of the fixture.
+
+### 10.4 Component and interaction tests
+
+- Render five current-play accordions with nested branches.
+- Expand and collapse parent and child disclosures independently.
+- Render Offensive and Defensive mode labels correctly.
+- Show exact zero probability differently from unavailable probability.
+- Show partial-search and coverage messages without hiding results.
+- Preserve focus and keyboard navigation for every disclosure.
+- Verify mobile action-map ID `foresight` remains stable.
+- Verify pending draft, panel collapse, refresh, and return-to-board behavior.
+
+### 10.5 End-to-end manual acceptance
+
+1. Load the captured board and rack `XIGIPDA` in Manual Board.
+2. Run Analyze and verify a current play can be selected.
+3. Run Offensive Foresight and confirm no repeated IXIA top-level rows.
+4. Expand IXIA and inspect distinct draw and future-play branches.
+5. Confirm common bag tiles rank using their actual counts.
+6. Switch to Defensive without changing the draft.
+7. Inspect A1, D4, and B1 high-value-tile threats separately when found.
+8. Confirm hidden opponent letters are described as uncertain.
+9. Test a different current play and compare blocked routes.
+10. Repeat the flow in Ongoing Game with a pending user play and an observed
+    opponent play.
+
+### 10.6 Release gates
+
+- Typecheck passes.
+- Focused grouping, probability, branch, threat, and fixture tests pass.
+- Full test suite passes.
+- Client and server production builds pass.
+- No changed line exceeds 129 characters.
+- No phase commit exceeds 50 production-code lines or 120 documentation lines.
+- Manual desktop and mobile acceptance is recorded.
+- Existing Offensive results remain available behind the compatibility adapter.
+- Defensive remains honest about hidden racks and unavailable bag evidence.
+
+Final exit: the feature is ready for implementation only after the grouped
+contracts, both search pipelines, UI, lifecycle protections, fixtures, and
+manual acceptance all pass. Defensive and Offensive changes remain separately
+reviewable even when displayed by one mode selector.

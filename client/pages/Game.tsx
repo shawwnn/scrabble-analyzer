@@ -80,6 +80,8 @@ import ScrabbleBoard from "@/components/ScrabbleBoard";
 import RackTileRow from "@/components/RackTileRow";
 import GameAnalysisPanel from "@/components/game/GameAnalysisPanel";
 import ForesightPanel from "@/components/analyzer/ForesightPanel";
+import DefensiveForesightPanel from "@/components/analyzer/DefensiveForesightPanel";
+import ForesightModeSelector from "@/components/analyzer/ForesightModeSelector";
 import type { ForesightPanelStage } from "@/components/analyzer/foresight-panel-model";
 import GameResultCard from "@/components/game/GameResultCard";
 import LastMoveIndicator from "@/components/game/LastMoveIndicator";

@@ -10,18 +10,36 @@ export default function AnalyzerProcessing() {
   const total = PROCESSING_STAGES.length;
 
   return (
-    <section className="flex flex-col items-center gap-8 px-2 py-10 text-center md:py-14">
-      <ProcessingSpinner />
-      <div className="w-full max-w-xl rounded-2xl border border-border bg-card p-5 text-left shadow-sm md:p-6">
-        <h2 className="mb-5 font-semibold">Processing steps</h2>
-        <ProcessingStepper activeIndex={activeIndex} />
-        <div className="mt-6 border-t border-border pt-5">
-          <ProcessingProgress />
+    <div className="space-y-6">
+      <PageHeader
+        eyebrow="Screenshot analysis"
+        title="Processing screenshot"
+        description="We are reading the board and preparing suggestions."
+      />
+      <section
+        className={[
+          "flex flex-col items-center gap-8 rounded-2xl border border-border bg-card",
+          "px-2 py-10 text-center shadow-sm md:py-14",
+        ].join(" ")}
+      >
+        <ProcessingSpinner />
+        <div className="w-full max-w-xl rounded-2xl border border-border bg-background p-5 text-left shadow-sm md:p-6">
+          <h2 className="mb-5 font-semibold">Processing steps</h2>
+          <ProcessingStepper activeIndex={activeIndex} />
+          <div className="mt-6 border-t border-border pt-5">
+            <ProcessingProgress />
+          </div>
         </div>
-      </div>
-      {activeIndex < total && (
-        <StageToast key={activeIndex} stage={PROCESSING_STAGES[activeIndex]} step={activeIndex + 1} total={total} />
-      )}
-    </section>
+        {activeIndex < total && (
+          <StageToast
+            key={activeIndex}
+            stage={PROCESSING_STAGES[activeIndex]}
+            step={activeIndex + 1}
+            total={total}
+          />
+        )}
+      </section>
+    </div>
   );
 }
+import PageHeader from "@/components/PageHeader";

@@ -109,3 +109,53 @@ Tests:
 
 Exit: the UI can receive a diverse top-level collection without changing the
 underlying search engine yet.
+
+## Phase 2 — live tile-bag probability evidence
+
+### 2.1 Normalize the bag snapshot
+
+- Consume the existing live tile-bag contract; do not reconstruct a second
+  bag in Foresight.
+- Count unseen copies by letter and blank separately.
+- Record total available tiles at the exact decision point.
+- Remove the current candidate's played tiles before evaluating its future
+  draw, while preserving the candidate's leave separately.
+- Return `unavailable` when the snapshot is absent, invalid, or stale.
+
+Tests:
+
+- Repeated E tiles produce the correct count.
+- A blank is not counted as every possible letter simultaneously.
+- A played tile is not available for the next draw.
+- A known board tile is not counted as unseen.
+- An empty bag returns exact zero-event probabilities, not an error.
+- A stale bag key is rejected as unavailable.
+
+### 2.2 Calculate one- and multi-tile events
+
+- Calculate one-tile probability as count divided by available total.
+- Calculate multi-tile probability without replacement.
+- Use a canonical sorted draw multiset for cache keys and display labels.
+- Distinguish event probability from the probability of at least one usable
+  branch in a group.
+- Preserve exact numerator, denominator, and draw count for explanation.
+
+Tests:
+
+- One E draw with 4 E tiles in a 40-tile bag returns 10%.
+- Two different required tiles use the without-replacement formula.
+- Two copies of one required tile use the correct combination count.
+- Impossible draws return exact 0%.
+- Empty or missing bag evidence returns `unavailable`, not 0%.
+- Probability is invariant under draw-letter input order.
+
+### 2.3 Rank probability evidence
+
+- Rank by exact probability first when the branch class is comparable.
+- Use expected future value as a secondary signal, not as a replacement for
+  probability.
+- Keep rare branches visible when their score or bingo value is material.
+- Mark probability ties and preserve deterministic score/word tie-breakers.
+
+Exit: every branch can explain its draw probability, bag evidence, and
+uncertainty status without claiming the hidden opponent holds a tile.

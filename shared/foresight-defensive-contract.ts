@@ -29,10 +29,75 @@ export type DefensiveForesightWarning = {
   threatReduction?: number | null;
 };
 
+export type DefensiveForesightThreatGroup = {
+  id: DefensiveForesightTriggerCode;
+  code: DefensiveForesightTriggerCode;
+  severity: DefensiveForesightSeverity;
+  confidence: DefensiveForesightConfidence;
+  count: number;
+  warnings: DefensiveForesightWarning[];
+};
+
+const severityRank: Record<DefensiveForesightSeverity, number> = {
+  high: 3,
+  warning: 2,
+  info: 1,
+};
+
+const confidenceRank: Record<DefensiveForesightConfidence, number> = {
+  "high-risk": 4,
+  likely: 3,
+  possible: 2,
+  unavailable: 1,
+};
+
+export function groupDefensiveWarnings(
+  warnings: DefensiveForesightWarning[],
+): DefensiveForesightThreatGroup[] {
+  const groups = new Map<
+    DefensiveForesightTriggerCode,
+    DefensiveForesightThreatGroup
+  >();
+
+  for (const warning of warnings) {
+    const existing = groups.get(warning.code);
+    if (existing) {
+      existing.warnings.push(warning);
+      existing.count += 1;
+      if (severityRank[warning.severity] > severityRank[existing.severity]) {
+        existing.severity = warning.severity;
+      }
+      if (
+        confidenceRank[warning.confidence] > confidenceRank[existing.confidence]
+      ) {
+        existing.confidence = warning.confidence;
+      }
+      continue;
+    }
+    groups.set(warning.code, {
+      id: warning.code,
+      code: warning.code,
+      severity: warning.severity,
+      confidence: warning.confidence,
+      count: 1,
+      warnings: [warning],
+    });
+  }
+
+  return [...groups.values()].sort(
+    (left, right) =>
+      severityRank[right.severity] - severityRank[left.severity] ||
+      confidenceRank[right.confidence] - confidenceRank[left.confidence] ||
+      right.count - left.count ||
+      left.code.localeCompare(right.code),
+  );
+}
+
 export type DefensiveForesightCandidateGroup = {
   id: string;
   currentMove: Move | null;
   warnings: DefensiveForesightWarning[];
+  threatGroups?: DefensiveForesightThreatGroup[];
 };
 
 export type DefensiveForesightRequest = {

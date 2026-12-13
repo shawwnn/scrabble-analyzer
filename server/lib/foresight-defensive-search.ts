@@ -1,5 +1,8 @@
-import type { DefensiveForesightResponse } from "../../shared/foresight-defensive-contract.js";
-import type { DefensiveForesightRequest } from "../../shared/foresight-defensive-contract.js";
+import {
+  groupDefensiveWarnings,
+  type DefensiveForesightRequest,
+  type DefensiveForesightResponse,
+} from "../../shared/foresight-defensive-contract.js";
 import type { Dictionary } from "./dictionary.js";
 import { defensiveWarning } from "./foresight-defensive-warning.js";
 import {
@@ -38,7 +41,9 @@ export function searchDefensiveForesight(
   const comparisons = compareDefensiveCandidates(context, dictionary);
   const candidateMoves = context.opponentMove
     ? [context.opponentMove]
-    : (context.candidates.length ? context.candidates.slice(0, 5) : [context.pendingMove].filter(Boolean));
+    : context.candidates.length
+      ? context.candidates.slice(0, 5)
+      : [context.pendingMove].filter(Boolean);
   const candidateGroups = candidateMoves.map((move) => {
     const candidateContext = context.opponentMove
       ? context
@@ -48,7 +53,12 @@ export function searchDefensiveForesight(
       ...collectDefensiveWarnings(candidateContext, dictionary),
       ...(comparison ? [createThreatReductionWarning(comparison)] : []),
     ];
-    return { id: foresightCurrentPlayKey(move), currentMove: move, warnings };
+    return {
+      id: foresightCurrentPlayKey(move),
+      currentMove: move,
+      warnings,
+      threatGroups: groupDefensiveWarnings(warnings),
+    };
   });
   const warnings = candidateGroups.flatMap((group) => group.warnings);
   const recommendedMove = comparisons[0]?.move;

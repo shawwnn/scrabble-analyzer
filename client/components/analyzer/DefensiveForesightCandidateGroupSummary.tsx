@@ -1,6 +1,10 @@
 import { ChevronDown } from "lucide-react";
 import { useState } from "react";
-import type { DefensiveForesightCandidateGroup } from "@shared/foresight-defensive-contract";
+import {
+  groupDefensiveWarnings,
+  type DefensiveForesightCandidateGroup,
+  type DefensiveForesightThreatGroup,
+} from "@shared/foresight-defensive-contract";
 import DefensiveWarningSummary from "./DefensiveWarningSummary";
 
 type Props = {
@@ -18,6 +22,10 @@ function warningLabel(code: string): string {
   return code.replace(/_/g, " ");
 }
 
+function countLabel(group: DefensiveForesightThreatGroup): string {
+  return group.code === "HOOK_EXPOSURE" ? "routes" : "findings";
+}
+
 export default function DefensiveForesightCandidateGroupSummary({
   group,
   index,
@@ -25,8 +33,10 @@ export default function DefensiveForesightCandidateGroupSummary({
   onOpenChange,
 }: Props) {
   const move = group.currentMove;
-  const [selectedWarningIndex, setSelectedWarningIndex] = useState(0);
-  const selectedWarning = group.warnings[selectedWarningIndex];
+  const threatGroups =
+    group.threatGroups ?? groupDefensiveWarnings(group.warnings);
+  const [selectedThreatGroupIndex, setSelectedThreatGroupIndex] = useState(0);
+  const selectedThreatGroup = threatGroups[selectedThreatGroupIndex];
   return (
     <details
       open={open}
@@ -54,46 +64,64 @@ export default function DefensiveForesightCandidateGroupSummary({
             </>
           ) : null}
           <span className="ml-2 text-xs font-normal text-muted-foreground">
-            {group.warnings.length} threat path
-            {group.warnings.length === 1 ? "" : "s"}
+            {threatGroups.length} threat group
+            {threatGroups.length === 1 ? "" : "s"}
           </span>
         </span>
       </summary>
       <div className="space-y-2 border-t border-amber-300/60 p-2">
         <p className="px-1 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-          Threat paths
+          Threat groups
         </p>
         <div className="space-y-1">
-          {group.warnings.map((warning, warningIndex) => (
+          {threatGroups.map((threatGroup, threatGroupIndex) => (
             <button
-              key={`${warning.code}-${warningIndex}`}
+              key={threatGroup.id}
               type="button"
-              aria-pressed={selectedWarningIndex === warningIndex}
-              onClick={() => setSelectedWarningIndex(warningIndex)}
+              aria-pressed={selectedThreatGroupIndex === threatGroupIndex}
+              onClick={() => setSelectedThreatGroupIndex(threatGroupIndex)}
               className={`flex min-h-10 w-full items-center gap-2 rounded-md border px-2 py-2 text-left text-xs transition-colors ${
-                selectedWarningIndex === warningIndex
+                selectedThreatGroupIndex === threatGroupIndex
                   ? "border-amber-500/70 bg-amber-100/70 text-amber-950"
                   : "border-amber-300/60 bg-background/50 text-muted-foreground hover:bg-amber-50"
               }`}
             >
               <span className="shrink-0 font-semibold text-foreground">
-                {warningIndex + 1}
+                {threatGroupIndex + 1}
               </span>
               <span className="min-w-0 flex-1 truncate">
-                {warningLabel(warning.code)}
+                {warningLabel(threatGroup.code)}
+              </span>
+              <span className="shrink-0 text-[11px]">
+                {threatGroup.count} {countLabel(threatGroup)}
               </span>
               <span className="shrink-0 text-[11px] uppercase">
-                {warning.confidence}
+                {threatGroup.confidence}
               </span>
             </button>
           ))}
         </div>
-        {selectedWarning ? (
+        {selectedThreatGroup ? (
           <div className="border-t border-amber-300/60 pt-2">
             <p className="px-1 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-              Selected threat · Path {selectedWarningIndex + 1}
+              Selected threat · {warningLabel(selectedThreatGroup.code)}
             </p>
-            <DefensiveWarningSummary warning={selectedWarning} />
+            <div className="space-y-1">
+              {selectedThreatGroup.warnings
+                .slice(0, 3)
+                .map((warning, index) => (
+                  <DefensiveWarningSummary
+                    key={`${selectedThreatGroup.id}-${index}`}
+                    warning={warning}
+                  />
+                ))}
+            </div>
+            {selectedThreatGroup.count > 3 ? (
+              <p className="px-1 pt-1 text-[11px] text-muted-foreground">
+                Showing 3 representative findings of {selectedThreatGroup.count}
+                .
+              </p>
+            ) : null}
           </div>
         ) : null}
       </div>

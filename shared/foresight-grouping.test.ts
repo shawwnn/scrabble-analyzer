@@ -46,4 +46,14 @@ describe("groupForesightScenarios", () => {
     first.tiles.reverse();
     expect(foresightCurrentPlayKey(first)).toBe(foresightCurrentPlayKey(move()));
   });
+
+  it("ranks branches by probability before future score", () => {
+    const high = scenario(move(), ["E"]);
+    const low = scenario(move(), ["A"]);
+    high.drawProbability = 0.8;
+    low.drawProbability = 0.1;
+    low.rankingScore = 100;
+    const [group] = groupForesightScenarios([low, high]);
+    expect(group?.branches[0]).toBe(high);
+  });
 });

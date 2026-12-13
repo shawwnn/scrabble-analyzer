@@ -100,6 +100,7 @@ describe("searchForesightScenarios", () => {
       },
       createDictionary(["RE"]),
     );
+    expect(result.status).toBe("partial");
     expect(result.candidateGroups).toHaveLength(5);
   });
 });

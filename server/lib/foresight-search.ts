@@ -26,7 +26,10 @@ export function searchForesightScenarios(
     const candidateKey = foresightCurrentPlayKey(currentMove);
     if (seenCandidates.has(candidateKey)) continue;
     seenCandidates.add(candidateKey);
-    if (seenCandidates.size > MAX_CANDIDATES) break;
+    if (seenCandidates.size > MAX_CANDIDATES) {
+      truncated = true;
+      break;
+    }
     if (scenarios.length >= MAX_SCENARIOS) {
       truncated = true;
       break;

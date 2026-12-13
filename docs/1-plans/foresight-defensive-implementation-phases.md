@@ -87,6 +87,33 @@ Exit: no defensive response can be mistaken for an Offensive result.
 
 Exit: users can inspect a warning before submitting a move.
 
+## Phase 6A — Ongoing Game defensive integration
+
+The existing Ongoing Game surface currently exposes only Offensive Foresight.
+Reuse the Manual Board defensive endpoint, request builder, mode selector,
+panels, live-bag state, and rollout flag. Do not create a second defensive
+engine or reconstruct the tile bag.
+
+Split this extension into bounded subphases:
+
+1. **6A.1 data and gating:** reuse the shared Analyze cache and require a
+   current Analyze result plus a selected placement for the user’s turn.
+2. **6A.2 pending user play:** send `activePlacementPreview.move` as the
+   unsubmitted defensive position without mutating the game board.
+3. **6A.3 observed opponent play:** adapt valid `pending` plus validation data
+   into `opponentMove`; never treat an opponent rack count as rack letters.
+4. **6A.4 desktop surface:** replace the single offensive-only panel with the
+   shared Offensive/Defensive mode selector and conditional panels.
+5. **6A.5 mobile action:** add the mode-sensitive Foresight action to the
+   Ongoing Game action bar and update the mobile action map.
+6. **6A.6 QA and lifecycle:** reset defensive results per turn/position,
+   protect against stale requests, test both roles, and run the full build.
+
+Ongoing Game initially has `pending-play-only` coverage for hidden opponent
+information. Low-score, blank, S-signal, and endgame warnings become available
+when an observed opponent move is entered. Known-rack bingo/premium comparison
+remains unavailable unless explicit opponent-rack data is later supplied.
+
 ## Phase 7 — fixtures and QA
 
 - Add defensive fixtures for every catalog trigger.

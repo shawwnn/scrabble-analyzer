@@ -32,6 +32,35 @@ export type ForesightScenario = {
   reason: string;
 };
 
+export type ForesightCandidateGroup = {
+  id: string;
+  currentMove: Move;
+  branches: ForesightScenario[];
+};
+
+export function foresightCurrentPlayKey(move: Move): string {
+  const tiles = move.tiles
+    .slice()
+    .sort((left, right) => left.row - right.row || left.col - right.col)
+    .map((tile) => `${tile.row},${tile.col}:${tile.letter}:${tile.blank ? 1 : 0}`)
+    .join("|");
+  return `${move.word}|${move.direction}|${move.row},${move.col}|${tiles}`;
+}
+
+export function groupForesightScenarios(
+  scenarios: ForesightScenario[],
+  limit = 5,
+): ForesightCandidateGroup[] {
+  const groups = new Map<string, ForesightCandidateGroup>();
+  for (const scenario of scenarios) {
+    const id = foresightCurrentPlayKey(scenario.currentMove);
+    const group = groups.get(id);
+    if (group) group.branches.push(scenario);
+    else groups.set(id, { id, currentMove: scenario.currentMove, branches: [scenario] });
+  }
+  return [...groups.values()].slice(0, limit);
+}
+
 export type ForesightRequest = {
   board: BoardTileInput[];
   rack: string[];
@@ -45,6 +74,7 @@ export type ForesightRequest = {
 export type ForesightResponse = {
   status: ForesightScenarioStatus;
   scenarios: ForesightScenario[];
+  candidateGroups?: ForesightCandidateGroup[];
   message?: string;
   durationMs?: number;
 };

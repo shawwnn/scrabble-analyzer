@@ -1,6 +1,9 @@
 import { ChevronDown, Sparkles } from "lucide-react";
-import type { ForesightResponse } from "@shared/foresight";
-import ForesightScenarioSummary from "./ForesightScenarioSummary";
+import {
+  groupForesightScenarios,
+  type ForesightResponse,
+} from "@shared/foresight";
+import ForesightCandidateGroupSummary from "./ForesightCandidateGroupSummary";
 import {
   foresightStageCopy,
   isForesightBusy,
@@ -30,6 +33,9 @@ export default function ForesightPanel({
   showTrigger = true,
 }: Props) {
   const busy = isForesightBusy(stage);
+  const groups =
+    result?.candidateGroups ??
+    (result ? groupForesightScenarios(result.scenarios) : []);
   return (
     <section
       className={[
@@ -73,24 +79,19 @@ export default function ForesightPanel({
           <p className="font-semibold text-foreground">
             {foresightStageCopy[stage]}
           </p>
-          {result?.scenarios.length ? (
+          {groups.length ? (
             <div className="space-y-2">
               {result.durationMs !== undefined && (
                 <p className="text-xs text-muted-foreground">
                   Calculated in {(result.durationMs / 1000).toFixed(1)}s.
                 </p>
               )}
-              {result.scenarios.slice(0, 3).map((scenario, index) => (
-                <div
-                  key={`${scenario.currentMove.word}-${scenario.favorableTiles.join("")}-${index}`}
-                >
-                  {index > 0 && (
-                    <p className="mb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                      Alternative {index}
-                    </p>
-                  )}
-                  <ForesightScenarioSummary scenario={scenario} />
-                </div>
+              {groups.map((group, index) => (
+                <ForesightCandidateGroupSummary
+                  key={group.id}
+                  group={group}
+                  index={index}
+                />
               ))}
               {result.message && (
                 <p className="text-xs text-muted-foreground">

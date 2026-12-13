@@ -1,0 +1,112 @@
+{
+  "board": {
+    "cols": "A-O",
+    "rows": "1-15"
+  },
+  "last_active_word": "BIDE",
+  "words": ["BIDE", "VARIOLATE"],
+  "occupied_tiles": {
+    "G1": "V",
+    "H1": "A",
+    "I1": "R",
+    "J1": "I",
+    "K1": "O",
+    "L1": "L",
+    "M1": "A",
+    "D2": "B",
+    "F2": "Q",
+    "G2": "I",
+    "D3": "I",
+    "F3": "U",
+    "G3": "G",
+    "D4": "D",
+    "F4": "A",
+    "G4": "A",
+    "D5": "E",
+    "E5": "S",
+    "F5": "T",
+    "E6": "T",
+    "F6": "E",
+    "E7": "O",
+    "D8": "U",
+    "E8": "T",
+    "F8": "E",
+    "G8": "R",
+    "H8": "I",
+    "E9": "I",
+    "C10": "C",
+    "E10": "N",
+    "C11": "H",
+    "E11": "K",
+    "C12": "O",
+    "D12": "P",
+    "E12": "A",
+    "C13": "G",
+    "D13": "I",
+    "D14": "X",
+    "D15": "Y",
+    "E15": "E",
+    "F15": "W",
+    "G15": "E",
+    "H15": "N"
+  },
+  "rack": ["R", "V", "N", "I", "T", "E", "T"],
+  "reviewed": false,
+  "is_foresight": true,
+  "incident_type": "defensive-existing-board-hook",
+  "foresight": {
+    "question": "Why did Defensive Foresight miss the ABIDE threat after the VARIOLATE setup?",
+    "board_coordinates": {
+      "D2": "B",
+      "D3": "I",
+      "D4": "D",
+      "D5": "E"
+    },
+    "current_rack": ["R", "V", "N", "I", "T", "E", "T"],
+    "submitted_play": {
+      "word": "TE",
+      "displayed_word": "VARIOLATE",
+      "direction": "horizontal",
+      "start_coord": "N1",
+      "score": 36,
+      "tiles": [
+        { "coord": "N1", "letter": "T", "placed": true },
+        { "coord": "O1", "letter": "E", "placed": true }
+      ]
+    },
+    "rack_before": ["R", "V", "N", "I", "T", "E", "T"],
+    "rack_after": ["R", "V", "N", "I", "T"],
+    "reason": "Defensive Foresight inspected hooks created by the pending play but did not inspect the existing enemy word BIDE for a legal prefix hook.",
+    "favorable_tile_draws": [],
+    "after": {
+      "board_coordinates": {
+        "N1": "T",
+        "O1": "E"
+      },
+      "expected_warning": "Existing BIDE remains extendable to ABIDE with a remaining A."
+    },
+    "defensive_observation": {
+      "observed_last_play": {
+        "word": "BIDE",
+        "reported_column": "C",
+        "coordinates_from_supplied_json": ["D2", "D3", "D4", "D5"],
+        "direction": "vertical"
+      },
+      "expected_threats": [
+        {
+          "code": "HOOK_EXPOSURE",
+          "word": "ABIDE",
+          "base_word": "BIDE",
+          "hook_tile": "A",
+          "hook_coordinate": "D1",
+          "premium_at_hook": "DL",
+          "reason": "The enemy can prefix the existing BIDE with A on the next turn."
+        }
+      ],
+      "remaining_access": ["ABIDE"],
+      "blocked_access": [],
+      "confidence": "likely",
+      "failure_observed": "The result showed pending-play hooks such as RETINTS and RIVETS but did not show the existing-board BIDE to ABIDE hook."
+    }
+  }
+}

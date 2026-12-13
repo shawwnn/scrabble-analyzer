@@ -89,3 +89,85 @@ The desired explanation is therefore:
 > Current play → leave → favorable draw → connected next-turn play →
 > probability and future value.
 
+## Defensive edge case: one current play, many enemy threats
+
+The same grouping rule applies to Defensive Foresight, but the nested items
+are threats rather than favorable personal branches. `IXIA` must appear once,
+with multiple independently explainable exposure reasons inside it.
+
+The captured concern is:
+
+1. The projected `I` at `B1` may leave the `A1` triple-word square accessible
+   to an enemy reply.
+2. The projected position may also expose the `D4` double-letter route.
+3. If high-impact tiles such as `H`, `V`, or `Z` remain available, the enemy
+   may be able to exploit the `I` anchor at `B1` or another newly opened lane.
+4. The resulting enemy score could be much larger than the current 31-point
+   score: approximately 50, 60, 80, or even 100 points in a worst-case legal
+   reply.
+5. A different current play may score less immediately but close one or more
+   of these premium or high-value routes.
+
+The defensive result should therefore look like this:
+
+```text
+1. IXIA · B1:B4 vertical · 31 points · leave GPD  [exposure: high]
+   ├─ A1 triple-word access
+   │  ├─ Anchor/hook: B1 = I
+   │  ├─ Legal enemy replies found: dictionary search result
+   │  ├─ Remaining-tile evidence: required tiles and bag counts
+   │  └─ Threat score range and probability/coverage label
+   ├─ D4 double-letter access
+   │  ├─ Newly available lane or cross-word
+   │  ├─ Legal enemy replies found
+   │  └─ Threat score range and probability/coverage label
+   └─ High-value tile route
+      ├─ Candidate tiles: H, V, Z, and any other discovered premium tile
+      ├─ Enemy words using the B1 I anchor
+      └─ Threat score range and probability/coverage label
+2. Another unique current play
+   └─ Its own grouped threat branches and blocked-route evidence
+```
+
+Defensive ranking must consider more than the current score:
+
+| Ranking factor | Meaning |
+| --- | --- |
+| Immediate legal threat | The enemy has a verified reply on the projected board. |
+| Premium access | The reply reaches a triple-word, double-word, or double-letter square. |
+| Tile availability | The live bag contains the required tile(s), with counts shown. |
+| Threat multiplicity | Several independent enemy routes exist after the same play. |
+| Threat magnitude | The best verified reply score or bounded score range. |
+| Coverage | Exact, dictionary-only, structural, or unavailable evidence. |
+| Blocking value | How many threats another current play removes or reduces. |
+
+The top-level defensive candidates should be up to five unique current plays.
+Each candidate may contain several collapsed threat groups. A single `IXIA`
+group must not hide the fact that A1, D4, and high-value-tile routes are
+different reasons for rejecting or downgrading that play.
+
+## Probability and uncertainty boundary
+
+The live tile bag can quantify whether `H`, `V`, `Z`, or another required tile
+is still available. It cannot prove that the opponent holds that tile when the
+opponent rack is hidden. Therefore:
+
+- known bag counts produce tile-availability probability;
+- a known opponent rack can produce exact reply probability and score;
+- a hidden opponent rack produces legal-reply coverage and structural risk,
+  not a falsely precise opponent-draw probability;
+- missing bag data must produce `unavailable`, never `0.0%` by default.
+
+## UI implication
+
+The result surface should use two nested levels:
+
+1. Current-play accordion: word, placement, score, leave, and overall label.
+2. Branch accordions: favorable future plays for Offensive or enemy threats
+   for Defensive, each with its own reason, coordinates, tile evidence,
+   probability/coverage, and score range.
+
+This preserves a compact result list while making the explanation auditable.
+It also makes the difference clear: Offensive asks what the player can create
+next; Defensive asks what the opponent can exploit next.
+

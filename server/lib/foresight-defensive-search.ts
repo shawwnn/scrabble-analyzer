@@ -6,14 +6,9 @@ import {
   normalizeDefensiveInput,
   hasDefensiveEvidence,
 } from "./foresight-defensive-input.js";
-import { detectSmallPlaySignals } from "./foresight-defensive-opponent-signals.js";
-import { detectSpecialOpponentSignals } from "./foresight-defensive-special-signals.js";
-import { detectHookExposure } from "./foresight-defensive-hook-exposure.js";
-import { findOpponentReplyEvidence } from "./foresight-defensive-replies.js";
-import { createReplyWarnings } from "./foresight-defensive-reply-warnings.js";
 import { compareDefensiveCandidates } from "./foresight-defensive-candidates.js";
 import { createThreatReductionWarning } from "./foresight-defensive-candidate-warning.js";
-import { detectRestrictedHook } from "./foresight-defensive-restricted-hook.js";
+import { collectDefensiveWarnings } from "./foresight-defensive-warning-collection.js";
 import { foresightCurrentPlayKey } from "../../shared/foresight.js";
 
 export function searchDefensiveForesight(
@@ -40,21 +35,23 @@ export function searchDefensiveForesight(
   const coverage = context.opponentRack?.length
     ? "known-opponent-rack"
     : "pending-play-only";
-  const replyEvidence = findOpponentReplyEvidence(context, dictionary);
   const comparisons = compareDefensiveCandidates(context, dictionary);
-  const warnings = [
-    ...detectSmallPlaySignals(context),
-    ...detectSpecialOpponentSignals(context),
-    ...detectHookExposure(context, dictionary),
-    ...detectRestrictedHook(context, dictionary),
-    ...createReplyWarnings(replyEvidence),
-    ...(comparisons[0] ? [createThreatReductionWarning(comparisons[0])] : []),
-  ];
+  const candidateMoves = context.opponentMove
+    ? [context.opponentMove]
+    : (context.candidates.length ? context.candidates.slice(0, 5) : [context.pendingMove].filter(Boolean));
+  const candidateGroups = candidateMoves.map((move) => {
+    const candidateContext = context.opponentMove
+      ? context
+      : { ...context, pendingMove: move };
+    const comparison = comparisons.find((item) => item.move === move);
+    const warnings = [
+      ...collectDefensiveWarnings(candidateContext, dictionary),
+      ...(comparison ? [createThreatReductionWarning(comparison)] : []),
+    ];
+    return { id: foresightCurrentPlayKey(move), currentMove: move, warnings };
+  });
+  const warnings = candidateGroups.flatMap((group) => group.warnings);
   const recommendedMove = comparisons[0]?.move;
-  const currentMove = context.pendingMove ?? context.opponentMove ?? recommendedMove ?? null;
-  const candidateGroups = currentMove
-    ? [{ id: foresightCurrentPlayKey(currentMove), currentMove, warnings }]
-    : [];
   return warnings.length
     ? { status: "ready", coverage, warnings, recommendedMove, candidateGroups }
     : {

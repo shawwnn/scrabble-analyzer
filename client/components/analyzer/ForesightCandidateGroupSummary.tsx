@@ -1,7 +1,9 @@
 import { ChevronDown } from "lucide-react";
 import { useState } from "react";
 import type { ForesightCandidateGroup } from "@shared/foresight";
-import ForesightScenarioSummary from "./ForesightScenarioSummary";
+import ForesightScenarioSummary, {
+  foresightProbabilityLabel,
+} from "./ForesightScenarioSummary";
 
 type Props = {
   group: ForesightCandidateGroup;
@@ -21,17 +23,8 @@ export default function ForesightCandidateGroupSummary({
   onOpenChange,
 }: Props) {
   const move = group.currentMove;
-  const [openBranchIndex, setOpenBranchIndex] = useState<
-    number | null | undefined
-  >(undefined);
-
-  function handleBranchToggle(branchIndex: number, nextOpen: boolean): void {
-    setOpenBranchIndex((current) => {
-      if (nextOpen) return branchIndex;
-      if (current === branchIndex) return null;
-      return current;
-    });
-  }
+  const [selectedBranchIndex, setSelectedBranchIndex] = useState(0);
+  const selectedBranch = group.branches[selectedBranchIndex];
 
   return (
     <details
@@ -54,42 +47,52 @@ export default function ForesightCandidateGroupSummary({
           </span>
           <span className="ml-2 text-xs font-normal text-muted-foreground">
             Leave {move.leftoverRack.join("") || "empty"} ·{" "}
-            {group.branches.length} branch
+            {group.branches.length} draw path
             {group.branches.length === 1 ? "" : "es"}
           </span>
         </span>
       </summary>
       <div className="space-y-2 border-t border-border p-2">
-        {group.branches.map((branch, branchIndex) => (
-          <details
-            key={`${group.id}-${branchIndex}`}
-            open={
-              openBranchIndex === undefined
-                ? branchIndex === 0
-                : openBranchIndex === branchIndex
-            }
-            onToggle={(event) =>
-              handleBranchToggle(branchIndex, event.currentTarget.open)
-            }
-            className="group/branch rounded-md border border-border/60 bg-background/50"
-          >
-            <summary className="flex cursor-pointer list-none items-center gap-2 px-2 py-2 text-xs font-semibold [&::-webkit-details-marker]:hidden">
-              <ChevronDown
-                className="h-3.5 w-3.5 shrink-0 text-muted-foreground transition-transform group-open/branch:rotate-180"
-                aria-hidden="true"
-              />
-              <span>Branch {branchIndex + 1}</span>
-              <span className="ml-auto font-normal text-muted-foreground">
+        <p className="px-1 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+          Draw paths
+        </p>
+        <div className="space-y-1">
+          {group.branches.map((branch, branchIndex) => (
+            <button
+              key={`${group.id}-${branchIndex}`}
+              type="button"
+              aria-pressed={selectedBranchIndex === branchIndex}
+              onClick={() => setSelectedBranchIndex(branchIndex)}
+              className={`flex min-h-10 w-full items-center gap-2 rounded-md border px-2 py-2 text-left text-xs transition-colors ${
+                selectedBranchIndex === branchIndex
+                  ? "border-premium-tl/70 bg-premium-tl/10 text-foreground"
+                  : "border-border/60 bg-background/50 text-muted-foreground hover:bg-background"
+              }`}
+            >
+              <span className="shrink-0 font-semibold text-foreground">
+                {branchIndex + 1}
+              </span>
+              <span className="min-w-0 flex-1 truncate">
                 {branch.favorableTiles.length
-                  ? branch.favorableTiles.join(", ")
+                  ? `Draw ${branch.favorableTiles.join(", ")}`
                   : "No draw required"}
               </span>
-            </summary>
-            <div className="px-2 pb-2">
-              <ForesightScenarioSummary scenario={branch} />
-            </div>
-          </details>
-        ))}
+              <span className="shrink-0 text-right text-[11px]">
+                {branch.favorableTiles.length
+                  ? foresightProbabilityLabel(branch)
+                  : "—"}
+              </span>
+            </button>
+          ))}
+        </div>
+        {selectedBranch && (
+          <div className="border-t border-border pt-2">
+            <p className="px-1 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+              Selected continuation · Path {selectedBranchIndex + 1}
+            </p>
+            <ForesightScenarioSummary scenario={selectedBranch} />
+          </div>
+        )}
       </div>
     </details>
   );

@@ -354,3 +354,106 @@ Tests:
 
 Exit: Defensive Foresight returns up to five diverse current plays, each with
 all independently explainable threats and a deterministic block comparison.
+
+## Phase 7 — API and adapter integration
+
+### 7.1 Define grouped transport contracts
+
+- Add grouped candidate and nested branch schemas without mixing Offensive and
+  Defensive warning fields.
+- Keep `currentMove` and branch coordinates explicit and serializable.
+- Require probability status and coverage on every branch/threat record.
+- Include cap metadata, timing, dictionary, and source Analyze key.
+- Reject malformed duplicate identities at the request/response boundary.
+
+Tests:
+
+- Valid five-group Offensive response parses with many branches per group.
+- Valid five-group Defensive response parses with many threat groups.
+- Missing branch coordinates are rejected.
+- Missing probability status is rejected.
+- Offensive warnings cannot parse as Defensive threat groups.
+- Defensive outcomes cannot be mistaken for Offensive result codes.
+- Cap metadata survives serialization and deserialization.
+
+### 7.2 Adapt current endpoints safely
+
+- Reuse the existing Analyze cache and live-bag request contract.
+- Add a normalization adapter at the endpoint boundary rather than duplicating
+  search logic in the client.
+- Preserve current clients through a temporary flat-response adapter.
+- Make grouped response fields the source of truth for the new UI.
+- Return explicit unavailable/partial outcomes instead of empty alternatives.
+
+Tests:
+
+- Existing Offensive endpoint consumers still receive their compatibility view.
+- New grouped consumers receive every retained branch.
+- Adapter round-trip preserves group and branch fingerprints.
+- A failed normalization returns a typed error, not partial silent data.
+- The request uses the current live bag snapshot exactly once.
+
+### 7.3 Handle pending and observed positions
+
+- User-turn requests use the unsubmitted analyzed placement and projected board.
+- Opponent-turn requests use visible observed tiles plus validation output.
+- Never send a hidden opponent rack as if it were known.
+- Keep current board and projected board distinguishable in the payload.
+
+Tests:
+
+- Pending user play remains unsubmitted after Foresight completes.
+- Invalid pending placement is blocked before a request.
+- Observed opponent tiles become one validated opponent move.
+- Hidden opponent rack count is preserved only as count metadata.
+- Board projection and source board are not swapped.
+
+Exit: grouped results are transport-safe, backward-compatible, and correct for
+both pending user plays and observed opponent plays.
+
+## Phase 8 — nested result UI and accessibility
+
+### 8.1 Desktop result surface
+
+- Render up to five current-play accordions, not repeated alternatives.
+- Show word, placement, score, leave, rank, and overall outcome in the header.
+- Nest Offensive favorable branches below the current-play group.
+- Nest Defensive threat groups below the current-play group.
+- Keep branch details collapsed by default when there are many branches.
+- Show probability, coverage, coordinates, score range, and explanation.
+
+Tests:
+
+- Three IXIA scenarios render one IXIA accordion.
+- Five unique current plays render five top-level accordions.
+- Six unique plays show the partial-search indicator.
+- Each nested branch can expand independently.
+- A collapsed parent hides all nested details accessibly.
+- Offensive and Defensive labels never appear in the wrong panel.
+
+### 8.2 Mobile and tablet result surface
+
+- Reuse the existing Foresight mode selector and action bar.
+- Keep the board and rack visible above the result panel.
+- Use nested disclosure controls with touch-safe targets and stable IDs.
+- Preserve the selected mode and expanded group while scrolling.
+- Show a compact risk/probability summary before branch details.
+- Return focus to the board when the panel collapses.
+
+Tests:
+
+- A mobile IXIA group expands without duplicating the current play.
+- A long branch list scrolls inside the page without clipping disclosures.
+- Keyboard and screen-reader users can open every group.
+- Focus returns to the Foresight trigger after collapse.
+- Loading, partial, unavailable, and error states preserve the same layout.
+
+### 8.3 Explain uncertainty in the UI
+
+- Display `unavailable` distinctly from exact `0.0%`.
+- Label structural defensive signals as structural, not probable threats.
+- Show hidden-rack limitations near the affected threat group.
+- Never use “guaranteed” without exact evidence and a legal move.
+
+Exit: users can inspect five diverse current plays and all nested reasons on
+desktop, tablet, and mobile without losing context.

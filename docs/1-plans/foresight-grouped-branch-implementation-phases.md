@@ -24,6 +24,94 @@ defensive threat groups. It follows the captured details in
 - Existing Normal Analyze output remains the source for current candidates.
 - Offensive and Defensive result namespaces remain separate.
 
+## Requested product phase sequence
+
+These are the six visible milestones requested for the grouped-result feature.
+The existing Phase 0 contract vocabulary is a prerequisite, but the product
+work proceeds in this order. Each milestone may split into numbered subphases
+when its production change would exceed 50 lines or its documentation/test
+change would exceed 120 lines.
+
+### Product Phase 1 — group repeated IXIA results
+
+Normalize raw scenarios by current word, exact placement, direction, and tiles
+played. Three IXIA draw scenarios must become one expandable IXIA play with
+three nested branches. Different IXIA placements remain separate.
+
+Exit tests:
+
+- Repeated IXIA scenarios render once.
+- Draw branches remain complete under the IXIA parent.
+- Coordinate or direction changes create a new parent group.
+- Input ordering does not change grouping.
+
+### Product Phase 2 — return up to five unique current plays
+
+Apply the top-level cap after deduplication. Branch count must not consume the
+five current-play slots. Six unique current plays produce five groups plus a
+visible partial-search outcome.
+
+Exit tests:
+
+- Five unique groups are rendered in deterministic order.
+- Six raw IXIA variants still consume one group.
+- A late unique word is retained despite earlier branch volume.
+- Partial search reports its cap rather than silently hiding candidates.
+
+### Product Phase 3 — nest Offensive draw/future branches
+
+For every retained current play, show favorable draw tiles, exact probability,
+connected next-turn word, coordinates, score, bingo/premium status, and reason.
+The current play remains the parent; branches never appear as fake alternatives.
+
+Exit tests:
+
+- E/U/A or other favorable draws appear under one parent.
+- Illegal future words are excluded.
+- Bingo, premium, hook, extension, and ordinary branches are distinguishable.
+- Branches retain unavailable probability status when the bag is missing.
+
+### Product Phase 4 — nest Defensive A1/D4/H-V-Z threats
+
+For every retained current play, show independent enemy threat groups. The IXIA
+example must be able to show A1 triple-word access, D4 double-letter access,
+and H/V/Z exploitation through the B1=`I` anchor without repeating IXIA.
+
+Exit tests:
+
+- A1 and D4 remain separate threat groups.
+- H/V/Z routes are searched from evidence, not hard-coded as enemy letters.
+- Legal replies show coordinates, score, and dictionary coverage.
+- Hidden racks remain uncertain and never become invented rack contents.
+
+### Product Phase 5 — rank branches by probability and future value
+
+Use the live bag for exact draw probabilities. Rank comparable branches by
+probability, then future value and deterministic score/word tie-breakers. Keep
+rare high-value bingos visible and separate measured zero from unavailable.
+
+Exit tests:
+
+- Common E draws outrank scarce A draws when branch class is comparable.
+- A rare high-value bingo remains visible with its lower probability.
+- Multi-tile draws use without-replacement probability.
+- Missing bag data never displays as `0.0%`.
+
+### Product Phase 6 — adopt grouped result contracts
+
+Make grouped candidate and nested branch/threat contracts the source of truth
+for both Manual Board and Ongoing Game. Keep a temporary flat adapter only for
+legacy consumers, and migrate the UI to grouped accordions after contract
+tests pass.
+
+Exit tests:
+
+- Offensive and Defensive grouped responses cannot cross-parse.
+- No retained branch or threat is lost through serialization or adaptation.
+- Desktop and mobile show the same group identities and nested evidence.
+- Existing Analyze gating, live-bag evidence, and stale-result protections stay
+  intact.
+
 ## Delivery limits and commit rule
 
 - Each production-code phase targets fewer than 50 changed lines.

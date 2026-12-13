@@ -127,7 +127,11 @@ import {
   getSharedAnalysis,
   requestSharedAnalysis,
 } from "@/lib/shared-analysis-cache";
-import { requestForesight } from "@/lib/foresight-api";
+import {
+  requestDefensiveForesight,
+  requestForesight,
+} from "@/lib/foresight-api";
+import { createDefensiveForesightRequest } from "@/lib/defensive-foresight-request";
 import { createOngoingGameForesightTileState } from "@/lib/foresight-tile-state";
 import { defensiveForesightEnabled } from "@/lib/foresight-feature-flags";
 import { getTileBagPreviewCount } from "@/lib/tile-bag-inventory";

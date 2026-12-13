@@ -13,6 +13,7 @@ import {
   PackageOpen,
   RotateCcw,
   Settings2,
+  ShieldAlert,
   Shuffle,
   Sparkles,
   Trash2,
@@ -2102,6 +2103,28 @@ function PersistedActionGameShell({
     },
   ];
 
+  const mobileForesightAction = currentPlayer
+    ? {
+        id: "foresight",
+        label:
+          foresightMode === "defensive"
+            ? "Defensive Foresight"
+            : "Foresight",
+        shortLabel: foresightMode === "defensive" ? "Defense" : "Foresight",
+        icon: foresightMode === "defensive" ? ShieldAlert : Sparkles,
+        showLabelOnDark: true,
+        title: "Run selected Foresight mode",
+        disabled:
+          !canAct ||
+          !analysisRack.length ||
+          (foresightMode === "defensive" &&
+            (currentPlayer.role === "opponent"
+              ? !observedDefensiveForesightEligible
+              : !defensiveForesightEligible)),
+        onClick: runSelectedForesight,
+      }
+    : undefined;
+
   const placementControls = activePlacementPreview
     ? {
         word: activePlacementPreview.move.word,
@@ -2732,23 +2755,26 @@ function PersistedActionGameShell({
             : undefined
         }
         trailingActions={
-          currentPlayer?.role === "opponent"
-            ? [
-                {
-                  id: "tile-bag",
-                  label: "Tile Bag",
-                  icon: PackageOpen,
-                  iconNode: (
-                    <TileBagIcon
-                      count={tileBagPreviewCount}
-                      className="h-7 w-7"
-                    />
-                  ),
-                  title: "Tile bag",
-                  onClick: openTileBag,
-                },
-              ]
-            : []
+          [
+            ...(mobileForesightAction ? [mobileForesightAction] : []),
+            ...(currentPlayer?.role === "opponent"
+              ? [
+                  {
+                    id: "tile-bag",
+                    label: "Tile Bag",
+                    icon: PackageOpen,
+                    iconNode: (
+                      <TileBagIcon
+                        count={tileBagPreviewCount}
+                        className="h-7 w-7"
+                      />
+                    ),
+                    title: "Tile bag",
+                    onClick: openTileBag,
+                  },
+                ]
+              : []),
+          ]
         }
         groups={mobileActionGroups}
         status={!isCompleted && !navigation.isHistorical ? turnPlan : undefined}

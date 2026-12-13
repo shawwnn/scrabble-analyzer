@@ -85,6 +85,7 @@ import DefensiveForesightPanel from "@/components/analyzer/DefensiveForesightPan
 import ForesightModeSelector from "@/components/analyzer/ForesightModeSelector";
 import type { ForesightPanelStage } from "@/components/analyzer/foresight-panel-model";
 import GameResultCard from "@/components/game/GameResultCard";
+import GameHeader from "@/components/game/GameHeader";
 import LastMoveIndicator from "@/components/game/LastMoveIndicator";
 import {
   moveKey,
@@ -240,17 +241,7 @@ function PersistedGameShell({ gameId }: { gameId: string }) {
 
   return (
     <div className="space-y-4 pb-6 sm:space-y-5">
-      <header className="hidden items-center justify-between gap-3 px-3 pt-2 sm:flex sm:px-0 sm:pt-0">
-        <Link
-          to="/games"
-          className="inline-flex min-h-11 items-center text-sm font-semibold text-muted-foreground hover:text-foreground"
-        >
-          ← Games
-        </Link>
-        <span className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">
-          {isCompleted ? "Game history" : "Ongoing game"}
-        </span>
-      </header>
+      <GameHeader label={isCompleted ? "Game history" : "Ongoing game"} />
       <div className="grid grid-cols-2 gap-2 sm:gap-3">
         <ScoreCard
           name={user?.name ?? "You"}
@@ -2173,31 +2164,25 @@ function PersistedActionGameShell({
   return (
     <div className="space-y-4 sm:space-y-5 xl:pb-6">
       <TileSelectionPreview preview={tileSelectionPreview} />
-      <header className="hidden items-center justify-between gap-3 px-3 pt-2 sm:flex sm:px-0 sm:pt-0">
-        <Link
-          to="/games"
-          className="inline-flex min-h-11 items-center text-sm font-semibold text-muted-foreground hover:text-foreground"
-        >
-          ← Games
-        </Link>
-        <span className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">
-          {turnTitle}
-        </span>
-        {!readOnly && (
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            className="text-muted-foreground hover:text-destructive"
-            onClick={() => {
-              setDeleteError(null);
-              setDeleteOpen(true);
-            }}
-          >
-            <Trash2 className="mr-2 h-3.5 w-3.5" /> Delete
-          </Button>
-        )}
-      </header>
+      <GameHeader
+        label={turnTitle}
+        actions={
+          !readOnly && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="text-muted-foreground hover:text-destructive"
+              onClick={() => {
+                setDeleteError(null);
+                setDeleteOpen(true);
+              }}
+            >
+              <Trash2 className="mr-2 h-3.5 w-3.5" /> Delete
+            </Button>
+          )
+        }
+      />
       {deleteError && (
         <p role="alert" className="px-3 text-sm text-destructive sm:px-0">
           {deleteError}

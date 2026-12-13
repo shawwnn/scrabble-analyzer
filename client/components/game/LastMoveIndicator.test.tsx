@@ -32,4 +32,24 @@ describe("LastMoveIndicator", () => {
     expect(html).toContain('aria-label="Current turn"');
     expect(html).toContain("My Turn");
   });
+
+  it("uses the shared 28px placement sizing for preview controls", () => {
+    const html = renderToStaticMarkup(
+      <LastMoveIndicator
+        status={{ kind: "current-turn", message: "My Turn" }}
+        className="h-11 min-h-11"
+        preview={{
+          word: "REJOINS",
+          score: 94,
+          position: 1,
+          total: 14,
+          disabled: false,
+          onCycle: () => undefined,
+        }}
+      />,
+    );
+
+    expect(html).toContain("h-7 min-h-7");
+    expect(html.match(/size-7/g)).toHaveLength(2);
+  });
 });

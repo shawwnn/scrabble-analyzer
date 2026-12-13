@@ -1,6 +1,9 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 
+export const PLACEMENT_NAV_HEIGHT_CLASS = "h-7 min-h-7";
+export const PLACEMENT_ARROW_SIZE_CLASS = "size-7";
+
 export type PlacementPreview = {
   word: string;
   score: number;
@@ -13,8 +16,7 @@ export type PlacementPreview = {
 };
 
 export function PlacementControls({ preview }: { preview: PlacementPreview }) {
-  const buttonClass =
-    "grid size-10 shrink-0 place-items-center rounded-lg border border-border bg-background text-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-50";
+  const buttonClass = `grid ${PLACEMENT_ARROW_SIZE_CLASS} shrink-0 place-items-center rounded-lg border border-border bg-background text-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-50`;
 
   return (
     <>
@@ -93,7 +95,7 @@ export default function PlacementCycler({
     <section
       aria-label="Placement preview"
       className={cn(
-        "flex h-11 min-w-0 items-center justify-between gap-2 overflow-hidden rounded-xl border border-border bg-muted/60 px-3 text-xs leading-5 text-foreground shadow-sm sm:gap-3 sm:px-4 sm:text-sm",
+        `flex ${PLACEMENT_NAV_HEIGHT_CLASS} min-w-0 items-center justify-between gap-2 overflow-hidden rounded-xl border border-border bg-muted/60 px-3 text-xs leading-5 text-foreground shadow-sm sm:gap-3 sm:px-4 sm:text-sm`,
         className,
       )}
     >

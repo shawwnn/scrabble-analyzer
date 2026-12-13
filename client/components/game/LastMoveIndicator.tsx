@@ -1,5 +1,6 @@
 import { Clock3 } from "lucide-react";
 import {
+  PLACEMENT_NAV_HEIGHT_CLASS,
   PlacementControls,
   type PlacementPreview,
 } from "@/components/PlacementCycler";
@@ -30,8 +31,9 @@ export default function LastMoveIndicator({
       aria-live={preview ? undefined : "polite"}
       className={cn(
         "flex min-h-10 w-full max-w-full items-center gap-2 overflow-x-auto rounded-xl border border-border bg-muted/60 px-3 py-2 text-xs leading-5 text-foreground shadow-sm sm:min-h-11 sm:gap-3 sm:px-4 sm:py-2.5 sm:text-sm",
-        preview && "justify-between overflow-hidden py-0 sm:py-0",
         className,
+        preview &&
+          `${PLACEMENT_NAV_HEIGHT_CLASS} justify-between overflow-hidden py-0 sm:py-0`,
       )}
     >
       {preview ? (

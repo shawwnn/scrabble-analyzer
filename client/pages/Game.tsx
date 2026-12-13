@@ -86,6 +86,7 @@ import ForesightModeSelector from "@/components/analyzer/ForesightModeSelector";
 import type { ForesightPanelStage } from "@/components/analyzer/foresight-panel-model";
 import GameResultCard from "@/components/game/GameResultCard";
 import GameHeader from "@/components/game/GameHeader";
+import ScoreStrip from "@/components/game/ScoreStrip";
 import LastMoveIndicator from "@/components/game/LastMoveIndicator";
 import {
   moveKey,
@@ -242,7 +243,7 @@ function PersistedGameShell({ gameId }: { gameId: string }) {
   return (
     <div className="space-y-4 pb-6 sm:space-y-5">
       <GameHeader label={isCompleted ? "Game history" : "Ongoing game"} />
-      <div className="grid grid-cols-2 gap-2 sm:gap-3">
+      <ScoreStrip>
         <ScoreCard
           name={user?.name ?? "You"}
           score={String(user?.score ?? 0)}
@@ -261,7 +262,7 @@ function PersistedGameShell({ gameId }: { gameId: string }) {
           active={currentPlayer?.role === "opponent"}
           side="end"
         />
-      </div>
+      </ScoreStrip>
       <section className="rounded-2xl border-0 bg-transparent p-0 shadow-none sm:rounded-2xl sm:border sm:border-border sm:bg-card sm:p-4 sm:shadow-sm">
         <div className="hidden items-center justify-between gap-2 px-1 sm:flex sm:mb-3">
           <div>
@@ -2211,7 +2212,7 @@ function PersistedActionGameShell({
           )}
         </div>
       )}
-      <div className="grid grid-cols-2 gap-2 sm:gap-3">
+      <ScoreStrip>
         <ScoreCard
           name={user?.name ?? "You"}
           score={String(user?.score ?? 0)}
@@ -2230,7 +2231,7 @@ function PersistedActionGameShell({
           active={currentPlayer?.role === "opponent"}
           side="end"
         />
-      </div>
+      </ScoreStrip>
       <section className="rounded-2xl border-0 bg-transparent p-0 shadow-none sm:rounded-2xl sm:border sm:border-border sm:bg-card sm:p-4 sm:shadow-sm">
         <div className="hidden items-center justify-between gap-2 px-1 sm:flex sm:mb-3">
           <div>
@@ -3704,7 +3705,7 @@ function PrototypeGame() {
 
       <div className="grid min-w-0 gap-5 xl:grid-cols-[minmax(0,1fr)_330px]">
         <main className="min-w-0 space-y-4">
-          <div className="grid grid-cols-2 gap-2 sm:gap-3">
+          <ScoreStrip>
             <ScoreCard
               name="Q with U"
               score={String(score)}
@@ -3719,7 +3720,7 @@ function PrototypeGame() {
               active={moveMode === "second"}
               side="end"
             />
-          </div>
+          </ScoreStrip>
           <section className="rounded-2xl border border-border bg-card p-2 shadow-sm sm:p-4">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-3 px-1">
               <div>

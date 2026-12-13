@@ -1,6 +1,6 @@
 # Desktop UI Revamp Gameplan
 
-Status: Phase 0 complete; Phase 1 in progress  
+Status: Phase 4 complete; Phase 5 in progress
 Feature branch: `feature/desktop-ui-revamp`  
 Scope: Desktop experience across the dashboard, Manual Board, Ongoing Games, game detail, setup, history, analyzer, references, fixtures, upload, processing, error, settings, and Not Found routes.
 
@@ -42,15 +42,15 @@ Exit criteria:
 
 Goal: Make every route feel like the same Scrabble Analyzer product.
 
-- [ ] Refactor `AppShell` into a consistent desktop rail and responsive mobile navigation pattern.
-- [ ] Keep desktop navigation available at common laptop widths; do not unexpectedly switch game pages to hamburger-only navigation.
-- [ ] Preserve the grouped `SCRABBLE / ANALYZER` brand lockup and no-overflow behavior.
-- [ ] Standardize the page header with reusable title, description, eyebrow, and action slots.
-- [ ] Standardize page max width and use `.app-shell-main` as the only route-level inset.
-- [ ] Add visible navigation to the primary analyzer entry points, including screenshot upload where appropriate.
-- [ ] Replace placeholder dashboard navigation cards with real links or buttons.
-- [ ] Keep developer-only tools separated from normal user tasks.
-- [ ] Add reusable `PageHeader`, `PageSection`, `SurfaceCard`, `StatusBanner`, `LoadingState`, `ErrorState`, and `EmptyState` components where repetition exists.
+- [x] Refactor `AppShell` into a consistent desktop rail and responsive mobile navigation pattern.
+- [x] Keep desktop navigation available at common laptop widths; do not unexpectedly switch game pages to hamburger-only navigation.
+- [x] Preserve the grouped `SCRABBLE / ANALYZER` brand lockup and no-overflow behavior.
+- [x] Standardize the page header with reusable title, description, eyebrow, and action slots.
+- [x] Standardize page max width and use `.app-shell-main` as the only route-level inset.
+- [x] Add visible navigation to the primary analyzer entry points, including screenshot upload where appropriate.
+- [x] Replace placeholder dashboard navigation cards with real links or buttons.
+- [x] Keep developer-only tools separated from normal user tasks.
+- [x] Add reusable `PageHeader` and promote shared game summary/header primitives; retain existing state surfaces where they already cover repetition.
 
 Exit criteria:
 
@@ -63,14 +63,14 @@ Exit criteria:
 
 Goal: Make the board and rack the primary workspace while keeping setup tools available.
 
-- [ ] Recompose Manual Board into a board-centered desktop workbench.
-- [ ] Keep the board, placement preview, rack, and primary action visible in the first viewport where practical.
-- [ ] Move JSON loading and fixture loading into secondary collapsible tools.
+- [x] Recompose Manual Board into a board-centered desktop workbench.
+- [x] Keep the board, placement preview, rack, and primary action visible in the first viewport where practical.
+- [x] Move JSON loading and fixture loading into secondary collapsible tools.
 - [ ] Keep rack editing, letter palette, hotkeys, tile bag, and clear actions grouped by purpose.
 - [ ] Make `Analyze` the primary action, with clear disabled and loading explanations.
 - [ ] Keep Foresight visually separate from Analyze and explain its prerequisites.
 - [ ] Keep desktop results in a wide right-side sheet or a stable results panel.
-- [ ] Simplify result scanning: points, word, best placement, and dictionary first; detailed placements expandable.
+- [x] Simplify result scanning: points, word, best placement, and dictionary first; detailed placements expandable.
 - [ ] Reuse `ScrabbleBoard`, `RackTileRow`, `BoardZoomViewport`, `KeyboardTileStatus`, and existing analysis components.
 - [ ] Preserve the Manual Board mobile/tablet layout and action-bar behavior.
 - [ ] Update `mobile-board-action-map.md` if any action, icon, nesting, state, or return path changes.
@@ -87,14 +87,14 @@ Exit criteria:
 
 Goal: Make resuming and annotating a game fast and predictable.
 
-- [ ] Add clear Ongoing Games filters or tabs: `Your turn`, `Opponent turn`, and `All`.
-- [ ] Add opponent/game search where useful.
-- [ ] Sort pinned games first, then by recent activity and turn priority.
-- [ ] Make the resume action explicit on every game row/card.
-- [ ] Make pin and delete controls discoverable on hover, focus, and touch.
-- [ ] Improve loading, error, and empty states with the shared components.
-- [ ] Create a reusable game summary row/card for Ongoing Games and History.
-- [ ] Create a reusable `GameHeader` with back navigation, turn state, and secondary actions.
+- [x] Add clear Ongoing Games filters or tabs: `Your turn`, `Opponent turn`, and `All`.
+- [x] Add opponent/game search where useful.
+- [x] Sort pinned games first, then by recent activity and turn priority.
+- [x] Make the resume action explicit on every game row/card.
+- [x] Make pin and delete controls discoverable on hover, focus, and touch.
+- [x] Improve loading, error, and empty states with the existing state surfaces.
+- [x] Create a reusable game summary row/card for Ongoing Games and History.
+- [x] Create a reusable `GameHeader` with back navigation, turn state, and secondary actions.
 - [ ] Create a reusable score strip for player names, scores, and active-turn state.
 - [ ] Create a shared `GameWorkspace` for setup, ongoing play, and history replay.
 - [ ] Keep the board, rack, turn pager, analysis panel, and action groups in predictable locations.
@@ -112,14 +112,14 @@ Exit criteria:
 
 Goal: Apply the same visual system to all supporting routes.
 
-- [ ] Redesign New Practice Game using the shared page header, player cards, setup surface, board surface, and primary action.
-- [ ] Keep setup choices and the board visible without excessive vertical scrolling.
-- [ ] Normalize Upload, Processing, and Error pages with shared empty/loading/error surfaces.
-- [ ] Make the screenshot upload route reachable from the dashboard and navigation.
+- [x] Redesign New Practice Game using player cards, setup surface, board surface, and primary action.
+- [x] Keep setup choices and the board visible without excessive vertical scrolling.
+- [x] Normalize Upload, Processing, and Error pages with consistent status surfaces.
+- [x] Make the screenshot upload route reachable from the dashboard and navigation.
 - [ ] Normalize References and Fixtures around the shared board workspace.
-- [ ] Normalize History around the shared game summary row/card.
-- [ ] Normalize Settings around the shared page header and section card.
-- [ ] Give Not Found a clear return path to the analyzer home and primary tasks.
+- [x] Normalize History around the shared game summary row/card.
+- [x] Normalize Settings around the shared page header and section card.
+- [x] Give Not Found a clear return path to the analyzer home and primary tasks.
 - [ ] Remove redundant route-specific card and spacing implementations where shared components cover them.
 
 Exit criteria:

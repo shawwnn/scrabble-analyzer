@@ -42,5 +42,8 @@ describe("searchDefensiveForesight", () => {
       "MULTIPLE_S_SIGNAL",
       "ENDGAME_SMALL_PLAY",
     ]);
+    expect(result.candidateGroups).toHaveLength(1);
+    expect(result.candidateGroups?.[0]?.currentMove?.word).toBe("S");
+    expect(result.candidateGroups?.[0]?.warnings).toHaveLength(3);
   });
 });

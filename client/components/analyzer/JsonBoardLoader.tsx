@@ -22,7 +22,7 @@ export default function JsonBoardLoader({
   draft,
   requirePreview = false,
 }: Props) {
-  const [expanded, setExpanded] = useState(true);
+  const [expanded, setExpanded] = useState(false);
   const [localValue, setLocalValue] = useState("");
   const value = draft?.value ?? localValue;
   const setValue = draft?.onChange ?? setLocalValue;

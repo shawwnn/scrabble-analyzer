@@ -165,7 +165,7 @@ export default function SuggestionList({
   );
   const [filterError, setFilterError] = useState("");
   const [filtering, setFiltering] = useState(false);
-  const defaultSortMode = compact ? "points" : "letters";
+  const defaultSortMode = "points";
   const [parentSortState, setParentSortState] = useState<SuggestionSortState>(
     () =>
       restoredView?.parentSortState ?? {

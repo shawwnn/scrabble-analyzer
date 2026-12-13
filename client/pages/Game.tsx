@@ -2320,14 +2320,44 @@ function PersistedActionGameShell({
           !navigation.isHistorical &&
           currentPlayer &&
           analysisRack.length > 0 && (
-            <ForesightPanel
-              open={foresightOpen}
-              stage={foresightStage}
-              result={foresightResult}
-              onRun={() => void calculateForesight()}
-              onToggle={() => setForesightOpen((open) => !open)}
-              className="mt-4"
-            />
+            <div className="mt-4">
+              <ForesightModeSelector
+                mode={foresightMode}
+                onChange={changeForesightMode}
+                defensiveEnabled={defensiveForesightEnabled}
+              />
+              {foresightMode === "offensive" ? (
+                <ForesightPanel
+                  open={foresightOpen}
+                  stage={foresightStage}
+                  result={foresightResult}
+                  onRun={() => void calculateForesight()}
+                  onToggle={() => setForesightOpen((open) => !open)}
+                />
+              ) : (
+                <DefensiveForesightPanel
+                  open={foresightOpen}
+                  stage={foresightStage}
+                  result={defensiveForesightResult}
+                  disabled={
+                    currentPlayer.role === "opponent"
+                      ? !observedDefensiveForesightEligible
+                      : !defensiveForesightEligible
+                  }
+                  blockedMessage={
+                    !defensiveForesightEnabled
+                      ? "Defensive Foresight is disabled for this build."
+                      : !hasCurrentAnalysisResults
+                        ? "Run Analyze first to unlock Defensive Foresight."
+                        : currentPlayer.role === "opponent"
+                          ? "Enter a valid observed play to check defensive exposure."
+                          : "Select an analyzed placement to check defensive exposure."
+                  }
+                  onRun={runSelectedForesight}
+                  onToggle={() => setForesightOpen((open) => !open)}
+                />
+              )}
+            </div>
           )}
       </section>
       {rackCelebration && (

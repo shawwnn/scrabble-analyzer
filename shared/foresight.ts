@@ -58,6 +58,13 @@ export function groupForesightScenarios(
     if (group) group.branches.push(scenario);
     else groups.set(id, { id, currentMove: scenario.currentMove, branches: [scenario] });
   }
+  for (const group of groups.values()) {
+    group.branches.sort(
+      (left, right) =>
+        (right.drawProbability ?? -1) - (left.drawProbability ?? -1) ||
+        (right.rankingScore ?? -1) - (left.rankingScore ?? -1),
+    );
+  }
   return [...groups.values()].slice(0, limit);
 }
 

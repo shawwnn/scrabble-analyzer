@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/auth/AuthProvider";
 import DeleteGameDialog from "@/components/DeleteGameDialog";
+import GameSummaryRow from "@/components/GameSummaryRow";
 import PageHeader from "@/components/PageHeader";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -198,108 +199,87 @@ export default function OngoingGames() {
             {visibleGames.map((game) => {
               const pinLabel = `${game.isPinned ? "Unpin" : "Pin"} game against ${game.opponentName}`;
               return (
-                <article
+                <GameSummaryRow
                   key={game.id}
-                  className={cn(
-                    "group relative flex items-center gap-3 p-3 transition",
-                    "hover:bg-muted/35 sm:gap-4 sm:px-4 sm:py-3.5",
-                  )}
-                >
-                  <Link
-                    to={`/games/${game.id}`}
-                    className="flex min-w-0 flex-1 items-center gap-3 pr-20 sm:gap-4 sm:pr-24"
-                  >
-                    <div
-                      className={cn(
-                        "grid h-9 w-9 shrink-0 place-items-center rounded-full",
-                        "bg-primary/10 text-sm font-bold text-primary sm:h-10 sm:w-10",
-                      )}
-                    >
-                      {game.opponentName[0]?.toUpperCase() ?? "O"}
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex min-w-0 items-center gap-2">
-                        <h2 className="truncate text-sm font-bold sm:text-base">
-                          {game.opponentName}
-                        </h2>
-                        <span
-                          className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                            game.currentPlayerRole === "user"
-                              ? "bg-primary/15 text-primary"
-                              : game.currentPlayerRole === "opponent"
-                                ? "bg-secondary text-secondary-foreground"
-                                : "bg-muted text-muted-foreground"
-                          }`}
-                        >
-                          {game.currentPlayerRole === "user"
-                            ? "Your turn"
-                            : game.currentPlayerRole === "opponent"
-                              ? "Opponent turn"
-                              : "Saved"}
-                        </span>
-                      </div>
-                      <p className="mt-0.5 truncate text-xs text-muted-foreground">
-                        You {game.userScore} – {game.opponentScore}{" "}
-                        {game.opponentName} · {game.turnCount} turn
-                        {game.turnCount === 1 ? "" : "s"} saved
-                      </p>
-                    </div>
-                    <span className="hidden shrink-0 items-center gap-1 text-xs text-muted-foreground sm:flex">
-                      <Clock3 className="h-3.5 w-3.5" />
-                      {formatUpdatedAt(game.updatedAt)}
-                    </span>
+                  href={`/games/${game.id}`}
+                  avatar={game.opponentName[0]?.toUpperCase() ?? "O"}
+                  title={game.opponentName}
+                  badge={
                     <span
                       className={cn(
-                        "text-lg leading-none text-primary opacity-0 transition",
-                        "group-hover:opacity-100 group-focus-within:opacity-100",
+                        "shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold",
+                        game.currentPlayerRole === "user"
+                          ? "bg-primary/15 text-primary"
+                          : game.currentPlayerRole === "opponent"
+                            ? "bg-secondary text-secondary-foreground"
+                            : "bg-muted text-muted-foreground",
                       )}
                     >
-                      →
+                      {game.currentPlayerRole === "user"
+                        ? "Your turn"
+                        : game.currentPlayerRole === "opponent"
+                          ? "Opponent turn"
+                          : "Saved"}
                     </span>
-                  </Link>
-                  <div className="absolute right-3 top-2 flex items-center gap-1 sm:right-4 sm:top-3">
-                    {user && (
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        aria-label={pinLabel}
-                        aria-pressed={game.isPinned}
-                        title={game.isPinned ? "Unpin game" : "Pin game"}
-                        disabled={pinLoadingId === game.id}
-                        className={cn(
-                          "h-8 w-8 rounded-lg",
-                          game.isPinned
-                            ? "text-primary hover:text-primary"
-                            : "text-muted-foreground",
-                        )}
-                        onClick={() => void togglePin(game.id, game.isPinned)}
-                      >
-                        {game.isPinned ? (
-                          <PinOff className="h-4 w-4" />
-                        ) : (
-                          <Pin className="h-4 w-4" />
-                        )}
-                      </Button>
-                    )}
-                    {(user || isPracticeGameId(game.id)) && (
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        aria-label={`Delete game against ${game.opponentName}`}
-                        title="Delete game"
-                        className="h-8 w-8 rounded-lg text-muted-foreground hover:text-destructive"
-                        onClick={() => {
-                          setDeleteError(null);
-                          setDeleteTarget(game);
-                        }}
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </Button>
-                    )}
-                  </div>
-                </article>
+                  }
+                  summary={
+                    <>
+                      You {game.userScore} – {game.opponentScore}{" "}
+                      {game.opponentName} · {game.turnCount} turn
+                      {game.turnCount === 1 ? "" : "s"} saved
+                    </>
+                  }
+                  date={
+                    <>
+                      <Clock3 className="mr-1 inline h-3.5 w-3.5" />
+                      {formatUpdatedAt(game.updatedAt)}
+                    </>
+                  }
+                  actions={
+                    <>
+                      {user && (
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          aria-label={pinLabel}
+                          aria-pressed={game.isPinned}
+                          title={game.isPinned ? "Unpin game" : "Pin game"}
+                          disabled={pinLoadingId === game.id}
+                          className={cn(
+                            "h-8 w-8 rounded-lg",
+                            game.isPinned
+                              ? "text-primary hover:text-primary"
+                              : "text-muted-foreground",
+                          )}
+                          onClick={() => void togglePin(game.id, game.isPinned)}
+                        >
+                          {game.isPinned ? (
+                            <PinOff className="h-4 w-4" />
+                          ) : (
+                            <Pin className="h-4 w-4" />
+                          )}
+                        </Button>
+                      )}
+                      {(user || isPracticeGameId(game.id)) && (
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          aria-label={`Delete game against ${game.opponentName}`}
+                          title="Delete game"
+                          className="h-8 w-8 rounded-lg text-muted-foreground hover:text-destructive"
+                          onClick={() => {
+                            setDeleteError(null);
+                            setDeleteTarget(game);
+                          }}
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </Button>
+                      )}
+                    </>
+                  }
+                />
               );
             })}
           </div>

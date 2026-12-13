@@ -457,3 +457,75 @@ Tests:
 
 Exit: users can inspect five diverse current plays and all nested reasons on
 desktop, tablet, and mobile without losing context.
+
+## Phase 9 — lifecycle, cache, and performance safeguards
+
+### 9.1 Enforce Analyze prerequisite and shared cache
+
+- Require a completed Analyze result for the exact current position key.
+- Reuse the shared Analyze response instead of recomputing it inside Foresight.
+- Include board, rack, dictionary, and turn/placement identity in the key.
+- Permit Foresight to run again after a valid pending placement changes the
+  analyzed position and a fresh Analyze result is available.
+- Reject duplicate clicks while the same grouped request is running.
+
+Tests:
+
+- Foresight is blocked without Analyze.
+- Matching cached Analyze data avoids a second Analyze computation.
+- A changed rack invalidates the cache key.
+- A changed board tile invalidates the cache key.
+- A changed pending placement requires Analyze for the new key.
+- A second click does not create duplicate requests.
+- Offensive and Defensive cache entries do not collide.
+
+### 9.2 Protect against stale results
+
+- Capture a request identity before every asynchronous Foresight call.
+- Invalidate that identity on turn change, rack change, board change, pending
+  placement change, mode change, and navigation to history.
+- Apply a response only when its identity still matches the current position.
+- Clear both grouped result types when the source position becomes stale.
+- Keep the board draft unchanged when a result is discarded.
+
+Tests:
+
+- A slow Offensive response cannot overwrite a newer Defensive result.
+- A slow Defensive response cannot restore a cleared pending play.
+- A turn advance discards both old result types.
+- Entering history discards an active request safely.
+- Returning to the current turn starts from an idle result state.
+- A rejected request does not clear a newer successful result.
+
+### 9.3 Bound runtime and memory
+
+- Keep the five-current-play cap and explicit nested branch caps.
+- Stop or mark partial search when the time budget is exceeded.
+- Reuse projected board and bag-count structures within one request.
+- Avoid recomputing identical draw events across current-play groups.
+- Record elapsed time and cap/depth metadata for review.
+
+Tests:
+
+- A branch cap produces `PARTIAL_SEARCH`, not an empty response.
+- A timeout returns partial evidence with an honest message.
+- Repeated identical draw events hit the request-local cache.
+- Five candidates do not allocate unbounded nested results.
+- Timing metadata is present for ready, partial, unavailable, and error paths.
+
+### 9.4 Preserve refresh and return paths
+
+- Keep Foresight non-modal so the existing refresh behavior remains available.
+- Return to the board without losing the current draft when the panel closes.
+- Do not refresh the board while a request is still allowed to update it.
+- Ensure mobile action-map IDs remain stable across Offensive and Defensive mode.
+
+Tests:
+
+- Pull-to-refresh remains disabled only by existing modal surfaces.
+- Collapsing the panel preserves the current grouped result.
+- Reopening the panel shows the same result for the same position key.
+- A refresh or reload starts with no stale result.
+
+Exit: repeated analysis, edits, turn changes, and slow responses cannot show
+evidence for the wrong position, and bounded searches remain responsive.

@@ -1,5 +1,7 @@
-import { useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { useEffect } from "react";
+import PageHeader from "@/components/PageHeader";
+import { Button } from "@/components/ui/button";
 
 const NotFound = () => {
   const location = useLocation();
@@ -12,16 +14,19 @@ const NotFound = () => {
   }, [location.pathname]);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background">
-      <div className="text-center">
-        <h1 className="mb-4 text-4xl font-bold">404</h1>
-        <p className="mb-4 text-xl text-muted-foreground">
-          Oops! Page not found
-        </p>
-        <a href="/" className="text-primary underline hover:text-primary/80">
-          Return to Home
-        </a>
-      </div>
+    <div className="mx-auto max-w-2xl">
+      <section className="rounded-2xl border border-border bg-card p-6 shadow-sm md:p-8">
+        <PageHeader
+          eyebrow="404"
+          title="That page is not available"
+          description="Return to the analyzer or choose a game task from the sidebar."
+          actions={
+            <Button asChild className="rounded-xl">
+              <Link to="/analyzer">Back to analyzer</Link>
+            </Button>
+          }
+        />
+      </section>
     </div>
   );
 };

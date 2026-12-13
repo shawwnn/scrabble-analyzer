@@ -37,8 +37,8 @@ export default function GameSetup() {
   };
 
   return (
-    <div className="space-y-3 pb-4 sm:space-y-5">
-      <section className="space-y-3 px-3 sm:px-0">
+    <div className="grid gap-5 pb-4 sm:gap-6 xl:grid-cols-[minmax(19rem,24rem)_minmax(0,1fr)]">
+      <section className="space-y-3 px-3 sm:px-0 xl:col-start-1 xl:row-start-1">
         <div className="hidden grid-cols-2 gap-2 md:grid md:gap-3">
           <PlayerPreview
             label="You"
@@ -59,10 +59,22 @@ export default function GameSetup() {
           <div className="mt-3 text-xs text-muted-foreground">
             <div className="flex flex-wrap items-center gap-2">
               <span>Dictionaries in use:</span>
-              <span className="rounded-full border border-sky-200 bg-sky-50 px-2 py-0.5 text-[10px] font-bold tracking-wide text-sky-700 dark:border-sky-800 dark:bg-sky-950 dark:text-sky-300">
+              <span
+                className={[
+                  "rounded-full border border-sky-200 bg-sky-50 px-2 py-0.5",
+                  "text-[10px] font-bold tracking-wide text-sky-700",
+                  "dark:border-sky-800 dark:bg-sky-950 dark:text-sky-300",
+                ].join(" ")}
+              >
                 NWL2023
               </span>
-              <span className="rounded-full border border-teal-200 bg-teal-50 px-2 py-0.5 text-[10px] font-bold tracking-wide text-teal-700 dark:border-teal-800 dark:bg-teal-950 dark:text-teal-300">
+              <span
+                className={[
+                  "rounded-full border border-teal-200 bg-teal-50 px-2 py-0.5",
+                  "text-[10px] font-bold tracking-wide text-teal-700",
+                  "dark:border-teal-800 dark:bg-teal-950 dark:text-teal-300",
+                ].join(" ")}
+              >
                 CSW2024
               </span>
             </div>
@@ -103,7 +115,12 @@ export default function GameSetup() {
         </div>
       </section>
 
-      <section className="rounded-2xl border border-border bg-card p-2 shadow-sm sm:p-4">
+      <section
+        className={[
+          "rounded-2xl border border-border bg-card p-2 shadow-sm sm:p-4",
+          "xl:col-start-2 xl:row-span-2 xl:row-start-1",
+        ].join(" ")}
+      >
         <div className="mb-2 flex items-center justify-between px-1">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
@@ -118,7 +135,7 @@ export default function GameSetup() {
         <ScrabbleBoard board={{}} />
       </section>
 
-      <div className="sticky bottom-2 z-20 px-3 sm:static sm:px-0">
+      <div className="sticky bottom-2 z-20 px-3 sm:static sm:px-0 xl:col-start-1 xl:row-start-2">
         {error && (
           <p
             role="alert"
@@ -132,7 +149,8 @@ export default function GameSetup() {
           disabled={creating}
           className="h-12 w-full rounded-xl text-base font-extrabold shadow-lg sm:w-auto sm:px-7"
         >
-          <Play className="h-4 w-4" /> {creating ? "Starting…" : user ? "Start game" : "Start practice game"}
+          <Play className="h-4 w-4" />{" "}
+          {creating ? "Starting…" : user ? "Start game" : "Start practice game"}
         </Button>
       </div>
     </div>
@@ -180,7 +198,13 @@ function ChoiceButton({
       type="button"
       onClick={onClick}
       aria-pressed={selected}
-      className={`min-h-11 min-w-0 whitespace-nowrap rounded-lg border px-1 text-xs font-semibold transition min-[400px]:px-3 min-[400px]:text-sm ${selected ? "border-primary bg-primary/10 text-primary" : "border-border bg-background text-muted-foreground hover:bg-muted"}`}
+      className={[
+        "min-h-11 min-w-0 whitespace-nowrap rounded-lg border px-1 text-xs",
+        "font-semibold transition min-[400px]:px-3 min-[400px]:text-sm",
+        selected
+          ? "border-primary bg-primary/10 text-primary"
+          : "border-border bg-background text-muted-foreground hover:bg-muted",
+      ].join(" ")}
     >
       {selected && <Check className="mr-1 inline h-3.5 w-3.5" />}
       {children}

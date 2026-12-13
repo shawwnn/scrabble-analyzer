@@ -1,14 +1,8 @@
-import {
-  CalendarDays,
-  ChevronRight,
-  Search,
-  Trash2,
-  Trophy,
-} from "lucide-react";
+import { CalendarDays, Search, Trash2, Trophy } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
 import { useAuth } from "@/auth/AuthProvider";
 import DeleteGameDialog from "@/components/DeleteGameDialog";
+import GameSummaryRow from "@/components/GameSummaryRow";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -131,48 +125,52 @@ export default function History() {
         {!loading && !error && (
           <div className="divide-y divide-border">
             {filtered.map((game) => (
-              <div
+              <GameSummaryRow
                 key={game.id}
-                className="flex items-center gap-3 p-4 transition hover:bg-muted/40 sm:gap-4 sm:p-5"
-              >
-                <Link
-                  to={`/history/${game.id}`}
-                  className="flex min-w-0 flex-1 items-center gap-3 sm:gap-4"
-                >
-                  <div className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-muted text-muted-foreground">
-                    <Trophy className="h-4 w-4" />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate font-semibold">
-                      {game.opponentName}
-                    </p>
-                    <p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
-                      <CalendarDays className="h-3 w-3" />{" "}
-                      {formatCompletedAt(game.endedAt ?? game.updatedAt)} · You{" "}
-                      {game.userScore} – {game.opponentScore}{" "}
-                      {game.opponentName}
-                    </p>
-                  </div>
-                  <span className="hidden rounded-full bg-muted px-3 py-1 text-xs font-bold text-muted-foreground sm:inline-flex">
+                href={`/history/${game.id}`}
+                avatar={<Trophy className="h-4 w-4" />}
+                title={game.opponentName}
+                badge={
+                  <span
+                    className={[
+                      "hidden rounded-full bg-muted px-3 py-1 text-xs font-bold",
+                      "text-muted-foreground sm:inline-flex",
+                    ].join(" ")}
+                  >
                     {endReasonLabel(game.endedReason)}
                   </span>
-                  <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
-                </Link>
-                {(user || isPracticeGameId(game.id)) && <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  aria-label={`Delete game against ${game.opponentName}`}
-                  className="shrink-0 text-muted-foreground hover:text-destructive"
-                  onClick={() => {
-                    setDeleteError(null);
-                    setDeleteTarget(game);
-                  }}
-                >
-                  <Trash2 className="h-3.5 w-3.5" />
-                  <span className="sr-only">Delete game</span>
-                </Button>}
-              </div>
+                }
+                summary={
+                  <>
+                    You {game.userScore} – {game.opponentScore}{" "}
+                    {game.opponentName}
+                  </>
+                }
+                date={
+                  <>
+                    <CalendarDays className="mr-1 inline h-3 w-3" />
+                    {formatCompletedAt(game.endedAt ?? game.updatedAt)}
+                  </>
+                }
+                actions={
+                  (user || isPracticeGameId(game.id)) && (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      aria-label={`Delete game against ${game.opponentName}`}
+                      className="shrink-0 text-muted-foreground hover:text-destructive"
+                      onClick={() => {
+                        setDeleteError(null);
+                        setDeleteTarget(game);
+                      }}
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                      <span className="sr-only">Delete game</span>
+                    </Button>
+                  )
+                }
+              />
             ))}
             {!filtered.length && (
               <div className="p-10 text-center text-sm text-muted-foreground">

@@ -2472,7 +2472,7 @@ function PersistedActionGameShell({
               onClick={() => setTileBagOpen(true)}
               aria-label={`Tile Bag, ${tileBagPreviewCount} tiles remaining`}
             >
-              <TileBagIcon count={tileBagPreviewCount} className="h-6 w-6" />
+              <TileBagIcon count={tileBagPreviewCount} className="h-5 w-5" />
               Tile Bag
             </Button>
           )}
@@ -2551,7 +2551,7 @@ function PersistedActionGameShell({
                   iconNode: (
                     <TileBagIcon
                       count={tileBagPreviewCount}
-                      className="h-8 w-8"
+                      className="h-7 w-7"
                     />
                   ),
                   title: "Tile bag",
@@ -2569,7 +2569,7 @@ function PersistedActionGameShell({
                   iconNode: (
                     <TileBagIcon
                       count={tileBagPreviewCount}
-                      className="h-8 w-8"
+                      className="h-7 w-7"
                     />
                   ),
                   title: "Tile bag",
@@ -3727,7 +3727,7 @@ function PrototypeGame() {
                 onClick={() => setBagOpen(true)}
                 aria-label={`Tile Bag, ${remaining} tiles remaining`}
               >
-                <TileBagIcon count={remaining} className="h-7 w-7" /> Tile Bag
+                <TileBagIcon count={remaining} className="h-6 w-6" /> Tile Bag
               </Button>
             </div>
             <div className="mt-2 flex justify-end border-t border-border/70 pt-1">

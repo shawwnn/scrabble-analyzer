@@ -1,0 +1,50 @@
+import type { DefensiveForesightWarning } from "../../shared/foresight-defensive-contract.js";
+import { getPremium } from "../../shared/premiums.js";
+import type { Dictionary } from "./dictionary.js";
+import type { DefensiveForesightContext } from "./foresight-defensive-input.js";
+import { findBoardWords } from "./foresight-defensive-board-words.js";
+import { defensiveWarning } from "./foresight-defensive-warning.js";
+const coord = (row: number, col: number) => `${String.fromCharCode(65 + col)}${row + 1}`;
+export function detectExistingBoardHooks(
+  context: DefensiveForesightContext,
+  dictionary: Dictionary,
+): DefensiveForesightWarning[] {
+  const occupied = new Set(context.board.map((tile) => `${tile.row},${tile.col}`));
+  const found = new Set<string>(); const warnings: DefensiveForesightWarning[] = [];
+  for (const line of findBoardWords(context.board)) {
+    for (const before of [true, false]) { const vertical = line.direction === "vertical";
+      const row = line.row + (vertical ? (before ? -1 : line.word.length) : 0);
+      const col = line.col + (vertical ? 0 : before ? -1 : line.word.length);
+      const square = `${row},${col}`;
+      if (row < 0 || row > 14 || col < 0 || col > 14 || occupied.has(square)) continue;
+      for (let code = 65; code <= 90; code += 1) {
+        const letter = String.fromCharCode(code);
+        const count = context.bagCounts.get(letter) ?? 0;
+        if (!count || context.pendingMove?.leftoverRack.includes(letter)) continue;
+        const word = before ? `${letter}${line.word}` : `${line.word}${letter}`;
+        if (found.has(`${word}|${square}`) || !dictionary.isWord(word)) continue;
+        found.add(`${word}|${square}`);
+        const premium = getPremium(row, col);
+        warnings.push({
+          ...defensiveWarning(
+            "HOOK_EXPOSURE",
+            premium === "tw" || premium === "tl" ? "high" : "warning",
+            "likely",
+            [{
+              source: "dictionary",
+              detail: `Existing board word ${line.word} can extend to ${word}.`,
+              tiles: [letter],
+              coordinates: [coord(row, col)],
+              legalWords: [word],
+            }],
+            `Existing ${line.word} exposes ${word} at ${coord(row, col)}${premium ? ` on ${premium.toUpperCase()}` : ""}.`,
+          ),
+          affectedCoordinates: [coord(row, col)],
+          possibleReplies: [word],
+          probability: context.bag.length ? count / context.bag.length : null,
+        });
+      }
+    }
+  }
+  return warnings;
+}

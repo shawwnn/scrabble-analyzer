@@ -132,6 +132,7 @@ import {
   requestForesight,
 } from "@/lib/foresight-api";
 import { createDefensiveForesightRequest } from "@/lib/defensive-foresight-request";
+import { createObservedDefensiveMove } from "@/lib/defensive-game-move";
 import { createOngoingGameForesightTileState } from "@/lib/foresight-tile-state";
 import { defensiveForesightEnabled } from "@/lib/foresight-feature-flags";
 import { getTileBagPreviewCount } from "@/lib/tile-bag-inventory";

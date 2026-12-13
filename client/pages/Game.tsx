@@ -767,6 +767,23 @@ function PersistedActionGameShell({
     }
   };
 
+  const runSelectedForesight = (): void => {
+    if (foresightMode === "offensive") {
+      void calculateForesight();
+      return;
+    }
+    void (currentPlayer?.role === "opponent"
+      ? calculateObservedDefensiveForesight()
+      : calculateDefensiveForesight());
+  };
+
+  const changeForesightMode = (mode: "offensive" | "defensive"): void => {
+    setForesightMode(mode);
+    setForesightStage("idle");
+    setForesightResult(null);
+    setDefensiveForesightResult(null);
+  };
+
   useTileHotkeys({
     enabled: Boolean(
       game &&
@@ -1861,6 +1878,12 @@ function PersistedActionGameShell({
     canAct &&
     hasCurrentAnalysisResults &&
     Boolean(activePlacementPreview);
+  const observedDefensiveForesightEligible =
+    defensiveForesightEnabled &&
+    currentPlayer?.role === "opponent" &&
+    canAct &&
+    hasCurrentAnalysisResults &&
+    validation.status === "valid";
   const playNeedsDraw =
     playReplacementCount > 0 && validation.status === "valid";
   const turnPlan = userNeedsRackTiles

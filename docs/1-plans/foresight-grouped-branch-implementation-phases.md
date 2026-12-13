@@ -1,6 +1,12 @@
 # Grouped Offensive and Defensive Foresight Implementation Plan
 
-Status: planned; no production-code change is authorized by this document.
+Status: grouped result path implemented; manual acceptance remains.
+
+Implementation checkpoint: Product Phases 1–6 now have a backward-compatible
+server contract, grouped Offensive and Defensive rendering, five-candidate
+diversity caps, probability-first branch ordering, and regression coverage.
+Desktop and mobile surfaces reuse the same grouped panels. Broader fixture
+review and manual board interaction remain acceptance work.
 
 This plan turns the `IXIA` edge case into a deterministic result collection:
 up to five unique current plays, each with multiple nested future branches or

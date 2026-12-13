@@ -3,7 +3,9 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/auth/AuthProvider";
 import DeleteGameDialog from "@/components/DeleteGameDialog";
+import PageHeader from "@/components/PageHeader";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import {
   deletePersistedGame,
   isPracticeGameId,
@@ -108,19 +110,18 @@ export default function OngoingGames() {
 
   return (
     <div className="space-y-6 sm:space-y-8">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-sm font-semibold text-primary">Your games</p>
-          <p className="mt-2 text-muted-foreground">
-            Resume an annotated game or start a new board.
-          </p>
-        </div>
-        <Button asChild className="h-11 rounded-xl">
-          <Link to="/new-game">
-            <Plus className="mr-2 h-4 w-4" /> New game
-          </Link>
-        </Button>
-      </div>
+      <PageHeader
+        eyebrow="Your games"
+        title="Ongoing games"
+        description="Resume an annotated game or start a new board."
+        actions={
+          <Button asChild className="h-11 rounded-xl">
+            <Link to="/new-game">
+              <Plus className="mr-2 h-4 w-4" /> New game
+            </Link>
+          </Button>
+        }
+      />
       {loading && <LoadingState label="Loading your ongoing games…" />}
       {error && <ErrorState message={error} />}
       {pinError && <ErrorState message={pinError} />}
@@ -130,16 +131,25 @@ export default function OngoingGames() {
         <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
           <div className="divide-y divide-border">
             {sortedGames.map((game) => {
+              const pinLabel = `${game.isPinned ? "Unpin" : "Pin"} game against ${game.opponentName}`;
               return (
                 <article
                   key={game.id}
-                  className="group relative flex items-center gap-3 p-3 transition hover:bg-muted/35 sm:gap-4 sm:px-4 sm:py-3.5"
+                  className={cn(
+                    "group relative flex items-center gap-3 p-3 transition",
+                    "hover:bg-muted/35 sm:gap-4 sm:px-4 sm:py-3.5",
+                  )}
                 >
                   <Link
                     to={`/games/${game.id}`}
                     className="flex min-w-0 flex-1 items-center gap-3 pr-20 sm:gap-4 sm:pr-24"
                   >
-                    <div className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary/10 text-sm font-bold text-primary sm:h-10 sm:w-10">
+                    <div
+                      className={cn(
+                        "grid h-9 w-9 shrink-0 place-items-center rounded-full",
+                        "bg-primary/10 text-sm font-bold text-primary sm:h-10 sm:w-10",
+                      )}
+                    >
                       {game.opponentName[0]?.toUpperCase() ?? "O"}
                     </div>
                     <div className="min-w-0 flex-1">
@@ -173,7 +183,12 @@ export default function OngoingGames() {
                       <Clock3 className="h-3.5 w-3.5" />
                       {formatUpdatedAt(game.updatedAt)}
                     </span>
-                    <span className="text-lg leading-none text-primary opacity-0 transition group-hover:opacity-100 group-focus-within:opacity-100">
+                    <span
+                      className={cn(
+                        "text-lg leading-none text-primary opacity-0 transition",
+                        "group-hover:opacity-100 group-focus-within:opacity-100",
+                      )}
+                    >
                       →
                     </span>
                   </Link>
@@ -183,11 +198,16 @@ export default function OngoingGames() {
                         type="button"
                         variant="ghost"
                         size="icon"
-                        aria-label={`${game.isPinned ? "Unpin" : "Pin"} game against ${game.opponentName}`}
+                        aria-label={pinLabel}
                         aria-pressed={game.isPinned}
                         title={game.isPinned ? "Unpin game" : "Pin game"}
                         disabled={pinLoadingId === game.id}
-                        className={`h-8 w-8 rounded-lg ${game.isPinned ? "text-primary hover:text-primary" : "text-muted-foreground"}`}
+                        className={cn(
+                          "h-8 w-8 rounded-lg",
+                          game.isPinned
+                            ? "text-primary hover:text-primary"
+                            : "text-muted-foreground",
+                        )}
                         onClick={() => void togglePin(game.id, game.isPinned)}
                       >
                         {game.isPinned ? (

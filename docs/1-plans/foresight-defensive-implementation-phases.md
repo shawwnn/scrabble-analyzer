@@ -4,8 +4,9 @@ Status: approved to begin; Defensive Foresight remains separate from
 Offensive Foresight
 
 Current checkpoint: phases 0–6 are implemented as an isolated Manual Board
-vertical slice. Phase 7 has fixture-contract QA and focused detector coverage;
-additional reviewed defensive games remain data work. Phase 8 has stale-result
+vertical slice, and Phase 6A now reuses that vertical slice in Ongoing Game.
+Phase 7 has fixture-contract QA and focused detector coverage; additional
+reviewed defensive games remain data work. Phase 8 has stale-result
 protection, timing, a default-on `VITE_ENABLE_DEFENSIVE_FORESIGHT` rollout
 flag, and passing production verification. Manual desktop/mobile interaction
 review remains a user-validation step, not an untested code path.
@@ -87,7 +88,7 @@ Exit: no defensive response can be mistaken for an Offensive result.
 
 Exit: users can inspect a warning before submitting a move.
 
-## Phase 6A — Ongoing Game defensive integration
+## Phase 6A — Ongoing Game defensive integration (implemented)
 
 The existing Ongoing Game surface currently exposes only Offensive Foresight.
 Reuse the Manual Board defensive endpoint, request builder, mode selector,
@@ -109,10 +110,14 @@ Split this extension into bounded subphases:
 6. **6A.6 QA and lifecycle:** reset defensive results per turn/position,
    protect against stale requests, test both roles, and run the full build.
 
-Ongoing Game initially has `pending-play-only` coverage for hidden opponent
-information. Low-score, blank, S-signal, and endgame warnings become available
-when an observed opponent move is entered. Known-rack bingo/premium comparison
-remains unavailable unless explicit opponent-rack data is later supplied.
+Ongoing Game has pending-user-play and observed-opponent-play coverage. Low-
+score, blank, S-signal, and endgame warnings become available when an observed
+opponent move is entered. Known-rack bingo/premium comparison remains
+unavailable unless explicit opponent-rack data is later supplied.
+
+Exit: both player roles can invoke the selected defensive mode from the shared
+desktop panel or mobile/tablet action bar, with live-bag evidence and stale
+response protection preserved.
 
 ## Phase 7 — fixtures and QA
 

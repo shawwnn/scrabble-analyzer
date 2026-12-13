@@ -129,11 +129,13 @@ import {
 } from "@/lib/shared-analysis-cache";
 import { requestForesight } from "@/lib/foresight-api";
 import { createOngoingGameForesightTileState } from "@/lib/foresight-tile-state";
+import { defensiveForesightEnabled } from "@/lib/foresight-feature-flags";
 import { getTileBagPreviewCount } from "@/lib/tile-bag-inventory";
 import { tilePoints } from "@shared/tiles";
 import { drawableBagCount } from "@shared/game-action-rules";
 import type { AnalyzeRequest, Move } from "@shared/api";
 import type { ForesightResponse } from "@shared/foresight";
+import type { DefensiveForesightResponse } from "@shared/foresight-defensive-contract";
 
 type GameDragSource =
   | { kind: "rack"; id: string }
@@ -413,6 +415,11 @@ function PersistedActionGameShell({
     useState<ForesightPanelStage>("idle");
   const [foresightResult, setForesightResult] =
     useState<ForesightResponse | null>(null);
+  const [defensiveForesightResult, setDefensiveForesightResult] =
+    useState<DefensiveForesightResponse | null>(null);
+  const [foresightMode, setForesightMode] = useState<"offensive" | "defensive">(
+    "offensive",
+  );
   const [turnHistoryOpen, setTurnHistoryOpen] = useState(false);
   const [replenishmentAction, setReplenishmentAction] = useState<{
     input: PersistedAction;
@@ -608,6 +615,7 @@ function PersistedActionGameShell({
     (hasResults: boolean, queryRackSignature = "") => {
       setAnalysisHasResults(hasResults);
       setAnalysisQueryRackSignature(hasResults ? queryRackSignature : "");
+      if (!hasResults) setDefensiveForesightResult(null);
     },
     [],
   );
@@ -697,6 +705,8 @@ function PersistedActionGameShell({
     setForesightOpen(false);
     setForesightStage("idle");
     setForesightResult(null);
+    setDefensiveForesightResult(null);
+    setForesightMode("offensive");
     setAnalysisHasResults(false);
     setPlacementPreview(null);
     setAnalysisQueryRackSignature("");
@@ -1742,6 +1752,11 @@ function PersistedActionGameShell({
     !replenishmentAction;
   const canPlay = canAct && !userNeedsRackTiles;
   const canSubmitPlay = canPlay && validation.status === "valid";
+  const defensiveForesightEligible =
+    defensiveForesightEnabled &&
+    canAct &&
+    hasCurrentAnalysisResults &&
+    Boolean(activePlacementPreview);
   const playNeedsDraw =
     playReplacementCount > 0 && validation.status === "valid";
   const turnPlan = userNeedsRackTiles

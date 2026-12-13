@@ -260,8 +260,8 @@ Contextual mobile actions:
 ```text
 Menu       Analyze disabled              Add N tiles ⌨   Tile Bag 📦 (user rack needs tiles)
 Menu       Analyze ✨ / ← Results         Draw N ⌨       Tile Bag 📦 (valid play needs replacements)
-Menu       Analyze ✨ / ← Results         Submit ✓       Tile Bag 📦 (user turn)
-Menu       Analyze ✨ / ← Results         Submit ✓       Type tiles ⌨  Tile Bag 📦 (opponent)
+Menu       Analyze ✨ / ← Results         Submit ✓       Foresight ✨  Tile Bag 📦 (user turn)
+Menu       Analyze ✨ / ← Results         Submit ✓       Foresight ✨  Type tiles ⌨  Tile Bag 📦 (opponent)
 
 Menu → Rack actions:
   Shuffle 🔀
@@ -284,6 +284,14 @@ Menu → Rack actions:
   while replenishment is pending, when the rack is empty, or while the user
   still needs to add available tiles. It is hidden on historical or completed
   turns. Dismiss the drawer or sheet to return to the board.
+- `Foresight` (`foresight`, `Sparkles` or `ShieldAlert`) is the trailing action
+  beside the primary turn action. Its inline panel contains the Offensive /
+  Defensive mode selector. Offensive reuses the current deep-analysis path.
+  Defensive requires a completed Analyze result; on the user's turn it also
+  requires a selected analyzed placement, while an opponent turn requires a
+  valid observed play. The action is disabled with an explanation until its
+  prerequisites are met. Results open in the inline collapsible panel and
+  collapsing returns focus to the board without discarding the saved result.
 - On phones below 768px, fresh results default to points descending within
   each dictionary. Tap a word row or its **Preview** label to stage its best
   placement. Rows show the word, points, and board position. The numbered
@@ -338,6 +346,11 @@ Menu → Rack actions:
   the tiles or the analysis query. It is available on the desktop Turn actions
   panel and under the mobile/tablet `Rack actions` menu when at least two rack
   tiles are available; it returns immediately to the board.
+- Ongoing Game uses the same stable `foresight` action ID as Manual Board.
+  Changing the mode clears the prior result. A turn change or invalidated
+  draft clears defensive evidence. The opponent path uses only visible
+  observed tiles and the live tile-bag state; hidden opponent rack letters
+  are never inferred.
 - `Tile Bag` (`tile-bag`, `TileBagIcon`) shows the complete known inventory:
   full-color unseen `game.bag` tiles plus muted board and current-user-rack
   copies. The live turn-aware count is centered inside the front tile of the
@@ -391,6 +404,9 @@ These actions are part of the board/rack interaction rather than the grouped men
   navigable.
 - Shuffle is adjacent to Exchange in desktop Turn actions and appears under
   **Rack actions** on mobile and tablet.
+- Foresight is also available beside the primary turn action on the ongoing
+  mobile/tablet bar. It invokes the selected mode and returns to the board
+  with the inline result panel expanded.
 
 ### Ongoing Game dialogs and return paths
 

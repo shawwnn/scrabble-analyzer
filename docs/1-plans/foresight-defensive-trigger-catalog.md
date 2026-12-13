@@ -22,6 +22,52 @@ source tiles, legal reply, probability status, and uncertainty.
 | `NO_ACTIONABLE_THREAT` | Signals exist but no material legal threat is found | Completed bounded search | No defensive move recommended |
 | `DATA_UNAVAILABLE` | Required bag, board, or play evidence is missing | Input validation | Explain unavailable evidence |
 
+## Grouped defensive result lookup
+
+Defensive Foresight also returns a collection. It must not collapse every
+threat into one winner or show the same current play repeatedly.
+
+| Layer | Deterministic identity | Required output |
+| --- | --- | --- |
+| Current-play group | Word + placement + direction + tiles | Render once; max five unique candidates. |
+| Threat group | Exposure category + coordinates + anchor/hook | Keep premium, hook, lane, and tile threats separate. |
+| Legal reply | Enemy word + direction + placement | Show reply, score, premium squares, and dictionary. |
+| Tile evidence | Required tiles + live bag counts | Show availability, or mark it unavailable. |
+| Threat rank | Score, premium access, multiplicity, and coverage | Rank verified danger before current-play score. |
+| Candidate comparison | Threat value before versus after each candidate | Explain blocked or reduced routes. |
+
+The same current play can therefore contain multiple threat groups. For
+example, `IXIA` may have one group for `A1` triple-word access, one for `D4`
+double-letter access, and one for `H`/`V`/`Z` exploitation through the `B1`
+`I` anchor.
+
+## Defensive outcome lookup
+
+| Outcome | Deterministic condition | User-facing result |
+| --- | --- | --- |
+| `NO_ACTIONABLE_THREAT` | No material legal enemy reply in bounded search | No supported defensive warning. |
+| `EXPOSURE_FOUND` | At least one legal or structural threat group | Show the play and every supported threat group. |
+| `MULTIPLE_EXPOSURES` | Two or more independent threat groups | Show the combined label and each reason. |
+| `RECOMMENDED_BLOCK` | Another candidate reduces verified threat value | Show score cost and blocked/reduced routes. |
+| `DATA_UNAVAILABLE` | Bag, opponent evidence, or board projection is insufficient | Show the signal and missing measurement. |
+
+## Canonical grouped defensive response
+
+```text
+coverage: exact | partial | structural | unavailable
+outcome: NO_ACTIONABLE_THREAT | EXPOSURE_FOUND | MULTIPLE_EXPOSURES |
+         RECOMMENDED_BLOCK | DATA_UNAVAILABLE
+candidateGroups: up to 5 unique current plays
+candidateGroup:
+  rank, currentMove, leave, immediateScore, exposureLabel
+  threatGroups: one or more grouped exposure records
+threatGroup:
+  trigger, reason, affectedCoordinates, anchor, legalReplies
+  requiredTiles, bagEvidence, probabilityStatus, threatScoreRange
+comparison: scoreCost, threatsReduced, blockedCoordinates
+message: uncertainty and search-coverage explanation
+```
+
 ## Safety rules
 
 - A low score, blank, or one-tile play alone never creates a high-risk warning.
@@ -30,6 +76,10 @@ source tiles, legal reply, probability status, and uncertainty.
 - Probability is calculated from the live bag or explicitly marked unavailable.
 - A warning is classified as `signal`, `legal-threat`, `probable-threat`, or
   `recommended-block`.
+- Return up to five unique current-play groups and preserve every independent
+  threat group inside each parent group.
+- Do not render duplicate top-level rows merely because the same current play
+  exposes different premium squares or enemy tile routes.
 - Dictionary-dependent pairs such as `CH`, `NY`, `BY`, `FY`, `MY`, `KY`, and
   `ST` are validated against the selected lexicon.
 - A defensive recommendation must show immediate score, threat reduction,

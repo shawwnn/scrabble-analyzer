@@ -3,7 +3,9 @@
 Status: proposed deterministic result contract
 
 This document defines the lookup table for Offensive Foresight. It is the
-contract to use when implementing, testing, or manually reviewing a result.
+contract to use when implementing, testing, or manually reviewing a result
+collection. A result collection contains multiple current-play groups, not
+only one winning scenario.
 It does not add Defensive Foresight signals. Defensive Foresight may require a
 separate result namespace and different disclaimers in the future.
 
@@ -47,6 +49,23 @@ Foresight must not produce a `resultCode` when eligibility is blocked.
 may accompany `READY_SETUP` or `READY_DISCOVERY`; they are not transport
 errors and should not replace the primary result code.
 
+## Grouped candidate lookup
+
+The result surface must normalize raw search scenarios before rendering them.
+
+| Layer | Deterministic identity | Required behavior |
+| --- | --- | --- |
+| Current-play group | Word + placement + direction + tiles | Render once; max five groups in candidate order. |
+| Favorable branch | Draw set + future move + placement | Nest under its parent; never duplicate the current play. |
+| Same-word placement | Same word, different coordinates or direction | Keep separate because future board effects differ. |
+| Duplicate branch | Same parent group, draw, future word, and future placement | Merge evidence and keep one branch. |
+| Probability rank | Bag probability, future value, then score | Rank likely branches first; retain rare high-value branches. |
+| Search limit | More than five groups or branch cap reached | Return `PARTIAL_SEARCH` with the applied cap. |
+
+The top-level count is therefore the number of unique current plays, not the
+number of favorable draws. A current play such as `IXIA` may have many nested
+branches while occupying only one top-level row.
+
 ## Secondary pattern flags
 
 These flags are deterministic evidence labels, not free-form model opinions:
@@ -64,22 +83,26 @@ These flags are deterministic evidence labels, not free-form model opinions:
 | `RESPONSE_PROVIDED` | A known intervening response was supplied |
 | `RESPONSE_NOT_MODELED` | No intervening response was supplied |
 
-## Canonical successful-result fields
+## Canonical successful-result collection
 
 ```text
 eligibility: ELIGIBLE
 resultCode: READY_SETUP | READY_DISCOVERY
-primaryPattern: setup | discovery
-flags: [ ... ]
-currentMove: word, direction, coordinate, score, rackAfter
-favorableDraw: specific tiles or []
-probability: calculated value or unavailable
-futureMove: word, direction, coordinate, score, bingo
-bingoMonitoring: horizontal, vertical, routes, coverage
-ranking: immediateScore, expectedFutureScore, combinedScore
+candidateGroups: up to 5 unique current plays
+candidateGroup:
+  rank, currentMove, leave, immediateScore, primaryPattern, flags
+  branches: favorable draw/future-play records
+branch:
+  drawTiles, probability, probabilityStatus, futureMove, futureValue
+  bingoMonitoring, coordinates, reason
 responseCoverage: provided | not-modeled
-reason: plain-language explanation
+message: bounded-search or unavailable-evidence explanation
 ```
+
+Each branch must identify the specific draw tiles and the connected future
+play. `probabilityStatus: unavailable` is different from a measured `0.0%`:
+the former means no usable bag evidence was supplied, while the latter means
+the exact measured event has zero probability.
 
 ## Deterministic classifier order
 

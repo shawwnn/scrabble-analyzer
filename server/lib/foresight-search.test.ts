@@ -83,4 +83,23 @@ describe("searchForesightScenarios", () => {
       rankingScore: 64,
     });
   });
+
+  it("caps unique current plays after deduplication", () => {
+    const result = searchForesightScenarios(
+      {
+        board: [],
+        rack: ["R", "A", "A", "A", "A", "A", "A"],
+        dictionary: "CSW2024",
+        candidates: Array.from({ length: 6 }, (_, index) => ({
+          ...candidate,
+          word: `R${index}`,
+          bingo: true,
+          leftoverRack: [],
+        })),
+        bag: [],
+      },
+      createDictionary(["RE"]),
+    );
+    expect(result.candidateGroups).toHaveLength(5);
+  });
 });

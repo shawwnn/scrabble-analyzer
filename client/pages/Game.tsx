@@ -715,6 +715,56 @@ function PersistedActionGameShell({
     }
   };
 
+  const calculateObservedDefensiveForesight = async (): Promise<void> => {
+    if (
+      !game ||
+      currentPlayer?.role !== "opponent" ||
+      navigation.isHistorical ||
+      !foresightTileState ||
+      !hasCurrentAnalysisResults
+    )
+      return;
+    const opponentMove = createObservedDefensiveMove(pending, validation);
+    if (!opponentMove) return;
+    setForesightOpen(true);
+    const board = boardToAnalysisInput(game.board);
+    const rack = analysisRack.split("");
+    const analysisRequest: AnalyzeRequest = {
+      board,
+      rack,
+      dictionaries: ["CSW2024", "NWL2023"],
+      limitPerWordLength: 5,
+    };
+    setForesightStage("preparing");
+    try {
+      const position =
+        getSharedAnalysis(analysisRequest) ??
+        (await requestSharedAnalysis(analysisRequest));
+      setForesightStage("thinking");
+      const result = await requestDefensiveForesight(
+        createDefensiveForesightRequest(
+          position,
+          opponentMove,
+          foresightTileState.remainingTiles.map((tile) => tile.letter),
+          "opponent",
+        ),
+      );
+      setDefensiveForesightResult(result);
+      setForesightStage(result.warnings.length ? "ready" : "unavailable");
+    } catch (reason) {
+      setForesightStage("error");
+      setDefensiveForesightResult({
+        status: "error",
+        coverage: "unavailable",
+        warnings: [],
+        message:
+          reason instanceof Error
+            ? reason.message
+            : "Defensive Foresight failed.",
+      });
+    }
+  };
+
   useTileHotkeys({
     enabled: Boolean(
       game &&

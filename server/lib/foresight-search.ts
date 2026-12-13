@@ -1,4 +1,5 @@
 import type { ForesightRequest, ForesightResponse } from "@shared/foresight";
+import { groupForesightScenarios } from "../../shared/foresight.js";
 import type { Dictionary } from "./dictionary.js";
 import { enumerateTileDraws } from "./foresight-combinations.js";
 import { projectForesightBoard } from "./foresight-board.js";
@@ -89,6 +90,7 @@ export function searchForesightScenarios(
   return {
     status: scenarios.length ? (skipped || truncated ? "partial" : "ready") : "unavailable",
     scenarios: scenarios.slice(0, MAX_SCENARIOS),
+    candidateGroups: groupForesightScenarios(scenarios, 5),
     ...((skipped || truncated)
       ? {
           message: [

@@ -95,17 +95,12 @@
     --sidebar-ring: 77 100% 55%;
   }
 
-  @media (min-width: 1280px) {
+  /* Keep the board fluid on phones, but use one stable board size on tablet
+   * and desktop so every board page keeps the same visual scale. */
+  @media (min-width: 768px) {
     :root {
       --scrabble-board-width: 640px;
       --scrabble-board-max-width: 640px;
-    }
-  }
-
-  @media (min-width: 1536px) {
-    :root {
-      --scrabble-board-width: 720px;
-      --scrabble-board-max-width: 720px;
     }
   }
 }

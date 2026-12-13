@@ -455,6 +455,7 @@ function PersistedActionGameShell({
   const [feedback, setFeedback] = useState("");
   const [replayPosition, setReplayPosition] = useState(0);
   const boardRef = useRef<HTMLDivElement>(null);
+  const foresightRequestRef = useRef(0);
   const {
     preview: tileSelectionPreview,
     select: showSelectionPreview,
@@ -618,6 +619,13 @@ function PersistedActionGameShell({
   useEffect(() => {
     if (placementPreview && !activePlacementPreview) setPlacementPreview(null);
   }, [placementPreview, activePlacementPreview]);
+
+  useEffect(() => {
+    foresightRequestRef.current += 1;
+    setForesightStage("idle");
+    setForesightResult(null);
+    setDefensiveForesightResult(null);
+  }, [activePlacementPreview, currentAnalysisRackSignature, liveTurnKey]);
 
   const updateAnalysisResults = useCallback(
     (hasResults: boolean, queryRackSignature = "") => {

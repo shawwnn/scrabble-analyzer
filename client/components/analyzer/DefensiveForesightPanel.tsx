@@ -1,7 +1,7 @@
 import type { DefensiveForesightResponse } from "@shared/foresight-defensive-contract";
 import type { ForesightPanelStage } from "./foresight-panel-model";
 import DefensiveForesightTrigger from "./DefensiveForesightTrigger";
-import DefensiveWarningList from "./DefensiveWarningList";
+import DefensiveForesightCandidateGroupSummary from "./DefensiveForesightCandidateGroupSummary";
 import DefensiveForesightResultMeta from "./DefensiveForesightResultMeta";
 
 type Props = {
@@ -25,6 +25,10 @@ export default function DefensiveForesightPanel({
   blockedMessage,
   showTrigger = true,
 }: Props) {
+  const groups = result?.candidateGroups ??
+    (result
+      ? [{ id: "defensive-position", currentMove: result.recommendedMove ?? null, warnings: result.warnings }]
+      : []);
   return (
     <section
       className="mt-3 rounded-xl border border-amber-300/60 bg-amber-50/50 p-3"
@@ -40,8 +44,16 @@ export default function DefensiveForesightPanel({
         showTrigger={showTrigger}
       />
       {open && result ? <DefensiveForesightResultMeta result={result} /> : null}
-      {open && result?.warnings.length ? (
-        <DefensiveWarningList warnings={result.warnings} />
+      {open && groups.length ? (
+        <div className="space-y-2">
+          {groups.map((group, index) => (
+            <DefensiveForesightCandidateGroupSummary
+              key={group.id}
+              group={group}
+              index={index}
+            />
+          ))}
+        </div>
       ) : open ? (
         <p className="text-sm text-muted-foreground">
           {result?.message ?? "No defensive result yet."}

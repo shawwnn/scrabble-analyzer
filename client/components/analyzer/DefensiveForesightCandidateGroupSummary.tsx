@@ -41,7 +41,7 @@ export default function DefensiveForesightCandidateGroupSummary({
     <details
       open={open}
       onToggle={(event) => onOpenChange(event.currentTarget.open)}
-      className="group/candidate rounded-lg border border-amber-300/60 bg-background/60"
+      className="group/candidate rounded-lg border border-amber-500/40 bg-card"
     >
       <summary className="flex cursor-pointer list-none items-start gap-2 p-3 text-sm font-bold [&::-webkit-details-marker]:hidden">
         <ChevronDown
@@ -69,7 +69,7 @@ export default function DefensiveForesightCandidateGroupSummary({
           </span>
         </span>
       </summary>
-      <div className="space-y-2 border-t border-amber-300/60 p-2">
+      <div className="space-y-2 border-t border-amber-500/30 p-2">
         <p className="px-1 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
           Threat groups
         </p>
@@ -82,8 +82,8 @@ export default function DefensiveForesightCandidateGroupSummary({
               onClick={() => setSelectedThreatGroupIndex(threatGroupIndex)}
               className={`flex min-h-10 w-full items-center gap-2 rounded-md border px-2 py-2 text-left text-xs transition-colors ${
                 selectedThreatGroupIndex === threatGroupIndex
-                  ? "border-amber-500/70 bg-amber-100/70 text-amber-950"
-                  : "border-amber-300/60 bg-background/50 text-muted-foreground hover:bg-amber-50"
+                  ? "border-amber-500/70 bg-amber-500/10 text-foreground"
+                  : "border-border/60 bg-background/50 text-muted-foreground hover:bg-muted hover:text-foreground"
               }`}
             >
               <span className="shrink-0 font-semibold text-foreground">
@@ -102,7 +102,7 @@ export default function DefensiveForesightCandidateGroupSummary({
           ))}
         </div>
         {selectedThreatGroup ? (
-          <div className="border-t border-amber-300/60 pt-2">
+          <div className="border-t border-amber-500/30 pt-2">
             <p className="px-1 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
               Selected threat · {warningLabel(selectedThreatGroup.code)}
             </p>

@@ -10,12 +10,15 @@ const coverageLabel = {
 
 export default function DefensiveForesightResultMeta({ result }: Props) {
   return (
-    <div className="mb-2 space-y-1 text-xs text-amber-950/80">
+    <div className="mb-2 space-y-1 text-xs text-muted-foreground">
       <p>Evidence coverage: {coverageLabel[result.coverage]}.</p>
       {result.recommendedMove ? (
         <p>
-          Recommended block: <strong>{result.recommendedMove.word}</strong> for{" "}
-          {result.recommendedMove.score} points.
+          Recommended block:{" "}
+          <strong className="text-foreground">
+            {result.recommendedMove.word}
+          </strong>{" "}
+          for {result.recommendedMove.score} points.
         </p>
       ) : null}
     </div>

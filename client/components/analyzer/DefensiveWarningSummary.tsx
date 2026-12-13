@@ -4,7 +4,7 @@ type Props = { warning: DefensiveForesightWarning };
 
 export default function DefensiveWarningSummary({ warning }: Props) {
   return (
-    <article className="space-y-1 rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs text-amber-950">
+    <article className="space-y-1 rounded-lg border border-amber-500/40 bg-background p-3 text-xs text-foreground">
       <p>{warning.reason}</p>
       {warning.possibleReplies?.length ? (
         <p>
@@ -27,7 +27,10 @@ export default function DefensiveWarningSummary({ warning }: Props) {
         <p>Threat reduction: {warning.threatReduction}</p>
       ) : null}
       {warning.evidence.map((evidence, index) => (
-        <p key={`${evidence.source}-${index}`} className="text-amber-900/80">
+        <p
+          key={`${evidence.source}-${index}`}
+          className="text-muted-foreground"
+        >
           Evidence: {evidence.detail}
         </p>
       ))}

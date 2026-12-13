@@ -50,7 +50,7 @@ export default function DefensiveForesightPanel({
 
   return (
     <section
-      className="mt-3 rounded-xl border border-amber-300/60 bg-amber-50/50 p-3"
+      className="mt-3 rounded-xl border border-amber-500/40 bg-card p-3"
       aria-live="polite"
     >
       <DefensiveForesightTrigger

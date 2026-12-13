@@ -863,7 +863,12 @@ export default function AnalyzerManual() {
           </span>
         </div>
       </div>
-      <div className="grid min-w-0 gap-6 max-md:flex-1 max-md:content-start lg:grid-cols-[minmax(300px,360px)_minmax(0,1fr)] lg:items-start">
+      <div
+        className={[
+          "grid min-w-0 gap-6 max-md:flex-1 max-md:content-start",
+          "lg:grid-cols-[minmax(300px,360px)_minmax(0,1fr)] lg:items-start",
+        ].join(" ")}
+      >
         <aside className="order-first hidden h-fit space-y-4 rounded-2xl border-2 border-primary/20 bg-card p-4 shadow-sm shadow-primary/5 lg:sticky lg:top-24 lg:block">
           <JsonBoardLoader
             onLoad={(board, rack) => {

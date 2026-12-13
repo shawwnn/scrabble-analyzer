@@ -116,7 +116,11 @@ export default function AppShell() {
     >
       <aside
         aria-label="Sidebar navigation"
-        className={`fixed inset-y-0 left-0 z-50 flex w-[min(16rem,calc(100vw-1rem))] flex-col bg-sidebar text-sidebar-foreground transition-transform lg:translate-x-0 ${mobileOpen ? "translate-x-0" : "-translate-x-full"}`}
+        className={[
+          "fixed inset-y-0 left-0 z-50 flex w-[min(16rem,calc(100vw-1rem))]",
+          "flex-col bg-sidebar text-sidebar-foreground transition-transform lg:translate-x-0",
+          mobileOpen ? "translate-x-0" : "-translate-x-full",
+        ].join(" ")}
       >
         <div className="flex h-20 items-center justify-between border-b border-sidebar-border px-7">
           <BrandLockup onClick={() => setMobileOpen(false)} />

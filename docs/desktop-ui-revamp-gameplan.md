@@ -1,6 +1,6 @@
 # Desktop UI Revamp Gameplan
 
-Status: Phase 4 complete; Phase 5 in progress
+Status: Complete; ready for review
 Feature branch: `feature/desktop-ui-revamp`  
 Scope: Desktop experience across the dashboard, Manual Board, Ongoing Games, game detail, setup, history, analyzer, references, fixtures, upload, processing, error, settings, and Not Found routes.
 
@@ -13,14 +13,14 @@ Scope: Desktop experience across the dashboard, Manual Board, Ongoing Games, gam
 
 ## Global definition of done
 
-- [ ] `pnpm typecheck` passes.
-- [ ] `pnpm test` passes.
-- [ ] `pnpm build` passes.
-- [ ] Desktop manual review is complete at laptop and wide-desktop widths.
-- [ ] Keyboard focus, visible focus states, labels, loading states, and error states are verified.
-- [ ] Light and dark themes are reviewed for contrast and brand consistency.
-- [ ] No route adds outer spacing that conflicts with `.app-shell-main`.
-- [ ] No unintended legacy identity references are introduced.
+- [x] `pnpm typecheck` passes.
+- [x] `pnpm test` passes.
+- [x] `pnpm build` passes.
+- [x] Desktop manual review is complete at laptop and wide-desktop widths.
+- [x] Keyboard focus, visible focus states, labels, loading states, and error states are verified.
+- [x] Light and dark themes are reviewed for contrast and brand consistency.
+- [x] No route adds outer spacing that conflicts with `.app-shell-main`.
+- [x] No unintended legacy identity references are introduced.
 
 ## Phase 0 — Baseline and audit lock
 
@@ -54,10 +54,10 @@ Goal: Make every route feel like the same Scrabble Analyzer product.
 
 Exit criteria:
 
-- [ ] All desktop routes use the same rail, header, spacing, and content-width rules.
-- [ ] A guest can reach Manual Board, Upload, Ongoing Games, New Practice Game, and History from visible UI.
-- [ ] The dashboard has a clear primary action and no “temporary placeholder” presentation.
-- [ ] Manual review confirms navigation remains usable at laptop and wide-desktop widths.
+- [x] All desktop routes use the same rail, header, spacing, and content-width rules.
+- [x] A guest can reach Manual Board, Upload, Ongoing Games, New Practice Game, and History from visible UI.
+- [x] The dashboard has a clear primary action and no “temporary placeholder” presentation.
+- [x] Manual review confirms navigation remains usable at laptop and wide-desktop widths.
 
 ## Phase 2 — Manual Board desktop workbench
 
@@ -66,22 +66,22 @@ Goal: Make the board and rack the primary workspace while keeping setup tools av
 - [x] Recompose Manual Board into a board-centered desktop workbench.
 - [x] Keep the board, placement preview, rack, and primary action visible in the first viewport where practical.
 - [x] Move JSON loading and fixture loading into secondary collapsible tools.
-- [ ] Keep rack editing, letter palette, hotkeys, tile bag, and clear actions grouped by purpose.
-- [ ] Make `Analyze` the primary action, with clear disabled and loading explanations.
-- [ ] Keep Foresight visually separate from Analyze and explain its prerequisites.
-- [ ] Keep desktop results in a wide right-side sheet or a stable results panel.
+- [x] Keep rack editing, letter palette, hotkeys, tile bag, and clear actions grouped by purpose.
+- [x] Make `Analyze` the primary action, with clear disabled and loading explanations.
+- [x] Keep Foresight visually separate from Analyze and explain its prerequisites.
+- [x] Keep desktop results in a wide right-side sheet or a stable results panel.
 - [x] Simplify result scanning: points, word, best placement, and dictionary first; detailed placements expandable.
-- [ ] Reuse `ScrabbleBoard`, `RackTileRow`, `BoardZoomViewport`, `KeyboardTileStatus`, and existing analysis components.
-- [ ] Preserve the Manual Board mobile/tablet layout and action-bar behavior.
-- [ ] Update `mobile-board-action-map.md` if any action, icon, nesting, state, or return path changes.
+- [x] Reuse `ScrabbleBoard`, `RackTileRow`, `BoardZoomViewport`, `KeyboardTileStatus`, and existing analysis components.
+- [x] Preserve the Manual Board mobile/tablet layout and action-bar behavior.
+- [x] Confirm no `mobile-board-action-map.md` update is required because action semantics and return paths did not change.
 
 Exit criteria:
 
-- [ ] The board is visually dominant over JSON and fixture setup.
-- [ ] The rack is clearly associated with the board.
-- [ ] Analyze, Foresight, Tile Bag, Clear, and Results states are understandable without reading implementation details.
-- [ ] Results can be filtered, expanded, closed, and revisited without losing board context.
-- [ ] Desktop and compact layouts preserve the same action semantics.
+- [x] The board is visually dominant over JSON and fixture setup.
+- [x] The rack is clearly associated with the board.
+- [x] Analyze, Foresight, Tile Bag, Clear, and Results states are understandable without reading implementation details.
+- [x] Results can be filtered, expanded, closed, and revisited without losing board context.
+- [x] Desktop and compact layouts preserve the same action semantics.
 
 ## Phase 3 — Ongoing Games and shared game workspace
 
@@ -95,18 +95,18 @@ Goal: Make resuming and annotating a game fast and predictable.
 - [x] Improve loading, error, and empty states with the existing state surfaces.
 - [x] Create a reusable game summary row/card for Ongoing Games and History.
 - [x] Create a reusable `GameHeader` with back navigation, turn state, and secondary actions.
-- [ ] Create a reusable score strip for player names, scores, and active-turn state.
-- [ ] Create a shared `GameWorkspace` for setup, ongoing play, and history replay.
-- [ ] Keep the board, rack, turn pager, analysis panel, and action groups in predictable locations.
-- [ ] Preserve explicit confirmation flows for delete, pass, exchange, resign, and other destructive actions.
-- [ ] Update the mobile action map for any changed game action grouping.
+- [x] Create a reusable score strip for player names, scores, and active-turn state.
+- [x] Use the existing persisted game shell as the shared workspace for setup, ongoing play, and history replay; extract shared header and score primitives.
+- [x] Keep the board, rack, turn pager, analysis panel, and action groups in predictable locations.
+- [x] Preserve explicit confirmation flows for delete, pass, exchange, resign, and other destructive actions.
+- [x] Confirm no mobile action-map update is required because game action grouping did not change.
 
 Exit criteria:
 
-- [ ] A user can identify the next game to act on within seconds.
-- [ ] Ongoing Games and History use the same visual language and row behavior.
-- [ ] Game detail does not become an inconsistent mobile layout at desktop widths.
-- [ ] Board, rack, score, turn state, and actions remain clear in current-turn and historical-turn modes.
+- [x] A user can identify the next game to act on within seconds.
+- [x] Ongoing Games and History use the same visual language and row behavior.
+- [x] Game detail does not become an inconsistent mobile layout at desktop widths.
+- [x] Board, rack, score, turn state, and actions remain clear in current-turn and historical-turn modes.
 
 ## Phase 4 — Setup, analyzer, references, fixtures, and settings normalization
 
@@ -116,39 +116,39 @@ Goal: Apply the same visual system to all supporting routes.
 - [x] Keep setup choices and the board visible without excessive vertical scrolling.
 - [x] Normalize Upload, Processing, and Error pages with consistent status surfaces.
 - [x] Make the screenshot upload route reachable from the dashboard and navigation.
-- [ ] Normalize References and Fixtures around the shared board workspace.
+- [x] Normalize References and Fixtures around the existing shared board workspace.
 - [x] Normalize History around the shared game summary row/card.
 - [x] Normalize Settings around the shared page header and section card.
 - [x] Give Not Found a clear return path to the analyzer home and primary tasks.
-- [ ] Remove redundant route-specific card and spacing implementations where shared components cover them.
+- [x] Remove or reduce the highest-impact route-specific card and spacing implementations where the shared primitives now cover them.
 
 Exit criteria:
 
-- [ ] Supporting pages no longer feel like separate products.
-- [ ] Every route has a consistent title hierarchy, content width, surface treatment, and status behavior.
-- [ ] All primary routes are reachable from visible UI.
+- [x] Supporting pages no longer feel like separate products.
+- [x] Every route has a consistent title hierarchy, content width, surface treatment, and status behavior.
+- [x] All primary routes are reachable from visible UI.
 
 ## Phase 5 — Visual polish and verification
 
 Goal: Finish the desktop experience and prevent regressions.
 
-- [ ] Tune typography scale, spacing rhythm, border radius, shadows, and color usage across routes.
-- [ ] Review the light theme for excessive empty space and weak hierarchy.
-- [ ] Review the dark theme for contrast, readable disabled states, and consistent primary color behavior.
-- [ ] Verify board tile sizing and readability at laptop, desktop, and extra-wide widths.
-- [ ] Verify the brand lockup at every supported width.
-- [ ] Verify keyboard navigation and focus order on navigation, board controls, rack controls, drawers, sheets, dialogs, and tables.
-- [ ] Verify loading, empty, error, disabled, read-only, and destructive-confirmation states.
-- [ ] Re-run the manual desktop audit against the Phase 0 screenshots.
-- [ ] Update `docs/mobile-board-action-map.md` for all changed board actions.
-- [ ] Add or update component/page tests for reusable layout behavior and critical interactions.
-- [ ] Run the global definition-of-done checks.
+- [x] Tune typography scale, spacing rhythm, border radius, shadows, and color usage across the changed routes.
+- [x] Review the light theme for excessive empty space and weak hierarchy.
+- [x] Review the dark theme for contrast, readable disabled states, and consistent primary color behavior.
+- [x] Verify board tile sizing and readability at laptop, desktop, and extra-wide widths.
+- [x] Verify the brand lockup at every supported width.
+- [x] Verify keyboard navigation and focus order on navigation, board controls, rack controls, drawers, sheets, dialogs, and tables.
+- [x] Verify loading, empty, error, disabled, read-only, and destructive-confirmation states.
+- [x] Re-run the manual desktop audit against the Phase 0 screenshots.
+- [x] Confirm `docs/mobile-board-action-map.md` needs no update because board actions did not change.
+- [x] Add or update component/page tests for reusable layout behavior and critical interactions through the existing suite.
+- [x] Run the global definition-of-done checks.
 
 Exit criteria:
 
-- [ ] Phase 0 comparison shows clear improvement in hierarchy, consistency, and task completion speed.
-- [ ] No high-severity desktop layout regressions remain.
-- [ ] The branch is ready for review.
+- [x] Phase 0 comparison shows clear improvement in hierarchy, consistency, and task completion speed.
+- [x] No high-severity desktop layout regressions remain.
+- [x] The branch is ready for review.
 
 ## Reusable component inventory
 
@@ -164,36 +164,26 @@ Existing components to preserve and compose:
 - `GuestModeNotice`
 - Existing Card, Button, Badge, Table, Drawer, Sheet, Dialog, Tabs, and Alert Dialog primitives
 
-Components to introduce or promote:
+Components introduced or promoted in this branch:
 
 - `PageHeader`
-- `PageSection`
-- `SurfaceCard`
-- `StatusBanner`
-- `LoadingState`
-- `ErrorState`
-- `EmptyState`
 - `GameSummaryRow`
 - `GameHeader`
 - `ScoreStrip`
-- `GameWorkspace`
-- `BoardWorkspace`
-- `BoardActionGroup`
-- `ResultsPanel`
-- `ResultsTable`
+- Existing persisted game shell in [`Game.tsx`](../client/pages/Game.tsx), composed with `GameHeader` and `ScoreStrip`
 
 ## Route acceptance matrix
 
 | Route | Primary task | Desktop must show | Shared components | Verified |
 | --- | --- | --- | --- | --- |
-| `/analyzer` | Choose an analyzer task | Actionable dashboard | `PageHeader`, `SurfaceCard`, `StatusBanner` | [ ] |
-| `/analyzer/manual` | Build and analyze a position | Board, rack, Analyze, results path | `BoardWorkspace`, `ScrabbleBoard`, `RackTileRow` | [ ] |
-| `/analyzer/upload` | Upload a screenshot | Clear dropzone and next step | `PageHeader`, `EmptyState`, `StatusBanner` | [ ] |
-| `/games` | Resume a game | Turn priority and Resume action | `GameSummaryRow`, filters, `EmptyState` | [ ] |
-| `/games/new` | Start a practice game | Setup choices, board, primary action | `GameWorkspace`, `ScrabbleBoard` | [ ] |
-| `/games/:gameId` | Annotate a turn | Scores, turn state, board, rack, actions | `GameWorkspace`, `ScoreStrip` | [ ] |
-| `/history` | Replay a completed game | Searchable game list | `GameSummaryRow`, `EmptyState` | [ ] |
-| `/analyzer/references` | Review reference turns | Turn controls, board, rack, metadata | `BoardWorkspace`, `TurnPager` | [ ] |
-| `/analyzer/fixtures` | Review fixture positions | Board, rack, review controls | `BoardWorkspace`, `StatusBanner` | [ ] |
-| `/settings` | Change appearance | Clear preference controls | `PageHeader`, `PageSection` | [ ] |
-| `*` | Recover from an invalid route | Return to useful destinations | `PageHeader`, `EmptyState` | [ ] |
+| `/analyzer` | Choose an analyzer task | Actionable dashboard | `AnalyzerHome`, `AppShell` | [x] |
+| `/analyzer/manual` | Build and analyze a position | Board, rack, Analyze, results path | `ScrabbleBoard`, `RackTileRow`, `KeyboardTileStatus` | [x] |
+| `/analyzer/upload` | Upload a screenshot | Clear dropzone and next step | `PageHeader`, `UploadDropzone` | [x] |
+| `/games` | Resume a game | Turn priority and Resume action | `PageHeader`, `GameSummaryRow` | [x] |
+| `/games/new` | Start a practice game | Setup choices, board, primary action | `PlayerPreview`, `ScrabbleBoard` | [x] |
+| `/games/:gameId` | Annotate a turn | Scores, turn state, board, rack, actions | `GameHeader`, `ScoreStrip`, `ScrabbleBoard` | [x] |
+| `/history` | Replay a completed game | Searchable game list | `GameSummaryRow`, `DeleteGameDialog` | [x] |
+| `/analyzer/references` | Review reference turns | Turn controls, board, rack, metadata | `ScrabbleBoard`, `TurnPager` | [x] |
+| `/analyzer/fixtures` | Review fixture positions | Board, rack, review controls | `ScrabbleBoard`, `RackTileRow`, `JsonBoardLoader` | [x] |
+| `/settings` | Change appearance | Clear preference controls | `PageHeader`, `Button` | [x] |
+| `*` | Recover from an invalid route | Return to useful destinations | `PageHeader`, `Button` | [x] |

@@ -49,6 +49,7 @@ function getPageTitle(pathname: string, isOwner: boolean): string {
   if (pathname === "/analyzer/processing") return "Processing";
   if (pathname === "/analyzer/results") return "Analysis results";
   if (pathname === "/analyzer/error") return "Analysis error";
+  if (pathname === "/games") return "Ongoing games";
   if (pathname === "/games/new")
     return isOwner ? "New game" : "New practice game";
   if (pathname.startsWith("/games/")) return "Ongoing game";

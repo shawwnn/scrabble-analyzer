@@ -1,4 +1,5 @@
 import { ChevronDown, Sparkles } from "lucide-react";
+import { useEffect, useState } from "react";
 import {
   groupForesightScenarios,
   type ForesightResponse,
@@ -36,6 +37,14 @@ export default function ForesightPanel({
   const groups =
     result?.candidateGroups ??
     (result ? groupForesightScenarios(result.scenarios) : []);
+  const [openCandidateId, setOpenCandidateId] = useState<
+    string | null | undefined
+  >(undefined);
+
+  useEffect(() => {
+    setOpenCandidateId(undefined);
+  }, [result]);
+
   return (
     <section
       className={[
@@ -91,6 +100,23 @@ export default function ForesightPanel({
                   key={group.id}
                   group={group}
                   index={index}
+                  open={
+                    openCandidateId === undefined
+                      ? index === 0
+                      : openCandidateId === group.id
+                  }
+                  onOpenChange={(nextOpen) =>
+                    setOpenCandidateId((current) => {
+                      if (nextOpen) return group.id;
+                      if (
+                        current === group.id ||
+                        (current === undefined && index === 0)
+                      ) {
+                        return null;
+                      }
+                      return current;
+                    })
+                  }
                 />
               ))}
               {result.message && (

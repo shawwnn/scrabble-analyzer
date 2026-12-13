@@ -1,0 +1,223 @@
+{
+  "board": {
+    "cols": "A-O",
+    "rows": "1-15"
+  },
+  "last_active_word": null,
+  "words": [],
+  "occupied_tiles": {
+    "E2": "K",
+    "E3": "O",
+    "E4": "R",
+    "E5": "I",
+    "F5": "D",
+    "H4": "V",
+    "H5": "O",
+    "I5": "T",
+    "J5": "I",
+    "K5": "O",
+    "L5": "S",
+    "M5": "E",
+    "N5": "L",
+    "O5": "Y",
+    "E6": "S",
+    "F6": "I",
+    "G6": "R",
+    "H6": "E",
+    "F7": "G",
+    "G7": "E",
+    "H7": "M",
+    "F8": "S",
+    "G8": "N",
+    "H8": "A",
+    "I8": "R",
+    "J8": "E",
+    "K8": "R",
+    "K9": "A",
+    "K10": "V",
+    "K11": "E",
+    "K12": "N",
+    "O6": "A",
+    "O7": "T",
+    "O8": "E"
+  },
+  "rack": ["A", "Q", "D", "L", "T", "I", "O"],
+  "is_foresight": true,
+  "foresight": {
+    "question": "Should I fish for Z to place it on the triple-letter square at J6?",
+    "board_coordinates": {
+      "E2": "K",
+      "E3": "O",
+      "E4": "R",
+      "E5": "I",
+      "F5": "D",
+      "H4": "V",
+      "H5": "O",
+      "I5": "T",
+      "J5": "I",
+      "K5": "O",
+      "L5": "S",
+      "M5": "E",
+      "N5": "L",
+      "O5": "Y",
+      "E6": "S",
+      "F6": "I",
+      "G6": "R",
+      "H6": "E",
+      "F7": "G",
+      "G7": "E",
+      "H7": "M",
+      "F8": "S",
+      "G8": "N",
+      "H8": "A",
+      "I8": "R",
+      "J8": "E",
+      "K8": "R",
+      "K9": "A",
+      "K10": "V",
+      "K11": "E",
+      "K12": "N",
+      "O6": "A",
+      "O7": "T",
+      "O8": "E"
+    },
+    "current_rack": ["A", "Q", "D", "L", "T", "I", "O"],
+    "submitted_play": {
+      "status": "computed_candidate",
+      "word": "DOT",
+      "rack_tiles_played": "DOT",
+      "direction": "down",
+      "start_coord": "D3",
+      "score": 19,
+      "tiles": [
+        { "coord": "D3", "letter": "D", "placed": true },
+        { "coord": "D4", "letter": "O", "placed": true },
+        { "coord": "D5", "letter": "T", "placed": true }
+      ],
+      "formed_words": ["DOT", "DO", "OR", "TID"],
+      "connected_to": {
+        "coords": ["E3", "E4", "E5", "F5"],
+        "words": ["DO", "OR", "TID"]
+      }
+    },
+    "rack_before": ["A", "Q", "D", "L", "T", "I", "O"],
+    "rack_after": ["A", "Q", "L", "I"],
+    "reason": "DOT scores 19 while preserving the critical A and L leave for AIZLE after a Z draw. The existing I at J5 and E at J8 complete the five-letter future play, so the next-turn rack does not need another I. The screenshot callout names M6, but the repository's standard coordinate map places the visible triple-letter square at J6; M6 is not a triple-letter square.",
+    "favorable_tile_draws": [
+      {
+        "tiles": ["Z"],
+        "draw_count": 3,
+        "unknown_other_draws": 2,
+        "known_rack_after_draw": ["A", "Q", "L", "I", "Z"],
+        "play_from_favorable_tile_draw": {
+          "word": "AIZLE",
+          "direction": "down",
+          "start_coord": "J4",
+          "score": 34,
+          "bingo": false,
+          "tiles": [
+            { "coord": "J4", "letter": "A", "placed": true },
+            { "coord": "J5", "letter": "I", "placed": false },
+            { "coord": "J6", "letter": "Z", "placed": true },
+            { "coord": "J7", "letter": "L", "placed": true },
+            { "coord": "J8", "letter": "E", "placed": false }
+          ],
+          "connected_to": {
+            "existing_tiles": ["J5", "J8"],
+            "letters": ["I", "E"],
+            "premium_reason": "Z lands on the triple-letter square at J6."
+          }
+        },
+        "probability_assumption": {
+          "bag_count": 52,
+          "z_tiles_remaining": 2,
+          "event": "at least one Z in three refill draws",
+          "numerator": 2500,
+          "denominator": 22100,
+          "probability": 0.1131221719,
+          "percentage": 11.31221719,
+          "confidence": "scenario; the screenshot shows bag size but not the hidden tile composition"
+        }
+      }
+    ],
+    "favorable_tile_draws_note": "Under the two-Z-in-52 scenario, the chance is 11.31%, not 33–50%. The expected contribution of this one 34-point continuation is about 3.85 points before opponent response and alternative future plays, so Z-fishing is not justified by this line alone.",
+    "premium_coordinate_note": {
+      "requested_coordinate": "M6",
+      "verified_coordinate": "J6",
+      "verified_premium": "triple_letter",
+      "note": "The shared A-O board map defines J6 as triple-letter; M6 is an ordinary square."
+    },
+    "after": {
+      "score_before": null,
+      "score_delta": 19,
+      "score_after": null,
+      "rack": ["A", "Q", "L", "I"],
+      "occupied_tiles": {
+        "E2": "K",
+        "E3": "O",
+        "D3": "D",
+        "E4": "R",
+        "D4": "O",
+        "E5": "I",
+        "D5": "T",
+        "F5": "D",
+        "H4": "V",
+        "H5": "O",
+        "I5": "T",
+        "J5": "I",
+        "K5": "O",
+        "L5": "S",
+        "M5": "E",
+        "N5": "L",
+        "O5": "Y",
+        "E6": "S",
+        "F6": "I",
+        "G6": "R",
+        "H6": "E",
+        "F7": "G",
+        "G7": "E",
+        "H7": "M",
+        "F8": "S",
+        "G8": "N",
+        "H8": "A",
+        "I8": "R",
+        "J8": "E",
+        "K8": "R",
+        "K9": "A",
+        "K10": "V",
+        "K11": "E",
+        "K12": "N",
+        "O6": "A",
+        "O7": "T",
+        "O8": "E"
+      }
+    }
+  },
+  "user_suggested_best_word": {
+    "word": "DOT",
+    "direction": "down",
+    "start_coord": "D3",
+    "score": 19,
+    "reason": "Preserve A and L, then evaluate a Z draw for AIZLE through the J6 triple-letter square.",
+    "tiles": [
+      { "coord": "D3", "letter": "D", "placed": true },
+      { "coord": "D4", "letter": "O", "placed": true },
+      { "coord": "D5", "letter": "T", "placed": true }
+    ],
+    "future_play": {
+      "word": "AIZLE",
+      "start_coord": "J4",
+      "direction": "down",
+      "score": 34,
+      "z_coord": "J6"
+    }
+  },
+  "reviewed": false,
+  "source": {
+    "event": "User-provided screenshot",
+    "round": null,
+    "player": null,
+    "screenshots": ["before"],
+    "note": "The screenshot shows a 52-tile bag and rack AQDLTIO. Current DOT and future AIZLE are computed from the visible board using CSW2024."
+  }
+}

@@ -321,6 +321,7 @@ Current reference cases:
 - [2012 North American Championship, Round 3 — ORZO at H6](../server/fixtures/foresight-rzo-h6-board.json)
 - [2012 North American Championship, Round 3 — HIERODULE at F8](../server/fixtures/foresight-hierodule-f8-board.json)
 - [2024 Word Cup, Round 19 — NEOLITH at M2 (defensive research candidate)](../server/fixtures/foresight-neolith-m2-board.json)
+- [User-provided position — DOT with a Z-fishing line through J6](../server/fixtures/foresight-z-j6-board.json)
 
 ## Current phase: defensive MVP plus data collection
 
@@ -373,6 +374,30 @@ before and after each candidate move. The state should describe board geometry
 and legal opportunities; it should not become a second persisted tile-bag
 source of truth. The fixture remains `reviewed: false` while the exact lane
 enumeration and defensive comparison are being validated.
+
+### Z-fishing research candidate — AIZLE through J6
+
+The [Z-fishing fixture](../server/fixtures/foresight-z-j6-board.json) records
+an offensive setup from the user-provided position. The visible rack is
+`A Q D L T I O`, and the computed `DOT` candidate scores 19 while leaving
+`A Q L I`. The critical leave letters for the concrete continuation are `A`
+and `L`; the board already supplies `I` at `J5` and `E` at `J8`.
+
+If a `Z` is drawn, `AIZLE` can be played down `J4:J8`, placing the `Z` on
+the triple-letter square at `J6` for a computed score of 34. The screenshot
+description calls the square `M6`, but the repository's standard A–O map and
+premium metadata identify the visible triple-letter square as `J6`; `M6` is
+not a triple-letter square.
+
+The screenshot shows 52 tiles in the bag but not its hidden composition. Under
+the explicit scenario that both Z tiles remain, playing three tiles and drawing
+three gives an exact at-least-one-Z chance of `C(52,3) - C(50,3)` over
+`C(52,3)`, or 11.31%. That is below the proposed 33–50% threshold. The
+single AIZLE line contributes only about 3.85 expected future points before
+opponent response and alternative continuations, so this fixture does not
+justify Z-fishing by itself. It does establish the required Foresight data:
+leave letters, draw count, tile-count assumption, premium target, exact future
+coordinates, and a probability-qualified recommendation.
 
 ### Current Defensive implementation checkpoint
 

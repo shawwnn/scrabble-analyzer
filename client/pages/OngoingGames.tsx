@@ -1,10 +1,11 @@
-import { Clock3, Pin, PinOff, Plus, Trash2, Users } from "lucide-react";
+import { Clock3, Pin, PinOff, Plus, Search, Trash2, Users } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/auth/AuthProvider";
 import DeleteGameDialog from "@/components/DeleteGameDialog";
 import PageHeader from "@/components/PageHeader";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import {
   deletePersistedGame,
@@ -13,6 +14,8 @@ import {
   setPersistedGamePin,
 } from "@/lib/game-api";
 import type { UserGameSummary } from "@shared/game";
+
+type GameFilter = "all" | "user" | "opponent";
 
 export default function OngoingGames() {
   const { user } = useAuth();
@@ -26,12 +29,35 @@ export default function OngoingGames() {
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [pinLoadingId, setPinLoadingId] = useState<string | null>(null);
   const [pinError, setPinError] = useState<string | null>(null);
+  const [filter, setFilter] = useState<GameFilter>("all");
+  const [query, setQuery] = useState("");
 
   const sortedGames = useMemo(() => {
-    return [...games].sort(
-      (first, second) => Number(second.isPinned) - Number(first.isPinned),
-    );
+    return [...games].sort((first, second) => {
+      const pinOrder = Number(second.isPinned) - Number(first.isPinned);
+      const turnOrder =
+        Number(first.currentPlayerRole !== "user") -
+        Number(second.currentPlayerRole !== "user");
+      return (
+        pinOrder ||
+        turnOrder ||
+        Date.parse(second.updatedAt) - Date.parse(first.updatedAt)
+      );
+    });
   }, [games]);
+
+  const visibleGames = useMemo(() => {
+    const normalizedQuery = query.trim().toLowerCase();
+    return sortedGames.filter((game) => {
+      const matchesFilter =
+        filter === "all" || game.currentPlayerRole === filter;
+      return (
+        matchesFilter &&
+        (!normalizedQuery ||
+          game.opponentName.toLowerCase().includes(normalizedQuery))
+      );
+    });
+  }, [filter, query, sortedGames]);
 
   useEffect(() => {
     let active = true;
@@ -122,15 +148,54 @@ export default function OngoingGames() {
           </Button>
         }
       />
+      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-muted/30 p-2">
+        <div
+          className="flex rounded-lg border border-border bg-background p-0.5"
+          role="tablist"
+          aria-label="Game filter"
+        >
+          {(["all", "user", "opponent"] as const).map((value) => (
+            <button
+              key={value}
+              type="button"
+              role="tab"
+              aria-selected={filter === value}
+              onClick={() => setFilter(value)}
+              className={cn(
+                "rounded-md px-3 py-1.5 text-xs font-semibold",
+                filter === value
+                  ? "bg-primary text-primary-foreground"
+                  : "text-muted-foreground",
+              )}
+            >
+              {value === "all"
+                ? "All"
+                : value === "user"
+                  ? "Your turn"
+                  : "Opponent turn"}
+            </button>
+          ))}
+        </div>
+        <label className="relative min-w-[12rem] flex-1 sm:max-w-xs">
+          <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
+          <Input
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Search opponents"
+            aria-label="Search ongoing games"
+            className="h-9 rounded-lg pl-9"
+          />
+        </label>
+      </div>
       {loading && <LoadingState label="Loading your ongoing games…" />}
       {error && <ErrorState message={error} />}
       {pinError && <ErrorState message={pinError} />}
       {deleteError && <ErrorState message={deleteError} />}
       {!loading && !error && !games.length && <EmptyState />}
-      {!loading && !error && games.length > 0 && (
+      {!loading && !error && visibleGames.length > 0 && (
         <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
           <div className="divide-y divide-border">
-            {sortedGames.map((game) => {
+            {visibleGames.map((game) => {
               const pinLabel = `${game.isPinned ? "Unpin" : "Pin"} game against ${game.opponentName}`;
               return (
                 <article
@@ -238,6 +303,11 @@ export default function OngoingGames() {
               );
             })}
           </div>
+        </div>
+      )}
+      {!loading && !error && games.length > 0 && !visibleGames.length && (
+        <div className="rounded-2xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
+          No games match the current filter.
         </div>
       )}
       <DeleteGameDialog

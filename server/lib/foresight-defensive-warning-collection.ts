@@ -7,6 +7,7 @@ import { detectHookExposure } from "./foresight-defensive-hook-exposure.js";
 import { detectRestrictedHook } from "./foresight-defensive-restricted-hook.js";
 import { findOpponentReplyEvidence } from "./foresight-defensive-replies.js";
 import { createReplyWarnings } from "./foresight-defensive-reply-warnings.js";
+import { detectExistingBoardHooks } from "./foresight-defensive-existing-hooks.js";
 
 export function collectDefensiveWarnings(
   context: DefensiveForesightContext,
@@ -17,6 +18,7 @@ export function collectDefensiveWarnings(
     ...detectSmallPlaySignals(context),
     ...detectSpecialOpponentSignals(context),
     ...detectHookExposure(context, dictionary),
+    ...detectExistingBoardHooks(context, dictionary),
     ...detectRestrictedHook(context, dictionary),
     ...createReplyWarnings(replies),
   ];

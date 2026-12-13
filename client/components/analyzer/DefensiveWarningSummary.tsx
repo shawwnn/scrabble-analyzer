@@ -21,6 +21,11 @@ export default function DefensiveWarningSummary({ warning }: Props) {
       {warning.affectedCoordinates?.length ? (
         <p>Affected squares: {warning.affectedCoordinates.join(", ")}</p>
       ) : null}
+      {warning.probability !== undefined ? (
+        <p>
+          Tile availability: {warning.probability === null ? "unavailable" : `${(warning.probability * 100).toFixed(1)}%`}
+        </p>
+      ) : null}
       {warning.threatReduction !== undefined ? (
         <p>Threat reduction: {warning.threatReduction}</p>
       ) : null}

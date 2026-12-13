@@ -1,13 +1,17 @@
 import type { ForesightRequest, ForesightResponse } from "@shared/foresight";
-import { groupForesightScenarios } from "../../shared/foresight.js";
+import {
+  foresightCurrentPlayKey,
+  groupForesightScenarios,
+} from "../../shared/foresight.js";
 import type { Dictionary } from "./dictionary.js";
 import { enumerateTileDraws } from "./foresight-combinations.js";
 import { projectForesightBoard } from "./foresight-board.js";
 import { exactDrawProbability } from "./foresight-probability.js";
 import { findFutureEvidence } from "./foresight-future-evidence.js";
 
-const MAX_CANDIDATES = 10;
+const MAX_CANDIDATES = 5;
 const MAX_SCENARIOS = 24;
+const MAX_BRANCHES_PER_CANDIDATE = 6;
 const DEFAULT_MAX_DRAW_TILES = 7;
 
 export function searchForesightScenarios(
@@ -15,9 +19,14 @@ export function searchForesightScenarios(
   dictionary: Dictionary,
 ): ForesightResponse {
   const scenarios = [] as ForesightResponse["scenarios"];
+  const seenCandidates = new Set<string>();
   let skipped = 0;
   let truncated = false;
-  for (const currentMove of input.candidates.slice(0, MAX_CANDIDATES)) {
+  for (const currentMove of input.candidates) {
+    const candidateKey = foresightCurrentPlayKey(currentMove);
+    if (seenCandidates.has(candidateKey)) continue;
+    seenCandidates.add(candidateKey);
+    if (seenCandidates.size > MAX_CANDIDATES) break;
     if (scenarios.length >= MAX_SCENARIOS) {
       truncated = true;
       break;
@@ -52,7 +61,10 @@ export function searchForesightScenarios(
     const board = input.interveningResponse
       ? projectForesightBoard(projectedBoard, input.interveningResponse)
       : projectedBoard;
-    const remainingSlots = MAX_SCENARIOS - scenarios.length;
+    const remainingSlots = Math.min(
+      MAX_SCENARIOS - scenarios.length,
+      MAX_BRANCHES_PER_CANDIDATE,
+    );
     const draws = enumerateTileDraws(input.bag, drawCount, remainingSlots);
     if (draws.length >= remainingSlots) truncated = true;
     for (const favorableTiles of draws) {

@@ -13,9 +13,10 @@ import {
 
 const analyzerNav = [
   { to: "/analyzer/manual", label: "Manual board", end: false },
+  { to: "/analyzer/upload", label: "Analyze screenshot", end: false },
 ];
 
-const guestAnalyzerNav = [analyzerNav[0]];
+const guestAnalyzerNav = analyzerNav;
 
 const privateNav = [
   { to: "/games", label: "Ongoing Games", end: true },
@@ -65,9 +66,8 @@ export default function AppShell() {
   } | null>(null);
   const location = useLocation();
   const { user } = useAuth();
-  const isGame = location.pathname.startsWith("/games/");
   const isManualAnalyzer = location.pathname === "/analyzer/manual";
-  const mobileBreakpoint = isGame ? "xl:hidden" : "lg:hidden";
+  const mobileBreakpoint = "lg:hidden";
   const defaultPageTitle = getPageTitle(location.pathname, Boolean(user));
   const pageTitle =
     pageTitleOverride?.pathname === location.pathname
@@ -115,7 +115,7 @@ export default function AppShell() {
     >
       <aside
         aria-label="Sidebar navigation"
-        className={`fixed inset-y-0 left-0 z-50 flex w-[min(16rem,calc(100vw-1rem))] flex-col bg-sidebar text-sidebar-foreground transition-transform ${isGame ? "xl:translate-x-0" : "lg:translate-x-0"} ${mobileOpen ? "translate-x-0" : "-translate-x-full"}`}
+        className={`fixed inset-y-0 left-0 z-50 flex w-[min(16rem,calc(100vw-1rem))] flex-col bg-sidebar text-sidebar-foreground transition-transform lg:translate-x-0 ${mobileOpen ? "translate-x-0" : "-translate-x-full"}`}
       >
         <div className="flex h-20 items-center justify-between border-b border-sidebar-border px-7">
           <BrandLockup onClick={() => setMobileOpen(false)} />
@@ -185,12 +185,12 @@ export default function AppShell() {
       </aside>
       {mobileOpen && (
         <button
-          className={`fixed inset-0 z-40 bg-black/30 ${isGame ? "xl:hidden" : "lg:hidden"}`}
+          className="fixed inset-0 z-40 bg-black/30 lg:hidden"
           aria-label="Close navigation"
           onClick={() => setMobileOpen(false)}
         />
       )}
-      <div className={`${isGame ? "xl:pl-64" : "lg:pl-64"} min-w-0`}>
+      <div className="min-w-0 lg:pl-64">
         <main
           className={`app-shell-main mx-auto w-full min-w-0 max-w-[1500px] ${isManualAnalyzer ? "max-md:flex max-md:min-h-dvh max-md:flex-col" : ""}`}
         >

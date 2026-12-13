@@ -1,5 +1,9 @@
+import { useEffect, useState } from "react";
 import type { DefensiveForesightResponse } from "@shared/foresight-defensive-contract";
-import type { ForesightPanelStage } from "./foresight-panel-model";
+import {
+  foresightStageCopy,
+  type ForesightPanelStage,
+} from "./foresight-panel-model";
 import DefensiveForesightTrigger from "./DefensiveForesightTrigger";
 import DefensiveForesightCandidateGroupSummary from "./DefensiveForesightCandidateGroupSummary";
 import DefensiveForesightResultMeta from "./DefensiveForesightResultMeta";
@@ -25,10 +29,25 @@ export default function DefensiveForesightPanel({
   blockedMessage,
   showTrigger = true,
 }: Props) {
-  const groups = result?.candidateGroups ??
+  const groups =
+    result?.candidateGroups ??
     (result
-      ? [{ id: "defensive-position", currentMove: result.recommendedMove ?? null, warnings: result.warnings }]
+      ? [
+          {
+            id: "defensive-position",
+            currentMove: result.recommendedMove ?? null,
+            warnings: result.warnings,
+          },
+        ]
       : []);
+  const [openCandidateId, setOpenCandidateId] = useState<
+    string | null | undefined
+  >(undefined);
+
+  useEffect(() => {
+    setOpenCandidateId(undefined);
+  }, [result]);
+
   return (
     <section
       className="mt-3 rounded-xl border border-amber-300/60 bg-amber-50/50 p-3"
@@ -43,14 +62,38 @@ export default function DefensiveForesightPanel({
         blockedMessage={blockedMessage}
         showTrigger={showTrigger}
       />
-      {open && result ? <DefensiveForesightResultMeta result={result} /> : null}
+      {open && result ? (
+        <div className="mt-3 space-y-2 text-sm">
+          <p className="font-semibold text-foreground">
+            {foresightStageCopy[stage]}
+          </p>
+          <DefensiveForesightResultMeta result={result} />
+        </div>
+      ) : null}
       {open && groups.length ? (
-        <div className="space-y-2">
+        <div className="mt-2 space-y-2">
           {groups.map((group, index) => (
             <DefensiveForesightCandidateGroupSummary
               key={group.id}
               group={group}
               index={index}
+              open={
+                openCandidateId === undefined
+                  ? index === 0
+                  : openCandidateId === group.id
+              }
+              onOpenChange={(nextOpen) =>
+                setOpenCandidateId((current) => {
+                  if (nextOpen) return group.id;
+                  if (
+                    current === group.id ||
+                    (current === undefined && index === 0)
+                  ) {
+                    return null;
+                  }
+                  return current;
+                })
+              }
             />
           ))}
         </div>

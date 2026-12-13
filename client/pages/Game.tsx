@@ -644,6 +644,7 @@ function PersistedActionGameShell({
       !foresightTileState
     )
       return;
+    const requestId = ++foresightRequestRef.current;
     setForesightOpen(true);
     const board = boardToAnalysisInput(game.board);
     const rack = analysisRack.split("");
@@ -658,6 +659,7 @@ function PersistedActionGameShell({
       const position =
         getSharedAnalysis(analysisRequest) ??
         (await requestSharedAnalysis(analysisRequest));
+      if (foresightRequestRef.current !== requestId) return;
       setForesightStage("thinking");
       const result = await requestForesight({
         board,
@@ -667,9 +669,11 @@ function PersistedActionGameShell({
         bag: foresightTileState.remainingTiles.map((tile) => tile.letter),
         maxDrawTiles: 7,
       });
+      if (foresightRequestRef.current !== requestId) return;
       setForesightResult(result);
       setForesightStage(result.scenarios.length ? "ready" : "unavailable");
     } catch (reason) {
+      if (foresightRequestRef.current !== requestId) return;
       setForesightStage("error");
       setForesightResult({
         status: "error",
@@ -688,6 +692,7 @@ function PersistedActionGameShell({
       !activePlacementPreview
     )
       return;
+    const requestId = ++foresightRequestRef.current;
     setForesightOpen(true);
     const board = boardToAnalysisInput(game.board);
     const rack = analysisRack.split("");
@@ -702,6 +707,7 @@ function PersistedActionGameShell({
       const position =
         getSharedAnalysis(analysisRequest) ??
         (await requestSharedAnalysis(analysisRequest));
+      if (foresightRequestRef.current !== requestId) return;
       setForesightStage("thinking");
       const result = await requestDefensiveForesight(
         createDefensiveForesightRequest(
@@ -710,9 +716,11 @@ function PersistedActionGameShell({
           foresightTileState.remainingTiles.map((tile) => tile.letter),
         ),
       );
+      if (foresightRequestRef.current !== requestId) return;
       setDefensiveForesightResult(result);
       setForesightStage(result.warnings.length ? "ready" : "unavailable");
     } catch (reason) {
+      if (foresightRequestRef.current !== requestId) return;
       setForesightStage("error");
       setDefensiveForesightResult({
         status: "error",
@@ -737,6 +745,7 @@ function PersistedActionGameShell({
       return;
     const opponentMove = createObservedDefensiveMove(pending, validation);
     if (!opponentMove) return;
+    const requestId = ++foresightRequestRef.current;
     setForesightOpen(true);
     const board = boardToAnalysisInput(game.board);
     const rack = analysisRack.split("");
@@ -751,6 +760,7 @@ function PersistedActionGameShell({
       const position =
         getSharedAnalysis(analysisRequest) ??
         (await requestSharedAnalysis(analysisRequest));
+      if (foresightRequestRef.current !== requestId) return;
       setForesightStage("thinking");
       const result = await requestDefensiveForesight(
         createDefensiveForesightRequest(
@@ -760,9 +770,11 @@ function PersistedActionGameShell({
           "opponent",
         ),
       );
+      if (foresightRequestRef.current !== requestId) return;
       setDefensiveForesightResult(result);
       setForesightStage(result.warnings.length ? "ready" : "unavailable");
     } catch (reason) {
+      if (foresightRequestRef.current !== requestId) return;
       setForesightStage("error");
       setDefensiveForesightResult({
         status: "error",

@@ -239,3 +239,118 @@ Tests:
 
 Exit: the new collection can be introduced without breaking current Offensive
 consumers, and every ranking decision is inspectable.
+
+## Phase 5 — Defensive projected-threat search
+
+### 5.1 Project every candidate independently
+
+- Start from the same normalized current-play groups used by Offensive.
+- Project each candidate onto a separate board copy.
+- Recompute premium-square access, anchors, hooks, parallels, and bingo lanes.
+- Record all newly affected coordinates, including A1, D4, and B1 in the
+  captured IXIA case when those coordinates apply to the actual placement.
+- Never infer a coordinate from the word string; use move tiles and board data.
+
+Tests:
+
+- IXIA projection identifies the B1 `I` anchor when the analyzed move places it
+  there.
+- A1 triple-word access is reported only when a legal enemy placement reaches
+  that square.
+- D4 double-letter access is reported independently from A1.
+- A premium square already occupied is not reported as newly accessible.
+- Horizontal and vertical threat lanes remain separate.
+- Candidate projections do not mutate one another or the source board.
+
+### 5.2 Search legal enemy replies
+
+- Search dictionary-valid hooks, extensions, parallels, bingo lanes, and
+  premium-square plays against each projected candidate.
+- Attach the exact enemy word, direction, coordinates, score, and premium
+  squares to every legal reply.
+- Search H, V, Z, and every other tile route discovered from the bag or known
+  opponent rack; do not hard-code only the observed letters.
+- Keep structural routes when no legal word is found, but label their coverage.
+
+Tests:
+
+- A legal reply using B1=`I` is attached to the B1 threat group.
+- H, V, and Z routes are searched when those tiles are available.
+- A dictionary-invalid imagined word is excluded from legal replies.
+- A legal high-score reply retains its score range and premium coordinates.
+- A route with no reply remains structural, not `legal-threat`.
+- Multiple replies under one exposure group remain visible and deterministic.
+
+### 5.3 Preserve evidence boundaries
+
+- Use live bag counts for tile availability only.
+- Use known opponent rack letters only when explicitly supplied.
+- Use opponent rack count as a count, never as invented letters.
+- Mark hidden-rack results as structural or partial coverage.
+- Keep low-score, blank, S-signal, and endgame triggers as supporting evidence;
+  none alone proves a dangerous rack.
+
+Tests:
+
+- A hidden opponent rack never appears as a guessed letter list.
+- A known H count changes availability evidence but not rack certainty.
+- Missing bag evidence produces `DATA_UNAVAILABLE`.
+- A blank non-bingo signal does not automatically create a legal bingo reply.
+- A small opponent play with no legal continuation remains a weak signal.
+
+Exit: each candidate has an auditable set of independent enemy exposure groups,
+with exact coordinates and honest legal-reply coverage.
+
+## Phase 6 — Defensive grouping, severity, and blocking comparison
+
+### 6.1 Group independent threats under one current play
+
+- Group by current-play fingerprint first.
+- Group threats by trigger, affected coordinates, anchor/hook, and reply class.
+- Keep A1, D4, and B1 H/V/Z routes as separate reasons under one IXIA group.
+- Merge duplicate legal replies without merging different exposure reasons.
+- Preserve all supporting evidence and the strongest safe coverage label.
+
+Tests:
+
+- IXIA renders once with at least three independent threat groups when found.
+- Repeated A1 raw warnings merge into one A1 group.
+- A1 and D4 warnings never merge merely because the parent word is equal.
+- H/V/Z tile routes remain distinct when their reply words differ.
+- Threat-group ordering is stable under input permutation.
+
+### 6.2 Rank threat severity
+
+- Rank verified legal replies before structural signals.
+- Consider premium access, reply score, threat multiplicity, tile availability,
+  and coverage in a deterministic order.
+- Show an overall exposure label only when its component reasons are present.
+- Use `MULTIPLE_EXPOSURES` for two or more independent threat groups.
+- Use `NO_ACTIONABLE_THREAT` when signals produce no material reply.
+
+Tests:
+
+- A verified 80-point A1 reply outranks a structural D4 possibility.
+- Multiple medium threats can outrank one weak signal.
+- A high current score does not erase a verified dangerous exposure.
+- A `0.0%` measured tile event is not ranked as probable.
+- `unavailable` coverage cannot become `high-risk` without new evidence.
+
+### 6.3 Compare defensive alternatives
+
+- Compare threat value before and after every retained candidate.
+- Show immediate score cost separately from threats reduced.
+- Recommend a lower-scoring move only when it blocks or reduces verified
+  routes, not merely because it feels safer.
+- Report blocked coordinates, removed replies, and remaining exposures.
+
+Tests:
+
+- A lower-score move that closes A1 is a `RECOMMENDED_BLOCK` when evidence
+  supports the reduction.
+- A move that closes A1 but opens D4 shows both effects.
+- A candidate with no threat reduction is not recommended defensively.
+- Comparison preserves the same five-candidate cap as Offensive.
+
+Exit: Defensive Foresight returns up to five diverse current plays, each with
+all independently explainable threats and a deterministic block comparison.

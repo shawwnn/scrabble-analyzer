@@ -1,6 +1,6 @@
 # Desktop UI Revamp Gameplan
 
-Status: Not started  
+Status: Phase 0 complete; Phase 1 in progress  
 Feature branch: `feature/desktop-ui-revamp`  
 Scope: Desktop experience across the dashboard, Manual Board, Ongoing Games, game detail, setup, history, analyzer, references, fixtures, upload, processing, error, settings, and Not Found routes.
 
@@ -26,17 +26,17 @@ Scope: Desktop experience across the dashboard, Manual Board, Ongoing Games, gam
 
 Goal: Establish the current behavior and visual baseline before changing the shell.
 
-- [ ] Record current screenshots for `/analyzer`, `/analyzer/manual`, `/games`, `/games/new`, `/history`, `/analyzer/references`, `/analyzer/upload`, `/analyzer/fixtures`, `/settings`, and one `/games/:gameId` route.
-- [ ] Record the desktop viewport sizes used for review.
-- [ ] Confirm the current route map and identify routes that are only reachable by direct URL.
-- [ ] Confirm the current guest and signed-in navigation rules.
-- [ ] Confirm the current board action map before desktop changes.
-- [ ] Create a short issue list from the baseline screenshots.
+- [x] Record current screenshots for `/analyzer`, `/analyzer/manual`, `/games`, `/games/new`, `/history`, `/analyzer/references`, `/analyzer/upload`, `/analyzer/fixtures`, `/settings`, and one `/games/:gameId` route.
+- [x] Record the desktop viewport sizes used for review.
+- [x] Confirm the current route map and identify routes that are only reachable by direct URL.
+- [x] Confirm the current guest and signed-in navigation rules.
+- [x] Confirm the current board action map before desktop changes.
+- [x] Create a short issue list from the baseline screenshots.
 
 Exit criteria:
 
-- [ ] Baseline screenshots and route notes are available for comparison.
-- [ ] No implementation work is mixed into the baseline commit.
+- [x] Baseline screenshots and route notes are available for comparison.
+- [x] No implementation work is mixed into the baseline commit.
 
 ## Phase 1 — Shared desktop shell and information architecture
 

@@ -159,3 +159,83 @@ Tests:
 
 Exit: every branch can explain its draw probability, bag evidence, and
 uncertainty status without claiming the hidden opponent holds a tile.
+
+## Phase 3 — Offensive nested branch search
+
+### 3.1 Generate future branches per current-play group
+
+- Start from each normalized current-play group and its post-play leave.
+- Project the current move onto a copy of the board.
+- Enumerate favorable draw events from the live bag.
+- Add the drawn tiles to the leave and search legal next-turn plays.
+- Record only connected, legal future plays with exact coordinates.
+- Keep bingo, premium-square, hook, extension, and ordinary continuations
+  as distinct branch evidence types.
+
+Tests:
+
+- IXIA creates one parent group with multiple future branches.
+- A favorable draw that cannot form a legal word is omitted.
+- A bingo branch records seven tiles and `bingo: true`.
+- A premium-square branch records the premium coordinate.
+- A branch using a board anchor records the connected word.
+- A branch requiring a tile absent from the bag is not labeled favorable.
+
+### 3.2 Cap search without losing diversity
+
+- Apply the five-group cap after grouping, never before grouping.
+- Apply branch caps inside each parent group.
+- Preserve at least one branch for every retained current-play group when
+  search budget is exhausted.
+- Return `PARTIAL_SEARCH` with group and branch caps in the message.
+- Do not let three IXIA draw variants consume all five top-level slots.
+
+Tests:
+
+- Six unique current plays return five groups and `PARTIAL_SEARCH`.
+- Six raw IXIA variants still return one IXIA group.
+- A late-discovered unique word is retained when an earlier group has many
+  branches.
+- Branch truncation never changes the parent group count.
+- Search ordering produces the same capped output on repeated runs.
+
+### 3.3 Attach the explanation
+
+- Explain the current score, leave, draw, next word, coordinates, and future
+  score in one branch record.
+- Explain why the branch is favorable: bingo, premium, hook, extension, or
+  high expected future value.
+- Use `PROBABILITY_UNAVAILABLE` when structure exists without a usable bag.
+
+Exit: Offensive Foresight produces diverse current-play groups with nested,
+probability-ranked future branches and no duplicate Alternative rows.
+
+## Phase 4 — Offensive ranking and compatibility
+
+### 4.1 Rank current-play groups
+
+- Preserve Normal Analyze order as the first deterministic input.
+- Add future branch value, probability coverage, bingo value, and leave
+  quality as explicit ranking fields.
+- Keep current score, expected future score, and combined score separate.
+- Set `CONFIRMS_ANALYZE` when the group matches Analyze's best move.
+- Set `LOWER_IMMEDIATE_SCORE` for a future-value tradeoff.
+
+Tests:
+
+- Foresight can confirm the Analyze best move without changing its score.
+- A lower-scoring setup can outrank a higher-scoring move only with evidence.
+- A rare 100-point branch is not silently discarded for a common low score.
+- A zero-probability branch cannot be ranked as likely.
+- Identical groups have identical rank output across runs.
+
+### 4.2 Adapt the existing response
+
+- Convert grouped results to the current response only at the compatibility
+  boundary, if an existing consumer still requires flat scenarios.
+- Keep the new grouped response as the source of truth for new UI work.
+- Add migration tests proving no branch disappears during adaptation.
+- Preserve current error, unavailable, and timing metadata.
+
+Exit: the new collection can be introduced without breaking current Offensive
+consumers, and every ranking decision is inspectable.

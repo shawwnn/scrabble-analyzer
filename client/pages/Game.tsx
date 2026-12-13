@@ -667,6 +667,53 @@ function PersistedActionGameShell({
     }
   };
 
+  const calculateDefensiveForesight = async (): Promise<void> => {
+    if (
+      !game ||
+      currentPlayer?.role !== "user" ||
+      navigation.isHistorical ||
+      !foresightTileState ||
+      !activePlacementPreview
+    )
+      return;
+    setForesightOpen(true);
+    const board = boardToAnalysisInput(game.board);
+    const rack = analysisRack.split("");
+    const analysisRequest: AnalyzeRequest = {
+      board,
+      rack,
+      dictionaries: ["CSW2024", "NWL2023"],
+      limitPerWordLength: 5,
+    };
+    setForesightStage("preparing");
+    try {
+      const position =
+        getSharedAnalysis(analysisRequest) ??
+        (await requestSharedAnalysis(analysisRequest));
+      setForesightStage("thinking");
+      const result = await requestDefensiveForesight(
+        createDefensiveForesightRequest(
+          position,
+          activePlacementPreview.move,
+          foresightTileState.remainingTiles.map((tile) => tile.letter),
+        ),
+      );
+      setDefensiveForesightResult(result);
+      setForesightStage(result.warnings.length ? "ready" : "unavailable");
+    } catch (reason) {
+      setForesightStage("error");
+      setDefensiveForesightResult({
+        status: "error",
+        coverage: "unavailable",
+        warnings: [],
+        message:
+          reason instanceof Error
+            ? reason.message
+            : "Defensive Foresight failed.",
+      });
+    }
+  };
+
   useTileHotkeys({
     enabled: Boolean(
       game &&

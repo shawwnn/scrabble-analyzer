@@ -1,24 +1,24 @@
 import { Check, Moon, Palette, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
+import PageHeader from "@/components/PageHeader";
 
 export default function Settings() {
   const { theme, setTheme } = useTheme();
 
   return (
     <div className="mx-auto max-w-3xl space-y-8">
-      <div>
-        <p className="text-sm font-semibold text-primary">Preferences</p>
-        <p className="mt-2 text-muted-foreground">
-          Make Scrabble feel like yours.
-        </p>
-      </div>
+      <PageHeader
+        eyebrow="Preferences"
+        title="Choose your theme"
+        description="Make Scrabble feel like yours."
+      />
       <section className="rounded-2xl border border-border bg-card p-6">
         <div className="flex items-start gap-4">
           <span className="grid h-10 w-10 place-items-center rounded-xl bg-primary/10 text-primary">
             <Palette className="h-5 w-5" />
           </span>
           <div>
-            <h2 className="font-bold">Appearance</h2>
+            <h2 className="font-bold">Theme</h2>
             <p className="mt-1 text-sm text-muted-foreground">
               Choose how the app looks on your device.
             </p>
@@ -32,7 +32,12 @@ export default function Settings() {
             <button
               key={value as string}
               onClick={() => setTheme(value as "light" | "dark")}
-              className={`relative flex items-center gap-3 rounded-xl border p-4 text-left ${theme === value ? "border-primary bg-primary/5" : "border-border hover:border-primary/40"}`}
+              className={[
+                "relative flex items-center gap-3 rounded-xl border p-4 text-left",
+                theme === value
+                  ? "border-primary bg-primary/5"
+                  : "border-border hover:border-primary/40",
+              ].join(" ")}
             >
               <span className="grid h-9 w-9 place-items-center rounded-lg bg-muted">
                 <Icon className="h-4 w-4" />

@@ -29,6 +29,12 @@ export type DefensiveForesightWarning = {
   threatReduction?: number | null;
 };
 
+export type DefensiveForesightCandidateGroup = {
+  id: string;
+  currentMove: Move | null;
+  warnings: DefensiveForesightWarning[];
+};
+
 export type DefensiveForesightRequest = {
   board: BoardTileInput[];
   rack: string[];
@@ -45,6 +51,7 @@ export type DefensiveForesightResponse = {
   status: DefensiveForesightStatus;
   coverage: DefensiveForesightCoverage;
   warnings: DefensiveForesightWarning[];
+  candidateGroups?: DefensiveForesightCandidateGroup[];
   recommendedMove?: Move;
   message?: string;
   durationMs?: number;

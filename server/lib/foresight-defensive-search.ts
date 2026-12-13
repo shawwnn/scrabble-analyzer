@@ -14,6 +14,7 @@ import { createReplyWarnings } from "./foresight-defensive-reply-warnings.js";
 import { compareDefensiveCandidates } from "./foresight-defensive-candidates.js";
 import { createThreatReductionWarning } from "./foresight-defensive-candidate-warning.js";
 import { detectRestrictedHook } from "./foresight-defensive-restricted-hook.js";
+import { foresightCurrentPlayKey } from "../../shared/foresight.js";
 
 export function searchDefensiveForesight(
   input: DefensiveForesightRequest,
@@ -50,8 +51,12 @@ export function searchDefensiveForesight(
     ...(comparisons[0] ? [createThreatReductionWarning(comparisons[0])] : []),
   ];
   const recommendedMove = comparisons[0]?.move;
+  const currentMove = context.pendingMove ?? context.opponentMove ?? recommendedMove ?? null;
+  const candidateGroups = currentMove
+    ? [{ id: foresightCurrentPlayKey(currentMove), currentMove, warnings }]
+    : [];
   return warnings.length
-    ? { status: "ready", coverage, warnings, recommendedMove }
+    ? { status: "ready", coverage, warnings, recommendedMove, candidateGroups }
     : {
         status: "no-warning",
         coverage,

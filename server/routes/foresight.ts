@@ -2,11 +2,34 @@ import { RequestHandler } from "express";
 import { z } from "zod";
 import type {
   ForesightRequest,
+  ForesightResponse,
   ForesightStreamEvent,
 } from "@shared/foresight";
 import { DICTIONARY_NAMES } from "../../shared/api.js";
 import { DictionaryUnavailableError, loadDictionary } from "../lib/dictionary.js";
 import { searchForesightScenariosProgressively } from "../lib/foresight-search.js";
+
+const CACHE_TTL_MS = 5 * 60 * 1000;
+const MAX_CACHED_RESULTS = 8;
+const responseCache = new Map<string, { expiresAt: number; response: ForesightResponse }>();
+
+function cachedResponse(key: string): ForesightResponse | undefined {
+  const entry = responseCache.get(key);
+  if (!entry) return undefined;
+  if (entry.expiresAt <= Date.now()) {
+    responseCache.delete(key);
+    return undefined;
+  }
+  return entry.response;
+}
+
+function rememberResponse(key: string, response: ForesightResponse): void {
+  responseCache.set(key, { expiresAt: Date.now() + CACHE_TTL_MS, response });
+  if (responseCache.size > MAX_CACHED_RESULTS) {
+    const oldestKey = responseCache.keys().next().value;
+    if (oldestKey) responseCache.delete(oldestKey);
+  }
+}
 
 function sendEvent(
   res: Parameters<RequestHandler>[1],
@@ -46,6 +69,8 @@ export const handleForesight: RequestHandler = async (req, res) => {
     const input = parsed.data as unknown as ForesightRequest;
     const startedAt = Date.now();
     const dictionary = loadDictionary(input.dictionary);
+    const key = JSON.stringify(input);
+    const cached = cachedResponse(key);
     const totalCurrentPlays = Math.min(
       5,
       new Set(input.candidates.map((candidate) => candidate.word)).size,
@@ -54,6 +79,14 @@ export const handleForesight: RequestHandler = async (req, res) => {
     res.setHeader("Cache-Control", "no-cache, no-transform");
     res.flushHeaders();
     streamed = true;
+    if (cached) {
+      sendEvent(res, {
+        type: "complete",
+        response: { ...cached, cacheHit: true },
+      });
+      res.end();
+      return;
+    }
     sendEvent(res, {
       type: "progress",
       response: {
@@ -70,9 +103,11 @@ export const handleForesight: RequestHandler = async (req, res) => {
       dictionary,
       (response) => sendEvent(res, { type: "progress", response }),
     );
+    const complete = { ...result, durationMs: Date.now() - startedAt, cacheHit: false };
+    rememberResponse(key, complete);
     sendEvent(res, {
       type: "complete",
-      response: { ...result, durationMs: Date.now() - startedAt },
+      response: complete,
     });
     res.end();
   } catch (error) {

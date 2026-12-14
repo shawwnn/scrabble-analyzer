@@ -111,7 +111,8 @@ export default function ForesightPanel({
             <div className="space-y-2">
               {result.durationMs !== undefined && (
                 <p className="text-xs text-muted-foreground">
-                  Calculated in {(result.durationMs / 1000).toFixed(1)}s.
+                  {busy ? "Elapsed" : "Calculated in"} {(result.durationMs / 1000).toFixed(1)}s
+                  {busy ? "" : "."}
                 </p>
               )}
               {groups.map((group, index) => (

@@ -2014,18 +2014,6 @@ function PersistedActionGameShell({
       description: "Set the rack or record observed tiles from the bag.",
       icon: PackageOpen,
       actions: [
-        ...(currentPlayer?.role === "opponent"
-          ? [
-              {
-                id: "observed-opponent-tiles",
-                label: "Type tiles",
-                description: "Enter the opponent's observed played tiles.",
-                icon: Keyboard,
-                disabled: !canAct,
-                onSelect: () => openTypedRack("opponent-tiles"),
-              },
-            ]
-          : []),
         {
           id: "pick-rack",
           label: "Pick from bag",
@@ -2128,27 +2116,37 @@ function PersistedActionGameShell({
     },
   ];
 
-  const mobileForesightAction = currentPlayer
-    ? {
-        id: "foresight",
-        label:
-          foresightMode === "defensive"
-            ? "Defensive Foresight"
-            : "Foresight",
-        shortLabel: foresightMode === "defensive" ? "Defense" : "Foresight",
-        icon: Telescope,
-        tone: "analysis" as const,
-        title: "Run selected Foresight mode",
-        disabled:
-          !canAct ||
-          !analysisRack.length ||
-          (foresightMode === "defensive" &&
-            (currentPlayer.role === "opponent"
-              ? !observedDefensiveForesightEligible
-              : !defensiveForesightEligible)),
-        onClick: runSelectedForesight,
-      }
-    : undefined;
+  const mobileForesightAction =
+    currentPlayer?.role === "user"
+      ? {
+          id: "foresight",
+          label:
+            foresightMode === "defensive" ? "Defensive Foresight" : "Foresight",
+          shortLabel: foresightMode === "defensive" ? "Defense" : "Foresight",
+          icon: Telescope,
+          tone: "analysis" as const,
+          title: "Run selected Foresight mode",
+          disabled:
+            !canAct ||
+            !analysisRack.length ||
+            (foresightMode === "defensive" && !defensiveForesightEligible),
+          onClick: runSelectedForesight,
+        }
+      : undefined;
+  const mobileOpponentRackAction =
+    currentPlayer?.role === "opponent"
+      ? {
+          id: "observed-opponent-tiles",
+          label: "Type tiles",
+          shortLabel: "Type",
+          showLabelOnDark: true,
+          icon: Keyboard,
+          tone: "opponent" as const,
+          title: "Type opponent tiles",
+          disabled: !canAct,
+          onClick: () => openTypedRack("opponent-tiles"),
+        }
+      : undefined;
   const mobileTileBagAction = currentPlayer
     ? {
         id: "tile-bag",
@@ -2764,7 +2762,9 @@ function PersistedActionGameShell({
         }
         trailing={
           !isCompleted && !navigation.isHistorical
-            ? mobileForesightAction
+            ? currentPlayer?.role === "opponent"
+              ? mobileOpponentRackAction
+              : mobileForesightAction
             : undefined
         }
         trailingActions={

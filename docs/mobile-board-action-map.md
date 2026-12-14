@@ -33,10 +33,10 @@ the primary action is the largest rectangular button and visibly says exactly
 **Submit** when a play can be recorded, with no icon in that state.
 `Menu`, `Analyze`/`Results`, `Tile Bag`, and `Foresight` are compact square
 icon actions, with **Submit** in the middle and **Tile Bag** at the far right
-on both turns. Opponent **Type tiles** (`Keyboard`) is available through Menu
-→ Tiles & bag instead of adding a sixth top-level action. While the user's rack
-needs tiles, the green primary action remains `Add N tiles` (`Keyboard`); Tile
-Bag remains available for checking the live inventory.
+on both turns. On the opponent's turn, the fourth square is **Type tiles**
+(`Keyboard`) instead of Foresight. While the user's rack needs tiles, the green
+primary action remains `Add N tiles` (`Keyboard`); Tile Bag remains available
+for checking the live inventory.
 `Analyze` uses the blue treatment with `Sparkles` or `ArrowLeft`. `Foresight`
 uses the blue treatment and `Telescope` icon across mobile, tablet, and desktop.
 
@@ -263,7 +263,7 @@ Contextual mobile actions:
 Menu       Analyze disabled              Add N tiles ⌨   Tile Bag 📦 (user rack needs tiles)
 Menu       Analyze ✨ / ← Results         Draw N ⌨       Tile Bag 📦 (valid play needs replacements)
 Menu       Analyze ✨ / ← Results         Submit          Foresight 🔭  Tile Bag 📦 (user turn)
-Menu       Analyze ✨ / ← Results         Submit          Foresight 🔭  Tile Bag 📦 (opponent)
+Menu       Analyze ✨ / ← Results         Submit          Type tiles ⌨  Tile Bag 📦 (opponent)
 
 Menu → Rack actions:
   Shuffle 🔀
@@ -314,9 +314,10 @@ Menu → Rack actions:
   only placements of that word and are disabled while a turn action is
   blocked. Clearing or editing the preview, advancing the turn, or entering
   replay restores the last-play strip. Use **Back to results** to switch words.
-- **Type tiles** (`observed-opponent-tiles`, `Keyboard`) is available from Menu
-  → Tiles & bag on the opponent's turn. It checks unseen tiles as letters are
-  typed, and returns to the board when the sheet closes.
+- **Type tiles** (`observed-opponent-tiles`, `Keyboard`) is the fourth square
+  action on the opponent's turn. It checks unseen tiles as letters are typed,
+  and returns to the board when the sheet closes. **Tile Bag** remains the
+  far-right fifth action.
   The sheet identifies **Opponent’s turn** and **Opponent’s played tiles**.
   **Tile Bag** remains beside it so the live unseen count can be checked before
   or after entering the observed tiles.

@@ -1,6 +1,6 @@
 # Defensive Foresight live hook branches
 
-Status: complete; 334 tests, typecheck, and production builds passed
+Status: Phase 4 in progress
 
 ## Captured position
 
@@ -43,8 +43,12 @@ tests, commit each completed phase locally, then continue.
 3. **Phase 3 — captured incident and docs.** Add a `reviewed: false` incident
    JSON for IVY/TIVY/JIVY and record its exact input, placement, leave, expected
    replies, and probability limits. Keep photos out of the fixture data.
-4. **Phase 4 — verification.** Run focused detector and fixture checks, then
-   typecheck and production builds. Confirm no Offensive response changes.
+4. **Phase 4A — route disclosure.** Keep the first three hook findings visible
+   and add a collapsed path to every remaining ranked hook.
+5. **Phase 4B — UI regression.** Verify that overflow routes render inside the
+   disclosure and the default result panel remains compact.
+6. **Phase 5 — verification.** Run focused and full tests, typecheck, and
+   production builds. Confirm no Offensive response changes.
 
 ## Acceptance table
 

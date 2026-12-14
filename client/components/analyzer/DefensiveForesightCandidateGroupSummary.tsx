@@ -117,10 +117,21 @@ export default function DefensiveForesightCandidateGroupSummary({
                 ))}
             </div>
             {selectedThreatGroup.count > 3 ? (
-              <p className="px-1 pt-1 text-[11px] text-muted-foreground">
-                Showing 3 representative findings of {selectedThreatGroup.count}
-                .
-              </p>
+              <details className="rounded-md border border-border/60 px-2 py-1">
+                <summary className="cursor-pointer py-1 text-xs text-muted-foreground">
+                  Show {selectedThreatGroup.count - 3} more{" "}
+                  {selectedThreatGroup.code === "HOOK_EXPOSURE"
+                    ? "routes"
+                    : "findings"}
+                </summary>
+                <div className="space-y-1 py-1">
+                  {selectedThreatGroup.warnings
+                    .slice(3)
+                    .map((warning, index) => (
+                      <DefensiveWarningSummary key={index} warning={warning} />
+                    ))}
+                </div>
+              </details>
             ) : null}
           </div>
         ) : null}

@@ -8,11 +8,12 @@ export function detectRestrictedHook(
   context: DefensiveForesightContext,
   dictionary: Dictionary,
 ): DefensiveForesightWarning[] {
-  const { replies, coordinates, letters } = findHookCandidates(
+  const { routes } = findHookCandidates(
     context,
     dictionary,
   );
-  if (replies.length !== 1) return [];
+  if (routes.length !== 1) return [];
+  const [route] = routes;
   return [
     {
       ...defensiveWarning(
@@ -24,15 +25,15 @@ export function detectRestrictedHook(
             source: "board-geometry",
             detail:
               "Only one legal extension survives the current bag and dictionary snapshot.",
-            tiles: [...letters],
-            coordinates,
-            legalWords: replies,
+            tiles: [route.letter],
+            coordinates: [route.coordinate],
+            legalWords: [route.word],
           },
         ],
-        `The pending play leaves a restricted hook: ${replies[0]}.`,
+        `The pending play leaves a restricted hook: ${route.word}.`,
       ),
-      affectedCoordinates: coordinates,
-      possibleReplies: replies,
+      affectedCoordinates: [route.coordinate],
+      possibleReplies: [route.word],
     },
   ];
 }

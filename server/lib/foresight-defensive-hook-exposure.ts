@@ -10,11 +10,14 @@ export function detectHookExposure(
 ): DefensiveForesightWarning[] {
   const move = context.pendingMove;
   if (!move) return [];
-  const { replies, coordinates, letters } = findHookCandidates(
+  const { routes } = findHookCandidates(
     context,
     dictionary,
   );
-  if (!replies.length) return [];
+  if (!routes.length) return [];
+  const replies = routes.map((route) => route.word);
+  const coordinates = routes.map((route) => route.coordinate);
+  const letters = new Set(routes.map((route) => route.letter));
   const probability = context.bag.length
     ? [...letters].reduce(
         (total, letter) => total + (context.bagCounts.get(letter) ?? 0),

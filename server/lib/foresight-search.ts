@@ -105,3 +105,54 @@ export function searchForesightScenarios(
       : {}),
   };
 }
+
+export async function searchForesightScenariosProgressively(
+  input: ForesightRequest,
+  dictionary: Dictionary,
+  onProgress: (response: ForesightResponse) => void,
+): Promise<ForesightResponse> {
+  const allCandidates = uniqueWordCandidates(input.candidates);
+  const currentMoves = allCandidates.slice(0, MAX_CANDIDATE_WORDS);
+  const scenarios: ForesightResponse["scenarios"] = [];
+  const messages = new Set<string>();
+  let incomplete = allCandidates.length > currentMoves.length;
+  const startedAt = Date.now();
+
+  for (const [index, currentMove] of currentMoves.entries()) {
+    const result = searchForesightScenarios(
+      { ...input, candidates: [currentMove] },
+      dictionary,
+    );
+    if (result.status === "partial") incomplete = true;
+    if (result.message) messages.add(result.message);
+    scenarios.push(...result.scenarios);
+    scenarios.sort(
+      (left, right) => (right.rankingScore ?? 0) - (left.rankingScore ?? 0),
+    );
+    onProgress({
+      status: "partial",
+      scenarios: scenarios.slice(),
+      candidateGroups: groupForesightScenarios(scenarios, MAX_CANDIDATE_WORDS),
+      progress: {
+        completedCurrentPlays: index + 1,
+        totalCurrentPlays: currentMoves.length,
+      },
+      durationMs: Date.now() - startedAt,
+    });
+    await new Promise<void>((resolve) => setImmediate(resolve));
+  }
+
+  return {
+    status: scenarios.length ? (incomplete ? "partial" : "ready") : "unavailable",
+    scenarios,
+    candidateGroups: groupForesightScenarios(scenarios, MAX_CANDIDATE_WORDS),
+    progress: {
+      completedCurrentPlays: currentMoves.length,
+      totalCurrentPlays: currentMoves.length,
+    },
+    durationMs: Date.now() - startedAt,
+    ...(incomplete || messages.size
+      ? { message: [...messages].join(" ") || "Some current plays were not searched." }
+      : {}),
+  };
+}

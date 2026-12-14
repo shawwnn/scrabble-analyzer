@@ -1,9 +1,19 @@
 import { RequestHandler } from "express";
 import { z } from "zod";
-import type { ForesightRequest } from "@shared/foresight";
+import type {
+  ForesightRequest,
+  ForesightStreamEvent,
+} from "@shared/foresight";
 import { DICTIONARY_NAMES } from "../../shared/api.js";
 import { DictionaryUnavailableError, loadDictionary } from "../lib/dictionary.js";
-import { searchForesightScenarios } from "../lib/foresight-search.js";
+import { searchForesightScenariosProgressively } from "../lib/foresight-search.js";
+
+function sendEvent(
+  res: Parameters<RequestHandler>[1],
+  event: ForesightStreamEvent,
+): void {
+  res.write(`${JSON.stringify(event)}\n`);
+}
 
 const tile = z.object({
   row: z.number().int().min(0).max(14),
@@ -25,18 +35,52 @@ const requestSchema = z.object({
   interveningResponse: move.optional(),
 });
 
-export const handleForesight: RequestHandler = (req, res) => {
+export const handleForesight: RequestHandler = async (req, res) => {
   const parsed = requestSchema.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: "Invalid Foresight request." });
     return;
   }
+  let streamed = false;
   try {
     const input = parsed.data as unknown as ForesightRequest;
     const startedAt = Date.now();
-    const result = searchForesightScenarios(input, loadDictionary(input.dictionary));
-    res.json({ ...result, durationMs: Date.now() - startedAt });
+    const dictionary = loadDictionary(input.dictionary);
+    const totalCurrentPlays = Math.min(
+      5,
+      new Set(input.candidates.map((candidate) => candidate.word)).size,
+    );
+    res.setHeader("Content-Type", "application/x-ndjson; charset=utf-8");
+    res.setHeader("Cache-Control", "no-cache, no-transform");
+    res.flushHeaders();
+    streamed = true;
+    sendEvent(res, {
+      type: "progress",
+      response: {
+        status: "partial",
+        scenarios: [],
+        candidateGroups: [],
+        progress: { completedCurrentPlays: 0, totalCurrentPlays },
+        durationMs: 0,
+        message: "Searching future plays for analyzed current plays.",
+      },
+    });
+    const result = await searchForesightScenariosProgressively(
+      input,
+      dictionary,
+      (response) => sendEvent(res, { type: "progress", response }),
+    );
+    sendEvent(res, {
+      type: "complete",
+      response: { ...result, durationMs: Date.now() - startedAt },
+    });
+    res.end();
   } catch (error) {
+    if (streamed) {
+      sendEvent(res, { type: "error", message: "Foresight calculation failed." });
+      res.end();
+      return;
+    }
     if (error instanceof DictionaryUnavailableError) {
       res.status(503).json({ error: error.message });
       return;

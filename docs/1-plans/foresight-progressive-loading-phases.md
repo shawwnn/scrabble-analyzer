@@ -1,6 +1,6 @@
 # Foresight Progressive Loading Implementation Plan
 
-Status: implementation in progress. Phases 1, 2a, and 2b are complete.
+Status: implementation in progress. Phases 1, 2a, 2b, and 3a are complete.
 
 This plan covers the agreed Foresight interaction: show useful branches while
 the deep search continues, let the user close and reopen the result drawer
@@ -165,4 +165,5 @@ and committed locally. No deployment or remote merge is part of this plan.
 - Phase 1b: constrained move generation — `b1e106b`.
 - Phase 1c: future-branch integration — `079ff99`.
 - Phase 2a: typed progress and stream events — `c47a452`.
-- Phase 2b: progressive current-play search — this commit.
+- Phase 2b: progressive current-play search — `789ac85`.
+- Phase 3a: stream progress and completion events from the server — this commit.

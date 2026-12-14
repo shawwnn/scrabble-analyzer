@@ -1,7 +1,9 @@
+import { LoaderCircle } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { DefensiveForesightResponse } from "@shared/foresight-defensive-contract";
 import {
   foresightStageCopy,
+  isForesightBusy,
   type ForesightPanelStage,
 } from "./foresight-panel-model";
 import DefensiveForesightTrigger from "./DefensiveForesightTrigger";
@@ -65,12 +67,15 @@ export default function DefensiveForesightPanel({
         showTrigger={showTrigger}
         showHeading={showHeading}
       />
-      {open && result ? (
+      {open ? (
         <div className="mt-3 space-y-2 text-sm">
-          <p className="font-semibold text-foreground">
-            {foresightStageCopy[stage]}
-          </p>
-          <DefensiveForesightResultMeta result={result} />
+          <div className="flex items-center gap-2">
+            {isForesightBusy(stage) && (
+              <LoaderCircle className="h-4 w-4 animate-spin" aria-label="Searching" />
+            )}
+            <p className="font-semibold text-foreground">{foresightStageCopy[stage]}</p>
+          </div>
+          {result && <DefensiveForesightResultMeta result={result} />}
         </div>
       ) : null}
       {open && groups.length ? (

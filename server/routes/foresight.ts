@@ -6,6 +6,7 @@ import type {
   ForesightStreamEvent,
 } from "@shared/foresight";
 import { DICTIONARY_NAMES } from "../../shared/api.js";
+import { foresightCurrentPlayKey } from "../../shared/foresight.js";
 import { DictionaryUnavailableError, loadDictionary } from "../lib/dictionary.js";
 import { searchForesightScenariosProgressively } from "../lib/foresight-search.js";
 
@@ -68,7 +69,6 @@ export const handleForesight: RequestHandler = async (req, res) => {
   try {
     const input = parsed.data as unknown as ForesightRequest;
     const startedAt = Date.now();
-    const dictionary = loadDictionary(input.dictionary);
     const key = JSON.stringify(input);
     const cached = cachedResponse(key);
     const totalCurrentPlays = Math.min(
@@ -87,17 +87,29 @@ export const handleForesight: RequestHandler = async (req, res) => {
       res.end();
       return;
     }
+    const firstCandidate = input.candidates[0];
     sendEvent(res, {
       type: "progress",
       response: {
         status: "partial",
         scenarios: [],
-        candidateGroups: [],
+        candidateGroups: firstCandidate
+          ? [
+              {
+                id: foresightCurrentPlayKey(firstCandidate),
+                currentMove: firstCandidate,
+                branches: [],
+                status: "searching",
+              },
+            ]
+          : [],
         progress: { completedCurrentPlays: 0, totalCurrentPlays },
         durationMs: 0,
-        message: "Searching future plays for analyzed current plays.",
+        message: "Loading the dictionary and searching future plays.",
       },
     });
+    await new Promise<void>((resolve) => setImmediate(resolve));
+    const dictionary = loadDictionary(input.dictionary);
     const result = await searchForesightScenariosProgressively(
       input,
       dictionary,
@@ -112,7 +124,13 @@ export const handleForesight: RequestHandler = async (req, res) => {
     res.end();
   } catch (error) {
     if (streamed) {
-      sendEvent(res, { type: "error", message: "Foresight calculation failed." });
+      sendEvent(res, {
+        type: "error",
+        message:
+          error instanceof DictionaryUnavailableError
+            ? error.message
+            : "Foresight calculation failed.",
+      });
       res.end();
       return;
     }

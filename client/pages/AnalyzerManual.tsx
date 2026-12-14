@@ -604,7 +604,9 @@ export default function AnalyzerManual() {
         board: position.board,
         rack: position.rack,
         dictionary: position.dictionary,
-        candidates: position.suggestions,
+        candidates: position.foresightCandidates?.length
+          ? position.foresightCandidates
+          : position.suggestions,
         bag: foresightTileState.remainingTiles.map((tile) => tile.letter),
         maxDrawTiles: 7,
       });

@@ -60,6 +60,7 @@ export interface AnalysisResult {
   warnings: string[];
   recommendation: MoveRecommendation | null;
   suggestions: Move[];
+  foresightCandidates: Move[];
   groups: WordGroupSummary[];
   totalWordGroups: number;
   totalPlacements: number;
@@ -82,6 +83,7 @@ export function analyzeBoard(tiles: BoardTileInput[], rack: string[], dictionary
       warnings: [],
       recommendation: null,
       suggestions: [],
+      foresightCandidates: [],
       groups: [],
       totalWordGroups: 0,
       totalPlacements: 0,
@@ -117,6 +119,7 @@ export function analyzeBoard(tiles: BoardTileInput[], rack: string[], dictionary
     warnings,
     recommendation: best ? { ...best, explanation: explain(best, rack.length) } : null,
     suggestions,
+    foresightCandidates: canonicalGroups.slice(0, 50).map(({ bestMove }) => bestMove),
     groups,
     totalWordGroups: allGroups.length,
     totalPlacements: candidateMoves.length,
@@ -224,6 +227,7 @@ function emptyAnalysis(issues: string[]): AnalysisResult {
     warnings: [],
     recommendation: null,
     suggestions: [],
+    foresightCandidates: [],
     groups: [],
     totalWordGroups: 0,
     totalPlacements: 0,

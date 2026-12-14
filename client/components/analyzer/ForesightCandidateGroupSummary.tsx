@@ -47,14 +47,14 @@ export default function ForesightCandidateGroupSummary({
           </span>
           <span className="ml-2 text-xs font-normal text-muted-foreground">
             Leave {move.leftoverRack.join("") || "empty"} ·{" "}
-            {group.branches.length} draw path
-            {group.branches.length === 1 ? "" : "es"}
+            {group.branches.length} distinct future word
+            {group.branches.length === 1 ? "" : "s"}
           </span>
         </span>
       </summary>
       <div className="space-y-2 border-t border-border p-2">
         <p className="px-1 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-          Draw paths
+          Future words · ranked by draw chance
         </p>
         <div className="space-y-1">
           {group.branches.map((branch, branchIndex) => (
@@ -73,14 +73,20 @@ export default function ForesightCandidateGroupSummary({
                 {branchIndex + 1}
               </span>
               <span className="min-w-0 flex-1 truncate">
-                {branch.favorableTiles.length
-                  ? `Draw ${branch.favorableTiles.join(", ")}`
-                  : "No draw required"}
+                {branch.futureMove
+                  ? `${branch.futureMove.word} · ${
+                      branch.favorableTiles.length
+                        ? `draw ${branch.favorableTiles.map((tile) => (tile === "?" ? "blank" : tile)).join(", ")}`
+                        : "use leave"
+                    }${
+                      branch.alternateDraws?.length
+                        ? ` · +${branch.alternateDraws.length} draw option${branch.alternateDraws.length === 1 ? "" : "s"}`
+                        : ""
+                    }`
+                  : "Current play only"}
               </span>
               <span className="shrink-0 text-right text-[11px]">
-                {branch.favorableTiles.length
-                  ? foresightProbabilityLabel(branch)
-                  : "—"}
+                {branch.futureMove ? foresightProbabilityLabel(branch) : "—"}
               </span>
             </button>
           ))}

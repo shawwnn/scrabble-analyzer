@@ -104,6 +104,8 @@ export interface AnalyzeResponse extends DictionaryAnalysis {
   mode: "summary";
   board: BoardTileInput[];
   rack: string[];
+  /** Diverse legal word candidates for Foresight, reused from this analysis pass. */
+  foresightCandidates?: Move[];
   comparisons: DictionaryAnalysis[];
 }
 

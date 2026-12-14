@@ -19,7 +19,7 @@ const requestSchema = z.object({
   board: z.array(tile),
   rack: z.array(z.string().regex(/^[A-Za-z?]$/)).min(1).max(7),
   dictionary: z.enum(DICTIONARY_NAMES),
-  candidates: z.array(move).min(1).max(10),
+  candidates: z.array(move).min(1).max(100),
   bag: z.array(z.string().regex(/^[A-Za-z?]$/)).max(100),
   maxDrawTiles: z.number().int().min(1).max(7).default(7),
   interveningResponse: move.optional(),

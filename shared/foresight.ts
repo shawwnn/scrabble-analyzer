@@ -18,10 +18,19 @@ export type ForesightBingoMonitoring = {
   coverage: "analyzed-suggestions";
 };
 
+export type ForesightDrawAlternative = {
+  tiles: string[];
+  probability: number;
+  futureScore: number;
+};
+
 export type ForesightScenario = {
   currentMove: Move;
   futureMove: Move | null;
   favorableTiles: string[];
+  alternateDraws?: ForesightDrawAlternative[];
+  /** Number of tiles expected in the next refill, including unrestricted fillers. */
+  refillCount: number;
   drawProbability: number | null;
   probabilityStatus: "calculated" | "impossible" | "unavailable";
   expectedFutureScore: number | null;
@@ -60,9 +69,21 @@ export function groupForesightScenarios(
   }
   for (const group of groups.values()) {
     group.branches.sort(
-      (left, right) =>
-        (right.drawProbability ?? -1) - (left.drawProbability ?? -1) ||
-        (right.rankingScore ?? -1) - (left.rankingScore ?? -1),
+      (left, right) => {
+        const leftExtends = Number(
+          left.futureMove?.word.length === left.currentMove.word.length + 1 &&
+            left.futureMove.word.includes(left.currentMove.word),
+        );
+        const rightExtends = Number(
+          right.futureMove?.word.length === right.currentMove.word.length + 1 &&
+            right.futureMove.word.includes(right.currentMove.word),
+        );
+        return (
+          (right.drawProbability ?? -1) - (left.drawProbability ?? -1) ||
+          rightExtends - leftExtends ||
+          (right.rankingScore ?? -1) - (left.rankingScore ?? -1)
+        );
+      },
     );
   }
   return [...groups.values()].slice(0, limit);

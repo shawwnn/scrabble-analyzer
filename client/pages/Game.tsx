@@ -657,7 +657,9 @@ function PersistedActionGameShell({
         board,
         rack,
         dictionary: position.dictionary,
-        candidates: position.suggestions,
+        candidates: position.foresightCandidates?.length
+          ? position.foresightCandidates
+          : position.suggestions,
         bag: foresightTileState.remainingTiles.map((tile) => tile.letter),
         maxDrawTiles: 7,
       });

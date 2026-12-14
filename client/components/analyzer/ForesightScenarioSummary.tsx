@@ -6,13 +6,19 @@ function coordinate(row: number, col: number): string {
 
 type Props = { scenario: ForesightScenario };
 
+function percentageLabel(probability: number): string {
+  const percent = probability * 100;
+  if (percent === 0) return "0%";
+  if (percent < 0.01) return "<0.01%";
+  return `${percent < 0.1 ? percent.toFixed(2) : percent.toFixed(1)}%`;
+}
+
 export function foresightProbabilityLabel(scenario: ForesightScenario): string {
   const probability = scenario.drawProbability;
-  return scenario.probabilityStatus === "unavailable"
-    ? "probability unavailable"
-    : probability === null
-      ? "0.0%"
-      : `${(probability * 100).toFixed(1)}%`;
+  if (scenario.probabilityStatus === "unavailable")
+    return "probability unavailable";
+  if (probability === null) return "not available in bag";
+  return percentageLabel(probability);
 }
 
 export default function ForesightScenarioSummary({ scenario }: Props) {
@@ -30,6 +36,27 @@ export default function ForesightScenarioSummary({ scenario }: Props) {
           Next: <span className="font-semibold">{future.word}</span> ·{" "}
           {future.score} points at {coordinate(future.row, future.col)}{" "}
           {future.direction}
+        </p>
+      )}
+      {future && (
+        <p className="text-muted-foreground">
+          {scenario.favorableTiles.length
+            ? `Needs ${scenario.favorableTiles.map((tile) => (tile === "?" ? "a blank" : tile)).join(", ")} in a ${scenario.refillCount}-tile refill; other drawn tiles can be anything.`
+            : "Guaranteed from the leave; no favorable draw is needed."}
+        </p>
+      )}
+      {scenario.alternateDraws && (
+        <p className="text-muted-foreground">
+          Other draws for this same play:{" "}
+          {scenario.alternateDraws
+            .map((option) => {
+              const tiles = option.tiles
+                .map((tile) => (tile === "?" ? "blank" : tile))
+                .join(", ");
+              return `${tiles} · ${option.futureScore} points · ${percentageLabel(option.probability)}`;
+            })
+            .join("; ")}
+          .
         </p>
       )}
       <p className="text-muted-foreground">

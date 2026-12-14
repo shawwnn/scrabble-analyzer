@@ -153,6 +153,10 @@ export const handleAnalyze: RequestHandler = (req, res) => {
   const { board, rack, dictionary: dictionaryName, dictionaries, limitPerWordLength, allowInvalidBoardWords, filter } = parsed.data as AnalyzeRequest;
   const dictionaryNames = [...new Set(dictionaries ?? [dictionaryName])];
   const analyses: DictionaryAnalysis[] = [];
+  const candidatesByDictionary = new Map<
+    DictionaryAnalysis["dictionary"],
+    NonNullable<AnalyzeResponse["foresightCandidates"]>
+  >();
   for (const name of dictionaryNames) {
     const dictionaryStarted = performance.now();
     let dictionary;
@@ -183,13 +187,14 @@ export const handleAnalyze: RequestHandler = (req, res) => {
       return;
     }
     analyses.push({ dictionary: name, recommendation: result.recommendation, suggestions: result.suggestions, groups: result.groups, totalWordGroups: result.totalWordGroups, totalPlacements: result.totalPlacements, suggestionCountsByLength: result.suggestionCountsByLength, suggestionCountsByLengthAtLeast30: result.suggestionCountsByLengthAtLeast30, ...(result.warnings.length ? { warnings: result.warnings } : {}) });
+    candidatesByDictionary.set(name, result.foresightCandidates);
   }
   const primary = analyses.find((analysis) => analysis.dictionary === dictionaryName) ?? analyses[0];
   if (!primary) {
     res.status(400).json({ error: "At least one dictionary is required." });
     return;
   }
-  const body: AnalyzeResponse = { ...primary, mode: "summary", board, rack, comparisons: analyses };
+  const body: AnalyzeResponse = { ...primary, mode: "summary", board, rack, foresightCandidates: candidatesByDictionary.get(primary.dictionary) ?? [], comparisons: analyses };
   sendTimedJson(res, body, startedAt, timings);
 };
 
@@ -278,7 +283,7 @@ export const handleImageAnalyze: RequestHandler = async (req, res) => {
       return;
     }
     const comparison: DictionaryAnalysis = { dictionary: dictionaryName, recommendation: result.recommendation, suggestions: result.suggestions, groups: result.groups, totalWordGroups: result.totalWordGroups, totalPlacements: result.totalPlacements, suggestionCountsByLength: result.suggestionCountsByLength, suggestionCountsByLengthAtLeast30: result.suggestionCountsByLengthAtLeast30, ...(result.warnings.length ? { warnings: result.warnings } : {}) };
-    const body: AnalyzeResponse = { ...comparison, mode: "summary", board, rack, comparisons: [comparison] };
+    const body: AnalyzeResponse = { ...comparison, mode: "summary", board, rack, foresightCandidates: result.foresightCandidates, comparisons: [comparison] };
     sendTimedJson(res, body, startedAt, timings);
   } catch (error) {
     const failure = error instanceof ImageAnalyzeFailure

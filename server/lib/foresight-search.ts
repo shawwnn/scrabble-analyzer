@@ -1,45 +1,42 @@
 import type { ForesightRequest, ForesightResponse } from "@shared/foresight";
-import {
-  foresightCurrentPlayKey,
-  groupForesightScenarios,
-} from "../../shared/foresight.js";
+import { compareMoves } from "./analyze.js";
 import type { Dictionary } from "./dictionary.js";
-import { enumerateTileDraws } from "./foresight-combinations.js";
 import { projectForesightBoard } from "./foresight-board.js";
-import { exactDrawProbability } from "./foresight-probability.js";
-import { findFutureEvidence } from "./foresight-future-evidence.js";
+import { findForesightFutureBranches } from "./foresight-future-branches.js";
+import { groupForesightScenarios } from "../../shared/foresight.js";
 
-const MAX_CANDIDATES = 5;
-const MAX_SCENARIOS = 24;
-const MAX_BRANCHES_PER_CANDIDATE = 6;
+const MAX_CANDIDATE_WORDS = 5;
+const MAX_BRANCHES_PER_CANDIDATE = 12;
 const DEFAULT_MAX_DRAW_TILES = 7;
+
+function uniqueWordCandidates(supplied: ForesightRequest["candidates"]) {
+  const bestByWord = new Map<string, ForesightRequest["candidates"][number]>();
+  for (const move of supplied) {
+    const current = bestByWord.get(move.word);
+    if (!current || compareMoves(move, current) < 0)
+      bestByWord.set(move.word, move);
+  }
+  return [...bestByWord.values()].sort(compareMoves);
+}
 
 export function searchForesightScenarios(
   input: ForesightRequest,
   dictionary: Dictionary,
 ): ForesightResponse {
-  const scenarios = [] as ForesightResponse["scenarios"];
-  const seenCandidates = new Set<string>();
+  const candidatePool = uniqueWordCandidates(input.candidates);
+  const currentMoves = candidatePool.slice(0, MAX_CANDIDATE_WORDS);
+  let truncated = candidatePool.length > currentMoves.length;
   let skipped = 0;
-  let truncated = false;
-  for (const currentMove of input.candidates) {
-    const candidateKey = foresightCurrentPlayKey(currentMove);
-    if (seenCandidates.has(candidateKey)) continue;
-    seenCandidates.add(candidateKey);
-    if (seenCandidates.size > MAX_CANDIDATES) {
-      truncated = true;
-      break;
-    }
-    if (scenarios.length >= MAX_SCENARIOS) {
-      truncated = true;
-      break;
-    }
+  const scenarios = [] as ForesightResponse["scenarios"];
+
+  for (const currentMove of currentMoves) {
     const drawCount = 7 - currentMove.leftoverRack.length;
     if (currentMove.bingo || drawCount === 0) {
       scenarios.push({
         currentMove,
         futureMove: null,
         favorableTiles: [],
+        refillCount: 0,
         drawProbability: 1,
         probabilityStatus: "calculated",
         expectedFutureScore: null,
@@ -52,66 +49,58 @@ export function searchForesightScenarios(
         },
         interveningResponse: input.interveningResponse ?? null,
         responseStatus: input.interveningResponse ? "provided" : "not-modeled",
-        reason: `Play ${currentMove.word} now; this is a current-turn discovery and needs no favorable draw.`,
+        reason: `Play ${currentMove.word} now; this current-turn play needs no future draw analysis.`,
       });
       continue;
     }
-    if (drawCount < 1 || drawCount > (input.maxDrawTiles ?? DEFAULT_MAX_DRAW_TILES)) {
+    if (
+      drawCount < 1 ||
+      drawCount > (input.maxDrawTiles ?? DEFAULT_MAX_DRAW_TILES)
+    ) {
       skipped += 1;
       continue;
     }
+
     const projectedBoard = projectForesightBoard(input.board, currentMove);
     const board = input.interveningResponse
       ? projectForesightBoard(projectedBoard, input.interveningResponse)
       : projectedBoard;
-    const remainingSlots = Math.min(
-      MAX_SCENARIOS - scenarios.length,
-      MAX_BRANCHES_PER_CANDIDATE,
+    const branches = findForesightFutureBranches(
+      board,
+      currentMove.leftoverRack,
+      drawCount,
+      input.bag,
+      dictionary,
+      currentMove,
+      input.interveningResponse ?? null,
     );
-    const draws = enumerateTileDraws(input.bag, drawCount, remainingSlots);
-    if (draws.length >= remainingSlots) truncated = true;
-    for (const favorableTiles of draws) {
-      const future = findFutureEvidence(
-        board,
-        [...currentMove.leftoverRack, ...favorableTiles],
-        dictionary,
-      );
-      const futureMove = future.futureMove;
-      if (!futureMove) continue;
-      const probability = exactDrawProbability(input.bag, favorableTiles);
-      const expectedFutureScore =
-        probability === null ? null : futureMove.score * probability;
-      scenarios.push({
-        currentMove,
-        futureMove,
-        favorableTiles,
-        drawProbability: probability,
-        probabilityStatus: probability === null ? "impossible" : "calculated",
-        expectedFutureScore,
-        rankingScore:
-          expectedFutureScore === null
-            ? null
-            : currentMove.score + expectedFutureScore,
-        bingoMonitoring: future.bingoMonitoring,
-        interveningResponse: input.interveningResponse ?? null,
-        responseStatus: input.interveningResponse ? "provided" : "not-modeled",
-        reason: `Score ${currentMove.score} now; draw ${favorableTiles.join(", ")} for ${futureMove.word} next.`,
-      });
-    }
+    if (branches.length > MAX_BRANCHES_PER_CANDIDATE) truncated = true;
+    scenarios.push(...branches.slice(0, MAX_BRANCHES_PER_CANDIDATE));
   }
+
   scenarios.sort(
     (left, right) => (right.rankingScore ?? 0) - (left.rankingScore ?? 0),
   );
   return {
-    status: scenarios.length ? (skipped || truncated ? "partial" : "ready") : "unavailable",
-    scenarios: scenarios.slice(0, MAX_SCENARIOS),
-    candidateGroups: groupForesightScenarios(scenarios, 5),
-    ...((skipped || truncated)
+    status: scenarios.length
+      ? skipped || truncated
+        ? "partial"
+        : "ready"
+      : "unavailable",
+    scenarios,
+    candidateGroups: groupForesightScenarios(scenarios, MAX_CANDIDATE_WORDS),
+    ...(skipped || truncated
       ? {
           message: [
-            skipped ? `${skipped} candidates exceed the configured draw depth.` : "",
-            truncated ? "Results were capped to keep the calculation bounded." : "",
-          ].filter(Boolean).join(" "),
+            skipped
+              ? `${skipped} candidates exceed the configured draw depth.`
+              : "",
+            truncated
+              ? "Results were capped to five current words and ranked future branches."
+              : "",
+          ]
+            .filter(Boolean)
+            .join(" "),
         }
       : {}),
   };

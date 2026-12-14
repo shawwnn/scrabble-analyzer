@@ -84,6 +84,20 @@ export function groupDefensiveWarnings(
     });
   }
 
+  for (const group of groups.values()) {
+    if (group.code !== "HOOK_EXPOSURE") continue;
+    group.warnings.sort(
+      (left, right) =>
+        (right.probability ?? -1) - (left.probability ?? -1) ||
+        (left.possibleReplies?.[0] ?? "").localeCompare(
+          right.possibleReplies?.[0] ?? "",
+        ) ||
+        (left.affectedCoordinates?.[0] ?? "").localeCompare(
+          right.affectedCoordinates?.[0] ?? "",
+        ),
+    );
+  }
+
   return [...groups.values()].sort(
     (left, right) =>
       severityRank[right.severity] - severityRank[left.severity] ||

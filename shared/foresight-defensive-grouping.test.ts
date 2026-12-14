@@ -32,4 +32,27 @@ describe("groupDefensiveWarnings", () => {
     expect(groups[0]?.warnings).toHaveLength(2);
     expect(groups[1]?.code).toBe("PREMIUM_ACCESS");
   });
+
+  it("orders hook findings by tile availability with stable ties", () => {
+    const groups = groupDefensiveWarnings([
+      {
+        ...warning("HOOK_EXPOSURE"),
+        possibleReplies: ["JIVY"],
+        probability: 0.1,
+      },
+      {
+        ...warning("HOOK_EXPOSURE"),
+        possibleReplies: ["TIVY"],
+        probability: 0.2,
+      },
+      {
+        ...warning("HOOK_EXPOSURE"),
+        possibleReplies: ["AIVY"],
+        probability: 0.2,
+      },
+    ]);
+    expect(
+      groups[0]?.warnings.map((item) => item.possibleReplies?.[0]),
+    ).toEqual(["AIVY", "TIVY", "JIVY"]);
+  });
 });

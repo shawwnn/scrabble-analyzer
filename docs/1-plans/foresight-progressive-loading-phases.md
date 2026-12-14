@@ -1,6 +1,6 @@
 # Foresight Progressive Loading Implementation Plan
 
-Status: implementation in progress.
+Status: implementation in progress. Phases 0 and 1a1 are complete.
 
 This plan covers the agreed Foresight interaction: show useful branches while
 the deep search continues, let the user close and reopen the result drawer
@@ -44,10 +44,15 @@ written down. Commit the documentation locally.
 
 ### Phase 1 — prune impossible future-draw branches
 
-#### 1a — add draw-availability helpers
+#### 1a1 — add draw constraint types and count preparation
 
 Precompute leave and bag tile counts and reject wildcard assignments that the
 recorded bag cannot supply. Keep the helper addition within the code-line cap.
+
+#### 1a2 — add the tile-supply feasibility check
+
+Use the prepared counts to determine whether the leave and actual bag can
+supply the letters required by a future move.
 
 #### 1b — connect constrained generation
 

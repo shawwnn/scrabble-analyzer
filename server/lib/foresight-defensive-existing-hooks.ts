@@ -20,7 +20,7 @@ export function detectExistingBoardHooks(
       for (let code = 65; code <= 90; code += 1) {
         const letter = String.fromCharCode(code);
         const count = context.bagCounts.get(letter) ?? 0;
-        if (!count || context.pendingMove?.leftoverRack.includes(letter)) continue;
+        if (!count) continue;
         const word = before ? `${letter}${line.word}` : `${line.word}${letter}`;
         if (found.has(`${word}|${square}`) || !dictionary.isWord(word)) continue;
         found.add(`${word}|${square}`);

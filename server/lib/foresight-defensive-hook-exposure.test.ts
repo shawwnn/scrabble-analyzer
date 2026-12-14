@@ -54,4 +54,28 @@ describe("defensive hook exposure", () => {
     );
     expect(warning?.code).toBe("RESTRICTED_HOOK");
   });
+
+  it("keeps TIVY when T is also in the player's leave", () => {
+    const context = normalizeDefensiveInput({
+      board: [],
+      rack: ["T"],
+      dictionary: "CSW2024",
+      bag: ["T", "J"],
+      candidates: [],
+      pendingMove: {
+        word: "IVY",
+        row: 1,
+        col: 12,
+        direction: "vertical",
+        leftoverRack: ["T"],
+        tiles: [],
+      },
+    } as any);
+    const [warning] = detectHookExposure(
+      context,
+      createDictionary(["IVY", "TIVY", "JIVY"]),
+    );
+    expect(warning?.possibleReplies?.slice().sort()).toEqual(["JIVY", "TIVY"]);
+    expect(warning?.affectedCoordinates).toEqual(["M1"]);
+  });
 });

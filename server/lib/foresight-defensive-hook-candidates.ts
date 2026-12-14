@@ -21,11 +21,7 @@ export function findHookCandidates(
   if (!move) return found;
   for (let code = 65; code <= 90; code += 1) {
     const letter = String.fromCharCode(code);
-    if (
-      (context.bagCounts.get(letter) ?? 0) === 0 ||
-      move.leftoverRack.includes(letter)
-    )
-      continue;
+    if ((context.bagCounts.get(letter) ?? 0) === 0) continue;
     for (const [word, before] of [
       [`${letter}${move.word}`, true],
       [`${move.word}${letter}`, false],

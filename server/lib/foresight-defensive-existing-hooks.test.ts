@@ -12,11 +12,11 @@ describe("existing board hook exposure", () => {
         { row: 3, col: 3, letter: "D" },
         { row: 4, col: 3, letter: "E" },
       ],
-      rack: ["R", "V", "N", "I", "T"],
+      rack: ["R", "V", "N", "I", "T", "A"],
       dictionary: "CSW2024",
-      bag: ["A"],
+      bag: ["A", "A"],
       candidates: [],
-      pendingMove: { word: "TE", leftoverRack: ["R", "V", "N", "I", "T"] },
+      pendingMove: { word: "TE", leftoverRack: ["R", "V", "N", "I", "T", "A"] },
     } as any);
     const warnings = detectExistingBoardHooks(
       context,

@@ -45,6 +45,7 @@ export type ForesightCandidateGroup = {
   id: string;
   currentMove: Move;
   branches: ForesightScenario[];
+  status?: "searching" | "unavailable";
 };
 
 export type ForesightProgress = {

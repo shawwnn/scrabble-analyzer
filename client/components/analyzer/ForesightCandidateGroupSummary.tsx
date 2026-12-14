@@ -47,15 +47,20 @@ export default function ForesightCandidateGroupSummary({
           </span>
           <span className="ml-2 text-xs font-normal text-muted-foreground">
             Leave {move.leftoverRack.join("") || "empty"} ·{" "}
-            {group.branches.length} distinct future word
-            {group.branches.length === 1 ? "" : "s"}
+            {group.branches.length
+              ? `${group.branches.length} distinct future word${group.branches.length === 1 ? "" : "s"}`
+              : group.status === "searching"
+                ? "searching continuations…"
+                : "no continuation found"}
           </span>
         </span>
       </summary>
       <div className="space-y-2 border-t border-border p-2">
-        <p className="px-1 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-          Future words · ranked by draw chance
-        </p>
+        {group.branches.length > 0 && (
+          <p className="px-1 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+            Future words · ranked by draw chance
+          </p>
+        )}
         <div className="space-y-1">
           {group.branches.map((branch, branchIndex) => (
             <button
@@ -90,6 +95,13 @@ export default function ForesightCandidateGroupSummary({
               </span>
             </button>
           ))}
+          {group.branches.length === 0 && (
+            <p className="px-1 py-2 text-xs text-muted-foreground">
+              {group.status === "searching"
+                ? "Searching this play's next-turn continuations…"
+                : "No supported continuation was found for this play."}
+            </p>
+          )}
         </div>
         {selectedBranch && (
           <div className="border-t border-border pt-2">

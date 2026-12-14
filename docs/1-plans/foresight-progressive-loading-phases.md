@@ -1,6 +1,6 @@
 # Foresight Progressive Loading Implementation Plan
 
-Status: implementation in progress. Phases 1–5 and Phase 6a are complete.
+Status: implementation in progress. Phases 1–5, 6a, and 6b are complete.
 
 This plan covers the agreed Foresight interaction: show useful branches while
 the deep search continues, let the user close and reopen the result drawer
@@ -134,7 +134,7 @@ progress count and any partial results.
 
 Show the same active-search indicator while Defensive Foresight is running.
 
-#### 6b — show an outside-action spinner
+#### 6b — show an outside-action spinner and update the action map
 
 Show a spinning indicator on the mobile Foresight action while full work is
 running. Keep the action available to reopen the current drawer.
@@ -183,4 +183,5 @@ and committed locally. No deployment or remote merge is part of this plan.
 - Phase 5a: reuse Manual Board progress and completed results — `37900de`.
 - Phase 5b: reuse Ongoing Game progress and completed results — `20ec1f0`.
 - Phase 6a1: show Offensive progress and preserve expanded group selection — `2fb38ab`.
-- Phase 6a2: show a Defensive in-panel spinner until calculation completes — this commit.
+- Phase 6a2: show a Defensive in-panel spinner until calculation completes — `3eaa53f`.
+- Phase 6b: mobile action spinners, reopen behavior, and action-map updates — this commit.

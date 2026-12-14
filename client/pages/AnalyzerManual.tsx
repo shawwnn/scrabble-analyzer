@@ -5,6 +5,7 @@ import {
   FolderOpen,
   Hand,
   Keyboard,
+  LoaderCircle,
   PackageOpen,
   RefreshCw,
   RotateCcw,
@@ -29,7 +30,10 @@ import ForesightPanel from "@/components/analyzer/ForesightPanel";
 import DefensiveForesightPanel from "@/components/analyzer/DefensiveForesightPanel";
 import TileBagIcon from "@/components/game/TileBagIcon";
 import ForesightModeSelector from "@/components/analyzer/ForesightModeSelector";
-import type { ForesightPanelStage } from "@/components/analyzer/foresight-panel-model";
+import {
+  isForesightBusy,
+  type ForesightPanelStage,
+} from "@/components/analyzer/foresight-panel-model";
 import { useManualAnalysis } from "@/hooks/useManualAnalysis";
 import { useHasCoarsePointer, useIsMobile } from "@/hooks/use-mobile";
 import { loadWordPlacements } from "@/lib/analyzer-analysis";
@@ -1373,6 +1377,9 @@ export default function AnalyzerManual() {
           shortLabel: foresightMode === "defensive" ? "Defensive" : "Foresight",
           showLabelOnDark: true,
           icon: Telescope,
+          iconNode: isForesightBusy(foresightStage) ? (
+            <LoaderCircle className="h-5 w-5 animate-spin" aria-hidden="true" />
+          ) : undefined,
           tone: "analysis",
           onClick: runSelectedForesight,
           disabled:

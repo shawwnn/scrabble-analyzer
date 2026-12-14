@@ -9,6 +9,7 @@ import {
   Hand,
   Keyboard,
   ListChecks,
+  LoaderCircle,
   Menu as MenuIcon,
   PackageOpen,
   RotateCcw,
@@ -83,7 +84,10 @@ import GameAnalysisPanel from "@/components/game/GameAnalysisPanel";
 import ForesightPanel from "@/components/analyzer/ForesightPanel";
 import DefensiveForesightPanel from "@/components/analyzer/DefensiveForesightPanel";
 import ForesightModeSelector from "@/components/analyzer/ForesightModeSelector";
-import type { ForesightPanelStage } from "@/components/analyzer/foresight-panel-model";
+import {
+  isForesightBusy,
+  type ForesightPanelStage,
+} from "@/components/analyzer/foresight-panel-model";
 import GameResultCard from "@/components/game/GameResultCard";
 import GameHeader from "@/components/game/GameHeader";
 import ScoreStrip from "@/components/game/ScoreStrip";
@@ -2165,6 +2169,9 @@ function PersistedActionGameShell({
             foresightMode === "defensive" ? "Defensive Foresight" : "Foresight",
           shortLabel: foresightMode === "defensive" ? "Defense" : "Foresight",
           icon: Telescope,
+          iconNode: isForesightBusy(foresightStage) ? (
+            <LoaderCircle className="h-5 w-5 animate-spin" aria-hidden="true" />
+          ) : undefined,
           tone: "analysis" as const,
           title: "Run selected Foresight mode",
           disabled:

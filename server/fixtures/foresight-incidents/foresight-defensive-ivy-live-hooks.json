@@ -1,0 +1,117 @@
+{
+  "board": {
+    "cols": "A-O",
+    "rows": "1-15"
+  },
+  "last_active_word": "MOUTH",
+  "words": ["MOUTH", "ICKY"],
+  "occupied_tiles": {
+    "H4": "M",
+    "I4": "O",
+    "J4": "U",
+    "K4": "T",
+    "L4": "H",
+    "H5": "I",
+    "H6": "C",
+    "H7": "K",
+    "H8": "Y"
+  },
+  "rack": ["L", "B", "T", "R", "Y", "V", "I"],
+  "reviewed": false,
+  "is_foresight": true,
+  "incident_type": "defensive-live-hook-branches",
+  "foresight": {
+    "question": "Why should Defensive Foresight warn about TIVY and JIVY after IVY?",
+    "board_coordinates": {
+      "H4": "M",
+      "I4": "O",
+      "J4": "U",
+      "K4": "T",
+      "L4": "H",
+      "H5": "I",
+      "H6": "C",
+      "H7": "K",
+      "H8": "Y"
+    },
+    "current_rack": ["L", "B", "T", "R", "Y", "V", "I"],
+    "submitted_play": {
+      "word": "IVY",
+      "rack_tiles_played": "IVY",
+      "direction": "vertical",
+      "start_coord": "M2",
+      "score": 32,
+      "status": "pending_unsubmitted",
+      "tiles": [
+        { "coord": "M2", "letter": "I", "placed": true },
+        { "coord": "M3", "letter": "V", "placed": true },
+        { "coord": "M4", "letter": "Y", "placed": true }
+      ],
+      "connected_to": {
+        "coord": "M4",
+        "word": "MOUTH",
+        "resulting_word": "MOUTHY"
+      }
+    },
+    "rack_before": ["L", "B", "T", "R", "Y", "V", "I"],
+    "rack_after": ["L", "B", "T", "R"],
+    "reason": "IVY at M2:M4 leaves the M1 square open for legal one-tile prefix replies. The retained T in leave LBTR does not eliminate another T from the unseen tile pool. Report every dictionary-valid hook independently and rank it by the live count of its required tile.",
+    "favorable_tile_draws": [],
+    "defensive_observation": {
+      "observed_position": {
+        "anchor_word": "MOUTH",
+        "anchor_coordinates": ["H4", "I4", "J4", "K4", "L4"],
+        "pending_play_coordinates": ["M2", "M3", "M4"]
+      },
+      "expected_threats": [
+        {
+          "code": "HOOK_EXPOSURE",
+          "word": "TIVY",
+          "hook_tile": "T",
+          "hook_coordinate": "M1",
+          "direction": "vertical",
+          "unseen_tile_count": 4,
+          "unseen_tile_total": 84,
+          "tile_availability_probability": 0.047619
+        },
+        {
+          "code": "HOOK_EXPOSURE",
+          "word": "JIVY",
+          "hook_tile": "J",
+          "hook_coordinate": "M1",
+          "direction": "vertical",
+          "unseen_tile_count": 1,
+          "unseen_tile_total": 84,
+          "tile_availability_probability": 0.011905
+        }
+      ],
+      "probability_definition": "Required-letter count divided by the current unseen tile count. This is tile availability evidence; with a hidden opponent rack it does not prove the opponent holds or will play that tile.",
+      "failure_observed": "The prior scanner suppressed TIVY whenever T was present in the player's leave, even when four other T tiles remained unseen. JIVY appeared, but TIVY did not.",
+      "confidence": "dictionary-valid hook routes with live unseen-tile availability; opponent rack is hidden"
+    },
+    "after": {
+      "board_coordinates": {
+        "M2": "I",
+        "M3": "V",
+        "M4": "Y"
+      },
+      "rack": ["L", "B", "T", "R"]
+    }
+  },
+  "user_suggested_best_word": {
+    "word": "IVY",
+    "direction": "down",
+    "start_coord": "M2",
+    "score": 32,
+    "reason": "The pending IVY play leaves the M1 prefix square available to TIVY and JIVY when the corresponding unseen tile is available.",
+    "tiles": [
+      { "coord": "M2", "letter": "I", "placed": true },
+      { "coord": "M3", "letter": "V", "placed": true },
+      { "coord": "M4", "letter": "Y", "placed": true }
+    ]
+  },
+  "source": {
+    "event": "User-provided board and rack screenshots",
+    "screenshots": ["before-play", "pending-play", "defensive-result"],
+    "note": "Images are not stored in this fixture. Tile counts and availability are recorded as structured evidence."
+  }
+}

@@ -73,7 +73,10 @@ message: uncertainty and search-coverage explanation
 - A low score, blank, or one-tile play alone never creates a high-risk warning.
 - Hidden opponent tiles remain hypotheses, never asserted facts.
 - A hook warning includes the exact word, coordinate, direction, and tile.
-- Probability is calculated from the live bag or explicitly marked unavailable.
+- Each dictionary-valid one-tile prefix or suffix is a separate hook finding.
+- Hook availability is ranked from unseen tile counts; with a hidden opponent
+  rack, this does not prove rack possession or play.
+- Probability uses the live tile snapshot or is marked unavailable.
 - A warning is classified as `signal`, `legal-threat`, `probable-threat`, or
   `recommended-block`.
 - Return up to five unique current-play groups and preserve every independent

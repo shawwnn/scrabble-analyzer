@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { standardTileDistribution } from "../../shared/tiles";
 
 const offensiveFixtures = [
   "foresight-um-i8-board.json",
@@ -41,5 +42,42 @@ describe("defensive Foresight fixture contract", () => {
         confidence: expect.any(String),
       }),
     );
+  });
+
+  it("records the IVY live-hook incident and its unseen-tile counts", () => {
+    const fixture = JSON.parse(
+      readFileSync(
+        new URL(
+          "./foresight-incidents/foresight-defensive-ivy-live-hooks.json",
+          import.meta.url,
+        ),
+        "utf8",
+      ),
+    );
+    const unseen = { ...standardTileDistribution };
+    for (const letter of [
+      ...Object.values(fixture.occupied_tiles),
+      ...fixture.rack,
+    ]) {
+      unseen[letter] -= 1;
+    }
+    const expected = fixture.foresight.defensive_observation.expected_threats;
+    expect(fixture.reviewed).toBe(false);
+    expect(fixture.foresight.submitted_play.start_coord).toBe("M2");
+    expect(fixture.foresight.rack_after).toEqual(["L", "B", "T", "R"]);
+    expect(unseen.T).toBe(expected[0].unseen_tile_count);
+    expect(unseen.J).toBe(expected[1].unseen_tile_count);
+    const unseenTotal = Object.values(unseen).reduce(
+      (sum, count) => sum + count,
+      0,
+    );
+    expect(unseenTotal).toBe(expected[0].unseen_tile_total);
+    expect(expected[0].tile_availability_probability).toBeCloseTo(
+      unseen.T / unseenTotal,
+    );
+    expect(expected[1].tile_availability_probability).toBeCloseTo(
+      unseen.J / unseenTotal,
+    );
+    expect(expected.map(({ word }) => word)).toEqual(["TIVY", "JIVY"]);
   });
 });

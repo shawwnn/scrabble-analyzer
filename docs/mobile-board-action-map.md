@@ -1,7 +1,7 @@
 # Mobile Board Action Map
 
 Status: active UI source of truth  
-Last updated: 2026-12-13
+Last updated: 2026-12-14
 Scope: mobile and tablet board interactions for Manual Board and Ongoing Game, plus the related board pages.
 
 ## Why this document exists
@@ -77,8 +77,8 @@ Icons are rendered as SVGs through `lucide-react`. The icon should communicate t
 | `Sparkles`           | Analyze or request a recommendation   |
 | `ShieldAlert`        | Request Defensive Foresight warnings  |
 | `Check`              | Submit or confirm a completed move    |
-| `Hand`               | Pick or place a tile                  |
-| `RotateCcw`          | Undo, clear, or pass                  |
+| `Hand`               | Pick or place a tile, or pass a turn  |
+| `RotateCcw`          | Undo or clear                         |
 | `Shuffle`            | Reorder the current rack              |
 | `ArrowLeftRight`     | Exchange tiles                        |
 | `PackageOpen`        | Open the tile bag or pick tiles       |
@@ -223,7 +223,7 @@ Submit play ✓
     │   └── Clear move ↩
     │
     ├── Turn actions
-    │   ├── Pass ↩
+    │   ├── Pass (`Hand`) ↩
     │   │   └── Pass warning
     │   │       ├── Keep editing
     │   │       └── Continue and end game

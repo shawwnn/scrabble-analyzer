@@ -1874,12 +1874,13 @@ function PersistedActionGameShell({
 
   const user = game.players.find((player) => player.role === "user");
   const opponent = game.players.find((player) => player.role === "opponent");
+  const isOngoing = game.status === "ongoing";
   const isCompleted = game.status === "completed";
   const analysisTurnKey = liveTurnKey;
   const canAct =
     Boolean(currentPlayer) &&
+    isOngoing &&
     !readOnly &&
-    !isCompleted &&
     !navigation.isHistorical &&
     !actionLoading &&
     !opponentPlayConfirmation &&
@@ -1992,7 +1993,7 @@ function PersistedActionGameShell({
           id: "pass",
           label: "Pass",
           description: "Record a pass without changing the board.",
-          icon: RotateCcw,
+          icon: Hand,
           disabled: !canAct || Object.keys(pending).length > 0,
           onSelect: () => submitPass(),
         },
@@ -2638,12 +2639,14 @@ function PersistedActionGameShell({
             Submit play
           </Button>
           <Button
+            type="button"
             disabled={!canAct || Object.keys(pending).length > 0}
             variant="outline"
             className="h-11"
             onClick={() => submitPass()}
+            aria-label="Pass turn"
           >
-            Pass
+            <Hand className="h-4 w-4" /> Pass
           </Button>
           <Button
             disabled={

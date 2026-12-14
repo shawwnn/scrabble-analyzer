@@ -43,7 +43,7 @@ type MobileBoardTrailingAction = {
   iconNode?: ReactNode;
   onClick: () => void;
   disabled?: boolean;
-  tone?: "default" | "opponent";
+  tone?: "default" | "opponent" | "analysis";
   title?: string;
 };
 
@@ -121,8 +121,8 @@ export default function MobileBoardActionBar({
   const MenuDescription = menuAsDrawer ? DrawerDescription : SheetDescription;
   const isSingleRow = mobileLayout !== "stacked";
   const isCompactRow = mobileLayout === "compact-row";
-  const rowIconButtonWidth = isCompactRow
-    ? "min-w-0 flex-[2_1_0%]"
+  const rowIconButtonClass = isCompactRow
+    ? "h-12 w-12 shrink-0 flex-none rounded-lg"
     : "min-w-0 basis-0 flex-[1]";
   const mobileOnlyClass =
     mobileBreakpoint === "xl"
@@ -162,6 +162,10 @@ export default function MobileBoardActionBar({
 
   function renderTrailingAction(action: MobileBoardTrailingAction) {
     const TrailingIcon = action.icon;
+    const compactTrailingClass =
+      isCompactRow && action.showLabelOnDark
+        ? "min-w-0 basis-0 flex-[2_1_0%]"
+        : rowIconButtonClass;
     return (
       <button
         type="button"
@@ -172,13 +176,18 @@ export default function MobileBoardActionBar({
         title={action.title ?? action.label}
         className={cn(
           "inline-flex h-12 items-center justify-center rounded-xl border px-1 text-[11px] font-bold shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
-          isSingleRow ? rowIconButtonWidth : "shrink-0",
+          isSingleRow ? compactTrailingClass : "shrink-0",
           action.showLabelOnDark &&
-            "dark:gap-1 dark:px-2 dark:basis-0 dark:flex-[1.35]",
+            cn(
+              "dark:gap-1 dark:px-2",
+              !isCompactRow && "dark:basis-0 dark:flex-[1.35]",
+            ),
           primaryFirst && "order-4",
           action.tone === "opponent"
             ? "border-amber-300 bg-amber-100 text-amber-900 hover:bg-amber-200 dark:disabled:border-amber-400 dark:disabled:bg-amber-300 dark:disabled:text-amber-950 dark:disabled:opacity-100"
-            : "border-border bg-background text-foreground hover:bg-muted",
+            : action.tone === "analysis"
+              ? "border-premium-tl bg-premium-tl text-white hover:bg-premium-dl"
+              : "border-border bg-background text-foreground hover:bg-muted",
         )}
       >
         {action.iconNode ?? (
@@ -249,7 +258,7 @@ export default function MobileBoardActionBar({
               className={cn(
                 "inline-flex h-12 items-center justify-center rounded-xl border border-border bg-background text-[11px] font-bold text-foreground shadow-sm transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
                 isSingleRow
-                  ? [rowIconButtonWidth, "px-1"]
+                  ? [rowIconButtonClass, "px-1"]
                   : "min-w-[5.25rem] shrink-0 flex-col gap-0.5 px-3 max-[360px]:min-w-16 max-[360px]:px-1",
               )}
               aria-label="Open board actions"
@@ -271,7 +280,9 @@ export default function MobileBoardActionBar({
                   isSingleRow && "min-w-0 overflow-hidden",
                   !isSingleRow && "shrink-0",
                   isSingleRow && !isCompactRow && "basis-0 flex-[2]",
-                  isCompactRow && "min-w-0 flex-[3_1_0%] px-1.5",
+                  isCompactRow && secondary.iconOnly
+                    ? "h-12 w-12 shrink-0 flex-none rounded-lg px-0"
+                    : isCompactRow && "min-w-0 flex-[3_1_0%] px-1.5",
                   primaryFirst && "order-3",
                   secondary.iconOnly && "gap-0 px-1",
                   secondary.tone === "opponent"
@@ -330,7 +341,9 @@ export default function MobileBoardActionBar({
                 </span>
               )}
             </button>
-            {visibleTrailingActions.map((action) => renderTrailingAction(action))}
+            {visibleTrailingActions.map((action) =>
+              renderTrailingAction(action),
+            )}
           </div>
         </div>
         {status && (

@@ -98,8 +98,9 @@ Icons are rendered as SVGs through `lucide-react`. The icon should communicate t
 ## Manual Board
 
 On mobile and tablet, Manual Board uses a sticky single-row action bar below
-the rack. From left to right it shows **Menu**, **Load JSON**, **Analyze**,
-**Foresight**, and **Tile Bag**. The row compresses secondary and trailing
+the rack. From left to right it shows square icon actions for **Menu**, **Load
+JSON**, and **Tile Bag**, with **Analyze**/**Results** and **Foresight** using
+the remaining flexible space. The row compresses secondary and trailing
 actions on narrow screens; accessible labels and titles remain available.
 **Pick tile** stays inside Menu → Build this position. **Edit rack** stays beside
 the current seven-tile rack and is not duplicated in the primary action row.

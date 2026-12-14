@@ -1335,6 +1335,7 @@ export default function AnalyzerManual() {
         secondary={{
           id: "load-json",
           label: "Load JSON",
+          iconOnly: true,
           icon: Clipboard,
           onClick: () => setJsonOpen(true),
         }}
@@ -1345,6 +1346,7 @@ export default function AnalyzerManual() {
           shortLabel: foresightMode === "defensive" ? "Defensive" : "Foresight",
           showLabelOnDark: true,
           icon: foresightMode === "defensive" ? ShieldAlert : Sparkles,
+          tone: "analysis",
           onClick: runSelectedForesight,
           disabled:
             foresightMode === "defensive"

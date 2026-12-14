@@ -1,4 +1,4 @@
-import { ChevronDown, Telescope } from "lucide-react";
+import { ChevronDown, LoaderCircle, Telescope } from "lucide-react";
 import { useEffect, useState } from "react";
 import {
   groupForesightScenarios,
@@ -44,7 +44,7 @@ export default function ForesightPanel({
   >(undefined);
 
   useEffect(() => {
-    setOpenCandidateId(undefined);
+    if (!result) setOpenCandidateId(undefined);
   }, [result]);
 
   return (
@@ -62,12 +62,17 @@ export default function ForesightPanel({
               data-action-id="foresight"
               onClick={onRun}
               disabled={busy || disabled}
-              className="inline-flex min-h-10 min-w-0 flex-1 items-center justify-center gap-2 rounded-lg bg-premium-tl px-3 text-sm font-bold text-white disabled:cursor-wait disabled:opacity-60"
+              className={[
+                "inline-flex min-h-10 min-w-0 flex-1 items-center justify-center gap-2",
+                "rounded-lg bg-premium-tl px-3 text-sm font-bold text-white",
+                "disabled:cursor-wait disabled:opacity-60",
+              ].join(" ")}
             >
-              <Telescope
-                className={`h-4 w-4 ${busy ? "animate-pulse" : ""}`}
-                aria-hidden="true"
-              />
+              {busy ? (
+                <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" />
+              ) : (
+                <Telescope className="h-4 w-4" aria-hidden="true" />
+              )}
               <span>{busy ? foresightStageCopy[stage] : "Foresight"}</span>
             </button>
           ) : (
@@ -92,9 +97,16 @@ export default function ForesightPanel({
       )}
       {open && (
         <div className="mt-3 space-y-1 text-sm" aria-live="polite">
-          <p className="font-semibold text-foreground">
-            {foresightStageCopy[stage]}
-          </p>
+          <div className="flex items-center gap-2">
+            {busy && <LoaderCircle className="h-4 w-4 animate-spin" aria-label="Searching" />}
+            <p className="font-semibold text-foreground">{foresightStageCopy[stage]}</p>
+          </div>
+          {result?.progress && (
+            <p className="text-xs text-muted-foreground">
+              {result.progress.completedCurrentPlays} of {result.progress.totalCurrentPlays}
+              {" current plays checked."}
+            </p>
+          )}
           {groups.length ? (
             <div className="space-y-2">
               {result.durationMs !== undefined && (

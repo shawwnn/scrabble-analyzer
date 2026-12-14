@@ -20,6 +20,11 @@ without restarting work, and keep the board's Analyze result unchanged.
 - A stream failure preserves partial results and explains that the search
   stopped before completion.
 - Normal Analyze results are read-only inputs to Foresight and remain unchanged.
+- A cold request flushes its first candidate in a searching state before
+  dictionary loading begins, so the drawer has visible work immediately.
+- Each candidate row appears as searching, then gains its future branches when
+  that candidate finishes; later rows append while the search continues.
+- Partial responses show elapsed time; the final response shows total time.
 
 ## Phase and commit rules
 
@@ -175,6 +180,9 @@ Validation on 2026-12-15:
    confirm stale work cannot replace the new position's result.
 7. Simulate a stream failure after progress; confirm partial groups remain and
    the UI identifies the result as incomplete.
+8. On a cold server, confirm a candidate row appears promptly, then verify
+   completed candidate rows arrive individually. Deep-search completion time
+   remains dependent on dictionary warmup and board complexity.
 
 ## Completion log
 

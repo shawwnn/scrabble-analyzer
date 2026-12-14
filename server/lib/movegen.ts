@@ -1,6 +1,12 @@
 import type { Direction, Move, MoveHook, PlacedTile } from "@shared/api";
 import { BOARD_SIZE, CENTER, inBounds, readRun, type Grid } from "./board.js";
 import type { Dictionary, TrieNode } from "./dictionary";
+import {
+  canSupplyFutureDraw,
+  prepareFutureDrawConstraints,
+  type FutureDrawConstraints,
+  type PreparedFutureDrawConstraints,
+} from "./foresight-draw-constraints.js";
 import { RACK_SIZE, scoreMove } from "./score.js";
 
 const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
@@ -10,7 +16,13 @@ const STEPS: Record<Direction, [number, number]> = {
   vertical: [1, 0],
 };
 
-export function generateMoves(grid: Grid, dictionary: Dictionary, rack: string[]): Move[] {
+export function generateMoves(
+  grid: Grid,
+  dictionary: Dictionary,
+  rack: string[],
+  futureDraw?: FutureDrawConstraints,
+): Move[] {
+  const constraints = futureDraw ? prepareFutureDrawConstraints(futureDraw) : undefined;
   const rackCounts = Array<number>(LETTERS.length).fill(0);
   let blankCount = 0;
   for (const letter of rack) {
@@ -20,7 +32,9 @@ export function generateMoves(grid: Grid, dictionary: Dictionary, rack: string[]
   const boardHasTiles = grid.some((cells) => cells.some(Boolean));
   const moves: Move[] = [];
   for (const direction of ["horizontal", "vertical"] as const) {
-    searchDirection(grid, dictionary, rackCounts, blankCount, rack, direction, boardHasTiles, moves);
+    searchDirection(
+      grid, dictionary, rackCounts, blankCount, rack, direction, boardHasTiles, moves, constraints,
+    );
   }
   return moves;
 }
@@ -34,6 +48,7 @@ function searchDirection(
   direction: Direction,
   boardHasTiles: boolean,
   moves: Move[],
+  futureDraw?: PreparedFutureDrawConstraints,
 ) {
   const [dr, dc] = STEPS[direction];
   const crossMasks = computeCrossMasks(grid, dictionary, dc, dr);
@@ -47,7 +62,11 @@ function searchDirection(
     if (boardHasTiles && !connectsToBoard(grid, placed, word.length, dr, dc)) return;
     const { score, crosswords, bingoBonus } = scoreMove(grid, placed, direction, startRow, startCol);
     const boardTilesUsed = collectBoardTilesUsed(grid, placed, direction, startRow, startCol, word.length);
-    const mainWordKeys = new Set(Array.from({ length: word.length }, (_, index) => `${startRow + dr * index},${startCol + dc * index}`));
+    const mainWordKeys = new Set(
+      Array.from({ length: word.length }, (_, index) =>
+        `${startRow + dr * index},${startCol + dc * index}`,
+      ),
+    );
     const hooks = boardTilesUsed.filter((tile) => mainWordKeys.has(`${tile.row},${tile.col}`));
     const leftoverRack = rack.slice();
     for (const tile of placed) {
@@ -90,7 +109,10 @@ function searchDirection(
       if (!child) continue;
       const uses = [
         ...(rackCounts[i] > 0 ? [false] : []),
-        ...(blankCount > 0 ? [true] : []),
+        ...(blankCount > 0 &&
+        (!futureDraw || canSupplyFutureDraw(placed, letter, futureDraw))
+          ? [true]
+          : []),
       ];
       for (const useBlank of uses) {
         if (useBlank) blankCount -= 1;

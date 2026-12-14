@@ -1,6 +1,7 @@
 # Foresight Progressive Loading Implementation Plan
 
-Status: implementation in progress. Phases 0, 1a1, and 1a2 are complete.
+Status: implementation in progress. Phase 1 draw constraints are wired into
+move generation; progressive loading phases remain.
 
 This plan covers the agreed Foresight interaction: show useful branches while
 the deep search continues, let the user close and reopen the result drawer

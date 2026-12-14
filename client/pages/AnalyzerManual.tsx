@@ -140,6 +140,7 @@ export default function AnalyzerManual() {
   const editor = useBoardEditor();
   const analysis = useManualAnalysis(editor.board, editor.rack);
   const foresightPositionRef = useRef(analysis.position);
+  const foresightRequestRef = useRef(0);
   const isCompact = useIsMobile(1024);
   const hasCoarsePointer = useHasCoarsePointer();
   const [analysisOpen, setAnalysisOpen] = useState(false);
@@ -232,6 +233,7 @@ export default function AnalyzerManual() {
 
   const pullRefreshBlocked =
     analysisOpen ||
+    foresightOpen ||
     tileBagOpen ||
     tilePickerOpen ||
     keyboardOpen ||
@@ -391,6 +393,7 @@ export default function AnalyzerManual() {
   useEffect(() => {
     if (foresightPositionRef.current === analysis.position) return;
     foresightPositionRef.current = analysis.position;
+    foresightRequestRef.current += 1;
     setForesightOpen(false);
     setForesightStage("idle");
     setForesightResult(null);
@@ -585,6 +588,7 @@ export default function AnalyzerManual() {
   }
 
   async function calculateForesight(): Promise<void> {
+    const requestId = ++foresightRequestRef.current;
     setForesightOpen(true);
     if (!foresightEligible || !data) {
       setForesightStage("idle");
@@ -604,11 +608,11 @@ export default function AnalyzerManual() {
         bag: foresightTileState.remainingTiles.map((tile) => tile.letter),
         maxDrawTiles: 7,
       });
-      if (!stillCurrent()) return;
+      if (!stillCurrent() || requestId !== foresightRequestRef.current) return;
       setForesightResult(result);
       setForesightStage(result.scenarios.length ? "ready" : "unavailable");
     } catch (reason) {
-      if (!stillCurrent()) return;
+      if (!stillCurrent() || requestId !== foresightRequestRef.current) return;
       setForesightStage("error");
       setForesightResult({
         status: "error",
@@ -619,6 +623,7 @@ export default function AnalyzerManual() {
   }
 
   async function calculateDefensiveForesight(): Promise<void> {
+    const requestId = ++foresightRequestRef.current;
     setForesightOpen(true);
     if (!defensiveForesightEligible || !data || !preview) {
       setForesightStage("idle");
@@ -645,11 +650,11 @@ export default function AnalyzerManual() {
           foresightTileState.remainingTiles.map((tile) => tile.letter),
         ),
       );
-      if (!stillCurrent()) return;
+      if (!stillCurrent() || requestId !== foresightRequestRef.current) return;
       setDefensiveForesightResult(result);
       setForesightStage(result.warnings.length ? "ready" : "unavailable");
     } catch (reason) {
-      if (!stillCurrent()) return;
+      if (!stillCurrent() || requestId !== foresightRequestRef.current) return;
       setForesightStage("error");
       setDefensiveForesightResult({
         status: "error",
@@ -673,6 +678,10 @@ export default function AnalyzerManual() {
     setForesightStage("idle");
     setForesightResult(null);
     setDefensiveForesightResult(null);
+    if (isCompact) {
+      if (mode === "defensive") void calculateDefensiveForesight();
+      else void calculateForesight();
+    }
   }
 
   function clearBoard(): void {
@@ -1242,44 +1251,65 @@ export default function AnalyzerManual() {
         </div>
       </div>
       <div className="lg:hidden">
-        <ForesightModeSelector
-          mode={foresightMode}
-          onChange={changeForesightMode}
-          defensiveEnabled={defensiveForesightEnabled}
-        />
-        {foresightMode === "offensive" ? (
-          <ForesightPanel
-            open={foresightOpen}
-            stage={foresightStage}
-            result={foresightResult}
-            disabled={!foresightEligible}
-            showTrigger={false}
-            blockedMessage={
-              foresightEligibility === "analyzing"
-                ? "Analyze is still running. Foresight will unlock when it finishes."
-                : "Run Analyze first to unlock Foresight for this exact position."
-            }
-            onRun={() => void calculateForesight()}
-            onToggle={() => setForesightOpen(false)}
-          />
-        ) : (
-          <DefensiveForesightPanel
-            open={foresightOpen}
-            stage={foresightStage}
-            result={defensiveForesightResult}
-            disabled={!defensiveForesightEligible}
-            showTrigger={false}
-            blockedMessage={
-              !defensiveForesightEnabled
-                ? "Defensive Foresight is disabled for this build."
-                : !foresightEligible
-                  ? "Run Analyze first to unlock Defensive Foresight."
-                  : "Select an analyzed play to check defensive exposure."
-            }
-            onRun={() => void calculateDefensiveForesight()}
-            onToggle={() => setForesightOpen(false)}
-          />
-        )}
+        <Drawer
+          open={isCompact && foresightOpen}
+          onOpenChange={setForesightOpen}
+          autoFocus
+        >
+          <DrawerContent standard className="gap-3 overflow-hidden px-4">
+            <DrawerHeader className="shrink-0 px-0 pb-0 text-left">
+              <DrawerTitle>Foresight results</DrawerTitle>
+              <DrawerDescription className="sr-only">
+                Review future play paths or defensive threats for this position.
+              </DrawerDescription>
+              <ForesightModeSelector
+                mode={foresightMode}
+                onChange={changeForesightMode}
+                defensiveEnabled={defensiveForesightEnabled}
+              />
+            </DrawerHeader>
+            <div
+              data-vaul-no-drag=""
+              className="min-h-0 min-w-0 flex-1 touch-pan-y overflow-y-auto overscroll-contain pb-[calc(12px+env(safe-area-inset-bottom))]"
+            >
+              {foresightMode === "offensive" ? (
+                <ForesightPanel
+                  open={foresightOpen}
+                  stage={foresightStage}
+                  result={foresightResult}
+                  disabled={!foresightEligible}
+                  showTrigger={false}
+                  showHeading={false}
+                  blockedMessage={
+                    foresightEligibility === "analyzing"
+                      ? "Analyze is still running. Foresight will unlock when it finishes."
+                      : "Run Analyze first to unlock Foresight for this exact position."
+                  }
+                  onRun={() => void calculateForesight()}
+                  onToggle={() => setForesightOpen(false)}
+                />
+              ) : (
+                <DefensiveForesightPanel
+                  open={foresightOpen}
+                  stage={foresightStage}
+                  result={defensiveForesightResult}
+                  disabled={!defensiveForesightEligible}
+                  showTrigger={false}
+                  showHeading={false}
+                  blockedMessage={
+                    !defensiveForesightEnabled
+                      ? "Defensive Foresight is disabled for this build."
+                      : !foresightEligible
+                        ? "Run Analyze first to unlock Defensive Foresight."
+                        : "Select an analyzed play to check defensive exposure."
+                  }
+                  onRun={() => void calculateDefensiveForesight()}
+                  onToggle={() => setForesightOpen(false)}
+                />
+              )}
+            </div>
+          </DrawerContent>
+        </Drawer>
       </div>
       <MobileBoardActionBar
         mobileBreakpoint="lg"

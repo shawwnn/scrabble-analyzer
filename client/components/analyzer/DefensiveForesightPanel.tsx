@@ -17,6 +17,7 @@ type Props = {
   disabled?: boolean;
   blockedMessage?: string;
   showTrigger?: boolean;
+  showHeading?: boolean;
 };
 
 export default function DefensiveForesightPanel({
@@ -28,6 +29,7 @@ export default function DefensiveForesightPanel({
   disabled = false,
   blockedMessage,
   showTrigger = true,
+  showHeading = true,
 }: Props) {
   const groups =
     result?.candidateGroups ??
@@ -61,6 +63,7 @@ export default function DefensiveForesightPanel({
         disabled={disabled}
         blockedMessage={blockedMessage}
         showTrigger={showTrigger}
+        showHeading={showHeading}
       />
       {open && result ? (
         <div className="mt-3 space-y-2 text-sm">

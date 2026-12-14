@@ -21,6 +21,7 @@ type Props = {
   disabled?: boolean;
   blockedMessage?: string;
   showTrigger?: boolean;
+  showHeading?: boolean;
 };
 export default function ForesightPanel({
   open,
@@ -32,6 +33,7 @@ export default function ForesightPanel({
   disabled = false,
   blockedMessage,
   showTrigger = true,
+  showHeading = true,
 }: Props) {
   const busy = isForesightBusy(stage);
   const groups =
@@ -52,34 +54,36 @@ export default function ForesightPanel({
         className,
       ].join(" ")}
     >
-      <div className="flex items-center gap-2">
-        {showTrigger ? (
-          <button
-            type="button"
-            data-action-id="foresight"
-            onClick={onRun}
-            disabled={busy || disabled}
-            className="inline-flex min-h-10 min-w-0 flex-1 items-center justify-center gap-2 rounded-lg bg-premium-tl px-3 text-sm font-bold text-white disabled:cursor-wait disabled:opacity-60"
-          >
-            <Sparkles className="h-4 w-4" aria-hidden="true" />
-            <span>{busy ? foresightStageCopy[stage] : "Foresight"}</span>
-          </button>
-        ) : (
-          <p className="min-w-0 flex-1 text-sm font-bold text-foreground">
-            Foresight
-          </p>
-        )}
-        {open && (
-          <button
-            type="button"
-            onClick={onToggle}
-            aria-label="Collapse Foresight"
-            className="rounded-lg border border-border bg-background p-2 text-muted-foreground"
-          >
-            <ChevronDown className="h-4 w-4 rotate-180" aria-hidden="true" />
-          </button>
-        )}
-      </div>
+      {showHeading && (
+        <div className="flex items-center gap-2">
+          {showTrigger ? (
+            <button
+              type="button"
+              data-action-id="foresight"
+              onClick={onRun}
+              disabled={busy || disabled}
+              className="inline-flex min-h-10 min-w-0 flex-1 items-center justify-center gap-2 rounded-lg bg-premium-tl px-3 text-sm font-bold text-white disabled:cursor-wait disabled:opacity-60"
+            >
+              <Sparkles className="h-4 w-4" aria-hidden="true" />
+              <span>{busy ? foresightStageCopy[stage] : "Foresight"}</span>
+            </button>
+          ) : (
+            <p className="min-w-0 flex-1 text-sm font-bold text-foreground">
+              Foresight
+            </p>
+          )}
+          {open && (
+            <button
+              type="button"
+              onClick={onToggle}
+              aria-label="Collapse Foresight"
+              className="rounded-lg border border-border bg-background p-2 text-muted-foreground"
+            >
+              <ChevronDown className="h-4 w-4 rotate-180" aria-hidden="true" />
+            </button>
+          )}
+        </div>
+      )}
       {disabled && !busy && blockedMessage && (
         <p className="mt-2 text-xs text-muted-foreground">{blockedMessage}</p>
       )}

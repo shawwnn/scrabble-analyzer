@@ -14,6 +14,7 @@ export type DefensiveForesightTriggerProps = {
   disabled?: boolean;
   blockedMessage?: string;
   showTrigger?: boolean;
+  showHeading?: boolean;
 };
 
 export const foresightStageCopy: Record<ForesightPanelStage, string> = {

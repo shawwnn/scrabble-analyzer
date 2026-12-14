@@ -47,6 +47,11 @@ export type ForesightCandidateGroup = {
   branches: ForesightScenario[];
 };
 
+export type ForesightProgress = {
+  completedCurrentPlays: number;
+  totalCurrentPlays: number;
+};
+
 export function foresightCurrentPlayKey(move: Move): string {
   const tiles = move.tiles
     .slice()
@@ -103,6 +108,13 @@ export type ForesightResponse = {
   status: ForesightScenarioStatus;
   scenarios: ForesightScenario[];
   candidateGroups?: ForesightCandidateGroup[];
+  progress?: ForesightProgress;
   message?: string;
   durationMs?: number;
+  cacheHit?: boolean;
 };
+
+export type ForesightStreamEvent =
+  | { type: "progress"; response: ForesightResponse }
+  | { type: "complete"; response: ForesightResponse }
+  | { type: "error"; message: string };

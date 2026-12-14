@@ -55,12 +55,12 @@ describe("defensive hook exposure", () => {
     expect(warning?.code).toBe("RESTRICTED_HOOK");
   });
 
-  it("keeps TIVY when T is also in the player's leave", () => {
+  it("shows and ranks distinct hook words by unseen tile count", () => {
     const context = normalizeDefensiveInput({
       board: [],
       rack: ["T"],
       dictionary: "CSW2024",
-      bag: ["T", "J"],
+      bag: ["T", "T", "J", "S", "S", "S"],
       candidates: [],
       pendingMove: {
         word: "IVY",
@@ -71,11 +71,21 @@ describe("defensive hook exposure", () => {
         tiles: [],
       },
     } as any);
-    const [warning] = detectHookExposure(
+    const warnings = detectHookExposure(
       context,
-      createDictionary(["IVY", "TIVY", "JIVY"]),
+      createDictionary(["IVY", "TIVY", "JIVY", "IVYS"]),
     );
-    expect(warning?.possibleReplies?.slice().sort()).toEqual(["JIVY", "TIVY"]);
-    expect(warning?.affectedCoordinates).toEqual(["M1"]);
+    expect(warnings.map((item) => item.possibleReplies?.[0])).toEqual([
+      "IVYS",
+      "TIVY",
+      "JIVY",
+    ]);
+    expect(warnings.map((item) => item.probability)).toEqual([
+      0.5,
+      1 / 3,
+      1 / 6,
+    ]);
+    expect(warnings[1]).toMatchObject({ affectedCoordinates: ["M1"] });
+    expect(warnings[1]?.evidence[0]?.detail).toContain("2 of 6 unseen tiles");
   });
 });

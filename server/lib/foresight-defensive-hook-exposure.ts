@@ -10,39 +10,28 @@ export function detectHookExposure(
 ): DefensiveForesightWarning[] {
   const move = context.pendingMove;
   if (!move) return [];
-  const { routes } = findHookCandidates(
-    context,
-    dictionary,
-  );
+  const { routes } = findHookCandidates(context, dictionary);
   if (!routes.length) return [];
-  const replies = routes.map((route) => route.word);
-  const coordinates = routes.map((route) => route.coordinate);
-  const letters = new Set(routes.map((route) => route.letter));
-  const probability = context.bag.length
-    ? [...letters].reduce(
-        (total, letter) => total + (context.bagCounts.get(letter) ?? 0),
-        0,
-      ) / context.bag.length
-    : null;
-  return [
-    {
-      ...defensiveWarning(
-        "HOOK_EXPOSURE",
-        "warning",
-        "likely",
-        [
-          {
-            source: "dictionary",
-            detail: "The pending word has a legal opponent extension.",
-            legalWords: replies,
-            coordinates,
-          },
-        ],
-        `The pending play exposes ${replies.join(", ")} to a possible opponent tile.`,
-      ),
-      affectedCoordinates: [...new Set(coordinates)],
-      possibleReplies: replies,
-      probability,
-    },
-  ];
+  return routes.map((route) => ({
+    ...defensiveWarning(
+      "HOOK_EXPOSURE",
+      "warning",
+      "likely",
+      [
+        {
+          source: "dictionary",
+          detail: `${route.letter} is available in ${route.availableCount} of ${context.bag.length} unseen tiles.`,
+          tiles: [route.letter],
+          legalWords: [route.word],
+          coordinates: [route.coordinate],
+        },
+      ],
+      `The pending play exposes ${route.word} at ${route.coordinate} to a possible opponent tile.`,
+    ),
+    affectedCoordinates: [route.coordinate],
+    possibleReplies: [route.word],
+    probability: context.bag.length
+      ? route.availableCount / context.bag.length
+      : null,
+  }));
 }

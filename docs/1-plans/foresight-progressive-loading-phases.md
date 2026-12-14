@@ -1,6 +1,6 @@
 # Foresight Progressive Loading Implementation Plan
 
-Status: implementation in progress. Phases 1–5 and 6a–6c are complete.
+Status: implementation complete; manual acceptance remains.
 
 This plan covers the agreed Foresight interaction: show useful branches while
 the deep search continues, let the user close and reopen the result drawer
@@ -155,6 +155,15 @@ mobile action spinner, partial output, and stale-input invalidation.
 Exit: validation results and any remaining manual-only acceptance are recorded
 and committed locally. No deployment or remote merge is part of this plan.
 
+Validation on 2026-12-15:
+
+- `pnpm typecheck` passed.
+- `pnpm build` passed. Vite reported stale Browserslist data and a bundle-size
+  advisory; neither prevented the production build.
+- `git diff --check` passed, and no added source line exceeds 120 characters.
+- Manual UI acceptance remains pending against a live Manual Board and Ongoing
+  Game session.
+
 ## Manual acceptance checklist
 
 1. Run Analyze, then Foresight; confirm Analyze results do not change.
@@ -185,4 +194,5 @@ and committed locally. No deployment or remote merge is part of this plan.
 - Phase 6a1: show Offensive progress and preserve expanded group selection — `2fb38ab`.
 - Phase 6a2: show a Defensive in-panel spinner until calculation completes — `3eaa53f`.
 - Phase 6b: mobile action spinners, reopen behavior, and action-map updates — `0095e08`.
-- Phase 6c: preserve completed Offensive groups if the stream fails — this commit.
+- Phase 6c: preserve completed Offensive groups if the stream fails — `b170806`.
+- Phase 7: typecheck, production build, and source line checks — this commit.

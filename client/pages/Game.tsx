@@ -448,6 +448,7 @@ function PersistedActionGameShell({
   const [replayPosition, setReplayPosition] = useState(0);
   const boardRef = useRef<HTMLDivElement>(null);
   const foresightRequestRef = useRef(0);
+  const foresightInFlightRef = useRef(false);
   const {
     preview: tileSelectionPreview,
     select: showSelectionPreview,
@@ -587,6 +588,8 @@ function PersistedActionGameShell({
     () => (game ? createOngoingGameForesightTileState(game) : null),
     [game],
   );
+  const foresightBagSignature =
+    foresightTileState?.remainingTiles.map((tile) => tile.letter).join("") ?? "";
   useAnalyzerWarmup(Boolean(analysisRack));
   const currentAnalysisRackSignature = rackSignature(analysisRack);
   const hasCurrentAnalysisResults =
@@ -614,10 +617,16 @@ function PersistedActionGameShell({
 
   useEffect(() => {
     foresightRequestRef.current += 1;
+    foresightInFlightRef.current = false;
     setForesightStage("idle");
     setForesightResult(null);
     setDefensiveForesightResult(null);
-  }, [activePlacementPreview, currentAnalysisRackSignature, liveTurnKey]);
+  }, [
+    activePlacementPreview,
+    currentAnalysisRackSignature,
+    foresightBagSignature,
+    liveTurnKey,
+  ]);
 
   const updateAnalysisResults = useCallback(
     (hasResults: boolean, queryRackSignature = "") => {
@@ -636,7 +645,9 @@ function PersistedActionGameShell({
       !foresightTileState
     )
       return;
+    if (foresightInFlightRef.current) return;
     const requestId = ++foresightRequestRef.current;
+    foresightInFlightRef.current = true;
     setForesightOpen(true);
     const board = boardToAnalysisInput(game.board);
     const rack = analysisRack.split("");
@@ -677,6 +688,10 @@ function PersistedActionGameShell({
         scenarios: [],
         message: reason instanceof Error ? reason.message : "Foresight failed.",
       });
+    } finally {
+      if (foresightRequestRef.current === requestId) {
+        foresightInFlightRef.current = false;
+      }
     }
   };
 
@@ -689,7 +704,9 @@ function PersistedActionGameShell({
       !activePlacementPreview
     )
       return;
+    if (foresightInFlightRef.current) return;
     const requestId = ++foresightRequestRef.current;
+    foresightInFlightRef.current = true;
     setForesightOpen(true);
     const board = boardToAnalysisInput(game.board);
     const rack = analysisRack.split("");
@@ -728,6 +745,10 @@ function PersistedActionGameShell({
             ? reason.message
             : "Defensive Foresight failed.",
       });
+    } finally {
+      if (foresightRequestRef.current === requestId) {
+        foresightInFlightRef.current = false;
+      }
     }
   };
 
@@ -742,7 +763,9 @@ function PersistedActionGameShell({
       return;
     const opponentMove = createObservedDefensiveMove(pending, validation);
     if (!opponentMove) return;
+    if (foresightInFlightRef.current) return;
     const requestId = ++foresightRequestRef.current;
+    foresightInFlightRef.current = true;
     setForesightOpen(true);
     const board = boardToAnalysisInput(game.board);
     const rack = analysisRack.split("");
@@ -782,10 +805,21 @@ function PersistedActionGameShell({
             ? reason.message
             : "Defensive Foresight failed.",
       });
+    } finally {
+      if (foresightRequestRef.current === requestId) {
+        foresightInFlightRef.current = false;
+      }
     }
   };
 
   const runSelectedForesight = (): void => {
+    setForesightOpen(true);
+    const result =
+      foresightMode === "offensive" ? foresightResult : defensiveForesightResult;
+    if (
+      foresightInFlightRef.current ||
+      (foresightStage !== "error" && result)
+    ) return;
     if (foresightMode === "offensive") {
       void calculateForesight();
       return;
@@ -796,6 +830,8 @@ function PersistedActionGameShell({
   };
 
   const changeForesightMode = (mode: "offensive" | "defensive"): void => {
+    foresightRequestRef.current += 1;
+    foresightInFlightRef.current = false;
     setForesightMode(mode);
     setForesightStage("idle");
     setForesightResult(null);
@@ -2391,7 +2427,7 @@ function PersistedActionGameShell({
                   open={foresightOpen}
                   stage={foresightStage}
                   result={foresightResult}
-                  onRun={() => void calculateForesight()}
+                  onRun={runSelectedForesight}
                   onToggle={() => setForesightOpen((open) => !open)}
                 />
               ) : (

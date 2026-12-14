@@ -113,6 +113,7 @@ export default function DefensiveForesightCandidateGroupSummary({
                   <DefensiveWarningSummary
                     key={`${selectedThreatGroup.id}-${index}`}
                     warning={warning}
+                    compact={selectedThreatGroup.code === "HOOK_EXPOSURE"}
                   />
                 ))}
             </div>
@@ -128,7 +129,11 @@ export default function DefensiveForesightCandidateGroupSummary({
                   {selectedThreatGroup.warnings
                     .slice(3)
                     .map((warning, index) => (
-                      <DefensiveWarningSummary key={index} warning={warning} />
+                      <DefensiveWarningSummary
+                        key={index}
+                        warning={warning}
+                        compact={selectedThreatGroup.code === "HOOK_EXPOSURE"}
+                      />
                     ))}
                 </div>
               </details>

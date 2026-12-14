@@ -28,15 +28,17 @@ This is a design and implementation map, not a replacement for automated tests. 
 | Analysis Results | Existing responsive controls                                             | No shared action bar yet                             | Below board                                      |
 | Fixture Lab      | Existing responsive controls                                             | No shared action bar yet                             | Below board when a fixture is loaded             |
 
-The Ongoing Game mobile action bar is a single persistent row. On the user's
-turn it shows icon-only `Menu`, `Analyze`/`Results`, `Submit`/`Draw N`, and
-`Tile Bag`. On the opponent's turn it adds icon-only `Type tiles` (`Keyboard`)
-and `Tile Bag` as the two trailing actions. In dark mode, the opponent action
-also shows a compact **Type** label and keeps a readable dark icon/text color
-when disabled; light mode keeps the existing icon-only treatment. While the user's rack needs tiles,
-the green primary action is `Add N tiles` (`Keyboard`); Tile Bag remains
-available for checking the live inventory. `Analyze` uses the blue treatment
-with `Sparkles` or `ArrowLeft`. `Submit` uses the green treatment and `Check`.
+The Ongoing Game mobile action bar is a single persistent row. On both turns,
+the primary action is the largest rectangular button and visibly says exactly
+**Submit** when a play can be recorded, with no icon in that state.
+`Menu`, `Analyze`/`Results`, `Tile Bag`, and `Foresight` are compact square
+icon actions, with **Submit** in the middle and **Tile Bag** at the far right
+on both turns. Opponent **Type tiles** (`Keyboard`) is available through Menu
+→ Tiles & bag instead of adding a sixth top-level action. While the user's rack
+needs tiles, the green primary action remains `Add N tiles` (`Keyboard`); Tile
+Bag remains available for checking the live inventory.
+`Analyze` uses the blue treatment with `Sparkles` or `ArrowLeft`. `Foresight`
+uses the blue treatment and `Telescope` icon across mobile, tablet, and desktop.
 
 `Shuffle` and the user's contextual `Type tiles`/`Tile swap` action live under
 the `Rack actions` group inside the hamburger menu. Labels truncate within
@@ -75,8 +77,7 @@ Icons are rendered as SVGs through `lucide-react`. The icon should communicate t
 | -------------------- | ------------------------------------- |
 | `Menu`               | Open grouped board actions            |
 | `Sparkles`           | Analyze or request a recommendation   |
-| `ShieldAlert`        | Request Defensive Foresight warnings  |
-| `Check`              | Submit or confirm a completed move    |
+| `Telescope`          | Look ahead with Foresight             |
 | `Hand`               | Pick or place a tile, or pass a turn  |
 | `RotateCcw`          | Undo or clear                         |
 | `Shuffle`            | Reorder the current rack              |
@@ -188,7 +189,7 @@ alone does not. Desktop uses its existing sidebar and wide results sheet.
 | `quick-place`                          | `Hand`, Menu → Build this position                                                                                      | Opens the standard Manual Board drawer with A–Z, blanks, typing, undo, and clear selection. Undo requires a placement, and Clear requires a selected tile. Pick a tile to return to the board, then tap a square. Tap or swipe down on the handle to dismiss.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | `clear-board`                          | `RotateCcw`, Menu → Build this position and desktop sidebar                                                             | Disabled without board tiles or while analyzing. Confirm or cancel. Confirmation clears the board and keeps the source rack.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | `analyze`                              | `Sparkles`, action bar and desktop sidebar                                                                              | A nonempty rack is required. Opens compact points-first results on mobile/tablet and a right sheet on desktop. Analysis shows a spinner. A dictionary warning offers **Analyze anyway** or **Go back**. A result with no plays offers **Edit rack** on mobile.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| `foresight`                            | `Sparkles` or `ShieldAlert`, desktop sidebar, compact action bar, and Manual Board mobile bottom drawer              | Offensive requires a completed Analyze result matching the current board/rack; Defensive also requires a selected analyzed placement. It is disabled otherwise with the missing prerequisite explained. Mobile opens a bottom drawer with the mode selector fixed in its header and results in an internal scroll area. Switching modes immediately runs the selected mode; loading and errors appear in the drawer. Dismissing returns to the unchanged board, and pull-to-refresh is paused while open. Desktop keeps the expandable inline panel. Groups use one-open accordions and selected details, with the first group/path selected by default. Board/rack edits clear results and stale requests are ignored. Manual Board has no read-only state. |
+| `foresight`                            | `Telescope`, desktop sidebar, compact action bar, and Manual Board mobile bottom drawer              | Offensive requires a completed Analyze result matching the current board/rack; Defensive also requires a selected analyzed placement. It is disabled otherwise with the missing prerequisite explained. Mobile opens a bottom drawer with the mode selector fixed in its header and results in an internal scroll area. Switching modes immediately runs the selected mode; loading and errors appear in the drawer. Dismissing returns to the unchanged board, and pull-to-refresh is paused while open. Desktop keeps the expandable inline panel. Groups use one-open accordions and selected details, with the first group/path selected by default. Board/rack edits clear results and stale requests are ignored. Manual Board has no read-only state. |
 | `manual-results`                       | `ArrowLeft`, primary action bar and Menu                                                                                | Reopens saved results; dismiss returns to board.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | `previous-placement`, `next-placement` | `ChevronLeft`, `ChevronRight`, placement strip                                                                          | Available when multiple placements are loaded. Same-board return with updated placement, score, and remaining rack.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | `clear-placement-preview`              | `X` and **Clear** in the action bar; **Clear preview** on desktop                                                       | Available during a preview, including loading, error, and single-placement states. Returns to the source board and rack while keeping cached results.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
@@ -202,8 +203,8 @@ alone does not. Desktop uses its existing sidebar and wide results sheet.
 
 ## Ongoing Game
 
-The primary mobile action is **Submit** (`Check`) when a play can be
-recorded. When the user's rack needs tiles, **Add N tiles** (`Keyboard`)
+The primary mobile action is the largest rectangular **Submit** button when a
+play can be recorded, with no icon in that state. When the user's rack needs tiles, **Add N tiles** (`Keyboard`)
 takes its place and opens the typed rack sheet. When a valid user play
 needs replacement tiles, **Draw N** (`replacement-tiles`, `Keyboard`) opens
 replacement entry straight from the board. **Save play & end turn** saves
@@ -215,7 +216,7 @@ confirmation. Confirming saves the observed turn and returns control to the user
 it never opens replenishment.
 
 ```text
-Submit play ✓
+Submit play
 └── Menu
     ├── Build your move
     │   ├── Pick a tile ✋
@@ -261,8 +262,8 @@ Contextual mobile actions:
 ```text
 Menu       Analyze disabled              Add N tiles ⌨   Tile Bag 📦 (user rack needs tiles)
 Menu       Analyze ✨ / ← Results         Draw N ⌨       Tile Bag 📦 (valid play needs replacements)
-Menu       Analyze ✨ / ← Results         Submit ✓       Foresight ✨  Tile Bag 📦 (user turn)
-Menu       Analyze ✨ / ← Results         Submit ✓       Foresight ✨  Type tiles ⌨  Tile Bag 📦 (opponent)
+Menu       Analyze ✨ / ← Results         Submit          Foresight 🔭  Tile Bag 📦 (user turn)
+Menu       Analyze ✨ / ← Results         Submit          Foresight 🔭  Tile Bag 📦 (opponent)
 
 Menu → Rack actions:
   Shuffle 🔀
@@ -277,16 +278,16 @@ Menu → Rack actions:
   each grouped action uses its own availability rules. Select an enabled
   action to continue to its existing flow, or use `Return to board` to close
   the menu.
-- `Analyze` (`analyze-turn`, `Sparkles`) is the blue labeled action beside the
-  menu. It opens `Analyze this turn` and starts
-  analysis on the same tap. Under 768px it uses the same shared bottom
-  drawer and compact header spacing as `Tile Bag`. From 768px to 1279px
+- `Analyze` (`analyze-turn`, `Sparkles`) is the compact blue icon action beside
+  the menu. Its accessible label remains **Analyze** and it opens `Analyze this
+  turn`, starting analysis on the same tap. Under 768px it uses the same shared
+  bottom drawer and compact header spacing as `Tile Bag`. From 768px to 1279px
   it opens the analysis sheet. It is disabled while a turn action is saving,
   while replenishment is pending, when the rack is empty, or while the user
   still needs to add available tiles. It is hidden on historical or completed
   turns. Dismiss the drawer or sheet to return to the board.
-- `Foresight` (`foresight`, `Sparkles` or `ShieldAlert`) is the trailing action
-  beside the primary turn action. Its inline panel contains the Offensive /
+- `Foresight` (`foresight`, `Telescope`) is the blue square trailing action at
+  the far right beside the primary turn action. Its inline panel contains the Offensive /
   Defensive mode selector. Offensive reuses the current deep-analysis path.
   Defensive requires a completed Analyze result; on the user's turn it also
   requires a selected analyzed placement, while an opponent turn requires a
@@ -313,11 +314,9 @@ Menu → Rack actions:
   only placements of that word and are disabled while a turn action is
   blocked. Clearing or editing the preview, advancing the turn, or entering
   replay restores the last-play strip. Use **Back to results** to switch words.
-- **Type tiles** (`observed-opponent-tiles`, `Keyboard`) is the amber trailing
-  action on the opponent's turn. It checks unseen tiles as letters are typed.
-  In dark mode the action shows the compact **Type** label and uses a readable
-  disabled contrast treatment; light mode remains icon-only. The full
-  accessible label and title remain **Type tiles**.
+- **Type tiles** (`observed-opponent-tiles`, `Keyboard`) is available from Menu
+  → Tiles & bag on the opponent's turn. It checks unseen tiles as letters are
+  typed, and returns to the board when the sheet closes.
   The sheet identifies **Opponent’s turn** and **Opponent’s played tiles**.
   **Tile Bag** remains beside it so the live unseen count can be checked before
   or after entering the observed tiles.
@@ -358,8 +357,8 @@ Menu → Rack actions:
   two-tile SVG; it is not a separate badge. Under 768px it opens a bottom
   drawer with a scrollable list and the device safe-area inset. At 768px and
   above it opens a right-side sheet. The action is available in the desktop
-  Turn actions panel, on every active user-turn row, and beside **Type tiles**
-  on the opponent row. The inventory is read-only.
+  Turn actions panel, on every active user-turn row, and at the far right of
+  the opponent row. The inventory is read-only.
 - `physical-bag-state` (`PackageOpen`, Menu → Tiles & bag and the Tile Bag
   viewer) records whether the user has confirmed that the real physical bag is
   empty. Marking empty opens an explicit confirmation. When confirmed, hidden

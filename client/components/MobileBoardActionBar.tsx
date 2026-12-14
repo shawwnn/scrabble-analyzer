@@ -83,6 +83,7 @@ type Props = {
     disabled?: boolean;
     icon: LucideIcon;
     iconOnly?: boolean;
+    hideIcon?: boolean;
     tone?: "analysis";
     onClick: () => void;
   };
@@ -121,8 +122,8 @@ export default function MobileBoardActionBar({
   const MenuDescription = menuAsDrawer ? DrawerDescription : SheetDescription;
   const isSingleRow = mobileLayout !== "stacked";
   const isCompactRow = mobileLayout === "compact-row";
-  const rowIconButtonClass = isCompactRow
-    ? "h-12 w-12 shrink-0 flex-none rounded-lg"
+  const rowIconButtonClass = isSingleRow
+    ? "h-12 w-12 shrink-0 flex-none rounded-lg max-[360px]:h-10 max-[360px]:w-10"
     : "min-w-0 basis-0 flex-[1]";
   const mobileOnlyClass =
     mobileBreakpoint === "xl"
@@ -248,7 +249,9 @@ export default function MobileBoardActionBar({
           <div
             className={cn(
               "flex items-center",
-              isCompactRow ? "gap-1.5 max-[360px]:gap-1" : "gap-2",
+              isCompactRow
+                ? "gap-1.5 max-[360px]:gap-1"
+                : "gap-2 max-[360px]:gap-1",
               isSingleRow && "min-w-0 overflow-hidden",
             )}
           >
@@ -279,10 +282,13 @@ export default function MobileBoardActionBar({
                   "inline-flex h-12 items-center justify-center gap-1 rounded-xl border px-2 text-[11px] font-bold whitespace-nowrap shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
                   isSingleRow && "min-w-0 overflow-hidden",
                   !isSingleRow && "shrink-0",
-                  isSingleRow && !isCompactRow && "basis-0 flex-[2]",
-                  isCompactRow && secondary.iconOnly
-                    ? "h-12 w-12 shrink-0 flex-none rounded-lg px-0"
-                    : isCompactRow && "min-w-0 flex-[3_1_0%] px-1.5",
+                  isSingleRow && secondary.iconOnly
+                    ? "h-12 w-12 shrink-0 flex-none rounded-lg px-0 max-[360px]:h-10 max-[360px]:w-10"
+                    : isSingleRow && !isCompactRow
+                      ? "basis-0 flex-[2]"
+                      : isCompactRow
+                        ? "min-w-0 flex-[3_1_0%] px-1.5"
+                        : undefined,
                   primaryFirst && "order-3",
                   secondary.iconOnly && "gap-0 px-1",
                   secondary.tone === "opponent"
@@ -316,7 +322,7 @@ export default function MobileBoardActionBar({
                   ? "bg-sky-700 text-white hover:bg-sky-800"
                   : "bg-primary hover:bg-primary/90",
                 isSingleRow && "overflow-hidden",
-                isSingleRow && !isCompactRow && "basis-0 flex-[2]",
+                isSingleRow && !isCompactRow && "basis-0 flex-[3]",
                 isCompactRow && "min-w-0 flex-[3_1_0%] gap-1 px-2",
                 primaryFirst && "order-2",
                 primary.iconOnly && "gap-0 px-1",
@@ -327,7 +333,7 @@ export default function MobileBoardActionBar({
                   aria-hidden="true"
                   className="h-4 w-4 animate-spin rounded-full border-2 border-primary-foreground/40 border-t-primary-foreground"
                 />
-              ) : (
+              ) : primary.hideIcon ? null : (
                 <PrimaryIcon
                   className="h-5 w-5 max-[360px]:h-4 max-[360px]:w-4"
                   aria-hidden="true"

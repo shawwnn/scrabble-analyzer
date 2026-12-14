@@ -8,8 +8,8 @@ import {
   PackageOpen,
   RefreshCw,
   RotateCcw,
-  ShieldAlert,
   Sparkles,
+  Telescope,
 } from "lucide-react";
 import BlankTileDialog from "@/components/BlankTileDialog";
 import DictionaryWarningDialog from "@/components/DictionaryWarningDialog";
@@ -1345,7 +1345,7 @@ export default function AnalyzerManual() {
             foresightMode === "defensive" ? "Defensive Foresight" : "Foresight",
           shortLabel: foresightMode === "defensive" ? "Defensive" : "Foresight",
           showLabelOnDark: true,
-          icon: foresightMode === "defensive" ? ShieldAlert : Sparkles,
+          icon: Telescope,
           tone: "analysis",
           onClick: runSelectedForesight,
           disabled:

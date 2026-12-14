@@ -13,9 +13,9 @@ import {
   PackageOpen,
   RotateCcw,
   Settings2,
-  ShieldAlert,
   Shuffle,
   Sparkles,
+  Telescope,
   Trash2,
   Undo2,
 } from "lucide-react";
@@ -2014,6 +2014,18 @@ function PersistedActionGameShell({
       description: "Set the rack or record observed tiles from the bag.",
       icon: PackageOpen,
       actions: [
+        ...(currentPlayer?.role === "opponent"
+          ? [
+              {
+                id: "observed-opponent-tiles",
+                label: "Type tiles",
+                description: "Enter the opponent's observed played tiles.",
+                icon: Keyboard,
+                disabled: !canAct,
+                onSelect: () => openTypedRack("opponent-tiles"),
+              },
+            ]
+          : []),
         {
           id: "pick-rack",
           label: "Pick from bag",
@@ -2124,8 +2136,8 @@ function PersistedActionGameShell({
             ? "Defensive Foresight"
             : "Foresight",
         shortLabel: foresightMode === "defensive" ? "Defense" : "Foresight",
-        icon: foresightMode === "defensive" ? ShieldAlert : Sparkles,
-        showLabelOnDark: true,
+        icon: Telescope,
+        tone: "analysis" as const,
         title: "Run selected Foresight mode",
         disabled:
           !canAct ||
@@ -2135,6 +2147,21 @@ function PersistedActionGameShell({
               ? !observedDefensiveForesightEligible
               : !defensiveForesightEligible)),
         onClick: runSelectedForesight,
+      }
+    : undefined;
+  const mobileTileBagAction = currentPlayer
+    ? {
+        id: "tile-bag",
+        label: "Tile Bag",
+        icon: PackageOpen,
+        iconNode: (
+          <TileBagIcon
+            count={tileBagPreviewCount}
+            className="h-7 w-7"
+          />
+        ),
+        title: "Tile bag",
+        onClick: openTileBag,
       }
     : undefined;
 
@@ -2719,7 +2746,7 @@ function PersistedActionGameShell({
                 onClick: () => openTypedRack("user-rack"),
               }
             : {
-                id: playNeedsDraw ? "replacement-tiles" : undefined,
+                id: playNeedsDraw ? "replacement-tiles" : "submit-play",
                 label:
                   isCompleted || navigation.isHistorical
                     ? "Read-only board"
@@ -2730,60 +2757,20 @@ function PersistedActionGameShell({
                 busyLabel: "Saving…",
                 disabled: !canSubmitPlay,
                 icon: playNeedsDraw ? Keyboard : Check,
-                iconOnly: !playNeedsDraw,
+                iconOnly: false,
+                hideIcon: !playNeedsDraw,
                 onClick: submitPlay,
               }
         }
         trailing={
-          !isCompleted && !navigation.isHistorical && currentPlayer
-            ? currentPlayer.role === "opponent"
-              ? {
-                  id: "observed-opponent-tiles",
-                  label: "Type tiles",
-                  shortLabel: "Type",
-                  showLabelOnDark: true,
-                  icon: Keyboard,
-                  tone: "opponent",
-                  title: "Type opponent tiles",
-                  disabled: !canAct,
-                  onClick: () => openTypedRack("opponent-tiles"),
-                }
-              : {
-                  id: "tile-bag",
-                  label: "Tile Bag",
-                  icon: PackageOpen,
-                  iconNode: (
-                    <TileBagIcon
-                      count={tileBagPreviewCount}
-                      className="h-7 w-7"
-                    />
-                  ),
-                  title: "Tile bag",
-                  onClick: openTileBag,
-                }
+          !isCompleted && !navigation.isHistorical
+            ? mobileForesightAction
             : undefined
         }
         trailingActions={
-          [
-            ...(mobileForesightAction ? [mobileForesightAction] : []),
-            ...(currentPlayer?.role === "opponent"
-              ? [
-                  {
-                    id: "tile-bag",
-                    label: "Tile Bag",
-                    icon: PackageOpen,
-                    iconNode: (
-                      <TileBagIcon
-                        count={tileBagPreviewCount}
-                        className="h-7 w-7"
-                      />
-                    ),
-                    title: "Tile bag",
-                    onClick: openTileBag,
-                  },
-                ]
-              : []),
-          ]
+          !isCompleted && !navigation.isHistorical && mobileTileBagAction
+            ? [mobileTileBagAction]
+            : []
         }
         groups={mobileActionGroups}
         status={!isCompleted && !navigation.isHistorical ? turnPlan : undefined}

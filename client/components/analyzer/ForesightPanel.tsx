@@ -1,4 +1,4 @@
-import { ChevronDown, Sparkles } from "lucide-react";
+import { ChevronDown, Telescope } from "lucide-react";
 import { useEffect, useState } from "react";
 import {
   groupForesightScenarios,
@@ -64,7 +64,10 @@ export default function ForesightPanel({
               disabled={busy || disabled}
               className="inline-flex min-h-10 min-w-0 flex-1 items-center justify-center gap-2 rounded-lg bg-premium-tl px-3 text-sm font-bold text-white disabled:cursor-wait disabled:opacity-60"
             >
-              <Sparkles className="h-4 w-4" aria-hidden="true" />
+              <Telescope
+                className={`h-4 w-4 ${busy ? "animate-pulse" : ""}`}
+                aria-hidden="true"
+              />
               <span>{busy ? foresightStageCopy[stage] : "Foresight"}</span>
             </button>
           ) : (

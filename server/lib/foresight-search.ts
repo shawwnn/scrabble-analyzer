@@ -1,9 +1,16 @@
-import type { ForesightRequest, ForesightResponse } from "@shared/foresight";
+import type {
+  ForesightCandidateGroup,
+  ForesightRequest,
+  ForesightResponse,
+} from "@shared/foresight";
 import { compareMoves } from "./analyze.js";
 import type { Dictionary } from "./dictionary.js";
 import { projectForesightBoard } from "./foresight-board.js";
 import { findForesightFutureBranches } from "./foresight-future-branches.js";
-import { groupForesightScenarios } from "../../shared/foresight.js";
+import {
+  foresightCurrentPlayKey,
+  groupForesightScenarios,
+} from "../../shared/foresight.js";
 
 const MAX_CANDIDATE_WORDS = 5;
 const MAX_BRANCHES_PER_CANDIDATE = 12;
@@ -114,17 +121,38 @@ export async function searchForesightScenariosProgressively(
   const allCandidates = uniqueWordCandidates(input.candidates);
   const currentMoves = allCandidates.slice(0, MAX_CANDIDATE_WORDS);
   const scenarios: ForesightResponse["scenarios"] = [];
+  const candidateGroups: ForesightCandidateGroup[] = [];
   const messages = new Set<string>();
   let incomplete = allCandidates.length > currentMoves.length;
   const startedAt = Date.now();
 
   for (const [index, currentMove] of currentMoves.entries()) {
+    const searchingGroup: ForesightCandidateGroup = {
+      id: foresightCurrentPlayKey(currentMove),
+      currentMove,
+      branches: [],
+      status: "searching",
+    };
+    onProgress({
+      status: "partial",
+      scenarios: scenarios.slice(),
+      candidateGroups: [...candidateGroups, searchingGroup],
+      progress: {
+        completedCurrentPlays: index,
+        totalCurrentPlays: currentMoves.length,
+      },
+      durationMs: Date.now() - startedAt,
+    });
+    await new Promise<void>((resolve) => setImmediate(resolve));
     const result = searchForesightScenarios(
       { ...input, candidates: [currentMove] },
       dictionary,
     );
     if (result.status === "partial") incomplete = true;
     if (result.message) messages.add(result.message);
+    candidateGroups.push(
+      result.candidateGroups?.[0] ?? { ...searchingGroup, status: "unavailable" },
+    );
     scenarios.push(...result.scenarios);
     scenarios.sort(
       (left, right) => (right.rankingScore ?? 0) - (left.rankingScore ?? 0),
@@ -132,7 +160,7 @@ export async function searchForesightScenariosProgressively(
     onProgress({
       status: "partial",
       scenarios: scenarios.slice(),
-      candidateGroups: groupForesightScenarios(scenarios, MAX_CANDIDATE_WORDS),
+      candidateGroups: candidateGroups.slice(),
       progress: {
         completedCurrentPlays: index + 1,
         totalCurrentPlays: currentMoves.length,
@@ -145,7 +173,7 @@ export async function searchForesightScenariosProgressively(
   return {
     status: scenarios.length ? (incomplete ? "partial" : "ready") : "unavailable",
     scenarios,
-    candidateGroups: groupForesightScenarios(scenarios, MAX_CANDIDATE_WORDS),
+    candidateGroups,
     progress: {
       completedCurrentPlays: currentMoves.length,
       totalCurrentPlays: currentMoves.length,

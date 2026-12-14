@@ -34,3 +34,21 @@ export function prepareFutureDrawConstraints(
   };
 }
 
+export function canSupplyFutureDraw(
+  placed: ReadonlyArray<{ letter: string }>,
+  nextLetter: string,
+  constraints: PreparedFutureDrawConstraints,
+): boolean {
+  const used = countTiles([...placed.map(({ letter }) => letter), nextLetter]);
+  let totalNeeded = 0;
+  let bagLettersAvailable = 0;
+  for (const [letter, count] of used) {
+    const needed = Math.max(0, count - (constraints.leaveCounts.get(letter) ?? 0));
+    totalNeeded += needed;
+    bagLettersAvailable += Math.min(needed, constraints.bagCounts.get(letter) ?? 0);
+  }
+  const drawNeeded = Math.max(0, totalNeeded - constraints.leaveBlankCount);
+  return drawNeeded <= constraints.drawCount &&
+    drawNeeded <= bagLettersAvailable + constraints.bagBlankCount;
+}
+

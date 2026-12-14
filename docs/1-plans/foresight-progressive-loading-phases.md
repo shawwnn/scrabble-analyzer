@@ -1,6 +1,6 @@
 # Foresight Progressive Loading Implementation Plan
 
-Status: implementation in progress. Phases 0 and 1a1 are complete.
+Status: implementation in progress. Phases 0, 1a1, and 1a2 are complete.
 
 This plan covers the agreed Foresight interaction: show useful branches while
 the deep search continues, let the user close and reopen the result drawer

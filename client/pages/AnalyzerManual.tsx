@@ -609,6 +609,9 @@ export default function AnalyzerManual() {
           : position.suggestions,
         bag: foresightTileState.remainingTiles.map((tile) => tile.letter),
         maxDrawTiles: 7,
+      }, (progress) => {
+        if (!stillCurrent() || requestId !== foresightRequestRef.current) return;
+        setForesightResult(progress);
       });
       if (!stillCurrent() || requestId !== foresightRequestRef.current) return;
       setForesightResult(result);

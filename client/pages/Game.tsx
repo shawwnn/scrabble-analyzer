@@ -662,6 +662,9 @@ function PersistedActionGameShell({
           : position.suggestions,
         bag: foresightTileState.remainingTiles.map((tile) => tile.letter),
         maxDrawTiles: 7,
+      }, (progress) => {
+        if (foresightRequestRef.current !== requestId) return;
+        setForesightResult(progress);
       });
       if (foresightRequestRef.current !== requestId) return;
       setForesightResult(result);

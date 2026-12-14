@@ -9,6 +9,21 @@ import type {
   DefensiveForesightResponse,
 } from "@shared/foresight-defensive-contract";
 
+export function foresightStreamFailureResult(
+  previous: ForesightResponse | null,
+  reason: unknown,
+): ForesightResponse {
+  const detail = reason instanceof Error ? reason.message : "Foresight failed.";
+  if (previous?.scenarios.length) {
+    return {
+      ...previous,
+      status: "error",
+      message: `Deep search stopped early. Partial results are shown. ${detail}`,
+    };
+  }
+  return { status: "error", scenarios: [], message: detail };
+}
+
 export async function requestForesight(
   request: ForesightRequest,
   onProgress?: (response: ForesightResponse) => void,

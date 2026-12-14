@@ -138,6 +138,7 @@ import {
 } from "@/lib/shared-analysis-cache";
 import {
   requestDefensiveForesight,
+  foresightStreamFailureResult,
   requestForesight,
 } from "@/lib/foresight-api";
 import { createDefensiveForesightRequest } from "@/lib/defensive-foresight-request";
@@ -687,11 +688,7 @@ function PersistedActionGameShell({
     } catch (reason) {
       if (foresightRequestRef.current !== requestId) return;
       setForesightStage("error");
-      setForesightResult({
-        status: "error",
-        scenarios: [],
-        message: reason instanceof Error ? reason.message : "Foresight failed.",
-      });
+      setForesightResult((current) => foresightStreamFailureResult(current, reason));
     } finally {
       if (foresightRequestRef.current === requestId) {
         foresightInFlightRef.current = false;

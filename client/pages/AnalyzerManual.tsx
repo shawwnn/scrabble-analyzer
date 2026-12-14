@@ -55,6 +55,7 @@ import { AnalysisRequestError } from "@/lib/analyze-api";
 import { requestSharedAnalysis } from "@/lib/shared-analysis-cache";
 import {
   requestDefensiveForesight,
+  foresightStreamFailureResult,
   requestForesight,
 } from "@/lib/foresight-api";
 import { createManualForesightTileState } from "@/lib/foresight-tile-state";
@@ -630,11 +631,7 @@ export default function AnalyzerManual() {
     } catch (reason) {
       if (!stillCurrent() || requestId !== foresightRequestRef.current) return;
       setForesightStage("error");
-      setForesightResult({
-        status: "error",
-        scenarios: [],
-        message: reason instanceof Error ? reason.message : "Foresight failed.",
-      });
+      setForesightResult((current) => foresightStreamFailureResult(current, reason));
     } finally {
       if (requestId === foresightRequestRef.current) {
         foresightInFlightRef.current = false;

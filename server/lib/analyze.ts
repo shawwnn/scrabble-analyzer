@@ -69,7 +69,12 @@ export interface AnalysisResult {
   suggestionCountsByLengthAtLeast30: Record<string, number>;
 }
 
-export function analyzeBoard(tiles: BoardTileInput[], rack: string[], dictionary: Dictionary, options: AnalysisOptions = {}): AnalysisResult {
+export function analyzeBoard(
+  tiles: BoardTileInput[],
+  rack: string[],
+  dictionary: Dictionary,
+  options: AnalysisOptions = {},
+): AnalysisResult {
   const mode = options.mode ?? "legacy";
   const limitPerWordLength = options.limitPerWordLength ?? SUGGESTION_COUNT;
   const { grid, issues } = buildGrid(tiles);
@@ -252,7 +257,7 @@ export function compareMoves(a: Move, b: Move): number {
   return a.word < b.word ? -1 : 1;
 }
 
-function findInvalidBoardWords(grid: Grid, dictionary: Dictionary): string[] {
+export function findInvalidBoardWords(grid: Grid, dictionary: Dictionary): string[] {
   const invalid = new Set<string>();
   for (const [dr, dc] of [[0, 1], [1, 0]]) {
     for (let row = 0; row < BOARD_SIZE; row += 1) {
@@ -273,5 +278,6 @@ function explain(move: Move, rackSize: number): string {
   if (move.bingo) {
     return `Uses all ${RACK_SIZE} rack tiles for a bingo, including the ${BINGO_BONUS}-point bonus.`;
   }
-  return `No bingo is available. This is the highest-scoring legal play, using ${move.tiles.length} of ${rackSize} tiles.`;
+  return `No bingo is available. This is the highest-scoring legal play, using ` +
+    `${move.tiles.length} of ${rackSize} tiles.`;
 }

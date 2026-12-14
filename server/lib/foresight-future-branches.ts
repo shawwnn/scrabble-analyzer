@@ -3,9 +3,10 @@ import type {
   ForesightBingoMonitoring,
   ForesightScenario,
 } from "@shared/foresight";
-import { analyzeBoard, compareMoves } from "./analyze.js";
+import { compareMoves, findInvalidBoardWords } from "./analyze.js";
 import { buildGrid } from "./board.js";
 import type { Dictionary } from "./dictionary.js";
+import { generateMoves } from "./movegen.js";
 import { favorableDrawProbability } from "./foresight-probability.js";
 import { scoreMove } from "./score.js";
 import { tilePoints } from "../../shared/tiles.js";
@@ -330,18 +331,18 @@ export function findForesightFutureBranches(
 ): ForesightScenario[] {
   const actualDrawCount = Math.min(drawCount, bag.length);
   if (actualDrawCount === 0) return [];
-  // Blank placeholders discover all legal future words; each route is then
-  // translated back to the minimum real tiles that the recorded bag can supply.
-  const scan = analyzeBoard(
-    board as BoardTileInput[],
-    [...leave, ...Array.from({ length: actualDrawCount }, () => "?")],
-    dictionary,
-    { mode: "legacy", includeAllMoves: true, limitPerWordLength: 100 },
-  );
+  const { grid, issues } = buildGrid(board as BoardTileInput[]);
+  if (issues.length || findInvalidBoardWords(grid, dictionary).length) return [];
+  const futureRack = [...leave, ...Array.from({ length: actualDrawCount }, () => "?")];
+  const futureMoves = generateMoves(grid, dictionary, futureRack, {
+    leave,
+    bag,
+    drawCount: actualDrawCount,
+  });
   const possible: RouteCandidate[] = [];
   const probabilityCache = new Map<string, number | null>();
   const bagCounts = count(bag);
-  for (const move of scan.allMoves ?? []) {
+  for (const move of futureMoves) {
     for (const draw of requirementVariants(move, leave, bagCounts)) {
       if (draw.length > actualDrawCount) continue;
       const probabilityKey = [...draw].sort().join("");
@@ -389,7 +390,8 @@ export function findForesightFutureBranches(
       interveningResponse,
       responseStatus: interveningResponse ? "provided" : "not-modeled",
       reason: candidate.draw.length
-        ? `Score ${currentMove.score} now; drawing ${candidate.draw.join(", ")} among ${actualDrawCount} refill tiles enables ${futureMove.word} next.`
+        ? `Score ${currentMove.score} now; drawing ${candidate.draw.join(", ")} ` +
+          `among ${actualDrawCount} refill tiles enables ${futureMove.word} next.`
         : `Score ${currentMove.score} now; ${futureMove.word} is available next using the leave already on the rack.`,
     });
   }

@@ -1,6 +1,6 @@
 # Foresight Progressive Loading Implementation Plan
 
-Status: implementation in progress. Phases 1–3 and Phase 4 are complete.
+Status: implementation in progress. Phases 1–4 and Phase 5a are complete.
 
 This plan covers the agreed Foresight interaction: show useful branches while
 the deep search continues, let the user close and reopen the result drawer
@@ -108,10 +108,16 @@ subphase.
 
 ### Phase 5 — reuse work across drawer close and reopen
 
-Make the Foresight action open the existing panel when its matching request is
-running or its result is already available. Start work only when there is no
-matching active or completed result. Keep drawer visibility separate from
-search state on Manual Board and Ongoing Game.
+#### 5a — reuse Manual Board work
+
+Make the Manual Board Foresight action reopen its panel when a matching request
+is running or a result is already available. Start work only when no request
+or result exists for the current Analyze position.
+
+#### 5b — reuse Ongoing Game work
+
+Apply the same action behavior to Ongoing Game while keeping drawer visibility
+separate from search state.
 
 Exit: close/reopen does not abort, restart, clear, or duplicate a matching
 search. Changed inputs make the next action calculate from the new state.
@@ -169,4 +175,5 @@ and committed locally. No deployment or remote merge is part of this plan.
 - Phase 3a: stream progress and completion events from the server — `fb69cd2`.
 - Phase 3b: bounded completed-response cache — `afdb3ed`.
 - Phase 4a: parse progress, completion, and error events — `bb55225`.
-- Phase 4b: update only active Manual and Ongoing Game requests — this commit.
+- Phase 4b: update only active Manual and Ongoing Game requests — `2c98251`.
+- Phase 5a: reuse Manual Board progress and completed results — this commit.

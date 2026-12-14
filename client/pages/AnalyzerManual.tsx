@@ -141,6 +141,7 @@ export default function AnalyzerManual() {
   const analysis = useManualAnalysis(editor.board, editor.rack);
   const foresightPositionRef = useRef(analysis.position);
   const foresightRequestRef = useRef(0);
+  const foresightInFlightRef = useRef(false);
   const isCompact = useIsMobile(1024);
   const hasCoarsePointer = useHasCoarsePointer();
   const [analysisOpen, setAnalysisOpen] = useState(false);
@@ -394,6 +395,7 @@ export default function AnalyzerManual() {
     if (foresightPositionRef.current === analysis.position) return;
     foresightPositionRef.current = analysis.position;
     foresightRequestRef.current += 1;
+    foresightInFlightRef.current = false;
     setForesightOpen(false);
     setForesightStage("idle");
     setForesightResult(null);
@@ -588,13 +590,18 @@ export default function AnalyzerManual() {
   }
 
   async function calculateForesight(): Promise<void> {
-    const requestId = ++foresightRequestRef.current;
     setForesightOpen(true);
+    if (
+      foresightInFlightRef.current ||
+      (foresightStage !== "error" && foresightResult)
+    ) return;
     if (!foresightEligible || !data) {
       setForesightStage("idle");
       setForesightResult(null);
       return;
     }
+    const requestId = ++foresightRequestRef.current;
+    foresightInFlightRef.current = true;
     const position: AnalyzeResponse = data;
     const stillCurrent = analysis.capture();
     setForesightStage("thinking");
@@ -624,12 +631,19 @@ export default function AnalyzerManual() {
         scenarios: [],
         message: reason instanceof Error ? reason.message : "Foresight failed.",
       });
+    } finally {
+      if (requestId === foresightRequestRef.current) {
+        foresightInFlightRef.current = false;
+      }
     }
   }
 
   async function calculateDefensiveForesight(): Promise<void> {
-    const requestId = ++foresightRequestRef.current;
     setForesightOpen(true);
+    if (
+      foresightInFlightRef.current ||
+      (foresightStage !== "error" && defensiveForesightResult)
+    ) return;
     if (!defensiveForesightEligible || !data || !preview) {
       setForesightStage("idle");
       setDefensiveForesightResult({
@@ -642,6 +656,8 @@ export default function AnalyzerManual() {
       });
       return;
     }
+    const requestId = ++foresightRequestRef.current;
+    foresightInFlightRef.current = true;
     const position: AnalyzeResponse = data;
     const pendingMove = preview.move;
     const stillCurrent = analysis.capture();
@@ -670,6 +686,10 @@ export default function AnalyzerManual() {
             ? reason.message
             : "Defensive Foresight failed.",
       });
+    } finally {
+      if (requestId === foresightRequestRef.current) {
+        foresightInFlightRef.current = false;
+      }
     }
   }
 
@@ -679,6 +699,8 @@ export default function AnalyzerManual() {
   }
 
   function changeForesightMode(mode: "offensive" | "defensive"): void {
+    foresightRequestRef.current += 1;
+    foresightInFlightRef.current = false;
     setForesightMode(mode);
     setForesightStage("idle");
     setForesightResult(null);

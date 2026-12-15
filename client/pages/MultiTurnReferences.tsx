@@ -176,16 +176,25 @@ export default function MultiTurnReferences() {
     setSaveState("idle");
   }, [turn?.turn]);
 
+  function keepCurrentBoard() {
+    if (!creating || !turn) return;
+    setReference((current) => current && ({
+      ...current, turns: current.turns.map((item) => item.turn === turn.turn
+        ? { ...item, boardAfter: serializeBoard(editor.board), rack: [...editor.rack] } : item),
+    }));
+  }
+
   const selectTurnAtIndex = useCallback(
     (nextIndex: number) => {
       if (!reference || nextIndex < 0 || nextIndex >= reference.turns.length)
         return;
+      keepCurrentBoard();
       setSearchParams({
         game: gameId,
         turn: String(reference.turns[nextIndex].turn),
       });
     },
-    [gameId, reference, setSearchParams],
+    [gameId, reference, setSearchParams, creating, turn, editor.board, editor.rack],
   );
 
   const turnNavigation = useTurnNavigation({
@@ -196,6 +205,7 @@ export default function MultiTurnReferences() {
   });
 
   function selectTurn(nextTurn: number) {
+    keepCurrentBoard();
     setSearchParams({ game: gameId, turn: String(nextTurn) });
   }
 
@@ -275,13 +285,15 @@ export default function MultiTurnReferences() {
 
   function addRestart(mode: "empty" | "free-form") {
     if (!reference) return;
+    const previous = reference.turns.map((item) => item.turn === turn?.turn
+      ? { ...item, boardAfter: serializeBoard(editor.board), rack: [...editor.rack] } : item);
     const next: GameplayTurn = {
       turn: reference.turns.length + 1, turnId: crypto.randomUUID(), player: "You", rack: [],
       played: { word: "", score: 0, placementNote: "", direction: "horizontal" },
       scoreAfter: null, bagCount: null, alternatives: [], reviewStatus: "draft",
       sequenceStart: mode, boardBefore: {}, boardAfter: {},
     };
-    setReference({ ...reference, turns: [...reference.turns, next] });
+    setReference({ ...reference, turns: [...previous, next] });
     setSearchParams({ game: gameId, turn: String(next.turn) });
     editor.load({}, "");
   }
@@ -295,7 +307,10 @@ export default function MultiTurnReferences() {
       setOrderWarning("A restart is the start of a sequence. Move turns within that sequence.");
       return;
     }
-    const turns = reference.turns.map((item) => ({ ...item, turnId: item.turnId ?? crypto.randomUUID() }));
+    const turns = reference.turns.map((item) => ({
+      ...item, turnId: item.turnId ?? crypto.randomUUID(),
+      ...(item.turn === turn.turn && { boardAfter: serializeBoard(editor.board), rack: [...editor.rack] }),
+    }));
     [turns[from], turns[to]] = [turns[to], turns[from]];
     setReference({ ...reference, turns: turns.map((item, index) => ({ ...item, turn: index + 1 })) });
     setOrderWarning(`Board continuity may have changed from turn ${Math.min(from, to) + 1} onward.`);

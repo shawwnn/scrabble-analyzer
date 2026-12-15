@@ -15,7 +15,7 @@ edits survive a seed run. Tests and a production build pass, and the deployed si
 ## Execution and tracking
 
 - Branch: `codex/gameplay-reference-editors`.
-- Status: sub-phase 9b complete; continuing automatically.
+- Status: sub-phase 9c.i complete; continuing automatically.
 - Each sub-phase changes at most 50 lines of code. Count added and changed production code lines; split work further
   when necessary. Tests and documentation stay focused and readable. Avoid padding work to reach the limit.
 - Keep every code and plan line within 120 characters. Prefer simple functions and existing controls.
@@ -56,7 +56,8 @@ edits survive a seed run. Tests and a production build pass, and the deployed si
 - [x] 8c. Prevent seed overwrite of newer site edits and document Git handoff.
 - [x] 9a. Verify auth, storage, routes, and old references.
 - [x] 9b. Verify mobile and keyboard interactions and update the board action map.
-- [ ] 9c. Run final tests and build, then check the deployed site after release.
+- [x] 9c.i. Preserve board edits when changing draft turns.
+- [ ] 9c.ii. Run final tests and build; check deployment only after a later release.
 
 ## Progress log
 
@@ -90,7 +91,8 @@ edits survive a seed run. Tests and a production build pass, and the deployed si
 | 2026-12-15 | 8b | Added complete game JSON download | Typecheck | 9d7b71f |
 | 2026-12-15 | 8c | Protected site edits from Git seed | Store test, typecheck | d2e953d |
 | 2026-12-15 | 9a | Checked create auth and storage routes | API tests, typecheck | a6945ca |
-| 2026-12-15 | 9b | Kept mobile rack drag and updated action map | 15 tests, typecheck | Pending |
+| 2026-12-15 | 9b | Kept mobile rack drag and updated action map | 15 tests, typecheck | db02c0d |
+| 2026-12-15 | 9c.i | Preserved edited boards during turn navigation | Typecheck | Pending |
 
 ## Decisions
 

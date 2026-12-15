@@ -78,8 +78,11 @@ export const createFixture: RequestHandler = async (req, res) => {
       !board || typeof board !== "object" || Array.isArray(board) ||
       !Array.isArray(rack) || rack.length > 7 ||
       rack.some((tile) => typeof tile !== "string" || !/^[A-Z?]$/.test(tile)) ||
-      Object.entries(board).some(([coord, tile]) => !parseCoordinate(coord) ||
-        typeof tile !== "string" || !/^[A-Z]$/.test(tile))) {
+      Object.entries(board).some(([coord, tile]) => {
+        const letter = typeof tile === "string" ? tile :
+          tile && typeof tile === "object" && "letter" in tile ? tile.letter : null;
+        return !parseCoordinate(coord) || typeof letter !== "string" || !/^[A-Z]$/.test(letter);
+      })) {
     res.status(400).json({ error: "Invalid reference ID, board, or rack." });
     return;
   }

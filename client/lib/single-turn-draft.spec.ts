@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { fixtureToBoard } from "./analyzer-fixture";
 import { singleTurnDraftFromFixture } from "./single-turn-draft";
 
 describe("single-turn draft conversion", () => {
@@ -16,4 +17,11 @@ describe("single-turn draft conversion", () => {
     expect(() => singleTurnDraftFromFixture("test", { occupied_tiles: { Z99: "A" }, rack: [] })).toThrow();
     expect(() => singleTurnDraftFromFixture("test", { occupied_tiles: {}, rack: ["AA"] })).toThrow();
   });
+});
+
+it("preserves an occupied blank tile through draft and board conversion", () => {
+  const cell = { letter: "E", blank: true };
+  const draft = singleTurnDraftFromFixture("blank", { occupied_tiles: { H8: cell }, rack: [] });
+  expect(draft.occupiedTiles.H8).toEqual(cell);
+  expect(fixtureToBoard(draft.occupiedTiles)["7,7"]).toMatchObject({ letter: "E", points: 0, wildcard: true });
 });

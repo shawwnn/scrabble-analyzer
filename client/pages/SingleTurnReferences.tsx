@@ -91,7 +91,8 @@ export default function SingleTurnReferences() {
     const id = nextReferenceId(referenceId(title, normalizeRack(editedRack).split("")), names);
     const occupied_tiles = Object.fromEntries(Object.entries(editedBoard).map(([key, tile]) => {
       const [row, col] = key.split(",").map(Number);
-      return [formatCoordinate(row, col), tile.letter];
+      return [formatCoordinate(row, col),
+        tile.wildcard ? { letter: tile.letter, blank: true } : tile.letter];
     }));
     try {
       const response = await authenticatedRequest("/api/fixtures", {
@@ -136,7 +137,8 @@ export default function SingleTurnReferences() {
     setError(null);
     const occupied_tiles = Object.fromEntries(Object.entries(editedBoard).map(([key, tile]) => {
       const [row, col] = key.split(",").map(Number);
-      return [formatCoordinate(row, col), tile.letter];
+      return [formatCoordinate(row, col),
+        tile.wildcard ? { letter: tile.letter, blank: true } : tile.letter];
     }));
     const rack = normalizeRack(editedRack).split("");
     setSaveState("saving");

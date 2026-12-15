@@ -3,7 +3,7 @@ import { parseCoordinate } from "@shared/coordinates";
 export type SingleTurnDraft = {
   id: string;
   title: string;
-  occupiedTiles: Record<string, string>;
+  occupiedTiles: Record<string, string | { letter: string; blank?: boolean }>;
   rack: string[];
   source: Record<string, unknown>;
 };
@@ -19,12 +19,14 @@ export function singleTurnDraftFromFixture(id: string, fixture: Record<string, u
       rack.some((tile) => typeof tile !== "string" || !/^[A-Z?]$/.test(tile))) {
     throw new Error("A reference needs a rack of up to seven tiles.");
   }
-  const occupiedTiles: Record<string, string> = {};
+  const occupiedTiles: SingleTurnDraft["occupiedTiles"] = {};
   for (const [coordinate, letter] of Object.entries(occupied)) {
-    if (!parseCoordinate(coordinate) || typeof letter !== "string" || !/^[A-Z]$/.test(letter)) {
+    const value = typeof letter === "string" ? letter :
+      letter && typeof letter === "object" && "letter" in letter ? letter.letter : null;
+    if (!parseCoordinate(coordinate) || typeof value !== "string" || !/^[A-Z]$/.test(value)) {
       throw new Error(`Invalid board tile at ${coordinate}.`);
     }
-    occupiedTiles[coordinate] = letter;
+    occupiedTiles[coordinate] = structuredClone(letter) as SingleTurnDraft["occupiedTiles"][string];
   }
   return {
     id,

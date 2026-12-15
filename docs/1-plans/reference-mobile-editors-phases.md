@@ -1,0 +1,155 @@
+# Mobile reference editors — phased implementation plan
+
+## What done looks like
+
+A signed-in user can create or edit a single-turn position or a multi-turn game on a phone without horizontal
+overflow. The board is first, the rack is directly below it, and a sticky five-slot action bar stays reachable:
+Menu, Pick tile, a wide Save, Rack, and New. Both pages use the same mobile controls. Single-turn has no turn
+navigation; multi-turn has previous and next turn controls outside the bar. Less frequent actions are in Menu.
+
+Changes to a draft save automatically after a short pause. Save sends changes immediately. The page shows
+Unsaved, Saving, Saved, or Retry, and a failed save keeps the edits. The user can leave a normal Reason and a
+separate Foresight note. A nonempty Foresight note requires Offensive or Defensive. On a multi-turn game, both
+notes and the classification belong to the selected turn. These fields record gameplay; they do not start
+analysis or live Foresight. Existing references, exports, keyboard controls, and review flows still work.
+
+## Decisions already made
+
+- **1A:** Autosave drafts after a short pause; show save status and Retry. Keep a large Save button for an
+  immediate save.
+- **2A:** Offensive/Defensive is required only when the Foresight note is nonempty. An empty Foresight note
+  has no required classification. Clear its classification when the note is removed.
+- Keep Reason distinct from Foresight note. Preserve existing `played.placementNote` as placement detail;
+  do not silently reinterpret it as Reason. Preserve legacy `foresight_note` values when editing.
+- Use the existing Supabase `reference_documents` storage (`fixture` and `gameplay` kinds). Local JSON remains
+  the development fallback and Git seed input. No second database is needed.
+- Continue to require sign-in for these pages and writes. Do not auto-review a single-turn draft or auto-verify
+  a multi-turn draft during autosave.
+- Keep this work on `codex/reference-mobile-editors`. Complete documentation and review before changing UI.
+
+## Mobile layout and action map
+
+```text
+Single-turn or selected multi-turn position
+┌───────────────────────────────┐
+│ Board                         │
+├───────────────────────────────┤
+│ Rack                          │
+├───────────────────────────────┤
+│ Multi-turn only: Prev · Next  │
+├───────────────────────────────┤
+│ Menu │ Pick │  Save  │ Rack │ New │  sticky
+└───────────────────────────────┘
+```
+
+The actual bar must fit a narrow phone viewport and the on-screen keyboard. Reuse
+`MobileBoardActionBar`, `useBoardEditor`, `ScrabbleBoard`, `RackTileRow`, tile and blank pickers, and existing
+drawers where practical. The Menu contains reference/game selection, filters, title and turn metadata,
+Reason, Foresight note and play type, JSON actions, keyboard settings, and page-specific actions. Multi-turn
+also has Add turn, Restart, Reorder, continuity details, and export. The Rack action opens rack editing;
+Pick opens tile selection. New starts a reference on single-turn and a game on multi-turn. Save always
+saves the visible draft immediately; the separately named review/verify action stays in Menu with its
+existing confirmation or validation. Desktop editing remains accessible.
+
+The board and rack must remain visible together in the page flow. Menus and forms can open as drawers;
+closing them returns to the same position and selected turn. Warn before New, navigation, or restart only
+when unsaved edits cannot yet be persisted. Update `docs/mobile-board-action-map.md` in the same change as
+each action change, including stable IDs, icon, state, nested flow, and return path.
+
+## Data and save rules
+
+- Single-turn: add editable `reason`, keep `foresight_note`, and add a play type with values `offensive` or
+  `defensive`. Keep the existing suggested move fields. Existing records without new fields remain valid.
+- Multi-turn: add `reason`, `foresightNote`, and play type to each turn. Keep `played.placementNote` for
+  where the move was placed. Export and reload all new fields without dropping unknown legacy metadata.
+- Create a persistent draft at the first eligible save, including an autosave, then update its stable ID.
+  Do not create a draft just by opening New. Handle name/ID collisions without losing the typed position.
+- A single-turn draft update must be distinct from the current route that marks a correction reviewed.
+  Editing a reviewed reference must have an explicit draft/review transition; autosave must not silently
+  change its review status. Keep the deliberate review action separate from Save.
+- Serialize saves per document and track the latest edited snapshot. An older response must not mark newer
+  changes Saved. Add a server revision or equivalent compare-and-save guard before enabling autosave across
+  multiple tabs; show a conflict and preserve local edits when another tab changed the document.
+- Do not autosave invalid Foresight classification or structurally invalid records. Show the specific
+  validation problem, keep editing available, and retry when valid. Multi-turn continuity warnings remain
+  saveable only under their existing acknowledgement rule. Unload warnings remain while changes are not saved.
+- Retain the current site-edit origin rule so a later `pnpm db:seed-references` does not overwrite drafts.
+
+## Implementation limits and tracking
+
+- Each implementation sub-phase changes at most 50 added or changed production code lines. Split a step
+  further if needed. Keep every new code and plan line within 120 characters and prefer readable code.
+- Update this checklist and the progress log after every completed sub-phase. Commit each sub-phase locally,
+  then continue automatically when implementation is authorized. Do not push, merge, or deploy under this plan
+  unless separately requested.
+- Test the behavior affected by each step. Run typecheck, focused tests, full suite, and build before calling
+  the follow-up complete. Verify narrow phone and desktop layout, keyboard and touch input, storage errors,
+  existing records, and exports.
+
+## Sub-phase checklist
+
+### Phase 1 — Data contract and compatibility
+
+- [ ] 1a. Define shared Reason, Foresight note, and play type fields with legacy-safe readers.
+- [ ] 1b. Validate the conditional play type and round-trip new fields through single-turn export.
+- [ ] 1c. Round-trip per-turn fields through multi-turn export and restart/reorder operations.
+
+Done when old JSON still loads and new notes survive create, edit, export, and reload.
+
+### Phase 2 — Safe draft persistence
+
+- [ ] 2a. Add single-turn draft update without reviewing; retain the existing explicit review action.
+- [ ] 2b. Validate notes and classification on both create and draft update APIs.
+- [ ] 2c. Add revision-aware save or equivalent atomic conflict check to the reference store and APIs.
+- [ ] 2d. Cover stale saves, missing records, collision, auth, and local/Supabase behavior with focused tests.
+
+Done when a stale or rejected write cannot erase a newer draft and review status never changes implicitly.
+
+### Phase 3 — Shared mobile editor shell
+
+- [ ] 3a. Extract the shared board-then-rack layout and fix narrow-screen sizing on both pages.
+- [ ] 3b. Add a shared five-slot reference action bar with Menu, Pick, Save, Rack, and New.
+- [ ] 3c. Place common metadata and notes in a shared drawer/form; keep page-specific actions grouped.
+- [ ] 3d. Keep multi-turn Prev/Next outside the bar; remove any single-turn turn-navigation affordance.
+
+Done when both pages share the same mobile controls, have no horizontal overflow, and retain desktop access.
+
+### Phase 4 — Single-turn editing
+
+- [ ] 4a. Edit Reason, Foresight note, and play type on new and existing single-turn records.
+- [ ] 4b. Wire immediate Save to draft persistence, distinct from Save and mark reviewed.
+- [ ] 4c. Move secondary actions into Menu and update the mobile board action map.
+
+Done when a single-turn draft can be created, reopened, edited, saved, and deliberately reviewed on mobile.
+
+### Phase 5 — Multi-turn editing
+
+- [ ] 5a. Add per-turn Reason, Foresight note, and play type to the selected turn editor.
+- [ ] 5b. Wire Save and navigation so pending edits stay with the correct turn.
+- [ ] 5c. Move Add turn, Restart, Reorder, continuity, and export into page-specific Menu groups.
+- [ ] 5d. Update the mobile board action map for multi-turn states and return paths.
+
+Done when notes and turn edits survive navigation, reorder, restart, save, export, and reload.
+
+### Phase 6 — Autosave and status
+
+- [ ] 6a. Add a shared debounced draft autosave hook with serialized requests and immediate flush.
+- [ ] 6b. Connect single-turn auto-creation, update, Save, and Retry with visible status.
+- [ ] 6c. Connect multi-turn auto-creation, update, Save, and Retry with visible status.
+- [ ] 6d. Handle validation, conflict, offline/error, and unload behavior without discarding local edits.
+
+Done when either page saves after a short pause, Save acts immediately, and failures remain recoverable.
+
+### Phase 7 — Integration and release readiness
+
+- [ ] 7a. Check phone widths, on-screen keyboard, drawers, board zoom, drag, blank, and shortcuts.
+- [ ] 7b. Check old references, notes, auth, both storage modes, seed protection, and JSON exports.
+- [ ] 7c. Run typecheck, focused and full tests, build; record results and final local commit.
+
+Done when the new mobile workflow and existing reference behavior both pass their checks.
+
+## Progress log
+
+| Date | Sub-phase | Result | Checks | Local commit |
+| --- | --- | --- | --- | --- |
+| 2026-12-15 | Planning | Recorded 1A/2A decisions and phased follow-up | Code and plan audit | Planning commit |

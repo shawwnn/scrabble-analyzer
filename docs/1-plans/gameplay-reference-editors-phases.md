@@ -12,6 +12,13 @@ Existing Foresight positions, the full-game reference, Manual Board, legacy link
 work. Direct page access and writes require sign-in while any Manual Board reads it needs remain available. New site
 edits survive a seed run. Tests and a production build pass, and the deployed site is checked after release.
 
+## Mobile reference editor follow-up
+
+The agreed mobile layout, editable notes, and autosave work are planned in
+[`reference-mobile-editors-phases.md`](reference-mobile-editors-phases.md). That plan records the selected
+1A autosave and 2A Foresight classification decisions. This original plan remains the record of the
+completed reference editor release; the follow-up has its own checklist and progress log.
+
 ## Execution and tracking
 
 - Branch: `codex/gameplay-reference-editors`.

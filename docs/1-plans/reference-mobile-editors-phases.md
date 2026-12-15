@@ -145,7 +145,7 @@ Done when notes and turn edits survive navigation, reorder, restart, save, expor
 - [x] 6a.i. Add a shared debounced draft autosave hook with serialized requests.
 - [x] 6a.ii. Let immediate Save and scheduled Save share the serialized request path.
 - [x] 6b.i. Connect single-turn draft changes and the Save button to the shared scheduler.
-- [ ] 6b.ii. Protect new draft creation and edits made during an in-flight save.
+- [x] 6b.ii. Protect new draft creation and edits made during an in-flight save.
 - [ ] 6c. Connect multi-turn auto-creation, update, Save, and Retry with visible status.
 - [ ] 6d. Handle validation, conflict, offline/error, and unload behavior without discarding local edits.
 
@@ -193,3 +193,4 @@ Done when the new mobile workflow and existing reference behavior both pass thei
 | 2026-12-15 | 6a.i | Added shared debounced autosave scheduler | Typecheck | Local commit |
 | 2026-12-15 | 6a.ii | Shared serialized flush for immediate and scheduled saves | Typecheck | Local commit |
 | 2026-12-15 | 6b.i | Connected single-turn autosave and immediate Save | Typecheck | Local commit |
+| 2026-12-15 | 6b.ii | Kept local edits when automatic creation completes | Typecheck | Local commit |

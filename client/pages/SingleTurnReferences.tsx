@@ -2,7 +2,7 @@ import { downloadReferenceJson, serializePosition } from "@/lib/reference-export
 import { useUnsavedReference } from "@/hooks/useUnsavedReference";
 import { nextReferenceId, referenceId } from "@shared/reference-rules";
 import { authenticatedRequest } from "@/lib/authenticated-fetch";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import ScrabbleBoard from "@/components/ScrabbleBoard";
 import BlankTileDialog from "@/components/BlankTileDialog";
 import KeyboardTileStatus from "@/components/KeyboardTileStatus";
@@ -43,6 +43,7 @@ export default function SingleTurnReferences() {
   const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [error, setError] = useState<string | null>(null);
   const [mobilePanel, setMobilePanel] = useState<ReferencePanel>(null);
+  const skipReload = useRef<string | null>(null);
 
   useEffect(() => {
     fetch(`/api/fixtures?status=${reviewFilter}`)
@@ -59,6 +60,10 @@ export default function SingleTurnReferences() {
 
   useEffect(() => {
     if (!selected) return;
+    if (skipReload.current === selected) {
+      skipReload.current = null;
+      return;
+    }
     setFixture(null);
     fetch(`/api/fixtures/${selected}`)
       .then((response) => response.json() as Promise<FixtureResponse>)
@@ -129,6 +134,9 @@ export default function SingleTurnReferences() {
         }),
       });
       if (!response.ok) throw new Error(response.status === 409 ? "Name already exists." : "Save failed.");
+      const created = await response.json() as FixtureResponse;
+      skipReload.current = id;
+      setFixture(created.fixture);
       setNames((current) => [...current, id].sort());
       setReviewFilter("all");
       setIsCreating(false);
@@ -295,7 +303,8 @@ export default function SingleTurnReferences() {
         onSave={() => void flushDraft()}
         onNew={startNewReference} saving={saveState === "saving"}
         saveDisabled={Boolean(fixture?.reviewed) || (!isCreating && !fixture)}
-        status={saveState === "error" ? "Retry save" : saveState === "saved" ? "Saved" : dirty ? "Unsaved" : "Ready"}
+        status={saveState === "error" ? "Retry save" : saveState === "saving" ? "Saving" :
+          dirty ? "Unsaved" : saveState === "saved" ? "Saved" : "Ready"}
         groups={[{ id: "reference-options", label: "Reference", description: "Edit or export this position",
           icon: FileText, actions: [
             { id: "reference-details", label: "Details and notes", icon: FileText,

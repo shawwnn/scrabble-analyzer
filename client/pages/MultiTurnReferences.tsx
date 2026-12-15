@@ -416,6 +416,12 @@ export default function MultiTurnReferences() {
     }
   }
 
+  function retryLoading() {
+    setListError(null);
+    setDetailError(null);
+    setLoadRetry((current) => current + 1);
+  }
+
   const draftSnapshot = JSON.stringify({ reference, board: editor.board, rack: editor.rack,
     acknowledgeWarnings });
   latestDraftSnapshot.current = draftSnapshot;
@@ -594,6 +600,13 @@ export default function MultiTurnReferences() {
         </label>
       </section>
 
+      {(listError || detailError) && <div role="alert"
+        className="space-y-2 rounded-xl border border-rose-300 bg-rose-50 p-4 text-sm text-rose-700">
+        <p>{listError || detailError}</p>
+        <button type="button" onClick={retryLoading} className="rounded-lg border border-rose-400 px-3 py-2">
+          Retry loading
+        </button>
+      </div>}
       {error && (
         <p
           role="alert"
@@ -602,7 +615,7 @@ export default function MultiTurnReferences() {
           {error}
         </p>
       )}
-      {!turn && !error && (
+      {!turn && !error && !listError && !detailError && (
         <p className="rounded-xl border border-border bg-card p-4 text-sm text-muted-foreground">
           Loading gameplay reference…
         </p>
@@ -821,6 +834,8 @@ export default function MultiTurnReferences() {
           description: "Edit this game and its turns", icon: FileText, actions: [
             { id: "game-reference-details", label: "Details and notes", icon: FileText,
               onSelect: () => setMobilePanel("details") },
+            { id: "game-reference-retry-load", label: "Retry loading", icon: RotateCcw,
+              disabled: !listError && !detailError, onSelect: retryLoading },
             { id: "game-reference-add-turn", label: "Add next turn", icon: ListPlus,
               disabled: !creating, onSelect: addContinuation },
             { id: "game-reference-restart", label: "Restart from empty board", icon: RotateCcw,

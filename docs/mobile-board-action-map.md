@@ -517,6 +517,8 @@ will use the same wrapper in the next sub-phase.
   (Pencil icon). Details includes game selection and name. Selection returns to the chosen game and turn.
 - On compact screens, game selection, turn forms, continuity warnings, and correction buttons appear through
   Details or Menu. The duplicated desktop forms are hidden, and Save reports Unsaved/Saving/Saved/Retry.
+- Retry loading (RotateCcw icon) appears in Menu when list or game loading fails. The page also shows an
+  explicit Retry button; a successful retry returns to the selected game.
 - Use board as starting position (Pencil icon) is enabled only on a free-form sequence start; Load previous
   turn board (ArrowLeft icon) requires an earlier turn. Details includes the selected turn, player, continuity
   issues, warning acknowledgement, and hotkey controls. Closing Details returns to that turn.

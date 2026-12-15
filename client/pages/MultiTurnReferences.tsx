@@ -886,6 +886,42 @@ export default function MultiTurnReferences() {
               <option value="horizontal">Horizontal</option><option value="vertical">Vertical</option>
             </select>
           </label>}
+          {creating && <label className="block text-sm font-semibold">Bag count
+            <input type="number" min="0" value={turn.bagCount ?? ""}
+              onChange={(event) => editDraftTurn({
+                bagCount: event.target.value ? Number(event.target.value) : null,
+              })} className="mt-2 w-full rounded-lg border border-input bg-background p-3" />
+          </label>}
+          {creating && (["you", "opponent"] as const).map((side) =>
+            <label key={side} className="block text-sm font-semibold">Score after · {side}
+              <input type="number" value={turn.scoreAfter?.[side] ?? ""} onChange={(event) => {
+                const value = event.target.value ? Number(event.target.value) : null;
+                editDraftTurn({ scoreAfter: {
+                  you: side === "you" ? value : turn.scoreAfter?.you ?? null,
+                  opponent: side === "opponent" ? value : turn.scoreAfter?.opponent ?? null,
+                } });
+              }} className="mt-2 w-full rounded-lg border border-input bg-background p-3" />
+            </label>)}
+          {creating && <label className="block text-sm font-semibold">Placement detail
+            <textarea value={turn.played.placementNote} onChange={(event) => editDraftTurn({
+              played: { ...turn.played, placementNote: event.target.value },
+            })} className="mt-2 min-h-20 w-full rounded-lg border border-input bg-background p-3" />
+          </label>}
+          {creating && <div className="space-y-2 text-sm font-semibold">Alternatives
+            {turn.alternatives.map((item, index) => <div key={index} className="flex gap-2">
+              <input aria-label={`Alternative ${index + 1} word`} value={item.word}
+                onChange={(event) => editDraftTurn({ alternatives: turn.alternatives.map((entry, position) =>
+                  position === index ? { ...entry, word: event.target.value } : entry) })}
+                className="min-w-0 flex-1 rounded-lg border border-input bg-background p-2" />
+              <input aria-label={`Alternative ${index + 1} score`} type="number" value={item.score}
+                onChange={(event) => editDraftTurn({ alternatives: turn.alternatives.map((entry, position) =>
+                  position === index ? { ...entry, score: Number(event.target.value) } : entry) })}
+                className="w-20 rounded-lg border border-input bg-background p-2" />
+            </div>)}
+            <button type="button" onClick={() => editDraftTurn({ alternatives: [
+              ...turn.alternatives, { rank: turn.alternatives.length + 1, word: "", score: 0 },
+            ] })} className="rounded-lg border border-primary p-2">Add alternative</button>
+          </div>}
           {creating && <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" checked={acknowledgeWarnings}
               onChange={(event) => setAcknowledgeWarnings(event.target.checked)} />

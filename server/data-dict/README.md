@@ -18,6 +18,25 @@ The list is supplied by the Collins/Mattel word-list ecosystem and may be
 copyrighted. Check the applicable terms before redistributing this repository
 or using it commercially.
 
+## Definitions and lexicon metadata
+
+The active files are intentionally word-only because the analyzer currently
+needs membership checks, not definitions. The previous definition-rich
+CSW2024 and NWL2023 exports are preserved in Git history for a future word
+lookup, definition, part-of-speech, hook, or other lexicon-metadata feature.
+
+The last commit containing those larger files is
+[`ac834a8`](https://github.com/shawwnn/scrabble-analyzer/commit/ac834a8) (the
+parent of the normalization commit). Recover them with:
+
+```sh
+git show ac834a8:server/data-dict/CSW2024.txt
+git show ac834a8:server/data-dict/NWL2023.txt
+```
+
+That historical commit is the source of truth for the old definition-rich
+formats; it is not used by the current loader or production build.
+
 ## NWL2023.txt
 
 `NWL2023.txt` is the North American NASPA Word List 2023 asset already used by

@@ -125,6 +125,7 @@ Done when both pages share the same mobile controls, have no horizontal overflow
 
 - [x] 4a.i. Edit and save Reason, Foresight note, and play type on new and draft single-turn records.
 - [x] 4a.ii. Preserve those fields through explicit review of an existing reference.
+- [x] 4a.iii. Let a reviewed reference be explicitly reopened as a draft.
 - [x] 4b. Wire immediate Save to draft persistence, distinct from Save and mark reviewed.
 - [x] 4c.i. Make the single-turn details drawer usable for selecting and naming references.
 - [x] 4c.ii. Move remaining secondary controls into Menu and finish the action map.
@@ -203,3 +204,4 @@ Done when the new mobile workflow and existing reference behavior both pass thei
 | 2026-12-15 | 6d.i | Surfaced note errors and stale-save conflicts | Typecheck | Local commit |
 | 2026-12-15 | 6d.ii | Kept edits on network failure and guarded navigation | Typecheck | Local commit |
 | 2026-12-15 | 3c.iii | Reused notes form in desktop editors | Typecheck | Local commit |
+| 2026-12-15 | 4a.iii | Added explicit reviewed-to-draft transition | API test, typecheck | Local commit |

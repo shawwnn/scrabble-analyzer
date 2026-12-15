@@ -14,7 +14,7 @@ import { useBoardEditor } from "@/hooks/useBoardEditor";
 import { normalizeRack } from "@/lib/rack";
 import ReferenceMobileActions from "@/components/ReferenceMobileActions";
 import ReferenceQuickEditor, { type ReferencePanel } from "@/components/ReferenceQuickEditor";
-import { Download, FileText, ShieldCheck } from "lucide-react";
+import { Download, FileText, Pencil, ShieldCheck } from "lucide-react";
 import ReferenceNotesEditor from "@/components/ReferenceNotesEditor";
 import { validateReferenceNotes, type PlayType } from "@shared/reference-notes";
 import { useReferenceAutosave } from "@/hooks/useReferenceAutosave";
@@ -223,6 +223,25 @@ export default function SingleTurnReferences() {
       setSaveState("error");
     }
   }
+  async function reopenAsDraft() {
+    if (!fixture?.reviewed || !notesReady()) return;
+    setSaveState("saving");
+    try {
+      const response = await authenticatedRequest(`/api/fixtures/${selected}/draft`, {
+        method: "PUT",
+        body: JSON.stringify({ ...fixture, occupied_tiles: serializePosition(editedBoard),
+          rack: [...normalizeRack(editedRack)], reason, foresight_note: foresightNote,
+          play_type: playType || undefined, revision: fixture.revision ?? 0, reopen: true }),
+      });
+      if (!response.ok) throw await referenceSaveError(response);
+      const result = await response.json() as FixtureResponse;
+      setFixture(result.fixture);
+      setSaveState("saved");
+    } catch (reason) {
+      setError(referenceNetworkError(reason));
+      setSaveState("error");
+    }
+  }
   const draftSnapshot = JSON.stringify({ selected, editedBoard, editedRack, title, reason,
     foresightNote, playType, suggestedWord, suggestedScore });
   const flushDraft = useReferenceAutosave(draftSnapshot,
@@ -296,6 +315,10 @@ export default function SingleTurnReferences() {
           {dirty && <p role="status">Unsaved changes</p>}
           {error && <p className="rounded-lg bg-rose-50 p-3 text-sm text-rose-700">{error}</p>}
           {fixture && <>
+            {fixture.reviewed && <button type="button" onClick={reopenAsDraft}
+              disabled={saveState === "saving"} className="w-full rounded-lg border border-primary p-2">
+              Reopen as draft
+            </button>}
             <div className="rounded-xl bg-muted p-4"><p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Recorded suggestion</p><p className="mt-2 text-lg font-bold">{suggestion?.word || suggestedMove?.type || "Not recorded"}</p>{suggestion?.score !== undefined && <p className="text-sm text-muted-foreground">{suggestion.score} points</p>}{suggestedMove?.tiles && <p className="text-sm text-muted-foreground">Tiles: {suggestedMove.tiles.join(" ")}</p>}{suggestion?.reason && <p className="mt-2 text-xs leading-5 text-muted-foreground">{suggestion.reason}</p>}</div>
             <div className="hidden lg:block"><p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Letter palette</p><div className="mt-2 flex flex-wrap gap-1">{[..."ABCDEFGHIJKLMNOPQRSTUVWXYZ", "?"].map((letter) => <button type="button" key={letter} onClick={() => { setSelectedLetter(letter); setSelectedRackIndex(null); }} className={`grid h-8 w-8 place-items-center rounded-md border text-xs font-bold ${selectedLetter === letter && selectedRackIndex === null ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background"}`}>{letter}</button>)}</div></div>
             <div className="rounded-xl border border-primary/20 bg-primary/5 p-3"><p className="text-xs font-semibold uppercase tracking-wider text-primary">Review this fixture</p><p className="mt-1 text-xs leading-5 text-muted-foreground">Save the board and rack, mark this fixture reviewed, and refresh the fixture list automatically.</p><button type="button" onClick={captureCorrection} disabled={saveState === "saving" || !selected} aria-busy={saveState === "saving"} className="mt-3 w-full rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground disabled:cursor-wait disabled:opacity-60">{saveState === "saving" ? "Saving and refreshing…" : "Save & mark reviewed"}</button></div>
@@ -319,6 +342,8 @@ export default function SingleTurnReferences() {
             { id: "reference-download", label: "Download JSON", icon: Download, onSelect: exportReference },
             { id: "reference-review", label: "Save and mark reviewed", icon: ShieldCheck,
               disabled: !fixture, onSelect: captureCorrection },
+            { id: "reference-reopen-draft", label: "Reopen as draft", icon: Pencil,
+              disabled: !fixture?.reviewed, onSelect: reopenAsDraft },
           ] }]} />
       <ReferenceQuickEditor panel={mobilePanel} onClose={() => setMobilePanel(null)}
         rack={editedRack} onRack={(value) => setEditedRack(normalizeRack(value))}

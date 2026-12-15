@@ -144,11 +144,12 @@ export const saveFixtureDraft: RequestHandler = async (req, res) => {
       res.status(404).json({ error: "Reference not found." });
       return;
     }
-    if (previous.reviewed === true) {
+    if (previous.reviewed === true && body.reopen !== true) {
       res.status(409).json({ error: "Reviewed references require an explicit review transition." });
       return;
     }
-    const draft = { ...previous, ...body, reviewed: false };
+    const draft: Record<string, unknown> = { ...previous, ...body, reviewed: false };
+    delete draft.reopen;
     const saved = await saveDraftIfCurrent("fixture", name, draft, Number(body.revision));
     if (!saved) {
       res.status(409).json({ error: "This reference changed elsewhere. Reload before saving." });

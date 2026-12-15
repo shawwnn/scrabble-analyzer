@@ -89,3 +89,15 @@ it("keeps the newer game draft when a stale save arrives", async () => {
   expect((await save(1, "Older game")).status).toBe(409);
   expect(records.get("gameplay/full-game-001")?.title).toBe("Newer game");
 });
+
+it("requires an explicit transition to reopen a reviewed position", async () => {
+  const key = "fixture/rack-ae";
+  records.set(key, { ...records.get(key), reviewed: true, revision: 2 });
+  const path = `${baseUrl}/api/fixtures/rack-ae/draft`;
+  const save = (reopen: boolean) => fetch(path, { method: "PUT", headers: {
+    "Content-Type": "application/json", Authorization: "Bearer valid",
+  }, body: JSON.stringify({ occupied_tiles: { H8: "A" }, rack: ["A"], revision: 2, reopen }) });
+  expect((await save(false)).status).toBe(409);
+  expect((await save(true)).status).toBe(200);
+  expect(records.get(key)?.reviewed).toBe(false);
+});

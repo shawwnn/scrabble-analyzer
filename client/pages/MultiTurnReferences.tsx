@@ -1,3 +1,4 @@
+import { placedTiles } from "@/lib/reference-tiles";
 import { downloadReferenceJson } from "@/lib/reference-export";
 import { checkContinuity } from "@shared/reference-continuity";
 import { normalizeRack } from "@/lib/rack";
@@ -236,7 +237,10 @@ export default function MultiTurnReferences() {
     const turns = reference.turns.map((item) => item.turn === turn.turn
       ? { ...item, boardAfter: serializeBoard(editor.board), rack: [...editor.rack] }
       : item);
-    const draft = { ...reference, turns, status: "draft" };
+    const recorded = turns.map((item) => ({ ...item, played: {
+      ...item.played, tiles: placedTiles(item.boardBefore, item.boardAfter),
+    } }));
+    const draft = { ...reference, turns: recorded, status: "draft" };
     const issues = checkContinuity(turns);
     if (issues.some((issue) => issue.severity === "error") ||
         (issues.length > 0 && !acknowledgeWarnings)) {
@@ -252,7 +256,7 @@ export default function MultiTurnReferences() {
       );
       if (!response.ok) throw new Error("Could not save game draft.");
       setGames((current) => exists ? current : [...current, {
-        gameId, title: draft.title, status: "draft", turnCount: turns.length,
+        gameId, title: draft.title, status: "draft", turnCount: recorded.length,
       }]);
       setReference(draft);
       setCreating(false);
@@ -472,6 +476,11 @@ export default function MultiTurnReferences() {
             ...turn.alternatives, { rank: turn.alternatives.length + 1, word: "", score: 0 },
           ] })}>Add alternative</button>
         </div>
+        <label>Start coordinate
+          <input value={turn.played.start ?? ""} onChange={(event) => editDraftTurn({
+            played: { ...turn.played, start: event.target.value.toUpperCase() },
+          })} className="w-full rounded-lg border border-input p-2" />
+        </label>
         <label>Direction
           <select value={turn.played.direction} onChange={(event) => editDraftTurn({
             played: { ...turn.played, direction: event.target.value as "horizontal" | "vertical" },

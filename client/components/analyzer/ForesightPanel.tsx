@@ -18,6 +18,7 @@ type Props = {
   onToggle: () => void;
   className?: string;
   result?: ForesightResponse | null;
+  errorMessage?: string;
   disabled?: boolean;
   blockedMessage?: string;
   showTrigger?: boolean;
@@ -30,6 +31,7 @@ export default function ForesightPanel({
   onToggle,
   className = "",
   result = null,
+  errorMessage,
   disabled = false,
   blockedMessage,
   showTrigger = true,
@@ -101,6 +103,11 @@ export default function ForesightPanel({
             {busy && <LoaderCircle className="h-4 w-4 animate-spin" aria-label="Searching" />}
             <p className="font-semibold text-foreground">{foresightStageCopy[stage]}</p>
           </div>
+          {errorMessage && (
+            <p role="alert" className="text-xs text-destructive">
+              {errorMessage}
+            </p>
+          )}
           {result?.progress && (
             <p className="text-xs text-muted-foreground">
               {result.progress.completedCurrentPlays} of {result.progress.totalCurrentPlays}

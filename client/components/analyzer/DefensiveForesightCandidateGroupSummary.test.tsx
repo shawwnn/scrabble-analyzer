@@ -37,6 +37,6 @@ describe("DefensiveForesightCandidateGroupSummary", () => {
       }),
     );
     expect(markup).toContain("Show 2 more routes");
-    expect(markup).toContain("<strong>EIVY</strong>");
+    expect(markup).toContain(">EIVY</strong>");
   });
 });

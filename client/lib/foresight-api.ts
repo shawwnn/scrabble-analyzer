@@ -27,11 +27,13 @@ export function foresightStreamFailureResult(
 export async function requestForesight(
   request: ForesightRequest,
   onProgress?: (response: ForesightResponse) => void,
+  options: { signal?: AbortSignal } = {},
 ): Promise<ForesightResponse> {
   const response = await fetch("/api/foresight", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(request),
+    signal: options.signal,
   });
   if (!response.ok) {
     const body = (await response.json()) as AnalyzeErrorResponse;
@@ -67,11 +69,13 @@ export async function requestForesight(
 
 export async function requestDefensiveForesight(
   request: DefensiveForesightRequest,
+  options: { signal?: AbortSignal } = {},
 ): Promise<DefensiveForesightResponse> {
   const response = await fetch("/api/foresight/defensive", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(request),
+    signal: options.signal,
   });
   const body = (await response.json()) as DefensiveForesightResponse & {
     error?: string;

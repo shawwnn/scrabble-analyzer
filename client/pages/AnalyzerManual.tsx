@@ -35,6 +35,7 @@ import {
   type ForesightPanelStage,
 } from "@/components/analyzer/foresight-panel-model";
 import { useManualAnalysis } from "@/hooks/useManualAnalysis";
+import { useSequentialForesightQueue } from "@/hooks/useSequentialForesightQueue";
 import { useHasCoarsePointer, useIsMobile } from "@/hooks/use-mobile";
 import { loadWordPlacements } from "@/lib/analyzer-analysis";
 import { manualPreviewPosition } from "@/lib/manual-analysis";
@@ -58,6 +59,7 @@ import {
   foresightStreamFailureResult,
   requestForesight,
 } from "@/lib/foresight-api";
+import type { ForesightQueueJob } from "@/lib/sequential-foresight-queue";
 import { createManualForesightTileState } from "@/lib/foresight-tile-state";
 import { createDefensiveForesightRequest } from "@/lib/defensive-foresight-request";
 import { defensiveForesightEnabled } from "@/lib/foresight-feature-flags";
@@ -145,18 +147,10 @@ export default function AnalyzerManual() {
   const editor = useBoardEditor();
   const analysis = useManualAnalysis(editor.board, editor.rack);
   const foresightPositionRef = useRef(analysis.position);
-  const foresightRequestRef = useRef(0);
-  const foresightInFlightRef = useRef(false);
   const isCompact = useIsMobile(1024);
   const hasCoarsePointer = useHasCoarsePointer();
   const [analysisOpen, setAnalysisOpen] = useState(false);
   const [foresightOpen, setForesightOpen] = useState(false);
-  const [foresightStage, setForesightStage] =
-    useState<ForesightPanelStage>("idle");
-  const [foresightResult, setForesightResult] =
-    useState<ForesightResponse | null>(null);
-  const [defensiveForesightResult, setDefensiveForesightResult] =
-    useState<DefensiveForesightResponse | null>(null);
   const [foresightMode, setForesightMode] = useState<"offensive" | "defensive">(
     "offensive",
   );
@@ -176,6 +170,12 @@ export default function AnalyzerManual() {
     () => createManualForesightTileState(editor.board, editor.rack),
     [editor.board, editor.rack],
   );
+  const foresightPositionKey = JSON.stringify({
+    position: analysis.position,
+    bag: foresightTileState.remainingTiles.map((tile) => tile.letter).sort(),
+  });
+  const { queue: foresightQueue, snapshot: foresightQueueSnapshot } =
+    useSequentialForesightQueue(foresightPositionKey);
   const hasRack = Boolean(normalizeRack(editor.rack));
   const hasBoardTiles = Object.keys(editor.board).length > 0;
   const canDragBoard = !preview && !hasCoarsePointer;
@@ -201,6 +201,84 @@ export default function AnalyzerManual() {
   });
   const defensiveForesightEligible =
     defensiveForesightEnabled && foresightEligible && Boolean(preview);
+  const foresightBag = foresightTileState.remainingTiles.map(
+    (tile) => tile.letter,
+  );
+  const offensiveForesightRequest = data
+    ? {
+        board: data.board,
+        rack: data.rack,
+        dictionary: data.dictionary,
+        candidates: data.foresightCandidates?.length
+          ? data.foresightCandidates
+          : data.suggestions,
+        bag: foresightBag,
+        maxDrawTiles: 7,
+      }
+    : null;
+  const offensiveForesightJob: ForesightQueueJob | null =
+    foresightEligible && offensiveForesightRequest
+      ? {
+          mode: "offensive",
+          positionKey: foresightPositionKey,
+          requestKey: JSON.stringify(offensiveForesightRequest),
+          execute: async (signal, onProgress) => {
+            let partial: ForesightResponse | null = null;
+            try {
+              return await requestForesight(
+                offensiveForesightRequest,
+                (progress) => {
+                  partial = progress;
+                  onProgress(progress);
+                },
+                { signal },
+              );
+            } catch (reason) {
+              if (partial) {
+                onProgress(foresightStreamFailureResult(partial, reason));
+              }
+              throw reason;
+            }
+          },
+        }
+      : null;
+  const defensiveForesightRequest =
+    data && preview && defensiveForesightEligible
+      ? createDefensiveForesightRequest(data, preview.move, foresightBag)
+      : null;
+  const defensiveForesightJob: ForesightQueueJob | null =
+    defensiveForesightRequest
+      ? {
+          mode: "defensive",
+          positionKey: foresightPositionKey,
+          requestKey: JSON.stringify(defensiveForesightRequest),
+          execute: (signal) =>
+            requestDefensiveForesight(defensiveForesightRequest, { signal }),
+        }
+      : null;
+  const activeForesightState = foresightQueueSnapshot.modes[foresightMode];
+  const selectedForesightJob =
+    foresightMode === "offensive"
+      ? offensiveForesightJob
+      : defensiveForesightJob;
+  const selectedForesightStateMatches =
+    activeForesightState.requestKey === selectedForesightJob?.requestKey;
+  const foresightStage: ForesightPanelStage = selectedForesightStateMatches
+    ? activeForesightState.status
+    : "idle";
+  const foresightResult =
+    foresightQueueSnapshot.modes.offensive.requestKey ===
+    offensiveForesightJob?.requestKey
+      ? (foresightQueueSnapshot.modes.offensive.result as ForesightResponse | null)
+      : null;
+  const defensiveForesightResult =
+    foresightQueueSnapshot.modes.defensive.requestKey ===
+    defensiveForesightJob?.requestKey
+      ? (foresightQueueSnapshot.modes.defensive.result as DefensiveForesightResponse | null)
+      : null;
+  const foresightError = selectedForesightStateMatches
+    ? activeForesightState.error
+    : null;
   const [fixtureNames, setFixtureNames] = useState<string[]>([]);
   const [fixtureReviewStatus, setFixtureReviewStatus] = useState<
     Record<string, boolean>
@@ -399,12 +477,7 @@ export default function AnalyzerManual() {
   useEffect(() => {
     if (foresightPositionRef.current === analysis.position) return;
     foresightPositionRef.current = analysis.position;
-    foresightRequestRef.current += 1;
-    foresightInFlightRef.current = false;
     setForesightOpen(false);
-    setForesightStage("idle");
-    setForesightResult(null);
-    setDefensiveForesightResult(null);
   }, [analysis.position]);
 
   useEffect(() => {
@@ -552,9 +625,6 @@ export default function AnalyzerManual() {
     if (!allowInvalidBoardWords) setDictionaryOverrideIssues([]);
     setAnalyzing(true);
     setForesightOpen(false);
-    setForesightStage("idle");
-    setForesightResult(null);
-    setDefensiveForesightResult(null);
     analysis.reset();
     const stillCurrent = analysis.capture();
     try {
@@ -594,121 +664,21 @@ export default function AnalyzerManual() {
     }
   }
 
-  async function calculateForesight(): Promise<void> {
-    setForesightOpen(true);
-    if (
-      foresightInFlightRef.current ||
-      (foresightStage !== "error" && foresightResult)
-    ) return;
-    if (!foresightEligible || !data) {
-      setForesightStage("idle");
-      setForesightResult(null);
-      return;
-    }
-    const requestId = ++foresightRequestRef.current;
-    foresightInFlightRef.current = true;
-    const position: AnalyzeResponse = data;
-    const stillCurrent = analysis.capture();
-    setForesightStage("thinking");
-    setForesightResult(null);
-    try {
-      const result = await requestForesight({
-        board: position.board,
-        rack: position.rack,
-        dictionary: position.dictionary,
-        candidates: position.foresightCandidates?.length
-          ? position.foresightCandidates
-          : position.suggestions,
-        bag: foresightTileState.remainingTiles.map((tile) => tile.letter),
-        maxDrawTiles: 7,
-      }, (progress) => {
-        if (!stillCurrent() || requestId !== foresightRequestRef.current) return;
-        setForesightResult(progress);
-      });
-      if (!stillCurrent() || requestId !== foresightRequestRef.current) return;
-      setForesightResult(result);
-      setForesightStage(result.scenarios.length ? "ready" : "unavailable");
-    } catch (reason) {
-      if (!stillCurrent() || requestId !== foresightRequestRef.current) return;
-      setForesightStage("error");
-      setForesightResult((current) => foresightStreamFailureResult(current, reason));
-    } finally {
-      if (requestId === foresightRequestRef.current) {
-        foresightInFlightRef.current = false;
-      }
-    }
-  }
-
-  async function calculateDefensiveForesight(): Promise<void> {
-    setForesightOpen(true);
-    if (
-      foresightInFlightRef.current ||
-      (foresightStage !== "error" && defensiveForesightResult)
-    ) return;
-    if (!defensiveForesightEligible || !data || !preview) {
-      setForesightStage("idle");
-      setDefensiveForesightResult({
-        status: "unavailable",
-        coverage: "unavailable",
-        warnings: [],
-        message: data
-          ? "Select an analyzed play before running Defensive Foresight."
-          : "Run Analyze first to unlock Defensive Foresight.",
-      });
-      return;
-    }
-    const requestId = ++foresightRequestRef.current;
-    foresightInFlightRef.current = true;
-    const position: AnalyzeResponse = data;
-    const pendingMove = preview.move;
-    const stillCurrent = analysis.capture();
-    setForesightStage("thinking");
-    setDefensiveForesightResult(null);
-    try {
-      const result = await requestDefensiveForesight(
-        createDefensiveForesightRequest(
-          position,
-          pendingMove,
-          foresightTileState.remainingTiles.map((tile) => tile.letter),
-        ),
-      );
-      if (!stillCurrent() || requestId !== foresightRequestRef.current) return;
-      setDefensiveForesightResult(result);
-      setForesightStage(result.warnings.length ? "ready" : "unavailable");
-    } catch (reason) {
-      if (!stillCurrent() || requestId !== foresightRequestRef.current) return;
-      setForesightStage("error");
-      setDefensiveForesightResult({
-        status: "error",
-        coverage: "unavailable",
-        warnings: [],
-        message:
-          reason instanceof Error
-            ? reason.message
-            : "Defensive Foresight failed.",
-      });
-    } finally {
-      if (requestId === foresightRequestRef.current) {
-        foresightInFlightRef.current = false;
-      }
-    }
-  }
-
   function runSelectedForesight(): void {
-    if (foresightMode === "defensive") void calculateDefensiveForesight();
-    else void calculateForesight();
+    setForesightOpen(true);
+    if (selectedForesightJob) foresightQueue.request(selectedForesightJob);
   }
 
   function changeForesightMode(mode: "offensive" | "defensive"): void {
-    foresightRequestRef.current += 1;
-    foresightInFlightRef.current = false;
     setForesightMode(mode);
-    setForesightStage("idle");
-    setForesightResult(null);
-    setDefensiveForesightResult(null);
-    if (isCompact) {
-      if (mode === "defensive") void calculateDefensiveForesight();
-      else void calculateForesight();
+    const job = mode === "offensive"
+      ? offensiveForesightJob
+      : defensiveForesightJob;
+    if (foresightQueue.getSnapshot().activeMode) {
+      if (job) foresightQueue.request(job);
+      else foresightQueue.clearQueuedMode(mode);
+    } else if (isCompact && job) {
+      foresightQueue.request(job);
     }
   }
 
@@ -963,13 +933,14 @@ export default function AnalyzerManual() {
                   open={foresightOpen}
                   stage={foresightStage}
                   result={foresightResult}
+                  errorMessage={foresightError ?? undefined}
                   disabled={!foresightEligible}
                   blockedMessage={
                     foresightEligibility === "analyzing"
                       ? "Analyze is still running. Foresight will unlock when it finishes."
                       : "Run Analyze first to unlock Foresight for this exact position."
                   }
-                  onRun={() => void calculateForesight()}
+                  onRun={runSelectedForesight}
                   onToggle={() => setForesightOpen(false)}
                 />
               ) : (
@@ -977,6 +948,7 @@ export default function AnalyzerManual() {
                   open={foresightOpen}
                   stage={foresightStage}
                   result={defensiveForesightResult}
+                  errorMessage={foresightError ?? undefined}
                   disabled={!defensiveForesightEligible}
                   blockedMessage={
                     !defensiveForesightEnabled
@@ -985,7 +957,7 @@ export default function AnalyzerManual() {
                         ? "Run Analyze first to unlock Defensive Foresight."
                         : "Select an analyzed play to check defensive exposure."
                   }
-                  onRun={() => void calculateDefensiveForesight()}
+                  onRun={runSelectedForesight}
                   onToggle={() => setForesightOpen(false)}
                 />
               )}
@@ -1305,6 +1277,7 @@ export default function AnalyzerManual() {
                   open={foresightOpen}
                   stage={foresightStage}
                   result={foresightResult}
+                  errorMessage={foresightError ?? undefined}
                   disabled={!foresightEligible}
                   showTrigger={false}
                   showHeading={false}
@@ -1313,7 +1286,7 @@ export default function AnalyzerManual() {
                       ? "Analyze is still running. Foresight will unlock when it finishes."
                       : "Run Analyze first to unlock Foresight for this exact position."
                   }
-                  onRun={() => void calculateForesight()}
+                  onRun={runSelectedForesight}
                   onToggle={() => setForesightOpen(false)}
                 />
               ) : (
@@ -1321,6 +1294,7 @@ export default function AnalyzerManual() {
                   open={foresightOpen}
                   stage={foresightStage}
                   result={defensiveForesightResult}
+                  errorMessage={foresightError ?? undefined}
                   disabled={!defensiveForesightEligible}
                   showTrigger={false}
                   showHeading={false}
@@ -1331,7 +1305,7 @@ export default function AnalyzerManual() {
                         ? "Run Analyze first to unlock Defensive Foresight."
                         : "Select an analyzed play to check defensive exposure."
                   }
-                  onRun={() => void calculateDefensiveForesight()}
+                  onRun={runSelectedForesight}
                   onToggle={() => setForesightOpen(false)}
                 />
               )}

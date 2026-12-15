@@ -104,6 +104,7 @@ import { useAnalyzerWarmup } from "@/hooks/useAnalyzerWarmup";
 import { useTileHotkeys, type TileHotkey } from "@/hooks/useTileHotkeys";
 import { useTileSelectionPreview } from "@/hooks/useTileSelectionPreview";
 import { useTurnNavigation } from "@/hooks/useTurnNavigation";
+import { useSequentialForesightQueue } from "@/hooks/useSequentialForesightQueue";
 import {
   deletePersistedGame,
   isPracticeGameId,
@@ -141,6 +142,7 @@ import {
   foresightStreamFailureResult,
   requestForesight,
 } from "@/lib/foresight-api";
+import type { ForesightQueueJob } from "@/lib/sequential-foresight-queue";
 import { createDefensiveForesightRequest } from "@/lib/defensive-foresight-request";
 import { createObservedDefensiveMove } from "@/lib/defensive-game-move";
 import { createOngoingGameForesightTileState } from "@/lib/foresight-tile-state";
@@ -416,12 +418,6 @@ function PersistedActionGameShell({
   const [analysisQueryRackSignature, setAnalysisQueryRackSignature] =
     useState("");
   const [foresightOpen, setForesightOpen] = useState(false);
-  const [foresightStage, setForesightStage] =
-    useState<ForesightPanelStage>("idle");
-  const [foresightResult, setForesightResult] =
-    useState<ForesightResponse | null>(null);
-  const [defensiveForesightResult, setDefensiveForesightResult] =
-    useState<DefensiveForesightResponse | null>(null);
   const [foresightMode, setForesightMode] = useState<"offensive" | "defensive">(
     "offensive",
   );
@@ -452,8 +448,6 @@ function PersistedActionGameShell({
   const [feedback, setFeedback] = useState("");
   const [replayPosition, setReplayPosition] = useState(0);
   const boardRef = useRef<HTMLDivElement>(null);
-  const foresightRequestRef = useRef(0);
-  const foresightInFlightRef = useRef(false);
   const {
     preview: tileSelectionPreview,
     select: showSelectionPreview,
@@ -593,8 +587,6 @@ function PersistedActionGameShell({
     () => (game ? createOngoingGameForesightTileState(game) : null),
     [game],
   );
-  const foresightBagSignature =
-    foresightTileState?.remainingTiles.map((tile) => tile.letter).join("") ?? "";
   useAnalyzerWarmup(Boolean(analysisRack));
   const currentAnalysisRackSignature = rackSignature(analysisRack);
   const hasCurrentAnalysisResults =
@@ -616,227 +608,142 @@ function PersistedActionGameShell({
       ? placementPreview
       : null;
 
+  const gameAnalysisBoard = useMemo(
+    () => (game ? boardToAnalysisInput(game.board) : []),
+    [game?.board],
+  );
+  const foresightBag =
+    foresightTileState?.remainingTiles.map((tile) => tile.letter) ?? [];
+  const foresightPositionKey = JSON.stringify({
+    turn: liveTurnKey,
+    board: gameAnalysisBoard,
+    rack: rackSignature(analysisRack),
+    bag: [...foresightBag].sort(),
+  });
+  const { queue: foresightQueue, snapshot: foresightQueueSnapshot } =
+    useSequentialForesightQueue(foresightPositionKey);
+
   useEffect(() => {
     if (placementPreview && !activePlacementPreview) setPlacementPreview(null);
   }, [placementPreview, activePlacementPreview]);
-
-  useEffect(() => {
-    foresightRequestRef.current += 1;
-    foresightInFlightRef.current = false;
-    setForesightStage("idle");
-    setForesightResult(null);
-    setDefensiveForesightResult(null);
-  }, [
-    activePlacementPreview,
-    currentAnalysisRackSignature,
-    foresightBagSignature,
-    liveTurnKey,
-  ]);
 
   const updateAnalysisResults = useCallback(
     (hasResults: boolean, queryRackSignature = "") => {
       setAnalysisHasResults(hasResults);
       setAnalysisQueryRackSignature(hasResults ? queryRackSignature : "");
-      if (!hasResults) setDefensiveForesightResult(null);
     },
     [],
   );
 
-  const calculateForesight = async (): Promise<void> => {
-    if (
-      !game ||
-      !currentPlayer ||
-      navigation.isHistorical ||
-      !foresightTileState
-    )
-      return;
-    if (foresightInFlightRef.current) return;
-    const requestId = ++foresightRequestRef.current;
-    foresightInFlightRef.current = true;
-    setForesightOpen(true);
-    const board = boardToAnalysisInput(game.board);
-    const rack = analysisRack.split("");
-    const analysisRequest: AnalyzeRequest = {
-      board,
-      rack,
-      dictionaries: ["CSW2024", "NWL2023"],
-      limitPerWordLength: 5,
-    };
-    setForesightStage("preparing");
-    try {
-      const position =
-        getSharedAnalysis(analysisRequest) ??
-        (await requestSharedAnalysis(analysisRequest));
-      if (foresightRequestRef.current !== requestId) return;
-      setForesightStage("thinking");
-      const result = await requestForesight({
-        board,
-        rack,
-        dictionary: position.dictionary,
-        candidates: position.foresightCandidates?.length
-          ? position.foresightCandidates
-          : position.suggestions,
-        bag: foresightTileState.remainingTiles.map((tile) => tile.letter),
-        maxDrawTiles: 7,
-      }, (progress) => {
-        if (foresightRequestRef.current !== requestId) return;
-        setForesightResult(progress);
-      });
-      if (foresightRequestRef.current !== requestId) return;
-      setForesightResult(result);
-      setForesightStage(result.scenarios.length ? "ready" : "unavailable");
-    } catch (reason) {
-      if (foresightRequestRef.current !== requestId) return;
-      setForesightStage("error");
-      setForesightResult((current) => foresightStreamFailureResult(current, reason));
-    } finally {
-      if (foresightRequestRef.current === requestId) {
-        foresightInFlightRef.current = false;
+  const gameAnalysisRequest: AnalyzeRequest | null =
+    game && currentPlayer && !navigation.isHistorical && foresightTileState
+      ? {
+          board: gameAnalysisBoard,
+          rack: analysisRack.split(""),
+          dictionaries: ["CSW2024", "NWL2023"],
+          limitPerWordLength: 5,
+        }
+      : null;
+  const foresightAnalysisCacheKey = gameAnalysisRequest
+    ? {
+        ...gameAnalysisRequest,
+        rack: [...gameAnalysisRequest.rack].sort(),
       }
-    }
-  };
-
-  const calculateDefensiveForesight = async (): Promise<void> => {
-    if (
-      !game ||
-      currentPlayer?.role !== "user" ||
-      navigation.isHistorical ||
-      !foresightTileState ||
-      !activePlacementPreview
-    )
-      return;
-    if (foresightInFlightRef.current) return;
-    const requestId = ++foresightRequestRef.current;
-    foresightInFlightRef.current = true;
-    setForesightOpen(true);
-    const board = boardToAnalysisInput(game.board);
-    const rack = analysisRack.split("");
-    const analysisRequest: AnalyzeRequest = {
-      board,
-      rack,
-      dictionaries: ["CSW2024", "NWL2023"],
-      limitPerWordLength: 5,
-    };
-    setForesightStage("preparing");
-    try {
-      const position =
-        getSharedAnalysis(analysisRequest) ??
-        (await requestSharedAnalysis(analysisRequest));
-      if (foresightRequestRef.current !== requestId) return;
-      setForesightStage("thinking");
-      const result = await requestDefensiveForesight(
-        createDefensiveForesightRequest(
-          position,
-          activePlacementPreview.move,
-          foresightTileState.remainingTiles.map((tile) => tile.letter),
-        ),
-      );
-      if (foresightRequestRef.current !== requestId) return;
-      setDefensiveForesightResult(result);
-      setForesightStage(result.warnings.length ? "ready" : "unavailable");
-    } catch (reason) {
-      if (foresightRequestRef.current !== requestId) return;
-      setForesightStage("error");
-      setDefensiveForesightResult({
-        status: "error",
-        coverage: "unavailable",
-        warnings: [],
-        message:
-          reason instanceof Error
-            ? reason.message
-            : "Defensive Foresight failed.",
-      });
-    } finally {
-      if (foresightRequestRef.current === requestId) {
-        foresightInFlightRef.current = false;
+    : null;
+  const offensiveForesightJob: ForesightQueueJob | null = gameAnalysisRequest
+    ? {
+        mode: "offensive",
+        positionKey: foresightPositionKey,
+        requestKey: JSON.stringify({
+          analysis: foresightAnalysisCacheKey,
+          bag: [...foresightBag].sort(),
+        }),
+        execute: async (signal, onProgress) => {
+          const position =
+            getSharedAnalysis(gameAnalysisRequest) ??
+            (await requestSharedAnalysis(gameAnalysisRequest));
+          if (signal.aborted) throw signal.reason;
+          let partial: ForesightResponse | null = null;
+          try {
+            return await requestForesight(
+              {
+                board: gameAnalysisRequest.board,
+                rack: gameAnalysisRequest.rack,
+                dictionary: position.dictionary,
+                candidates: position.foresightCandidates?.length
+                  ? position.foresightCandidates
+                  : position.suggestions,
+                bag: foresightBag,
+                maxDrawTiles: 7,
+              },
+              (progress) => {
+                partial = progress;
+                onProgress(progress);
+              },
+              { signal },
+            );
+          } catch (reason) {
+            if (partial) {
+              onProgress(foresightStreamFailureResult(partial, reason));
+            }
+            throw reason;
+          }
+        },
       }
-    }
-  };
-
-  const calculateObservedDefensiveForesight = async (): Promise<void> => {
-    if (
-      !game ||
-      currentPlayer?.role !== "opponent" ||
-      navigation.isHistorical ||
-      !foresightTileState ||
-      !hasCurrentAnalysisResults
-    )
-      return;
-    const opponentMove = createObservedDefensiveMove(pending, validation);
-    if (!opponentMove) return;
-    if (foresightInFlightRef.current) return;
-    const requestId = ++foresightRequestRef.current;
-    foresightInFlightRef.current = true;
-    setForesightOpen(true);
-    const board = boardToAnalysisInput(game.board);
-    const rack = analysisRack.split("");
-    const analysisRequest: AnalyzeRequest = {
-      board,
-      rack,
-      dictionaries: ["CSW2024", "NWL2023"],
-      limitPerWordLength: 5,
-    };
-    setForesightStage("preparing");
-    try {
-      const position =
-        getSharedAnalysis(analysisRequest) ??
-        (await requestSharedAnalysis(analysisRequest));
-      if (foresightRequestRef.current !== requestId) return;
-      setForesightStage("thinking");
-      const result = await requestDefensiveForesight(
-        createDefensiveForesightRequest(
-          position,
-          opponentMove,
-          foresightTileState.remainingTiles.map((tile) => tile.letter),
-          "opponent",
-        ),
-      );
-      if (foresightRequestRef.current !== requestId) return;
-      setDefensiveForesightResult(result);
-      setForesightStage(result.warnings.length ? "ready" : "unavailable");
-    } catch (reason) {
-      if (foresightRequestRef.current !== requestId) return;
-      setForesightStage("error");
-      setDefensiveForesightResult({
-        status: "error",
-        coverage: "unavailable",
-        warnings: [],
-        message:
-          reason instanceof Error
-            ? reason.message
-            : "Defensive Foresight failed.",
-      });
-    } finally {
-      if (foresightRequestRef.current === requestId) {
-        foresightInFlightRef.current = false;
-      }
-    }
-  };
-
+    : null;
+  const defensiveMove =
+    currentPlayer?.role === "opponent"
+      ? hasCurrentAnalysisResults
+        ? createObservedDefensiveMove(pending, validation)
+        : null
+      : activePlacementPreview?.move ?? null;
+  const defensiveEvidence =
+    currentPlayer?.role === "opponent" ? "opponent" : "pending";
+  const defensiveForesightJob: ForesightQueueJob | null =
+    gameAnalysisRequest && defensiveMove && defensiveForesightEnabled
+      ? {
+          mode: "defensive",
+          positionKey: foresightPositionKey,
+          requestKey: JSON.stringify({
+            analysis: foresightAnalysisCacheKey,
+            bag: [...foresightBag].sort(),
+            move: defensiveMove,
+            evidence: defensiveEvidence,
+          }),
+          execute: async (signal) => {
+            const position =
+              getSharedAnalysis(gameAnalysisRequest) ??
+              (await requestSharedAnalysis(gameAnalysisRequest));
+            if (signal.aborted) throw signal.reason;
+            return requestDefensiveForesight(
+              createDefensiveForesightRequest(
+                position,
+                defensiveMove,
+                foresightBag,
+                defensiveEvidence,
+              ),
+              { signal },
+            );
+          },
+        }
+      : null;
+  const selectedForesightJob =
+    foresightMode === "offensive"
+      ? offensiveForesightJob
+      : defensiveForesightJob;
   const runSelectedForesight = (): void => {
     setForesightOpen(true);
-    const result =
-      foresightMode === "offensive" ? foresightResult : defensiveForesightResult;
-    if (
-      foresightInFlightRef.current ||
-      (foresightStage !== "error" && result)
-    ) return;
-    if (foresightMode === "offensive") {
-      void calculateForesight();
-      return;
-    }
-    void (currentPlayer?.role === "opponent"
-      ? calculateObservedDefensiveForesight()
-      : calculateDefensiveForesight());
+    if (selectedForesightJob) foresightQueue.request(selectedForesightJob);
   };
 
   const changeForesightMode = (mode: "offensive" | "defensive"): void => {
-    foresightRequestRef.current += 1;
-    foresightInFlightRef.current = false;
     setForesightMode(mode);
-    setForesightStage("idle");
-    setForesightResult(null);
-    setDefensiveForesightResult(null);
+    const job =
+      mode === "offensive" ? offensiveForesightJob : defensiveForesightJob;
+    if (foresightQueue.getSnapshot().activeMode) {
+      if (job) foresightQueue.request(job);
+      else foresightQueue.clearQueuedMode(mode);
+    }
   };
 
   useTileHotkeys({
@@ -879,9 +786,6 @@ function PersistedActionGameShell({
     setReplenishmentAction(null);
     setAnalysisOpen(false);
     setForesightOpen(false);
-    setForesightStage("idle");
-    setForesightResult(null);
-    setDefensiveForesightResult(null);
     setForesightMode("offensive");
     setAnalysisHasResults(false);
     setPlacementPreview(null);
@@ -1940,6 +1844,26 @@ function PersistedActionGameShell({
     canAct &&
     hasCurrentAnalysisResults &&
     validation.status === "valid";
+  const selectedForesightState =
+    foresightQueueSnapshot.modes[foresightMode];
+  const selectedForesightStateMatches =
+    selectedForesightState.requestKey === selectedForesightJob?.requestKey;
+  const foresightStage: ForesightPanelStage = selectedForesightStateMatches
+    ? selectedForesightState.status
+    : "idle";
+  const foresightResult =
+    foresightQueueSnapshot.modes.offensive.requestKey ===
+    offensiveForesightJob?.requestKey
+      ? (foresightQueueSnapshot.modes.offensive.result as ForesightResponse | null)
+      : null;
+  const defensiveForesightResult =
+    foresightQueueSnapshot.modes.defensive.requestKey ===
+    defensiveForesightJob?.requestKey
+      ? (foresightQueueSnapshot.modes.defensive.result as DefensiveForesightResponse | null)
+      : null;
+  const foresightError = selectedForesightStateMatches
+    ? selectedForesightState.error
+    : null;
   const playNeedsDraw =
     playReplacementCount > 0 && validation.status === "valid";
   const turnPlan = userNeedsRackTiles
@@ -2431,6 +2355,7 @@ function PersistedActionGameShell({
                   open={foresightOpen}
                   stage={foresightStage}
                   result={foresightResult}
+                  errorMessage={foresightError ?? undefined}
                   onRun={runSelectedForesight}
                   onToggle={() => setForesightOpen((open) => !open)}
                 />
@@ -2439,6 +2364,7 @@ function PersistedActionGameShell({
                   open={foresightOpen}
                   stage={foresightStage}
                   result={defensiveForesightResult}
+                  errorMessage={foresightError ?? undefined}
                   disabled={
                     currentPlayer.role === "opponent"
                       ? !observedDefensiveForesightEligible

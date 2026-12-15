@@ -14,6 +14,7 @@ type Props = {
   open: boolean;
   result: DefensiveForesightResponse | null;
   stage: ForesightPanelStage;
+  errorMessage?: string;
   onRun: () => void;
   onToggle: () => void;
   disabled?: boolean;
@@ -26,6 +27,7 @@ export default function DefensiveForesightPanel({
   open,
   result,
   stage,
+  errorMessage,
   onRun,
   onToggle,
   disabled = false,
@@ -75,6 +77,11 @@ export default function DefensiveForesightPanel({
             )}
             <p className="font-semibold text-foreground">{foresightStageCopy[stage]}</p>
           </div>
+          {errorMessage && (
+            <p role="alert" className="text-xs text-destructive">
+              {errorMessage}
+            </p>
+          )}
           {result && <DefensiveForesightResultMeta result={result} />}
         </div>
       ) : null}

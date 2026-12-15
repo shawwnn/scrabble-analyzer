@@ -1,10 +1,9 @@
 export type ForesightPanelStage =
   | "idle"
-  | "preparing"
-  | "thinking"
-  | "ready"
-  | "unavailable"
-  | "error";
+  | "queued"
+  | "processing"
+  | "completed"
+  | "failed";
 
 export type DefensiveForesightTriggerProps = {
   open: boolean;
@@ -19,13 +18,12 @@ export type DefensiveForesightTriggerProps = {
 
 export const foresightStageCopy: Record<ForesightPanelStage, string> = {
   idle: "Plan the current turn around a stronger next opportunity.",
-  preparing: "Preparing the shared Analyze result…",
-  thinking: "Thinking through future opportunities…",
-  ready: "Foresight result ready.",
-  unavailable: "No supported continuation was found in this search.",
-  error: "Foresight could not complete. Try again.",
+  queued: "Queued behind the current analysis…",
+  processing: "Analyzing future opportunities…",
+  completed: "Foresight results are available.",
+  failed: "Foresight failed. Try again.",
 };
 
 export function isForesightBusy(stage: ForesightPanelStage): boolean {
-  return stage === "preparing" || stage === "thinking";
+  return stage === "queued" || stage === "processing";
 }

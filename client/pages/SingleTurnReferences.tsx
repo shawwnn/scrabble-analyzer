@@ -304,6 +304,14 @@ export default function SingleTurnReferences() {
         onSelect={(letter) => { setSelectedLetter(letter); setSelectedRackIndex(null); }}
         onClear={() => setSelectedLetter("")} onUndo={editor.undoLastPlacement}
         details={<div className="space-y-4">
+          <label className="block text-sm font-semibold">Show references
+            <select value={reviewFilter} onChange={(event) => setReviewFilter(event.target.value)}
+              className="mt-2 w-full rounded-lg border border-input bg-background p-3">
+              <option value="all">All references</option>
+              <option value="reviewed">Reviewed</option>
+              <option value="not-reviewed">Not reviewed</option>
+            </select>
+          </label>
           {!isCreating && <label className="block text-sm font-semibold">Reference
             <select value={selected} onChange={(event) => {
               setSelected(event.target.value);
@@ -322,6 +330,14 @@ export default function SingleTurnReferences() {
               setForesightNote(value);
               if (!value.trim()) setPlayType("");
             }} onPlayType={setPlayType} />
+          <KeyboardTileStatus enabled={editor.keyboardHotkeysEnabled} armed={editor.keyboardBoardArmed}
+            selectedLetter={selectedLetter} onToggle={editor.toggleKeyboardHotkeys} />
+          <JsonBoardLoader onLoad={(nextBoard, nextRack) => {
+            loadEditor(nextBoard, nextRack);
+            setCaptured(null);
+            setSaveState("idle");
+            setError(null);
+          }} />
         </div>} />
     </div>
   );

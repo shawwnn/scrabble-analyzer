@@ -423,6 +423,11 @@
       display: none;
     }
 
+    .reference-mobile-editor .scrabble-board-width > :nth-child(-n+3),
+    .reference-mobile-editor .reference-board-stack.grid > .space-y-3 > :nth-child(-n+2) {
+      display: none;
+    }
+
     .reference-mobile-actions {
       position: fixed;
       inset-inline: 0;

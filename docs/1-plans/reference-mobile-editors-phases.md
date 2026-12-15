@@ -126,7 +126,7 @@ Done when both pages share the same mobile controls, have no horizontal overflow
 - [x] 4a.ii. Preserve those fields through explicit review of an existing reference.
 - [x] 4b. Wire immediate Save to draft persistence, distinct from Save and mark reviewed.
 - [x] 4c.i. Make the single-turn details drawer usable for selecting and naming references.
-- [ ] 4c.ii. Move remaining secondary controls into Menu and finish the action map.
+- [x] 4c.ii. Move remaining secondary controls into Menu and finish the action map.
 
 Done when a single-turn draft can be created, reopened, edited, saved, and deliberately reviewed on mobile.
 
@@ -186,3 +186,4 @@ Done when the new mobile workflow and existing reference behavior both pass thei
 | 2026-12-15 | 4c.i | Added reference selection and naming to mobile details | Typecheck | Local commit |
 | 2026-12-15 | 5c.i | Completed game draft action group and selection | Typecheck | Local commit |
 | 2026-12-15 | 5c.ii | Added turn selection, continuity, and start board controls | Typecheck | Local commit |
+| 2026-12-15 | 4c.ii | Moved single-turn filter, keyboard, and JSON paste into Details | Typecheck | Local commit |

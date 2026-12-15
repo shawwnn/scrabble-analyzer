@@ -15,7 +15,7 @@ edits survive a seed run. Tests and a production build pass, and the deployed si
 ## Execution and tracking
 
 - Branch: `codex/gameplay-reference-editors`.
-- Status: sub-phase 2c complete; continuing automatically.
+- Status: sub-phase 3a complete; continuing automatically.
 - Each sub-phase changes at most 50 lines of code. Count added and changed production code lines; split work further
   when necessary. Tests and documentation stay focused and readable. Avoid padding work to reach the limit.
 - Keep every code and plan line within 120 characters. Prefer simple functions and existing controls.
@@ -34,7 +34,7 @@ edits survive a seed run. Tests and a production build pass, and the deployed si
 - [x] 2a. Add signed-in write guard to existing correction routes and guard direct editor pages.
 - [x] 2b. Add validated single-turn creation with collision handling.
 - [x] 2c. Add validated multi-turn creation and draft updates with collision handling.
-- [ ] 3a. Extract shared board and rack controls from existing pages.
+- [x] 3a. Reuse the shared board editor and rack controls already used by both pages.
 - [ ] 3b. Preserve keyboard, touch, blank, undo, and unsaved-change behavior.
 - [ ] 4a. Add new single-turn draft mode and editable rack-based title suggestion.
 - [ ] 4b. Add preview, save, list refresh, and deliberate review flow.
@@ -65,7 +65,8 @@ edits survive a seed run. Tests and a production build pass, and the deployed si
 | 2026-12-15 | 1c | Defined ID and seed-origin rules | 2 tests, typecheck | a0863f3 |
 | 2026-12-15 | 2a | Guarded page routes and existing writes | Typecheck, client tests | 9b1879a |
 | 2026-12-15 | 2b | Added atomic single-turn creation | Store test, typecheck | 040a7c4 |
-| 2026-12-15 | 2c | Added game creation and draft updates | Store test, typecheck | Pending |
+| 2026-12-15 | 2c | Added game creation and draft updates | Store test, typecheck | c629d7b |
+| 2026-12-15 | 3a | Confirmed both pages already share useBoardEditor | Typecheck | Pending |
 
 ## Decisions
 

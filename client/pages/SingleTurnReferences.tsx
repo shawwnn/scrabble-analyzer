@@ -1,3 +1,4 @@
+import { authenticatedRequest } from "@/lib/authenticated-fetch";
 import { useEffect, useState } from "react";
 import ScrabbleBoard from "@/components/ScrabbleBoard";
 import BlankTileDialog from "@/components/BlankTileDialog";
@@ -78,7 +79,7 @@ export default function SingleTurnReferences() {
     const rack = normalizeRack(editedRack).split("");
     setSaveState("saving");
     try {
-      const response = await fetch(`/api/fixtures/${selected}`, {
+      const response = await authenticatedRequest(`/api/fixtures/${selected}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ occupied_tiles, rack, reviewed: true }),

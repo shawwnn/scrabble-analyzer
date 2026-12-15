@@ -40,10 +40,14 @@ export function createServer() {
   app.use("/api/auth", authRouter);
   app.get("/api/fixtures", handleFixtures);
   app.get("/api/fixtures/:name", handleFixture);
-  app.put("/api/fixtures/:name", updateFixture);
+  app.put("/api/fixtures/:name", requireOwner, updateFixture);
   app.get("/api/gameplay-references", handleGameplayReferences);
   app.get("/api/gameplay-references/:gameId", handleGameplayReference);
-  app.put("/api/gameplay-references/:gameId/turns/:turnNumber", updateGameplayTurn);
+  app.put(
+    "/api/gameplay-references/:gameId/turns/:turnNumber",
+    requireOwner,
+    updateGameplayTurn,
+  );
   app.get("/api/public-games", handlePublicGames);
   app.get("/api/public-games/:gameId", handlePublicGame);
   app.use("/api/games", requireOwner, gamesRouter);

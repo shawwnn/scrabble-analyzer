@@ -1,3 +1,4 @@
+import { authenticatedRequest } from "@/lib/authenticated-fetch";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import ScrabbleBoard from "@/components/ScrabbleBoard";
@@ -196,7 +197,7 @@ export default function MultiTurnReferences() {
       }),
     );
     try {
-      const response = await fetch(
+      const response = await authenticatedRequest(
         `/api/gameplay-references/${encodeURIComponent(gameId)}/turns/${turn.turn}`,
         {
           method: "PUT",

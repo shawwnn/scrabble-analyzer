@@ -29,7 +29,7 @@ import AnalyzerManual from "./pages/AnalyzerManual";
 import MultiTurnReferences from "./pages/MultiTurnReferences";
 import AnalyzerHome from "./pages/AnalyzerHome";
 import InterviewPrep from "./pages/InterviewPrep";
-import { AuthProvider } from "./auth/AuthProvider";
+import { AuthProvider, useAuth } from "./auth/AuthProvider";
 import { ThemeProvider } from "next-themes";
 
 function ReferenceRedirect({ destination }: { destination: "single-turn" | "multi-turn" }) {
@@ -40,6 +40,12 @@ function ReferenceRedirect({ destination }: { destination: "single-turn" | "mult
       replace
     />
   );
+}
+
+function SignedInReference({ children }: { children: React.ReactNode }) {
+  const { user, loading } = useAuth();
+  if (loading) return null;
+  return user ? <>{children}</> : <Navigate to="/analyzer" replace />;
 }
 
 const queryClient = new QueryClient();
@@ -72,8 +78,12 @@ const App = () => (
                   <Route index element={<AnalyzerHome />} />
                   <Route path="interview-prep" element={<InterviewPrep />} />
                   <Route path="upload" element={<AnalyzerUpload />} />
-                  <Route path="references/single-turn" element={<SingleTurnReferences />} />
-                  <Route path="references/multi-turn" element={<MultiTurnReferences />} />
+                  <Route path="references/single-turn" element={<SignedInReference>
+                    <SingleTurnReferences />
+                  </SignedInReference>} />
+                  <Route path="references/multi-turn" element={<SignedInReference>
+                    <MultiTurnReferences />
+                  </SignedInReference>} />
                   <Route path="fixtures" element={<ReferenceRedirect destination="single-turn" />} />
                   <Route path="references" element={<ReferenceRedirect destination="multi-turn" />} />
                   <Route path="gameplay" element={<ReferenceRedirect destination="multi-turn" />} />

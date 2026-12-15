@@ -1,3 +1,4 @@
+import { authenticatedRequest } from "@/lib/authenticated-fetch";
 import { supabase } from "@/lib/supabase";
 import {
   createGuestPracticeGame,
@@ -85,17 +86,6 @@ export type PersistedGame = {
     createdAt: string;
   }>;
 };
-
-async function authenticatedRequest(path: string, init: RequestInit = {}) {
-  if (!supabase) throw new Error("Sign in to save an annotated game.");
-  const { data } = await supabase.auth.getSession();
-  const headers = new Headers(init.headers);
-  if (init.body && !headers.has("Content-Type"))
-    headers.set("Content-Type", "application/json");
-  if (data.session?.access_token)
-    headers.set("Authorization", `Bearer ${data.session.access_token}`);
-  return fetch(path, { ...init, headers });
-}
 
 async function readApiError(response: Response) {
   try {

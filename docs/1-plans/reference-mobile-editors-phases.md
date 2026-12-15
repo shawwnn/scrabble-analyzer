@@ -100,7 +100,8 @@ Done when old JSON still loads and new notes survive create, edit, export, and r
 
 - [x] 2a. Add single-turn draft update without reviewing; retain the existing explicit review action.
 - [x] 2b. Validate notes and classification on both create and draft update APIs.
-- [ ] 2c. Add revision-aware save or equivalent atomic conflict check to the reference store and APIs.
+- [x] 2c.i. Add an atomic revision-aware write to the reference store.
+- [ ] 2c.ii. Use revision-aware writes in both draft APIs and return conflicts.
 - [ ] 2d. Cover stale saves, missing records, collision, auth, and local/Supabase behavior with focused tests.
 
 Done when a stale or rejected write cannot erase a newer draft and review status never changes implicitly.
@@ -159,3 +160,4 @@ Done when the new mobile workflow and existing reference behavior both pass thei
 | 2026-12-15 | 1c | Shared per-turn note names survive object spreads and export | Typecheck | Local commit |
 | 2026-12-15 | 2a | Added separate unreviewed single-turn draft route | Typecheck | Local commit |
 | 2026-12-15 | 2b | Validated notes on create and draft writes | Typecheck, focused test | Local commit |
+| 2026-12-15 | 2c.i | Added revision-guarded store write | Typecheck | Local commit |

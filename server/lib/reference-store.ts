@@ -58,6 +58,27 @@ export async function saveReferenceDocument(kind: ReferenceKind, id: string, doc
   await writeFile(referenceFilePath(kind, id), `${JSON.stringify(saved, null, 2)}\n`, "utf8");
 }
 
+export async function saveDraftIfCurrent(
+  kind: ReferenceKind, id: string, document: ReferenceDocument, expectedRevision: number,
+): Promise<ReferenceDocument | null> {
+  const next = { ...document, origin: "site", revision: expectedRevision + 1 };
+  if (hasSupabaseConfig()) {
+    let query = getSupabase().from(tableName).update({
+      data: next, updated_at: new Date().toISOString(),
+    }).eq("kind", kind).eq("document_id", id);
+    query = expectedRevision === 0
+      ? query.is("data->>revision", null)
+      : query.eq("data->>revision", String(expectedRevision));
+    const { data, error } = await query.select("document_id");
+    if (error) throw error;
+    return data?.length ? next : null;
+  }
+  const current = await getReferenceDocument(kind, id);
+  if (!current || (current.revision ?? 0) !== expectedRevision) return null;
+  await saveReferenceDocument(kind, id, next);
+  return next;
+}
+
 export async function createReferenceDocument(
   kind: ReferenceKind, id: string, document: ReferenceDocument,
 ): Promise<boolean> {

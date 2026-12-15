@@ -7,6 +7,7 @@ import KeyboardTileStatus from "@/components/KeyboardTileStatus";
 import MobileTilePicker from "@/components/MobileTilePicker";
 import RackTileRow from "@/components/RackTileRow";
 import TurnPager from "@/components/game/TurnPager";
+import { useUnsavedReference } from "@/hooks/useUnsavedReference";
 import { useBoardEditor } from "@/hooks/useBoardEditor";
 import { useTurnNavigation } from "@/hooks/useTurnNavigation";
 import type { BoardTile } from "@/lib/game-data";
@@ -140,6 +141,11 @@ export default function MultiTurnReferences() {
     turn?.boardBefore && turn.played.start && turn.played.tiles?.length,
   );
   const boardAfter = turn ? getBoardAfter(turn) : {};
+  const dirty = Boolean(turn && (
+    JSON.stringify(editor.board) !== JSON.stringify(toBoard(boardAfter)) ||
+    editor.rack !== turn.rack.join("")
+  ));
+  useUnsavedReference(dirty);
   const isReviewed = Boolean(
     turn && (turn.reviewStatus === "verified" || turn.boardAfter),
   );

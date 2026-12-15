@@ -1,3 +1,4 @@
+import { useUnsavedReference } from "@/hooks/useUnsavedReference";
 import { authenticatedRequest } from "@/lib/authenticated-fetch";
 import { useEffect, useState } from "react";
 import ScrabbleBoard from "@/components/ScrabbleBoard";
@@ -55,6 +56,11 @@ export default function SingleTurnReferences() {
   }, [selected]);
 
   const board = editedBoard;
+  const dirty = Boolean(fixture && (
+    JSON.stringify(editedBoard) !== JSON.stringify(fixtureToBoard(fixture.occupied_tiles)) ||
+    editedRack !== (fixture.rack ?? []).join("")
+  ));
+  useUnsavedReference(dirty);
   const suggestion = fixture?.user_suggested_best_word;
   const suggestedMove = fixture?.user_suggested_best_move;
 
@@ -112,6 +118,7 @@ export default function SingleTurnReferences() {
             {!names.length && <option>Loading references…</option>}
             {names.map((name) => <option key={name} value={name}>{name}</option>)}
           </select></label>
+          {dirty && <p role="status">Unsaved changes</p>}
           {error && <p className="rounded-lg bg-rose-50 p-3 text-sm text-rose-700">{error}</p>}
           {fixture && <>
             <div className="rounded-xl bg-muted p-4"><p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Recorded suggestion</p><p className="mt-2 text-lg font-bold">{suggestion?.word || suggestedMove?.type || "Not recorded"}</p>{suggestion?.score !== undefined && <p className="text-sm text-muted-foreground">{suggestion.score} points</p>}{suggestedMove?.tiles && <p className="text-sm text-muted-foreground">Tiles: {suggestedMove.tiles.join(" ")}</p>}{suggestion?.reason && <p className="mt-2 text-xs leading-5 text-muted-foreground">{suggestion.reason}</p>}</div>

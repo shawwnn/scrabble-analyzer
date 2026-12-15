@@ -16,6 +16,7 @@ export default function ReferenceMobileActions({
   onPick, onSave, onRack, onNew, groups, status, saving, saveDisabled,
 }: Props) {
   return (
+    <div className="reference-mobile-actions lg:hidden">
     <MobileBoardActionBar
       mobileBreakpoint="lg"
       menuAsDrawer
@@ -31,5 +32,6 @@ export default function ReferenceMobileActions({
       groups={groups}
       status={status}
     />
+    </div>
   );
 }

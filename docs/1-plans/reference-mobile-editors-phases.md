@@ -111,7 +111,7 @@ Done when a stale or rejected write cannot erase a newer draft and review status
 - [x] 3a. Extract the shared board-then-rack layout and fix narrow-screen sizing on both pages.
 - [x] 3b.i. Create a shared five-slot reference action bar with Menu, Pick, Save, Rack, and New.
 - [x] 3b.ii.a.i. Connect the shared bar to single-turn without implicit review.
-- [ ] 3b.ii.a.ii. Fix the shared bar to the compact viewport.
+- [x] 3b.ii.a.ii. Fix the shared bar to the compact viewport.
 - [ ] 3b.ii.b. Connect the shared bar to multi-turn.
 - [x] 3c.i. Add a shared quick editor drawer for Pick, Rack, and Details.
 - [ ] 3c.ii. Connect common metadata and notes while keeping page-specific actions grouped.
@@ -171,3 +171,4 @@ Done when the new mobile workflow and existing reference behavior both pass thei
 | 2026-12-15 | 3b.i | Added reusable five-slot action wrapper | Typecheck | Local commit |
 | 2026-12-15 | 3c.i | Added shared mobile Pick/Rack/Details drawer | Typecheck | Local commit |
 | 2026-12-15 | 3b.ii.a.i | Connected single-turn bar and unreviewed Save | Typecheck | Local commit |
+| 2026-12-15 | 3b.ii.a.ii | Fixed the shared bar above the phone safe area | Typecheck | Local commit |

@@ -404,6 +404,19 @@
     max-width: 100%;
   }
 
+  @media (max-width: 1023px) {
+    .reference-mobile-editor {
+      padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+    }
+
+    .reference-mobile-actions {
+      position: fixed;
+      inset-inline: 0;
+      bottom: 0;
+      z-index: 30;
+    }
+  }
+
   @media (max-width: 767px) {
     .reference-board-stack {
       align-items: stretch;

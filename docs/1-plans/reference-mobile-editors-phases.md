@@ -170,7 +170,7 @@ Done when either page saves after a short pause, Save acts immediately, and fail
 - [x] 7b.ii. Check auth, seed protection, JSON exports, and mocked Supabase write behavior.
 - [x] 7b.iii.a. Separate game list and detail load failures and ignore stale responses.
 - [x] 7b.iii.b. Add a visible retry path for failed game loads.
-- [ ] 7c. Run typecheck, focused and full tests, build; record results and final local commit.
+- [x] 7c. Run typecheck, focused and full tests, build; record results and final local commit.
 
 Done when the new mobile workflow and existing reference behavior both pass their checks.
 
@@ -228,7 +228,11 @@ Done when the new mobile workflow and existing reference behavior both pass thei
 | 2026-12-16 | 7b.iii.a | Separated list/detail errors and ignored stale reads | Typecheck | Local commit |
 | 2026-12-16 | 7b.iii.b | Added loading Retry in page and action drawer | Typecheck | Local commit |
 | 2026-12-16 | 7a.ii/7b.ii | Phone, retry, auth, seed/export, Supabase CAS | Browser, tests | Local commit |
+| 2026-12-16 | 7c | Full regression and production build passed | 379 tests, typecheck, build | Local commit |
 
 The phone preview covered 320px and 390px widths, drawers, blank selection and placement, and zoom access.
 Physical touch drag and the OS keyboard remain device-only checks; the editor reuses the existing board input paths.
 Supabase writes were checked with a mock of the conditional query, not a live production write.
+
+The full suite passed 379 tests across 74 files. Typecheck and client/server builds passed. The build reported
+an existing large-chunk advisory and outdated browser data; neither blocked the build. The branch remains local.

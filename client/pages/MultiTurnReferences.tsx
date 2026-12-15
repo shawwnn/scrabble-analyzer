@@ -208,14 +208,42 @@ export default function MultiTurnReferences() {
     setDraftId(id);
     setStartMode("empty");
     setReference({ gameId: id, title: "New game reference", status: "draft", turns: [firstTurn] });
+    setSearchParams({ game: id, turn: "1" });
     setCreating(true);
     editor.load({}, "");
+  }
+
+  async function saveGameDraft() {
+    if (!reference || !turn) return;
+    setSaveState("saving");
+    const turns = reference.turns.map((item) => item.turn === turn.turn
+      ? { ...item, boardAfter: serializeBoard(editor.board), rack: [...editor.rack] }
+      : item);
+    const draft = { ...reference, turns, status: "draft" };
+    const exists = games.some((game) => game.gameId === gameId);
+    try {
+      const response = await authenticatedRequest(
+        exists ? `/api/gameplay-references/${gameId}` : "/api/gameplay-references",
+        { method: exists ? "PUT" : "POST", body: JSON.stringify(draft) },
+      );
+      if (!response.ok) throw new Error("Could not save game draft.");
+      setGames((current) => exists ? current : [...current, {
+        gameId, title: draft.title, status: "draft", turnCount: turns.length,
+      }]);
+      setReference(draft);
+      setCreating(false);
+      setSearchParams({ game: gameId, turn: String(turn.turn) });
+      setSaveState("saved");
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Save failed.");
+      setSaveState("error");
+    }
   }
 
   function editDraftTurn(change: Partial<GameplayTurn>) {
     setReference((current) => current && ({
       ...current,
-      turns: current.turns.map((item) => item.turn === turnNumber ? { ...item, ...change } : item),
+      turns: current.turns.map((item) => item.turn === turn?.turn ? { ...item, ...change } : item),
     }));
   }
 
@@ -253,6 +281,11 @@ export default function MultiTurnReferences() {
       <button type="button" onClick={startNewGame} className="rounded-lg bg-primary p-2 text-primary-foreground">
         Create Game Reference
       </button>
+      {!creating && reference?.status === "draft" &&
+        <button type="button" onClick={() => { setDraftId(gameId); setCreating(true); }}
+          className="rounded-lg border border-primary p-2">Edit game draft</button>}
+      {creating && <button type="button" onClick={saveGameDraft} disabled={saveState === "saving"}
+        className="rounded-lg bg-primary p-2 text-primary-foreground">Save game draft</button>}
       {creating && <section className="space-y-2 rounded-xl border border-border p-3">
         <label className="block">Game name
           <input value={reference?.title ?? ""} onChange={(event) =>

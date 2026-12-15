@@ -16,7 +16,7 @@ import ReferenceMobileActions from "@/components/ReferenceMobileActions";
 import ReferenceQuickEditor, { type ReferencePanel } from "@/components/ReferenceQuickEditor";
 import { Download, FileText, ShieldCheck } from "lucide-react";
 import ReferenceNotesEditor from "@/components/ReferenceNotesEditor";
-import type { PlayType } from "@shared/reference-notes";
+import { validateReferenceNotes, type PlayType } from "@shared/reference-notes";
 import { useSearchParams } from "react-router-dom";
 
 type FixtureListResponse = { fixtures: string[] };
@@ -99,7 +99,16 @@ export default function SingleTurnReferences() {
     loadEditor({}, "");
     setSaveState("idle");
   }
+  function notesReady(): boolean {
+    const message = validateReferenceNotes({ reason, foresight_note: foresightNote,
+      play_type: playType || undefined });
+    if (!message) return true;
+    setError(message);
+    setSaveState("error");
+    return false;
+  }
   async function saveNewReference() {
+    if (!notesReady()) return;
     setSaveState("saving");
     setError(null);
     const id = nextReferenceId(referenceId(title, normalizeRack(editedRack).split("")), names);
@@ -184,6 +193,7 @@ export default function SingleTurnReferences() {
 
   async function saveDraftReference() {
     if (!fixture || fixture.reviewed) return;
+    if (!notesReady()) return;
     setSaveState("saving");
     try {
       const response = await authenticatedRequest(`/api/fixtures/${selected}/draft`, {

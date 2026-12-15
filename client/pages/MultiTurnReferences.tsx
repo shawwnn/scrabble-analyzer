@@ -39,6 +39,7 @@ type GameplayTurn = {
   bagCount: number | null;
   alternatives: Alternative[];
   reviewStatus: "draft" | "needs-review" | "verified";
+  sequenceStart?: "empty" | "free-form";
   boardBefore?: Record<string, SerializedBoardCell>;
   boardAfter?: Record<string, SerializedBoardCell>;
 };
@@ -203,7 +204,7 @@ export default function MultiTurnReferences() {
     const firstTurn: GameplayTurn = {
       turn: 1, player: "You", rack: [],
       played: { word: "", score: 0, placementNote: "", direction: "horizontal" },
-      scoreAfter: null, bagCount: null, alternatives: [], reviewStatus: "draft", boardBefore: {},
+      scoreAfter: null, bagCount: null, alternatives: [], reviewStatus: "draft", sequenceStart: "empty", boardBefore: {},
     };
     setDraftId(id);
     setStartMode("empty");
@@ -258,6 +259,19 @@ export default function MultiTurnReferences() {
     editor.load(toBoard(board), "");
   }
 
+  function addRestart(mode: "empty" | "free-form") {
+    if (!reference) return;
+    const next: GameplayTurn = {
+      turn: reference.turns.length + 1, player: "You", rack: [],
+      played: { word: "", score: 0, placementNote: "", direction: "horizontal" },
+      scoreAfter: null, bagCount: null, alternatives: [], reviewStatus: "draft",
+      sequenceStart: mode, boardBefore: {}, boardAfter: {},
+    };
+    setReference({ ...reference, turns: [...reference.turns, next] });
+    setSearchParams({ game: gameId, turn: String(next.turn) });
+    editor.load({}, "");
+  }
+
   function editDraftTurn(change: Partial<GameplayTurn>) {
     setReference((current) => current && ({
       ...current,
@@ -302,6 +316,10 @@ export default function MultiTurnReferences() {
       {!creating && reference?.status === "draft" &&
         <button type="button" onClick={() => { setDraftId(gameId); setCreating(true); }}
           className="rounded-lg border border-primary p-2">Edit game draft</button>}
+      {creating && <button type="button" onClick={() => addRestart("empty")}
+        className="rounded-lg border border-primary p-2">Restart from empty board</button>}
+      {creating && <button type="button" onClick={() => addRestart("free-form")}
+        className="rounded-lg border border-primary p-2">Restart from free-form board</button>}
       {creating && <button type="button" onClick={addContinuation}
         className="rounded-lg border border-primary p-2">Add next turn</button>}
       {creating && <button type="button" onClick={saveGameDraft} disabled={saveState === "saving"}
@@ -313,14 +331,18 @@ export default function MultiTurnReferences() {
             className="w-full rounded-lg border border-input p-2" />
         </label>
         <label className="block">Starting board
-          <select value={startMode} onChange={(event) => setStartMode(event.target.value as typeof startMode)}
+          <select value={startMode} onChange={(event) => {
+            const mode = event.target.value as typeof startMode;
+            setStartMode(mode);
+            editDraftTurn({ sequenceStart: mode });
+          }}
             className="w-full rounded-lg border border-input p-2">
             <option value="empty">Empty board</option>
             <option value="free-form">Free-form board</option>
           </select>
         </label>
       </section>}
-      {creating && startMode === "free-form" && turn?.turn === 1 &&
+      {creating && turn?.sequenceStart === "free-form" &&
         <button type="button" onClick={() => editDraftTurn({ boardBefore: serializeBoard(editor.board) })}
           className="rounded-lg border border-primary p-2">
           Use current board as starting position

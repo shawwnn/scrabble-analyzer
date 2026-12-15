@@ -182,7 +182,7 @@ export default function MultiTurnReferences() {
     JSON.stringify(editor.board) !== JSON.stringify(toBoard(boardAfter)) ||
     editor.rack !== turn.rack.join("")
   ));
-  useUnsavedReference(dirty);
+  useUnsavedReference(dirty || metadataDirty);
   const isReviewed = Boolean(
     turn?.reviewStatus === "verified",
   );
@@ -251,6 +251,8 @@ export default function MultiTurnReferences() {
 
   async function saveGameDraft() {
     if (!reference || !turn) return;
+    const savingSnapshot = latestDraftSnapshot.current;
+    const wasCreating = creating;
     setSaveState("saving");
     const turns = reference.turns.map((item) => item.turn === turn.turn
       ? { ...item, boardAfter: serializeBoard(editor.board), rack: [...editor.rack] }
@@ -273,14 +275,21 @@ export default function MultiTurnReferences() {
         { method: exists ? "PUT" : "POST", body: JSON.stringify(draft) },
       );
       if (!response.ok) throw new Error("Could not save game draft.");
+      const saved = await response.json() as GameplayReference;
+      const hasNewerEdits = latestDraftSnapshot.current !== savingSnapshot;
       setGames((current) => exists ? current : [...current, {
         gameId, title: draft.title, status: "draft", turnCount: recorded.length,
       }]);
-      setReference(await response.json() as GameplayReference);
+      setReference((current) => hasNewerEdits && current
+        ? { ...current, revision: saved.revision } : saved);
+      if (wasCreating) skipReload.current = gameId;
       setCreating(false);
       setSearchParams({ game: gameId, turn: String(turn.turn) });
-      setSaveState("saved");
-      setAcknowledgeWarnings(false);
+      setSaveState(hasNewerEdits ? "idle" : "saved");
+      if (!hasNewerEdits) {
+        setMetadataDirty(false);
+        setAcknowledgeWarnings(false);
+      }
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Save failed.");
       setSaveState("error");
@@ -387,6 +396,11 @@ export default function MultiTurnReferences() {
     }
   }
 
+  const draftSnapshot = JSON.stringify({ reference, board: editor.board, rack: editor.rack });
+  latestDraftSnapshot.current = draftSnapshot;
+  const flushGameDraft = useReferenceAutosave(draftSnapshot,
+    Boolean(reference?.status === "draft" && (dirty || metadataDirty)), saveGameDraft);
+
   return (
     <div className="reference-mobile-editor space-y-6">
       <button type="button" onClick={startNewGame} className="rounded-lg bg-primary p-2 text-primary-foreground">
@@ -417,7 +431,7 @@ export default function MultiTurnReferences() {
       {orderWarning && <p role="status" className="rounded-lg border border-amber-400 p-2">{orderWarning}</p>}
       {reference && <button type="button" onClick={exportGame}
         className="rounded-lg border border-primary p-2">Download game-data.json</button>}
-      {creating && <button type="button" onClick={saveGameDraft} disabled={saveState === "saving"}
+      {creating && <button type="button" onClick={() => void flushGameDraft()} disabled={saveState === "saving"}
         className="rounded-lg bg-primary p-2 text-primary-foreground">Save game draft</button>}
       {creating && <section className="space-y-2 rounded-xl border border-border p-3">
         <label className="block">Game name
@@ -766,9 +780,10 @@ export default function MultiTurnReferences() {
       )}
       <ReferenceMobileActions onPick={() => setMobilePanel("pick")}
         onRack={() => setMobilePanel("rack")}
-        onSave={saveGameDraft} onNew={startNewGame}
+        onSave={() => void flushGameDraft()} onNew={startNewGame}
         saving={saveState === "saving"} saveDisabled={!reference || (!creating && reference.status !== "draft")}
-        status={saveState === "error" ? "Retry save" : saveState === "saved" ? "Saved" : dirty ? "Unsaved" : "Ready"}
+        status={saveState === "error" ? "Retry save" : saveState === "saving" ? "Saving" :
+          dirty || metadataDirty ? "Unsaved" : saveState === "saved" ? "Saved" : "Ready"}
         groups={[{ id: "game-reference-actions", label: "Game reference",
           description: "Edit this game and its turns", icon: FileText, actions: [
             { id: "game-reference-details", label: "Details and notes", icon: FileText,

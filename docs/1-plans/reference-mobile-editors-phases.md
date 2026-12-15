@@ -147,7 +147,7 @@ Done when notes and turn edits survive navigation, reorder, restart, save, expor
 - [x] 6b.i. Connect single-turn draft changes and the Save button to the shared scheduler.
 - [x] 6b.ii. Protect new draft creation and edits made during an in-flight save.
 - [x] 6c.i. Track game and turn metadata edits independently of board/rack edits.
-- [ ] 6c.ii. Connect game draft autosave, creation, Save, and Retry.
+- [x] 6c.ii. Connect game draft autosave, creation, Save, and Retry.
 - [ ] 6d. Handle validation, conflict, offline/error, and unload behavior without discarding local edits.
 
 Done when either page saves after a short pause, Save acts immediately, and failures remain recoverable.
@@ -196,3 +196,4 @@ Done when the new mobile workflow and existing reference behavior both pass thei
 | 2026-12-15 | 6b.i | Connected single-turn autosave and immediate Save | Typecheck | Local commit |
 | 2026-12-15 | 6b.ii | Kept local edits when automatic creation completes | Typecheck | Local commit |
 | 2026-12-15 | 6c.i | Tracked game title and turn metadata edits | Typecheck | Local commit |
+| 2026-12-15 | 6c.ii | Connected game draft autosave and preserved newer edits | Typecheck | Local commit |

@@ -4,7 +4,7 @@ import { checkContinuity } from "@shared/reference-continuity";
 import { normalizeRack } from "@/lib/rack";
 import { nextGameId } from "@shared/reference-rules";
 import { authenticatedRequest } from "@/lib/authenticated-fetch";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import ScrabbleBoard from "@/components/ScrabbleBoard";
 import BlankTileDialog from "@/components/BlankTileDialog";
@@ -24,6 +24,7 @@ import ReferenceQuickEditor, { type ReferencePanel } from "@/components/Referenc
 import { ArrowLeft, ArrowRight, Download, FileText, ListPlus, Pencil,
   RotateCcw, ShieldCheck } from "lucide-react";
 import ReferenceNotesEditor from "@/components/ReferenceNotesEditor";
+import { useReferenceAutosave } from "@/hooks/useReferenceAutosave";
 
 type Alternative = {
   rank: number;
@@ -123,6 +124,9 @@ export default function MultiTurnReferences() {
   const [reference, setReference] = useState<GameplayReference | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [mobilePanel, setMobilePanel] = useState<ReferencePanel>(null);
+  const [metadataDirty, setMetadataDirty] = useState(false);
+  const skipReload = useRef<string | null>(null);
+  const latestDraftSnapshot = useRef("");
   const [saveState, setSaveState] = useState<
     "idle" | "saving" | "saved" | "error"
   >("idle");
@@ -146,6 +150,10 @@ export default function MultiTurnReferences() {
 
   useEffect(() => {
     if (creating) return;
+    if (skipReload.current === gameId) {
+      skipReload.current = null;
+      return;
+    }
     setReference(null);
     fetch(`/api/gameplay-references/${encodeURIComponent(gameId)}`)
       .then((response) => {
@@ -187,6 +195,7 @@ export default function MultiTurnReferences() {
 
   function keepCurrentBoard() {
     if (!creating || !turn) return;
+    if (dirty) setMetadataDirty(true);
     setReference((current) => current && ({
       ...current, turns: current.turns.map((item) => item.turn === turn.turn
         ? { ...item, boardAfter: serializeBoard(editor.board), rack: [...editor.rack] } : item),
@@ -236,6 +245,7 @@ export default function MultiTurnReferences() {
     setReference({ gameId: id, title: "New game reference", status: "draft", turns: [firstTurn] });
     setSearchParams({ game: id, turn: "1" });
     setCreating(true);
+    setMetadataDirty(false);
     editor.load({}, "");
   }
 
@@ -279,6 +289,7 @@ export default function MultiTurnReferences() {
 
   function addContinuation() {
     if (!reference || !turn) return;
+    setMetadataDirty(true);
     const board = serializeBoard(editor.board);
     const next: GameplayTurn = {
       turn: reference.turns.length + 1, turnId: crypto.randomUUID(), player: "Opponent", rack: [],
@@ -297,6 +308,7 @@ export default function MultiTurnReferences() {
 
   function addRestart(mode: "empty" | "free-form") {
     if (!reference) return;
+    setMetadataDirty(true);
     const previous = reference.turns.map((item) => item.turn === turn?.turn
       ? { ...item, boardAfter: serializeBoard(editor.board), rack: [...editor.rack] } : item);
     const next: GameplayTurn = {
@@ -312,6 +324,7 @@ export default function MultiTurnReferences() {
 
   function reorderTurn(step: -1 | 1) {
     if (!reference || !turn) return;
+    setMetadataDirty(true);
     const from = reference.turns.findIndex((item) => item.turn === turn.turn);
     const to = from + step;
     if (to < 0 || to >= reference.turns.length || reference.turns[from].sequenceStart ||
@@ -338,6 +351,7 @@ export default function MultiTurnReferences() {
   }
 
   function editDraftTurn(change: Partial<GameplayTurn>) {
+    setMetadataDirty(true);
     setReference((current) => current && ({
       ...current,
       turns: current.turns.map((item) => item.turn === turn?.turn ? { ...item, ...change } : item),
@@ -407,8 +421,10 @@ export default function MultiTurnReferences() {
         className="rounded-lg bg-primary p-2 text-primary-foreground">Save game draft</button>}
       {creating && <section className="space-y-2 rounded-xl border border-border p-3">
         <label className="block">Game name
-          <input value={reference?.title ?? ""} onChange={(event) =>
-            setReference((current) => current ? { ...current, title: event.target.value } : current)}
+          <input value={reference?.title ?? ""} onChange={(event) => {
+            setReference((current) => current ? { ...current, title: event.target.value } : current);
+            setMetadataDirty(true);
+          }}
             className="w-full rounded-lg border border-input p-2" />
         </label>
         <label className="block">Starting board
@@ -795,8 +811,10 @@ export default function MultiTurnReferences() {
             </select>
           </label>
           {creating && <label className="block text-sm font-semibold">Game name
-            <input value={reference?.title ?? ""} onChange={(event) =>
-              setReference((current) => current ? { ...current, title: event.target.value } : current)}
+            <input value={reference?.title ?? ""} onChange={(event) => {
+              setReference((current) => current ? { ...current, title: event.target.value } : current);
+              setMetadataDirty(true);
+            }}
               className="mt-2 w-full rounded-lg border border-input bg-background p-3" />
           </label>}
           <label className="block text-sm font-semibold">Turn

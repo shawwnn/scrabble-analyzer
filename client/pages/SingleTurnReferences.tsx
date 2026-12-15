@@ -22,6 +22,9 @@ export default function SingleTurnReferences() {
   const [isCreating, setIsCreating] = useState(false);
   const [draftTitle, setDraftTitle] = useState("");
   const [titleEdited, setTitleEdited] = useState(false);
+  const [suggestedWord, setSuggestedWord] = useState("");
+  const [suggestedScore, setSuggestedScore] = useState("");
+  const [foresightNote, setForesightNote] = useState("");
   const [selected, setSelected] = useState("");
   const [reviewFilter, setReviewFilter] = useState("all");
   const [searchParams, setSearchParams] = useSearchParams();
@@ -62,7 +65,8 @@ export default function SingleTurnReferences() {
 
   const board = editedBoard;
   const dirty = isCreating
-    ? Boolean(editedRack || Object.keys(editedBoard).length || titleEdited)
+    ? Boolean(editedRack || Object.keys(editedBoard).length || titleEdited ||
+      suggestedWord || suggestedScore || foresightNote)
     : Boolean(fixture && (
     JSON.stringify(editedBoard) !== JSON.stringify(fixtureToBoard(fixture.occupied_tiles)) ||
     editedRack !== (fixture.rack ?? []).join("")
@@ -75,6 +79,9 @@ export default function SingleTurnReferences() {
     setFixture(null);
     setDraftTitle("");
     setTitleEdited(false);
+    setSuggestedWord("");
+    setSuggestedScore("");
+    setForesightNote("");
     loadEditor({}, "");
     setSaveState("idle");
   }
@@ -89,7 +96,14 @@ export default function SingleTurnReferences() {
     try {
       const response = await authenticatedRequest("/api/fixtures", {
         method: "POST",
-        body: JSON.stringify({ id, title, occupied_tiles, rack: normalizeRack(editedRack).split("") }),
+        body: JSON.stringify({
+          id, title, occupied_tiles, rack: normalizeRack(editedRack).split(""),
+          ...(suggestedWord && { user_suggested_best_word: {
+            word: suggestedWord.toUpperCase(),
+            ...(suggestedScore && { score: Number(suggestedScore) }),
+          } }),
+          ...(foresightNote && { foresight_note: foresightNote }),
+        }),
       });
       if (!response.ok) throw new Error(response.status === 409 ? "Name already exists." : "Save failed.");
       setNames((current) => [...current, id].sort());
@@ -172,6 +186,21 @@ export default function SingleTurnReferences() {
               setEditedRack(normalizeRack(event.target.value))}
               className="mt-2 w-full rounded-lg border border-input p-2" />
           </label>}
+          {isCreating && <div className="space-y-2">
+            <label className="block">Suggested word
+              <input value={suggestedWord} onChange={(event) => setSuggestedWord(event.target.value)}
+                className="w-full rounded-lg border border-input p-2" />
+            </label>
+            <label className="block">Suggested score
+              <input type="number" min="0" value={suggestedScore}
+                onChange={(event) => setSuggestedScore(event.target.value)}
+                className="w-full rounded-lg border border-input p-2" />
+            </label>
+            <label className="block">Foresight note
+              <textarea value={foresightNote} onChange={(event) => setForesightNote(event.target.value)}
+                className="w-full rounded-lg border border-input p-2" />
+            </label>
+          </div>}
           {isCreating && <div className="rounded-lg border border-border p-3">
             <p>Draft preview · {title} · {Object.keys(editedBoard).length} board tiles</p>
             <p>Rack {editedRack || "empty"} · Unreviewed</p>

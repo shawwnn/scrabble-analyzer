@@ -15,7 +15,7 @@ edits survive a seed run. Tests and a production build pass, and the deployed si
 ## Execution and tracking
 
 - Branch: `codex/gameplay-reference-editors`.
-- Status: sub-phase 1a complete; awaiting local commit instruction.
+- Status: sub-phase 1b complete; continuing automatically.
 - Each sub-phase changes at most 50 lines of code. Count added and changed production code lines; split work further
   when necessary. Tests and documentation stay focused and readable. Avoid padding work to reach the limit.
 - Keep every code and plan line within 120 characters. Prefer simple functions and existing controls.
@@ -29,7 +29,7 @@ edits survive a seed run. Tests and a production build pass, and the deployed si
 ## Sub-phase checklist
 
 - [x] 1a. Define typed single-turn draft and safe conversion from existing fixtures.
-- [ ] 1b. Define typed multi-turn draft and safe conversion from existing games.
+- [x] 1b. Define typed multi-turn draft and safe conversion from existing games.
 - [ ] 1c. Define title, ID, blank, status, and seed conflict rules with focused tests.
 - [ ] 2a. Add signed-in write guard to existing correction routes and guard direct editor pages.
 - [ ] 2b. Add validated single-turn creation with collision handling.
@@ -60,7 +60,8 @@ edits survive a seed run. Tests and a production build pass, and the deployed si
 | Date       | Sub-phase | Result                                 | Checks      | Local commit |
 | ---------- | --------- | -------------------------------------- | ----------- | ------------ |
 | 2026-12-15 | Planning | Scope and completion criteria recorded | Plan review | Pending |
-| 2026-12-15 | 1a | Added typed conversion and checked all 43 fixtures | 2 tests, typecheck | Pending |
+| 2026-12-15 | 1a | Added typed conversion and checked all 43 fixtures | 2 tests, typecheck | aea6152 |
+| 2026-12-15 | 1b | Converted the 23-turn game without lost metadata | Test, typecheck | Pending |
 
 ## Decisions
 

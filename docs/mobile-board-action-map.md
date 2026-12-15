@@ -562,7 +562,8 @@ will use the same wrapper in the next sub-phase.
 - Reopen as draft (Pencil icon) is enabled only for reviewed positions. It explicitly changes review status
   back to draft and returns to the same board; the ordinary Save remains disabled until this transition.
 - Details also contains reference selection, review filter, hotkey controls, and JSON paste. The board toolbar
-  is hidden on compact screens because these controls have moved into the mobile drawers.
+  is hidden on compact screens because these controls have moved into the mobile drawers. The desktop side
+  panel is hidden on compact screens; Details also contains suggested word/score and recorded suggestion.
 - The bar stays fixed at the bottom of compact viewports; page padding keeps rack and forms scrollable above it.
 - Single-turn has no previous or next controls. On multi-turn, TurnPager stays outside the bar, directly after
   the board area on compact screens.

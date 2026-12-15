@@ -159,6 +159,7 @@ Done when either page saves after a short pause, Save acts immediately, and fail
 ### Phase 7 — Integration and release readiness
 
 - [x] 7a.i. Fix a selector that hid the board during the phone preview.
+- [x] 7a.i.a. Move the single-turn side panel fields into mobile Details.
 - [ ] 7a.ii. Check phone widths, on-screen keyboard, drawers, board zoom, drag, blank, and shortcuts.
 - [x] 7b.i. Check local stale-write protection and existing reference files.
 - [ ] 7b.ii. Check auth, seed protection, JSON exports, and Supabase write behavior.
@@ -211,3 +212,4 @@ Done when the new mobile workflow and existing reference behavior both pass thei
 | 2026-12-15 | 2e | Guarded explicit review and verification with revisions | API test, typecheck | Local commit |
 | 2026-12-15 | 7b.i | Covered local stale-write protection | Focused test | Local commit |
 | 2026-12-15 | 7a.i | Corrected board tool selector after phone preview | Browser inspection | Local commit |
+| 2026-12-15 | 7a.i.a | Removed mobile side panel after exposing its fields | Browser inspection | Local commit |

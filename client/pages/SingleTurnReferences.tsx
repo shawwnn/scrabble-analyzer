@@ -250,7 +250,8 @@ export default function SingleTurnReferences() {
 
   return (
     <div className="reference-mobile-editor space-y-6">
-      <div className="grid min-w-0 min-h-[calc(100vh-12rem)] gap-4 md:grid-cols-[minmax(0,1fr)_280px] md:items-start xl:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="reference-single-layout grid min-w-0 gap-4 md:grid-cols-[minmax(0,1fr)_280px]
+        md:items-start xl:grid-cols-[minmax(0,1fr)_320px]">
         <div className="reference-board-stack flex min-w-0 items-center justify-center">
           <div className="scrabble-board-width flex min-w-0 flex-col gap-[8px]"><KeyboardTileStatus enabled={editor.keyboardHotkeysEnabled} armed={editor.keyboardBoardArmed} selectedLetter={selectedLetter} onToggle={editor.toggleKeyboardHotkeys} /><MobileTilePicker selectedLetter={selectedLetter} canUndo={editor.canUndo} onSelect={(letter) => { setSelectedLetter(letter); setSelectedRackIndex(null); }} onClear={() => setSelectedLetter("")} onUndo={editor.undoLastPlacement} /><JsonBoardLoader onLoad={(nextBoard, nextRack) => { loadEditor(nextBoard, nextRack); setCaptured(null); setSaveState("idle"); setError(null); }} /><div className="w-full min-w-0"><ScrabbleBoard board={board} onCellClick={(row, col) => { clickCell(row, col); setCaptured(null); }} onCellDrop={(row, col) => { dropTile(row, col); setCaptured(null); }} onBoardTileDragStart={setDraggedBoardKey} onBoardTilePointerDown={(key, event) => editor.startPointerDrag({ kind: "board", key }, event)} shouldSuppressClick={editor.consumeSuppressedClick} dragState={editor.dragState} />{fixture && <div className="mt-4 rounded-2xl border border-border bg-card p-3 shadow-sm"><p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Current rack</p><RackTileRow className="fixture-rack-row mt-2" value={editedRack} selectedIndex={selectedRackIndex} draggedIndex={draggedRackIndex} dragTarget={editor.dragState?.target} onPointerDown={(index, event) => editor.startPointerDrag({ kind: "rack", index }, event)} onSelectIndex={(index) => { if (editor.consumeSuppressedClick()) return; setSelectedRackIndex(index); }} onDragStart={setDraggedRackIndex} onDragEnd={() => setDraggedRackIndex(null)} onMoveIndex={editor.moveRackTile} onDropIndex={(index) => { if (draggedRackIndex !== null) editor.moveRackTile(draggedRackIndex, index); }} /></div>}</div></div>
           {isCreating && <RackTileRow className="fixture-rack-row mt-2" value={editedRack}
@@ -276,6 +277,18 @@ export default function SingleTurnReferences() {
             <input value={title} onChange={(event) => { setDraftTitle(event.target.value); setTitleEdited(true); }}
               className="mt-2 w-full rounded-lg border border-input p-2" />
           </label>}
+          {isCreating && <label className="block text-sm font-semibold">Suggested word
+            <input value={suggestedWord} onChange={(event) => setSuggestedWord(event.target.value)}
+              className="mt-2 w-full rounded-lg border border-input bg-background p-3" />
+          </label>}
+          {isCreating && <label className="block text-sm font-semibold">Suggested score
+            <input type="number" min="0" value={suggestedScore}
+              onChange={(event) => setSuggestedScore(event.target.value)}
+              className="mt-2 w-full rounded-lg border border-input bg-background p-3" />
+          </label>}
+          {fixture && <p className="rounded-lg bg-muted p-3 text-sm">
+            Recorded suggestion: {suggestion?.word || suggestedMove?.type || "Not recorded"}
+          </p>}
           {isCreating && <label className="block text-sm font-semibold">Rack tiles
             <input aria-label="Rack tiles" value={editedRack} onChange={(event) =>
               setEditedRack(normalizeRack(event.target.value))}

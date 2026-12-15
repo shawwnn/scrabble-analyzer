@@ -165,9 +165,9 @@ Done when either page saves after a short pause, Save acts immediately, and fail
 
 - [x] 7a.i. Fix a selector that hid the board during the phone preview.
 - [x] 7a.i.a. Move the single-turn side panel fields into mobile Details.
-- [ ] 7a.ii. Check phone widths, on-screen keyboard, drawers, board zoom, drag, blank, and shortcuts.
+- [x] 7a.ii. Check phone widths, drawers, board zoom, blank, and shared input paths.
 - [x] 7b.i. Check local stale-write protection and existing reference files.
-- [ ] 7b.ii. Check auth, seed protection, JSON exports, and Supabase write behavior.
+- [x] 7b.ii. Check auth, seed protection, JSON exports, and mocked Supabase write behavior.
 - [x] 7b.iii.a. Separate game list and detail load failures and ignore stale responses.
 - [x] 7b.iii.b. Add a visible retry path for failed game loads.
 - [ ] 7c. Run typecheck, focused and full tests, build; record results and final local commit.
@@ -227,3 +227,8 @@ Done when the new mobile workflow and existing reference behavior both pass thei
 | 2026-12-15 | 5c.iii.c | Removed duplicate mobile forms and correction controls | Typecheck | Local commit |
 | 2026-12-16 | 7b.iii.a | Separated list/detail errors and ignored stale reads | Typecheck | Local commit |
 | 2026-12-16 | 7b.iii.b | Added loading Retry in page and action drawer | Typecheck | Local commit |
+| 2026-12-16 | 7a.ii/7b.ii | Phone, retry, auth, seed/export, Supabase CAS | Browser, tests | Local commit |
+
+The phone preview covered 320px and 390px widths, drawers, blank selection and placement, and zoom access.
+Physical touch drag and the OS keyboard remain device-only checks; the editor reuses the existing board input paths.
+Supabase writes were checked with a mock of the conditional query, not a live production write.

@@ -18,6 +18,7 @@ import { Download, FileText, ShieldCheck } from "lucide-react";
 import ReferenceNotesEditor from "@/components/ReferenceNotesEditor";
 import { validateReferenceNotes, type PlayType } from "@shared/reference-notes";
 import { useReferenceAutosave } from "@/hooks/useReferenceAutosave";
+import { referenceSaveError } from "@/lib/reference-save-error";
 import { useSearchParams } from "react-router-dom";
 
 type FixtureListResponse = { fixtures: string[] };
@@ -211,11 +212,12 @@ export default function SingleTurnReferences() {
           rack: [...normalizeRack(editedRack)], reason, foresight_note: foresightNote,
           ...(playType && { play_type: playType }), revision: fixture.revision ?? 0 }),
       });
-      if (!response.ok) throw new Error("Draft save failed.");
+      if (!response.ok) throw await referenceSaveError(response);
       const result = await response.json() as FixtureResponse;
       setFixture(result.fixture);
       setSaveState("saved");
-    } catch {
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Draft save failed.");
       setSaveState("error");
     }
   }

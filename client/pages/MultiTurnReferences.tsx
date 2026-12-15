@@ -25,6 +25,8 @@ import { ArrowLeft, ArrowRight, Download, FileText, ListPlus, Pencil,
   RotateCcw, ShieldCheck } from "lucide-react";
 import ReferenceNotesEditor from "@/components/ReferenceNotesEditor";
 import { useReferenceAutosave } from "@/hooks/useReferenceAutosave";
+import { referenceSaveError } from "@/lib/reference-save-error";
+import { validateReferenceNotes } from "@shared/reference-notes";
 
 type Alternative = {
   rank: number;
@@ -248,6 +250,7 @@ export default function MultiTurnReferences() {
     if (!reference || !turn) return;
     const savingSnapshot = latestDraftSnapshot.current;
     setSaveState("saving");
+    setError(null);
     const turns = reference.turns.map((item) => item.turn === turn.turn
       ? { ...item, boardAfter: serializeBoard(editor.board), rack: [...editor.rack] }
       : item);
@@ -255,6 +258,12 @@ export default function MultiTurnReferences() {
       ...item.played, tiles: placedTiles(item.boardBefore, item.boardAfter),
     } }));
     const draft = { ...reference, turns: recorded, status: "draft", revision: reference.revision ?? 0 };
+    const noteError = recorded.map((item) => validateReferenceNotes({ ...item })).find(Boolean);
+    if (noteError) {
+      setError(noteError);
+      setSaveState("error");
+      return;
+    }
     const issues = checkContinuity(turns);
     if (issues.some((issue) => issue.severity === "error") ||
         (issues.length > 0 && !acknowledgeWarnings)) {
@@ -268,7 +277,7 @@ export default function MultiTurnReferences() {
         exists ? `/api/gameplay-references/${gameId}` : "/api/gameplay-references",
         { method: exists ? "PUT" : "POST", body: JSON.stringify(draft) },
       );
-      if (!response.ok) throw new Error("Could not save game draft.");
+      if (!response.ok) throw await referenceSaveError(response);
       const saved = await response.json() as GameplayReference;
       const hasNewerEdits = latestDraftSnapshot.current !== savingSnapshot;
       setGames((current) => exists ? current : [...current, {

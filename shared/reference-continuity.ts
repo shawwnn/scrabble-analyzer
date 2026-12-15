@@ -1,4 +1,4 @@
-import type { ReferenceBoard } from "./multi-turn-draft";
+export type ReferenceBoard = Record<string, string | { letter: string; blank?: boolean }>;
 
 export type ContinuityIssue = { turn: number; message: string; severity: "error" | "warning" };
 type Turn = {

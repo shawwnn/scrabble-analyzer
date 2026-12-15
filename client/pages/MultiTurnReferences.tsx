@@ -1,4 +1,4 @@
-import { checkContinuity } from "@/lib/reference-continuity";
+import { checkContinuity } from "@shared/reference-continuity";
 import { normalizeRack } from "@/lib/rack";
 import { nextGameId } from "@shared/reference-rules";
 import { authenticatedRequest } from "@/lib/authenticated-fetch";
@@ -166,7 +166,7 @@ export default function MultiTurnReferences() {
   ));
   useUnsavedReference(dirty);
   const isReviewed = Boolean(
-    turn && (turn.reviewStatus === "verified" || turn.boardAfter),
+    turn?.reviewStatus === "verified",
   );
 
   useEffect(() => {

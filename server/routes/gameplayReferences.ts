@@ -1,3 +1,4 @@
+import { checkContinuity } from "../../shared/reference-continuity.js";
 import type { RequestHandler } from "express";
 import {
   createReferenceDocument, getReferenceDocument, listReferenceDocuments, saveReferenceDocument,
@@ -45,7 +46,7 @@ export const updateGameplayTurn: RequestHandler = async (req, res) => {
     res.status(400).json({ error: "Invalid gameplay turn." });
     return;
   }
-  if (!body || typeof body.boardAfter !== "object" || Array.isArray(body.boardAfter)) {
+  if (!body?.boardAfter || typeof body.boardAfter !== "object" || Array.isArray(body.boardAfter)) {
     res.status(400).json({ error: "Turn corrections require boardAfter coordinates." });
     return;
   }
@@ -59,6 +60,17 @@ export const updateGameplayTurn: RequestHandler = async (req, res) => {
     const turn = data.turns?.find((item) => item.turn === turnNumber);
     if (!turn) {
       res.status(404).json({ error: "Gameplay turn not found." });
+      return;
+    }
+    if (!turn.played || typeof (turn.played as Record<string, unknown>).word !== "string" ||
+        !turn.boardBefore || !Object.keys(body.boardAfter).length) {
+      res.status(422).json({ error: "A played move and complete board are needed for verification." });
+      return;
+    }
+    const candidate = { ...turn, boardAfter: body.boardAfter };
+    const turns = data.turns?.map((item) => item.turn === turnNumber ? candidate : item) ?? [];
+    if (checkContinuity(turns as Parameters<typeof checkContinuity>[0]).some((issue) => issue.turn === turnNumber)) {
+      res.status(422).json({ error: "Turn continuity must be checked before verification." });
       return;
     }
     turn.boardAfter = body.boardAfter;

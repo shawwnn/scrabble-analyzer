@@ -1,6 +1,6 @@
+import type { ReferenceBoard } from "@shared/reference-continuity";
 import { parseCoordinate } from "@shared/coordinates";
 
-export type ReferenceBoard = Record<string, string | { letter: string; blank?: boolean }>;
 export type MultiTurnDraft = {
   id: string;
   title: string;

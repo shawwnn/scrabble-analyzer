@@ -141,6 +141,12 @@ function isPullRefreshStartZone(touch: Touch): boolean {
   return touch.clientY <= window.innerHeight * MANUAL_PULL_REFRESH_START_ZONE;
 }
 
+type SelectedForesightPreview = {
+  data: AnalyzeResponse;
+  move: Move;
+  sourcePosition: string;
+};
+
 export default function AnalyzerManual() {
   const location = useLocation();
   const navigate = useNavigate();
@@ -154,12 +160,26 @@ export default function AnalyzerManual() {
   const [foresightMode, setForesightMode] = useState<"offensive" | "defensive">(
     "offensive",
   );
+  const [selectedForesightPreview, setSelectedForesightPreview] =
+    useState<SelectedForesightPreview | null>(null);
   const previewRef = useRef<HTMLDivElement>(null);
   const returnToPreview = useRef(false);
   const { data, preview } = analysis;
-  const projected = useMemo(
-    () => (data && preview ? manualPreviewPosition(data, preview.move) : null),
-    [data, preview?.move],
+  const projected = useMemo(() => {
+    if (selectedForesightPreview) {
+      return manualPreviewPosition(
+        selectedForesightPreview.data,
+        selectedForesightPreview.move,
+      );
+    }
+    return data && preview ? manualPreviewPosition(data, preview.move) : null;
+  }, [data, preview?.move, selectedForesightPreview]);
+  const displayedPreviewMove =
+    selectedForesightPreview?.move ?? preview?.move ?? null;
+  const hasDisplayedPreview = Boolean(displayedPreviewMove);
+  const selectedPreviewIsStale = Boolean(
+    selectedForesightPreview &&
+      selectedForesightPreview.sourcePosition !== analysis.position,
   );
   const rackValue = projected?.rack ?? editor.rack;
   const manualInventory = useMemo(
@@ -178,7 +198,7 @@ export default function AnalyzerManual() {
     useSequentialForesightQueue(foresightPositionKey);
   const hasRack = Boolean(normalizeRack(editor.rack));
   const hasBoardTiles = Object.keys(editor.board).length > 0;
-  const canDragBoard = !preview && !hasCoarsePointer;
+  const canDragBoard = !hasDisplayedPreview && !hasCoarsePointer;
   const analyses = useMemo(
     () => (data ? getAnalysisComparisons(data) : []),
     [data],
@@ -695,6 +715,7 @@ export default function AnalyzerManual() {
     dictionaryAnalysis,
     group,
   ) => {
+    setSelectedForesightPreview(null);
     analysis.select(move, dictionaryAnalysis, group);
     returnToPreview.current = true;
     setAnalysisOpen(false);
@@ -706,6 +727,11 @@ export default function AnalyzerManual() {
       (item) => item.dictionary === data.dictionary,
     );
     if (!dictionaryAnalysis) return;
+    setSelectedForesightPreview({
+      data,
+      move,
+      sourcePosition: analysis.position,
+    });
     analysis.select(move, dictionaryAnalysis, {
       id: `foresight:${move.word}`,
       word: move.word,
@@ -715,6 +741,11 @@ export default function AnalyzerManual() {
     returnToPreview.current = true;
     setAnalysisOpen(false);
     setForesightOpen(false);
+  }
+
+  function clearActivePreview(): void {
+    setSelectedForesightPreview(null);
+    analysis.clearPreview();
   }
 
   function focusPreview(event: Event) {
@@ -907,7 +938,7 @@ export default function AnalyzerManual() {
               Current rack
             </h2>
             <p className="mt-1 text-sm leading-5 text-muted-foreground">
-              {preview
+              {hasDisplayedPreview
                 ? "Remaining rack for this preview. Clear preview to restore your rack."
                 : "Enter your letters first, then analyze this board position."}
             </p>
@@ -995,7 +1026,7 @@ export default function AnalyzerManual() {
           </form>
           <RackTileRow
             value={rackValue}
-            readOnly={Boolean(preview)}
+            readOnly={hasDisplayedPreview}
             selectedIndex={editor.selectedRackIndex}
             draggedIndex={editor.draggedRackIndex}
             dragTarget={editor.dragState?.target}
@@ -1183,18 +1214,44 @@ export default function AnalyzerManual() {
                         onCycle: analysis.cycle,
                         onRetry: analysis.retryPlacements,
                       }
-                    : undefined
+                    : selectedForesightPreview
+                      ? {
+                          word: selectedForesightPreview.move.word,
+                          score: selectedForesightPreview.move.score,
+                          position: 1,
+                          total: 1,
+                          disabled: true,
+                          onCycle: () => undefined,
+                        }
+                      : undefined
                 }
               />
             </div>
+            {selectedForesightPreview && (
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-primary/30 bg-primary/5 px-3 py-2 text-xs">
+                <p role="status" className="text-muted-foreground">
+                  {selectedPreviewIsStale
+                    ? `Showing ${selectedForesightPreview.move.word} from the previous board and rack.`
+                    : `Foresight preview: ${selectedForesightPreview.move.word}.`}
+                </p>
+                <button
+                  type="button"
+                  data-action-id="clear-placement-preview"
+                  onClick={clearActivePreview}
+                  className="min-h-8 rounded-md px-2 font-semibold text-primary"
+                >
+                  Clear preview
+                </button>
+              </div>
+            )}
             <div className="w-full min-w-0">
               <ScrabbleBoard
                 board={projected?.board ?? editor.board}
-                affectedKeys={preview?.move.tiles.map(
+                affectedKeys={displayedPreviewMove?.tiles.map(
                   (tile) => `${tile.row},${tile.col}`,
                 )}
-                validationStatus={preview ? "valid" : "unchanged"}
-                onCellClick={preview ? undefined : editor.clickCell}
+                validationStatus={hasDisplayedPreview ? "valid" : "unchanged"}
+                onCellClick={hasDisplayedPreview ? undefined : editor.clickCell}
                 onCellDrop={canDragBoard ? editor.dropTile : undefined}
                 onBoardTileDragStart={
                   canDragBoard ? editor.setDraggedBoardKey : undefined
@@ -1212,9 +1269,9 @@ export default function AnalyzerManual() {
             <section className="min-w-0 lg:hidden">
               <div className="flex min-h-8 items-center justify-between gap-2 px-1 max-[360px]:min-h-6">
                 <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  {preview ? "Remaining rack" : "Current rack"}
+                  {hasDisplayedPreview ? "Remaining rack" : "Current rack"}
                 </p>
-                {!preview && hasRack && (
+                {!hasDisplayedPreview && hasRack && (
                   <button
                     type="button"
                     className="min-h-9 rounded-md px-2 text-xs font-bold text-primary max-[360px]:min-h-7"
@@ -1228,9 +1285,11 @@ export default function AnalyzerManual() {
                 value={rackValue}
                 className="max-[360px]:max-w-[17.5rem]"
                 ariaLabel={
-                  preview ? "Remaining rack tiles" : "Current rack tiles"
+                  hasDisplayedPreview
+                    ? "Remaining rack tiles"
+                    : "Current rack tiles"
                 }
-                readOnly={Boolean(preview)}
+                readOnly={hasDisplayedPreview}
                 selectedIndex={editor.selectedRackIndex}
                 onSelectIndex={(index) => {
                   editor.setSelectedLetter("");
@@ -1250,11 +1309,11 @@ export default function AnalyzerManual() {
                 >
                   Back to results
                 </button>
-                {preview && (
+                {preview && !selectedForesightPreview && (
                   <button
                     type="button"
                     data-action-id="clear-placement-preview"
-                    onClick={analysis.clearPreview}
+                    onClick={clearActivePreview}
                     className="min-h-10 rounded-lg border border-border bg-background px-3 text-xs font-semibold text-muted-foreground"
                   >
                     Clear preview

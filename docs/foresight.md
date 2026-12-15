@@ -92,10 +92,19 @@ draw count, missing letters, refill size, and estimated draw probability.
 Potential points do not guarantee the board remains open: intervening opponent
 moves are not modeled by this Offensive calculation.
 
-Clicking **Preview [word] at [coordinate]** on a result group stages that
-supporting move from the original analyzed rack and board. It does not
-automatically change the preview when results arrive. Existing committed board
-tiles stay fixed; an unsubmitted draft is replaced with the selected move.
+Clicking a current-word result row or any nested future-word branch stages the
+branch's supporting move from the analyzed board and currently available rack.
+The predicted future word and its draw tiles are never placed. The separate
+expand/collapse control continues to open the group. Selecting another branch
+for the same supporting move reuses that move without consuming rack tiles a
+second time. The preview changes only on an explicit result selection; it does
+not automatically change when results arrive. Existing committed board tiles
+stay fixed, and an unsubmitted draft is replaced with the selected supporting
+move. Closing the results panel leaves the preview in place. Manual Board keeps
+the selected preview snapshot if its source board or rack is edited, labels it
+as belonging to the previous position, and invalidates the old analysis results.
+Clear preview returns to the current source position; selecting a result from a
+new analysis replaces the snapshot.
 
 ## Defensive Foresight — safety boundary and current MVP
 

@@ -1,7 +1,10 @@
 import { ChevronDown } from "lucide-react";
 import { useState } from "react";
 import type { Move } from "@shared/api";
-import type { ForesightCandidateGroup } from "@shared/foresight";
+import type {
+  ForesightCandidateGroup,
+  ForesightScenario,
+} from "@shared/foresight";
 import ForesightScenarioSummary, {
   foresightProbabilityLabel,
 } from "./ForesightScenarioSummary";
@@ -17,6 +20,30 @@ type Props = {
 
 function coordinate(row: number, col: number): string {
   return `${String.fromCharCode(65 + col)}${row + 1}`;
+}
+
+function branchLabel(branch: ForesightScenario): string {
+  const futureMove = branch.futureMove;
+  if (!futureMove) return "Current play only";
+  const tiles = branch.favorableTiles
+    .map((tile) => (tile === "?" ? "blank" : tile))
+    .join(", ");
+  const drawLabel = tiles ? `draw ${tiles}` : "use leave";
+  const alternateCount = branch.alternateDraws?.length ?? 0;
+  const alternates = alternateCount
+    ? ` · +${alternateCount} draw option${alternateCount === 1 ? "" : "s"}`
+    : "";
+  return `${futureMove.word} · ${drawLabel}${alternates}`;
+}
+
+function branchActionLabel(
+  branch: ForesightScenario,
+  canPreview: boolean,
+  move: Move,
+): string {
+  const outcome = branch.futureMove?.word ?? "current play";
+  if (!canPreview) return `Select ${outcome} continuation`;
+  return `Preview ${outcome} using supporting move ${move.word} at ${coordinate(move.row, move.col)}`;
 }
 
 export default function ForesightCandidateGroupSummary({
@@ -47,105 +74,119 @@ export default function ForesightCandidateGroupSummary({
   const selectedBranchIndex =
     branchSelection.moveIdentity === moveIdentity ? branchSelection.index : 0;
   const selectedBranch = group.branches[selectedBranchIndex];
+  const location = coordinate(move.row, move.col);
+  const moveLabel = (
+    <>
+      <span>
+        {index + 1}. {move.word}
+      </span>
+      <span className="ml-2 text-primary">{move.score} points</span>
+      <span className="ml-2 text-muted-foreground">
+        {location} {move.direction}
+      </span>
+      <span className="ml-2 text-xs font-normal text-muted-foreground">
+        Leave {move.leftoverRack.join("") || "empty"} ·{" "}
+        {group.branches.length
+          ? `${group.branches.length} distinct future word${group.branches.length === 1 ? "" : "s"}`
+          : group.status === "searching"
+            ? "searching continuations…"
+            : "no continuation found"}
+      </span>
+    </>
+  );
+  const canPreview = Boolean(onPreviewMove) && !previewDisabled;
 
   return (
-    <details
-      open={open}
-      onToggle={(event) => onOpenChange(event.currentTarget.open)}
-      className="group/candidate rounded-lg border border-border bg-background/70"
-    >
-      <summary className="flex cursor-pointer list-none items-start gap-2 p-3 text-sm font-bold [&::-webkit-details-marker]:hidden">
-        <ChevronDown
-          className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground transition-transform group-open/candidate:rotate-180"
-          aria-hidden="true"
-        />
-        <span className="min-w-0">
-          <span>
-            {index + 1}. {move.word}
-          </span>
-          <span className="ml-2 text-primary">{move.score} points</span>
-          <span className="ml-2 text-muted-foreground">
-            {coordinate(move.row, move.col)} {move.direction}
-          </span>
-          <span className="ml-2 text-xs font-normal text-muted-foreground">
-            Leave {move.leftoverRack.join("") || "empty"} ·{" "}
-            {group.branches.length
-              ? `${group.branches.length} distinct future word${group.branches.length === 1 ? "" : "s"}`
-              : group.status === "searching"
-                ? "searching continuations…"
-                : "no continuation found"}
-          </span>
-        </span>
-      </summary>
-      <div className="space-y-2 border-t border-border p-2">
-        {onPreviewMove && (
+    <section className="group/candidate rounded-lg border border-border bg-background/70">
+      <div className="flex items-stretch gap-1 p-2">
+        <button
+          type="button"
+          aria-label={`${open ? "Collapse" : "Expand"} ${move.word} foresight options`}
+          aria-expanded={open}
+          onClick={() => onOpenChange(!open)}
+          className="shrink-0 rounded-md px-1 text-muted-foreground hover:bg-muted"
+        >
+          <ChevronDown
+            className={`h-4 w-4 transition-transform ${open ? "rotate-180" : ""}`}
+            aria-hidden="true"
+          />
+        </button>
+        {onPreviewMove ? (
           <button
             type="button"
+            aria-label={`Preview supporting move ${move.word} at ${location}`}
             disabled={previewDisabled}
             onClick={() => onPreviewMove(move)}
-            className="min-h-9 rounded-md border border-primary/40 px-3 text-xs font-semibold text-primary hover:bg-primary/10 disabled:cursor-not-allowed disabled:opacity-50"
+            className={[
+              "min-w-0 flex-1 rounded-md p-1 text-left text-sm font-bold hover:bg-muted",
+              "disabled:cursor-not-allowed disabled:opacity-50",
+            ].join(" ")}
           >
-            Preview {move.word} at {coordinate(move.row, move.col)}
+            {moveLabel}
           </button>
-        )}
-        {group.branches.length > 0 && (
-          <p className="px-1 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-            Next-turn options · certainty, probability, then points
-          </p>
-        )}
-        <div className="space-y-1">
-          {group.branches.map((branch, branchIndex) => (
-            <button
-              key={`${group.id}-${branchIndex}`}
-              type="button"
-              aria-pressed={selectedBranchIndex === branchIndex}
-              onClick={() =>
-                setBranchSelection({ moveIdentity, index: branchIndex })
-              }
-              className={`flex min-h-10 w-full items-center gap-2 rounded-md border px-2 py-2 text-left text-xs transition-colors ${
-                selectedBranchIndex === branchIndex
-                  ? "border-premium-tl/70 bg-premium-tl/10 text-foreground"
-                  : "border-border/60 bg-background/50 text-muted-foreground hover:bg-background"
-              }`}
-            >
-              <span className="shrink-0 font-semibold text-foreground">
-                {branchIndex + 1}
-              </span>
-              <span className="min-w-0 flex-1 truncate">
-                {branch.futureMove
-                  ? `${branch.futureMove.word} · ${
-                      branch.favorableTiles.length
-                        ? `draw ${branch.favorableTiles.map((tile) => (tile === "?" ? "blank" : tile)).join(", ")}`
-                        : "use leave"
-                    }${
-                      branch.alternateDraws?.length
-                        ? ` · +${branch.alternateDraws.length} draw option${branch.alternateDraws.length === 1 ? "" : "s"}`
-                        : ""
-                    }`
-                  : "Current play only"}
-              </span>
-              <span className="shrink-0 text-right text-[11px]">
-                {branch.futureMove ? foresightProbabilityLabel(branch) : "—"}
-              </span>
-            </button>
-          ))}
-          {group.branches.length === 0 && (
-            <p className="px-1 py-2 text-xs text-muted-foreground">
-              {group.status === "searching"
-                ? "Searching this play's next-turn continuations…"
-                : "No supported continuation was found for this play."}
-            </p>
-          )}
-        </div>
-        {selectedBranch && (
-          <div className="border-t border-border pt-2">
-            <p className="px-1 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-              Selected continuation · Path {selectedBranchIndex + 1}
-            </p>
-            <ForesightScenarioSummary scenario={selectedBranch} />
+        ) : (
+          <div className="min-w-0 flex-1 p-1 text-sm font-bold">
+            {moveLabel}
           </div>
         )}
       </div>
-    </details>
+      {open && (
+        <div className="space-y-2 border-t border-border p-2">
+          {group.branches.length > 0 && (
+            <p className="px-1 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+              Next-turn options · certainty, probability, then points
+            </p>
+          )}
+          <div className="space-y-1">
+            {group.branches.map((branch, branchIndex) => (
+              <button
+                key={`${group.id}-${branchIndex}`}
+                type="button"
+                aria-label={branchActionLabel(branch, canPreview, move)}
+                aria-pressed={selectedBranchIndex === branchIndex}
+                onClick={() => {
+                  setBranchSelection({ moveIdentity, index: branchIndex });
+                  if (!previewDisabled) onPreviewMove?.(move);
+                }}
+                className={[
+                  "flex min-h-10 w-full items-center gap-2 rounded-md border px-2 py-2",
+                  "text-left text-xs transition-colors",
+                  selectedBranchIndex === branchIndex
+                    ? "border-premium-tl/70 bg-premium-tl/10 text-foreground"
+                    : "border-border/60 bg-background/50 text-muted-foreground hover:bg-background",
+                ].join(" ")}
+              >
+                <span className="shrink-0 font-semibold text-foreground">
+                  {branchIndex + 1}
+                </span>
+                <span className="min-w-0 flex-1 truncate">
+                  {branch.futureMove
+                    ? branchLabel(branch)
+                    : "Current play only"}
+                </span>
+                <span className="shrink-0 text-right text-[11px]">
+                  {branch.futureMove ? foresightProbabilityLabel(branch) : "—"}
+                </span>
+              </button>
+            ))}
+            {group.branches.length === 0 && (
+              <p className="px-1 py-2 text-xs text-muted-foreground">
+                {group.status === "searching"
+                  ? "Searching this play's next-turn continuations…"
+                  : "No supported continuation was found for this play."}
+              </p>
+            )}
+          </div>
+          {selectedBranch && (
+            <div className="border-t border-border pt-2">
+              <p className="px-1 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                Selected continuation · Path {selectedBranchIndex + 1}
+              </p>
+              <ForesightScenarioSummary scenario={selectedBranch} />
+            </div>
+          )}
+        </div>
+      )}
+    </section>
   );
 }

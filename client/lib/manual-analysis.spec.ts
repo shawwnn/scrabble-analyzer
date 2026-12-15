@@ -64,6 +64,39 @@ describe("manual placement projection", () => {
     });
   });
 
+  it("previews only the supporting move and keeps its real rack leave", () => {
+    const ivyMove: Move = {
+      ...move,
+      word: "IVY",
+      wordLength: 3,
+      row: 0,
+      col: 0,
+      direction: "vertical",
+      firstTile: { row: 0, col: 0, letter: "I" },
+      tiles: [
+        { row: 0, col: 0, letter: "I" },
+        { row: 1, col: 0, letter: "V" },
+        { row: 2, col: 0, letter: "Y" },
+      ],
+      rackTilesUsed: 3,
+      leftoverRack: ["L", "B", "T", "R"],
+    };
+    const position = {
+      ...data,
+      board: [],
+      rack: ["L", "B", "T", "R", "Y", "V", "I"],
+    };
+
+    expect(manualPreviewPosition(position, ivyMove)).toEqual({
+      board: {
+        "0,0": { letter: "I", points: 1 },
+        "1,0": { letter: "V", points: 4 },
+        "2,0": { letter: "Y", points: 4 },
+      },
+      rack: "LBTR",
+    });
+  });
+
   it("ignores rack order but invalidates for board, rack, and blank changes", () => {
     const board = { "7,7": { letter: "A", points: 1 } };
     const key = manualPositionKey(board, "?E");

@@ -201,10 +201,21 @@ alone does not. Desktop uses its existing sidebar and wide results sheet.
 | `board-focus-zoom`                     | `ZoomIn` / `ZoomOut`, board viewport and its accessible **Zoom board** / **Show full board** control                    | Available on editable and read-only shared boards; fixed at `1.7×`, with no loading or disabled state. Double-tap any board point to focus there, or use the accessible control to toggle the current mode. While focused, swipe up/left/down/right to crawl across the board; clamping keeps the board inside its viewport. Empty cells and read-only placed tiles are touch surfaces. It remains active through ordinary board actions and returns to full board when the board page is left or refreshed. A second board double-tap or **Show full board** returns to the same board context; no drawer or nested confirmation is opened.                                                                                                                                                                                                                                                                             |
 | Blank tile letter                      | Letter grid, blank-tile dialog                                                                                          | Assign A–Z to the blank. Analyze reopens the dialog if an unassigned blank remains.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 
-For Offensive Foresight, expand a current-word group and choose **Preview
-[word] at [coordinate]** to stage its supporting move. The action rebuilds the
-preview from the analyzed board and full rack, closes the results drawer, and
-returns to the board. Committed tiles stay fixed; a draft placement is replaced.
+For Offensive Foresight, tap a current-word row or a nested predicted-word row
+to stage its supporting move. The separate chevron expands or collapses the
+group. A predicted draw is never placed: the preview uses only the supporting
+move's tiles from the analyzed rack, with the rack synchronized to its leave.
+Choosing another result rebuilds the preview from the original analyzed board
+and rack, so prior preview tiles are not duplicated. The results drawer closes
+and returns to the board; committed tiles stay fixed, and only the unsubmitted
+draft is replaced. Closing the drawer without choosing another result leaves
+the current preview in place. Manual Board retains a preview snapshot across
+source edits, labels it as based on the previous board/rack, and invalidates
+old results. **Clear preview** returns to the edited source position; choosing
+a result from a new analysis replaces the snapshot. In Ongoing Game, preview
+is disabled when the player cannot act or the rack is incomplete; branch rows
+remain available for inspection. The preview does not change the committed
+score, tile bag, or move history before submission.
 
 ## Ongoing Game
 

@@ -1,4 +1,5 @@
 import { parseCoordinate } from "../../shared/coordinates.js";
+import { validateReferenceNotes } from "../../shared/reference-notes.js";
 import type { RequestHandler } from "express";
 import {
   createReferenceDocument, getReferenceDocument, listReferenceDocuments, saveReferenceDocument,
@@ -96,5 +97,39 @@ export const createFixture: RequestHandler = async (req, res) => {
     res.status(201).json({ name: id, fixture });
   } catch {
     res.status(500).json({ error: "Could not create reference." });
+  }
+};
+
+export const saveFixtureDraft: RequestHandler = async (req, res) => {
+  const name = String(req.params.name ?? "");
+  const body = req.body as Record<string, unknown> | undefined;
+  if (!/^[a-z0-9-]+$/.test(name) || !body || !body.occupied_tiles ||
+      typeof body.occupied_tiles !== "object" || Array.isArray(body.occupied_tiles) ||
+      !Array.isArray(body.rack) || body.rack.length > 7 ||
+      body.rack.some((tile) => typeof tile !== "string" || !/^[A-Z?]$/.test(tile)) ||
+      Object.entries(body.occupied_tiles).some(([coordinate]) => !parseCoordinate(coordinate))) {
+    res.status(400).json({ error: "Invalid draft board or rack." });
+    return;
+  }
+  const noteError = validateReferenceNotes(body);
+  if (noteError) {
+    res.status(422).json({ error: noteError });
+    return;
+  }
+  try {
+    const previous = await getReferenceDocument("fixture", name);
+    if (!previous) {
+      res.status(404).json({ error: "Reference not found." });
+      return;
+    }
+    if (previous.reviewed === true) {
+      res.status(409).json({ error: "Reviewed references require an explicit review transition." });
+      return;
+    }
+    const draft = { ...previous, ...body, reviewed: false };
+    await saveReferenceDocument("fixture", name, draft);
+    res.json({ name, fixture: draft });
+  } catch {
+    res.status(500).json({ error: "Could not save draft." });
   }
 };

@@ -11,7 +11,7 @@ import gamesRouter, { handlePublicGame, handlePublicGames } from "./routes/games
 import validateMoveRouter from "./routes/validateMove.js";
 import { handleGeminiHealth } from "./routes/gemini-health.js";
 import {
-  createFixture, handleFixture, handleFixtures, updateFixture,
+  createFixture, handleFixture, handleFixtures, saveFixtureDraft, updateFixture,
 } from "./routes/fixtures.js";
 import {
   createGameplayReference, handleGameplayReference, handleGameplayReferences,
@@ -46,6 +46,7 @@ export function createServer() {
   app.get("/api/fixtures", handleFixtures);
   app.get("/api/fixtures/:name", handleFixture);
   app.put("/api/fixtures/:name", requireOwner, updateFixture);
+  app.put("/api/fixtures/:name/draft", requireOwner, saveFixtureDraft);
   app.post("/api/fixtures", requireOwner, createFixture);
   app.get("/api/gameplay-references", handleGameplayReferences);
   app.post("/api/gameplay-references", requireOwner, createGameplayReference);

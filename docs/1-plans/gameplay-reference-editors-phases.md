@@ -15,7 +15,7 @@ edits survive a seed run. Tests and a production build pass, and the deployed si
 ## Execution and tracking
 
 - Branch: `codex/gameplay-reference-editors`.
-- Status: sub-phase 5b.ii complete; continuing automatically.
+- Status: sub-phase 5c.i complete; continuing automatically.
 - Each sub-phase changes at most 50 lines of code. Count added and changed production code lines; split work further
   when necessary. Tests and documentation stay focused and readable. Avoid padding work to reach the limit.
 - Keep every code and plan line within 120 characters. Prefer simple functions and existing controls.
@@ -42,7 +42,8 @@ edits survive a seed run. Tests and a production build pass, and the deployed si
 - [x] 5a. Add game title and empty-board or free-form starting mode.
 - [x] 5b.i. Add core turn fields alongside the existing visual board.
 - [x] 5b.ii. Add scores, bag count, notes, and alternatives.
-- [ ] 5c. Save, reopen, and continue a multi-turn draft.
+- [x] 5c.i. Capture an explicit starting snapshot and reuse board serialization.
+- [ ] 5c.ii. Save and reopen a multi-turn draft.
 - [ ] 6a. Carry the prior board into a continuation turn.
 - [ ] 6b. Add explicit restart boundaries and starting snapshots.
 - [ ] 6c. Add stable turn IDs, reorder controls, and affected-turn notices.
@@ -74,7 +75,8 @@ edits survive a seed run. Tests and a production build pass, and the deployed si
 | 2026-12-15 | 4c | Added optional suggestion and Foresight note | Typecheck | c70c309 |
 | 2026-12-15 | 5a | Added game draft and two starting modes | Typecheck | 370a4bc |
 | 2026-12-15 | 5b.i | Added editable player, rack, move, score, direction | Typecheck | 34bfeef |
-| 2026-12-15 | 5b.ii | Added optional scores, bag count, notes, alternatives | Typecheck | Pending |
+| 2026-12-15 | 5b.ii | Added optional scores, bag count, notes, alternatives | Typecheck | 5940b67 |
+| 2026-12-15 | 5c.i | Captured free-form starting board | Typecheck | Pending |
 
 ## Decisions
 

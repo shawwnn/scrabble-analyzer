@@ -92,6 +92,14 @@ function getBoardAfter(
   };
 }
 
+function serializeBoard(board: Record<string, BoardTile>): Record<string, SerializedBoardCell> {
+  return Object.fromEntries(Object.entries(board).map(([key, tile]) => {
+    const [row, col] = key.split(",").map(Number);
+    return [formatCoordinate(row, col),
+      tile.wildcard ? { letter: tile.letter, blank: true } : tile.letter];
+  }));
+}
+
 export default function MultiTurnReferences() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [games, setGames] = useState<GameSummary[]>([]);
@@ -221,15 +229,7 @@ export default function MultiTurnReferences() {
   async function saveTurnCorrection(): Promise<void> {
     if (!turn) return;
     setSaveState("saving");
-    const boardAfter = Object.fromEntries(
-      Object.entries(editor.board).map(([key, tile]) => {
-        const [row, col] = key.split(",").map(Number);
-        return [
-          formatCoordinate(row, col),
-          tile.wildcard ? { letter: tile.letter, blank: true } : tile.letter,
-        ];
-      }),
-    );
+    const boardAfter = serializeBoard(editor.board);
     try {
       const response = await authenticatedRequest(
         `/api/gameplay-references/${encodeURIComponent(gameId)}/turns/${turn.turn}`,
@@ -267,6 +267,11 @@ export default function MultiTurnReferences() {
           </select>
         </label>
       </section>}
+      {creating && startMode === "free-form" && turn?.turn === 1 &&
+        <button type="button" onClick={() => editDraftTurn({ boardBefore: serializeBoard(editor.board) })}
+          className="rounded-lg border border-primary p-2">
+          Use current board as starting position
+        </button>}
       {creating && turn && <section className="grid gap-2 rounded-xl border border-border p-3 md:grid-cols-2">
         <label>Player
           <input value={turn.player} onChange={(event) => editDraftTurn({ player: event.target.value })}

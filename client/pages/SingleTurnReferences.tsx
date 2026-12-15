@@ -17,6 +17,7 @@ import ReferenceQuickEditor, { type ReferencePanel } from "@/components/Referenc
 import { Download, FileText, ShieldCheck } from "lucide-react";
 import ReferenceNotesEditor from "@/components/ReferenceNotesEditor";
 import { validateReferenceNotes, type PlayType } from "@shared/reference-notes";
+import { useReferenceAutosave } from "@/hooks/useReferenceAutosave";
 import { useSearchParams } from "react-router-dom";
 
 type FixtureListResponse = { fixtures: string[] };
@@ -210,6 +211,11 @@ export default function SingleTurnReferences() {
       setSaveState("error");
     }
   }
+  const draftSnapshot = JSON.stringify({ selected, editedBoard, editedRack, title, reason,
+    foresightNote, playType, suggestedWord, suggestedScore });
+  const flushDraft = useReferenceAutosave(draftSnapshot,
+    dirty && (isCreating || fixture?.reviewed === false),
+    isCreating ? saveNewReference : saveDraftReference);
 
   return (
     <div className="reference-mobile-editor space-y-6">
@@ -286,7 +292,7 @@ export default function SingleTurnReferences() {
       <BlankTileDialog open={Boolean(editor.wildcardKey)} onOpenChange={(open) => { if (!open) editor.setWildcardKey(null); }} onSelect={editor.chooseWildcardLetter} />
       <ReferenceMobileActions onPick={() => setMobilePanel("pick")}
         onRack={() => setMobilePanel("rack")}
-        onSave={isCreating ? saveNewReference : saveDraftReference}
+        onSave={() => void flushDraft()}
         onNew={startNewReference} saving={saveState === "saving"}
         saveDisabled={Boolean(fixture?.reviewed) || (!isCreating && !fixture)}
         status={saveState === "error" ? "Retry save" : saveState === "saved" ? "Saved" : dirty ? "Unsaved" : "Ready"}

@@ -37,3 +37,10 @@ export function checkContinuity(turns: Turn[]): ContinuityIssue[] {
   }
   return issues;
 }
+
+export function draftContinuityError(turns: Turn[], acknowledged: boolean): string | null {
+  const issues = checkContinuity(turns);
+  if (issues.some((issue) => issue.severity === "error")) return "Resolve turn errors before saving.";
+  if (issues.length > 0 && !acknowledged) return "Acknowledge continuity warnings before saving.";
+  return null;
+}

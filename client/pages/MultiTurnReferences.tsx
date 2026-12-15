@@ -1,6 +1,6 @@
 import { placedTiles } from "@/lib/reference-tiles";
 import { downloadReferenceJson } from "@/lib/reference-export";
-import { checkContinuity } from "@shared/reference-continuity";
+import { checkContinuity, draftContinuityError } from "@shared/reference-continuity";
 import { normalizeRack } from "@/lib/rack";
 import { nextGameId } from "@shared/reference-rules";
 import { authenticatedRequest } from "@/lib/authenticated-fetch";
@@ -268,14 +268,13 @@ export default function MultiTurnReferences() {
       setSaveState("error");
       return;
     }
-    const issues = checkContinuity(turns);
-    if (issues.some((issue) => issue.severity === "error") ||
-        (issues.length > 0 && !acknowledgeWarnings)) {
-      setError("Resolve errors or acknowledge continuity warnings before saving.");
+    const continuityError = draftContinuityError(turns, acknowledgeWarnings);
+    if (continuityError) {
+      setError(continuityError);
       setSaveState("error");
       return;
     }
-    const exists = games.some((game) => game.gameId === gameId);
+    const exists = reference.revision !== undefined || games.some((game) => game.gameId === gameId);
     try {
       const response = await authenticatedRequest(
         exists ? `/api/gameplay-references/${gameId}` : "/api/gameplay-references",
@@ -292,7 +291,6 @@ export default function MultiTurnReferences() {
       setSaveState(hasNewerEdits ? "idle" : "saved");
       if (!hasNewerEdits) {
         setMetadataDirty(false);
-        setAcknowledgeWarnings(false);
       }
     } catch (reason) {
       setError(referenceNetworkError(reason));
@@ -400,7 +398,8 @@ export default function MultiTurnReferences() {
     }
   }
 
-  const draftSnapshot = JSON.stringify({ reference, board: editor.board, rack: editor.rack });
+  const draftSnapshot = JSON.stringify({ reference, board: editor.board, rack: editor.rack,
+    acknowledgeWarnings });
   latestDraftSnapshot.current = draftSnapshot;
   const flushGameDraft = useReferenceAutosave(draftSnapshot,
     Boolean(reference?.status === "draft" && (dirty || metadataDirty)), saveGameDraft);

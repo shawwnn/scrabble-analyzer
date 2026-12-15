@@ -155,6 +155,7 @@ Done when notes and turn edits survive navigation, reorder, restart, save, expor
 - [x] 6b.iii. Route desktop Save through the same serialized autosave path.
 - [x] 6c.i. Track game and turn metadata edits independently of board/rack edits.
 - [x] 6c.ii. Connect game draft autosave, creation, Save, and Retry.
+- [x] 6c.iii. Use revision to identify a persisted game and resume autosave after warning acknowledgement.
 - [x] 6d.i. Show validation and conflict responses while retaining local edits.
 - [x] 6d.ii. Handle offline/error, navigation, and unload recovery.
 
@@ -219,3 +220,4 @@ Done when the new mobile workflow and existing reference behavior both pass thei
 | 2026-12-15 | 7a.i.a | Removed mobile side panel after exposing its fields | Browser inspection | Local commit |
 | 2026-12-15 | 5c.iii.a | Added move metadata to mobile game Details | Typecheck | Local commit |
 | 2026-12-15 | 6b.iii | Prevented duplicate desktop and automatic POST saves | Typecheck | Local commit |
+| 2026-12-15 | 6c.iii | Fixed repeated game saves and warning acknowledgement | API tests, typecheck | Local commit |

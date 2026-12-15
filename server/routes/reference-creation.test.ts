@@ -111,3 +111,17 @@ it("advances the revision when a position is reviewed", async () => {
   expect((await response.json()).fixture.revision).toBe(4);
   expect(records.get("fixture/rack-ae")?.reviewed).toBe(true);
 });
+
+it("updates a newly created game repeatedly without creating a duplicate", async () => {
+  const path = `${baseUrl}/api/gameplay-references`;
+  const headers = { "Content-Type": "application/json", Authorization: "Bearer valid" };
+  const game = { gameId: "full-game-002", title: "Draft", turns: [] };
+  expect((await fetch(path, { method: "POST", headers, body: JSON.stringify(game) })).status).toBe(201);
+  for (const revision of [1, 2]) {
+    const response = await fetch(`${path}/full-game-002`, { method: "PUT", headers,
+      body: JSON.stringify({ ...game, title: `Draft ${revision}`, revision }) });
+    expect(response.status).toBe(200);
+    expect((await response.json()).revision).toBe(revision + 1);
+  }
+  expect(records.get("gameplay/full-game-002")?.title).toBe("Draft 2");
+});

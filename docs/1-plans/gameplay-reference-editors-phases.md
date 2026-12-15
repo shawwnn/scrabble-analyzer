@@ -95,7 +95,7 @@ edits survive a seed run. Tests and a production build pass, and the deployed si
 | 2026-12-15 | 9b | Kept mobile rack drag and updated action map | 15 tests, typecheck | db02c0d |
 | 2026-12-15 | 9c.i | Preserved edited boards during turn navigation | Typecheck | 70dd783 |
 | 2026-12-15 | 9c.ii | Derived played tiles from each board change | Test, typecheck | 8c6c34c |
-| 2026-12-15 | 9c.iii | Final 369 tests, typecheck, and build passed | Full suite, build | Pending |
+| 2026-12-15 | 9c.iii | Final 369 tests, typecheck, and build passed | Full suite, build | c3efb56 |
 
 ## Decisions
 

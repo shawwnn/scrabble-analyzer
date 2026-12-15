@@ -28,6 +28,7 @@ import AnalyzerFixtures from "./pages/AnalyzerFixtures";
 import AnalyzerManual from "./pages/AnalyzerManual";
 import AnalyzerGameplay from "./pages/AnalyzerGameplay";
 import AnalyzerHome from "./pages/AnalyzerHome";
+import InterviewPrep from "./pages/InterviewPrep";
 import { AuthProvider } from "./auth/AuthProvider";
 import { ThemeProvider } from "next-themes";
 
@@ -69,6 +70,7 @@ const App = () => (
                 <Route path="/" element={<Navigate to="/analyzer" replace />} />
                 <Route path="/analyzer" element={<AnalyzerLayout />}>
                   <Route index element={<AnalyzerHome />} />
+                  <Route path="interview-prep" element={<InterviewPrep />} />
                   <Route path="upload" element={<AnalyzerUpload />} />
                   <Route path="fixtures" element={<AnalyzerFixtures />} />
                   <Route path="references" element={<AnalyzerGameplay />} />

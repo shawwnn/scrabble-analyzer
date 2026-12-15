@@ -16,7 +16,10 @@ const analyzerNav = [
   { to: "/analyzer/upload", label: "Analyze screenshot", end: false },
 ];
 
-const guestAnalyzerNav = analyzerNav;
+const authenticatedAnalyzerNav = [
+  ...analyzerNav,
+  { to: "/analyzer/interview-prep", label: "Interview Prep", end: false },
+];
 
 const privateNav = [
   { to: "/games", label: "Ongoing Games", end: true },
@@ -41,8 +44,10 @@ export type AppShellOutletContext = {
 };
 
 function getPageTitle(pathname: string, isOwner: boolean): string {
-  if (pathname === "/analyzer") return "Dashboard / Practice Hub / Analysis History";
+  if (pathname === "/analyzer")
+    return "Dashboard / Practice Hub / Analysis History";
   if (pathname === "/analyzer/manual") return "Manual board";
+  if (pathname === "/analyzer/interview-prep") return "Interview Prep";
   if (pathname === "/analyzer/references") return "Reference Games";
   if (pathname === "/analyzer/fixtures") return "Fixtures";
   if (pathname === "/analyzer/upload") return "Upload screenshot";
@@ -127,41 +132,42 @@ export default function AppShell() {
         </div>
         <nav className="flex-1 px-4 py-7" aria-label="Primary navigation">
           <div className="space-y-2">
-            {(user ? analyzerNav : guestAnalyzerNav).map(
+            {(user ? authenticatedAnalyzerNav : analyzerNav).map(
               ({ to, label, end }) => (
-              <NavLink
-                key={to}
-                to={to}
-                end={end}
-                onClick={() => setMobileOpen(false)}
-                className={({ isActive }) =>
-                  `flex h-12 w-full items-center rounded-xl border px-3 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar ${isActive ? "border-sidebar-primary bg-sidebar-primary text-sidebar-primary-foreground shadow-lg shadow-sidebar-primary/20" : "border-sidebar-border bg-sidebar-accent text-sidebar-foreground/70 hover:border-sidebar-primary/60 hover:text-sidebar-primary"}`
-                }
-              >
-                {label}
-              </NavLink>
-            ))}
+                <NavLink
+                  key={to}
+                  to={to}
+                  end={end}
+                  onClick={() => setMobileOpen(false)}
+                  className={({ isActive }) =>
+                    `flex h-12 w-full items-center rounded-xl border px-3 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar ${isActive ? "border-sidebar-primary bg-sidebar-primary text-sidebar-primary-foreground shadow-lg shadow-sidebar-primary/20" : "border-sidebar-border bg-sidebar-accent text-sidebar-foreground/70 hover:border-sidebar-primary/60 hover:text-sidebar-primary"}`
+                  }
+                >
+                  {label}
+                </NavLink>
+              ),
+            )}
             <div
               className={`${user ? "mt-6 border-t border-sidebar-border pt-6" : "mt-2"} space-y-2`}
             >
-                {(user ? privateNav : guestGameNav).map(({ to, label, end }) => (
-                  <NavLink
-                    key={to}
-                    to={to}
-                    end={end}
-                    onClick={() => setMobileOpen(false)}
-                    className={({ isActive }) =>
-                      `flex h-12 w-full items-center rounded-xl border px-3 text-sm font-semibold transition-colors ${
-                        isActive
-                          ? "border-sidebar-primary bg-sidebar-primary text-sidebar-primary-foreground"
-                          : "border-sidebar-border bg-sidebar-accent text-sidebar-foreground/70"
-                      }`
-                    }
-                  >
-                    {label}
-                  </NavLink>
-                ))}
-              </div>
+              {(user ? privateNav : guestGameNav).map(({ to, label, end }) => (
+                <NavLink
+                  key={to}
+                  to={to}
+                  end={end}
+                  onClick={() => setMobileOpen(false)}
+                  className={({ isActive }) =>
+                    `flex h-12 w-full items-center rounded-xl border px-3 text-sm font-semibold transition-colors ${
+                      isActive
+                        ? "border-sidebar-primary bg-sidebar-primary text-sidebar-primary-foreground"
+                        : "border-sidebar-border bg-sidebar-accent text-sidebar-foreground/70"
+                    }`
+                  }
+                >
+                  {label}
+                </NavLink>
+              ))}
+            </div>
             {user && (
               <div className="mt-6 space-y-2 border-t border-sidebar-border pt-6">
                 <p className="px-3 text-[10px] font-bold uppercase tracking-wider text-sidebar-foreground/45">
@@ -200,7 +206,9 @@ export default function AppShell() {
           className={`app-shell-main mx-auto w-full min-w-0 max-w-[1500px] ${isManualAnalyzer ? "max-md:flex max-md:min-h-dvh max-md:flex-col" : ""}`}
         >
           <header
-            data-manual-pull-refresh-header={isManualAnalyzer ? "true" : undefined}
+            data-manual-pull-refresh-header={
+              isManualAnalyzer ? "true" : undefined
+            }
             className="mb-2 flex items-center gap-3 md:mb-6"
           >
             <button
@@ -211,7 +219,9 @@ export default function AppShell() {
             >
               <Menu className="h-5 w-5" />
             </button>
-            <h1 className="min-w-0 text-2xl font-extrabold tracking-tight">{pageTitle}</h1>
+            <h1 className="min-w-0 text-2xl font-extrabold tracking-tight">
+              {pageTitle}
+            </h1>
             {isManualAnalyzer && (
               <button
                 type="button"

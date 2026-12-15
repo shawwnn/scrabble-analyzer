@@ -90,7 +90,7 @@ each action change, including stable IDs, icon, state, nested flow, and return p
 
 ### Phase 1 — Data contract and compatibility
 
-- [ ] 1a. Define shared Reason, Foresight note, and play type fields with legacy-safe readers.
+- [x] 1a. Define shared Reason, Foresight note, and play type fields with legacy-safe readers.
 - [ ] 1b. Validate the conditional play type and round-trip new fields through single-turn export.
 - [ ] 1c. Round-trip per-turn fields through multi-turn export and restart/reorder operations.
 
@@ -153,3 +153,5 @@ Done when the new mobile workflow and existing reference behavior both pass thei
 | Date | Sub-phase | Result | Checks | Local commit |
 | --- | --- | --- | --- | --- |
 | 2026-12-15 | Planning | Recorded 1A/2A decisions and phased follow-up | Code and plan audit | Planning commit |
+
+| 2026-12-15 | 1a | Added shared note reader and validation contract | Typecheck | Local commit |

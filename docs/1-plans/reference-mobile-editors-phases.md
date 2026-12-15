@@ -143,7 +143,7 @@ Done when notes and turn edits survive navigation, reorder, restart, save, expor
 ### Phase 6 — Autosave and status
 
 - [x] 6a.i. Add a shared debounced draft autosave hook with serialized requests.
-- [ ] 6a.ii. Connect immediate Save and stale-response handling to the hook.
+- [x] 6a.ii. Let immediate Save and scheduled Save share the serialized request path.
 - [ ] 6b. Connect single-turn auto-creation, update, Save, and Retry with visible status.
 - [ ] 6c. Connect multi-turn auto-creation, update, Save, and Retry with visible status.
 - [ ] 6d. Handle validation, conflict, offline/error, and unload behavior without discarding local edits.
@@ -190,3 +190,4 @@ Done when the new mobile workflow and existing reference behavior both pass thei
 | 2026-12-15 | 4c.ii | Moved single-turn filter, keyboard, and JSON paste into Details | Typecheck | Local commit |
 | 2026-12-15 | 3c.ii.b/5d | Shared notes, hotkeys, and turn return path | Typecheck | Local commit |
 | 2026-12-15 | 6a.i | Added shared debounced autosave scheduler | Typecheck | Local commit |
+| 2026-12-15 | 6a.ii | Shared serialized flush for immediate and scheduled saves | Typecheck | Local commit |

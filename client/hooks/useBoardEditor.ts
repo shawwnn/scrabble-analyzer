@@ -193,6 +193,10 @@ export function useBoardEditor(trackEdits = false) {
   }
 
   function undoLastPlacement(): void {
+    if (trackEdits) {
+      undoLastEdit();
+      return;
+    }
     const action = placementHistory[placementHistory.length - 1];
     if (!action) return;
     setBoard((current) => {
@@ -216,8 +220,7 @@ export function useBoardEditor(trackEdits = false) {
     enabled: keyboardHotkeysEnabled && keyboardBoardArmed,
     onKey: (key) => {
       if (key === "Backspace") {
-        if (trackEdits) undoLastEdit();
-        else undoLastPlacement();
+        undoLastPlacement();
         setSelectedLetter("");
         setSelectedRackIndex(null);
         return;
@@ -283,7 +286,8 @@ export function useBoardEditor(trackEdits = false) {
     selectedLetter, setSelectedLetter, selectedRackIndex, setSelectedRackIndex,
     draggedRackIndex, setDraggedRackIndex, draggedBoardKey, setDraggedBoardKey,
     wildcardKey, setWildcardKey, chooseWildcardLetter, keyboardHotkeysEnabled,
-    keyboardBoardArmed, toggleKeyboardHotkeys, canUndo: placementHistory.length > 0,
+    keyboardBoardArmed, toggleKeyboardHotkeys,
+    canUndo: trackEdits ? editHistory.length > 0 : placementHistory.length > 0,
     undoLastPlacement, load, clearBoard, clickCell, dropTile, moveRackTile,
     returnBoardTileToRack, isBoardTileEditable, startPointerDrag: pointerDrag.startPointerDrag,
     consumeSuppressedClick: pointerDrag.consumeSuppressedClick, dragState: pointerDrag.dragState,

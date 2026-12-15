@@ -38,8 +38,13 @@ export default function SingleTurnReferences() {
   const [reviewFilter, setReviewFilter] = useState("all");
   const [searchParams, setSearchParams] = useSearchParams();
   const [fixture, setFixture] = useState<AnalyzerFixture | null>(null);
-  const editor = useBoardEditor();
-  const { board: editedBoard, rack: editedRack, setRack: setEditedRack, selectedLetter, setSelectedLetter, selectedRackIndex, setSelectedRackIndex, draggedRackIndex, setDraggedRackIndex, setDraggedBoardKey, load: loadEditor, clickCell, dropTile } = editor;
+  const editor = useBoardEditor(true);
+  const {
+    board: editedBoard, rack: editedRack, editRack: setEditedRack,
+    selectedLetter, setSelectedLetter, selectedRackIndex, setSelectedRackIndex,
+    draggedRackIndex, setDraggedRackIndex, setDraggedBoardKey,
+    load: loadEditor, clickCell, dropTile,
+  } = editor;
   const [captured, setCaptured] = useState<string | null>(null);
   const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [error, setError] = useState<string | null>(null);

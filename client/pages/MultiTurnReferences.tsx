@@ -134,7 +134,7 @@ export default function MultiTurnReferences() {
   const [saveState, setSaveState] = useState<
     "idle" | "saving" | "saved" | "error"
   >("idle");
-  const editor = useBoardEditor();
+  const editor = useBoardEditor(true);
   const gameId = creating ? draftId : searchParams.get("game") ?? "full-game-001";
   const turnNumber = Math.max(1, Number(searchParams.get("turn") ?? "1") || 1);
 
@@ -504,7 +504,7 @@ export default function MultiTurnReferences() {
         <label>Rack
           <input value={editor.rack} onChange={(event) => {
             const rack = normalizeRack(event.target.value);
-            editor.setRack(rack);
+            editor.editRack(rack);
             editDraftTurn({ rack: [...rack] });
           }} className="w-full rounded-lg border border-input p-2" />
         </label>
@@ -861,7 +861,7 @@ export default function MultiTurnReferences() {
               disabled: !turn, onSelect: saveTurnCorrection },
           ] }]} />
       <ReferenceQuickEditor panel={mobilePanel} onClose={() => setMobilePanel(null)}
-        rack={editor.rack} onRack={(value) => editor.setRack(normalizeRack(value))}
+        rack={editor.rack} onRack={(value) => editor.editRack(normalizeRack(value))}
         selectedLetter={editor.selectedLetter} canUndo={editor.canUndo}
         onSelect={(letter) => { editor.setSelectedLetter(letter); editor.setSelectedRackIndex(null); }}
         onClear={() => editor.setSelectedLetter("")} onUndo={editor.undoLastPlacement}

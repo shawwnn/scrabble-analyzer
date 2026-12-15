@@ -35,8 +35,8 @@ type GameplayTurn = {
     direction: "horizontal" | "vertical";
     tiles?: { coordinate: string; letter: string; blank: boolean }[];
   };
-  scoreAfter: { you: number; opponent: number } | null;
-  bagCount: number;
+  scoreAfter: { you: number | null; opponent: number | null } | null;
+  bagCount: number | null;
   alternatives: Alternative[];
   reviewStatus: "draft" | "needs-review" | "verified";
   boardBefore?: Record<string, SerializedBoardCell>;
@@ -195,7 +195,7 @@ export default function MultiTurnReferences() {
     const firstTurn: GameplayTurn = {
       turn: 1, player: "You", rack: [],
       played: { word: "", score: 0, placementNote: "", direction: "horizontal" },
-      scoreAfter: null, bagCount: 0, alternatives: [], reviewStatus: "draft", boardBefore: {},
+      scoreAfter: null, bagCount: null, alternatives: [], reviewStatus: "draft", boardBefore: {},
     };
     setDraftId(id);
     setStartMode("empty");
@@ -289,6 +289,40 @@ export default function MultiTurnReferences() {
             played: { ...turn.played, score: Number(event.target.value) },
           })} className="w-full rounded-lg border border-input p-2" />
         </label>
+        <label>Bag count
+          <input type="number" min="0" value={turn.bagCount ?? ""}
+            onChange={(event) => editDraftTurn({ bagCount: event.target.value ? Number(event.target.value) : null })}
+            className="w-full rounded-lg border border-input p-2" />
+        </label>
+        {(["you", "opponent"] as const).map((side) => <label key={side}>Score after · {side}
+          <input type="number" value={turn.scoreAfter?.[side] ?? ""} onChange={(event) => {
+            const value = event.target.value ? Number(event.target.value) : null;
+            editDraftTurn({ scoreAfter: {
+              you: side === "you" ? value : turn.scoreAfter?.you ?? null,
+              opponent: side === "opponent" ? value : turn.scoreAfter?.opponent ?? null,
+            } });
+          }} className="w-full rounded-lg border border-input p-2" />
+        </label>)}
+        <label className="md:col-span-2">Move notes
+          <textarea value={turn.played.placementNote} onChange={(event) => editDraftTurn({
+            played: { ...turn.played, placementNote: event.target.value },
+          })} className="w-full rounded-lg border border-input p-2" />
+        </label>
+        <div className="md:col-span-2">Alternatives
+          {turn.alternatives.map((alternative, index) => <div key={index} className="flex gap-2">
+            <input aria-label={`Alternative ${index + 1} word`} value={alternative.word}
+              onChange={(event) => editDraftTurn({ alternatives: turn.alternatives.map((item, position) =>
+                position === index ? { ...item, word: event.target.value } : item) })}
+              className="min-w-0 flex-1 rounded-lg border border-input p-2" />
+            <input aria-label={`Alternative ${index + 1} score`} type="number" value={alternative.score}
+              onChange={(event) => editDraftTurn({ alternatives: turn.alternatives.map((item, position) =>
+                position === index ? { ...item, score: Number(event.target.value) } : item) })}
+              className="w-20 rounded-lg border border-input p-2" />
+          </div>)}
+          <button type="button" onClick={() => editDraftTurn({ alternatives: [
+            ...turn.alternatives, { rank: turn.alternatives.length + 1, word: "", score: 0 },
+          ] })}>Add alternative</button>
+        </div>
         <label>Direction
           <select value={turn.played.direction} onChange={(event) => editDraftTurn({
             played: { ...turn.played, direction: event.target.value as "horizontal" | "vertical" },
@@ -403,13 +437,13 @@ export default function MultiTurnReferences() {
                   <strong>Rack:</strong> {turn.rack.join(" ")}
                 </p>
                 <p className="mt-1">
-                  <strong>Bag:</strong> {turn.bagCount} tiles ·{" "}
+                  <strong>Bag:</strong> {turn.bagCount ?? "unknown"} tiles ·{" "}
                   <strong>Direction:</strong> {turn.played.direction}
                 </p>
                 {turn.scoreAfter && (
                   <p className="mt-1">
-                    <strong>Score:</strong> You {turn.scoreAfter.you} — Opponent{" "}
-                    {turn.scoreAfter.opponent}
+                    <strong>Score:</strong> You {turn.scoreAfter.you ?? "unknown"} — Opponent{" "}
+                    {turn.scoreAfter.opponent ?? "unknown"}
                   </p>
                 )}
               </div>

@@ -15,7 +15,7 @@ edits survive a seed run. Tests and a production build pass, and the deployed si
 ## Execution and tracking
 
 - Branch: `codex/gameplay-reference-editors`.
-- Status: sub-phase 6c complete; continuing automatically.
+- Status: sub-phase 7a complete; continuing automatically.
 - Each sub-phase changes at most 50 lines of code. Count added and changed production code lines; split work further
   when necessary. Tests and documentation stay focused and readable. Avoid padding work to reach the limit.
 - Keep every code and plan line within 120 characters. Prefer simple functions and existing controls.
@@ -47,7 +47,7 @@ edits survive a seed run. Tests and a production build pass, and the deployed si
 - [x] 6a. Carry the prior board into a continuation turn.
 - [x] 6b. Add explicit restart boundaries and starting snapshots.
 - [x] 6c. Add stable turn IDs, reorder controls, and affected-turn notices.
-- [ ] 7a. Validate board continuity and placed tiles within a sequence.
+- [x] 7a. Validate board continuity and placed tiles within a sequence.
 - [ ] 7b. Classify errors and warnings; allow acknowledged draft warnings.
 - [ ] 7c. Gate verified status on known consistent fields.
 - [ ] 8a. Export single-turn JSON in the current file shape.
@@ -80,7 +80,8 @@ edits survive a seed run. Tests and a production build pass, and the deployed si
 | 2026-12-15 | 5c.ii | Added save and resume for game drafts | Typecheck | 24d6dca |
 | 2026-12-15 | 6a | Added board inheritance for next turn | Typecheck | 2c9f3f7 |
 | 2026-12-15 | 6b | Added explicit empty and free-form restarts | Typecheck | 13a5951 |
-| 2026-12-15 | 6c | Added stable IDs, reorder, and affected-turn notice | Typecheck | Pending |
+| 2026-12-15 | 6c | Added stable IDs, reorder, and affected-turn notice | Typecheck | 2a0c3b1 |
+| 2026-12-15 | 7a | Added board and played-tile continuity checks | Test, typecheck | Pending |
 
 ## Decisions
 

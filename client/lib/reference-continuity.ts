@@ -1,0 +1,39 @@
+import type { ReferenceBoard } from "./multi-turn-draft";
+
+export type ContinuityIssue = { turn: number; message: string; severity: "error" | "warning" };
+type Turn = {
+  turn: number;
+  sequenceStart?: "empty" | "free-form";
+  boardBefore?: ReferenceBoard;
+  boardAfter?: ReferenceBoard;
+  played?: { tiles?: Array<{ coordinate: string; letter: string }> };
+};
+
+function sameBoard(left: ReferenceBoard, right: ReferenceBoard): boolean {
+  const keys = new Set([...Object.keys(left), ...Object.keys(right)]);
+  return [...keys].every((key) => JSON.stringify(left[key]) === JSON.stringify(right[key]));
+}
+
+export function checkContinuity(turns: Turn[]): ContinuityIssue[] {
+  const issues: ContinuityIssue[] = [];
+  for (const [index, turn] of turns.entries()) {
+    const previous = turns[index - 1];
+    if (previous && !turn.sequenceStart) {
+      if (!previous.boardAfter || !turn.boardBefore) {
+        issues.push({ turn: turn.turn, severity: "warning", message: "Board history is incomplete." });
+      } else if (!sameBoard(previous.boardAfter, turn.boardBefore)) {
+        issues.push({ turn: turn.turn, severity: "warning", message: "Starting board differs from previous turn." });
+      }
+    }
+    if (turn.played?.tiles?.length && turn.boardAfter) {
+      for (const tile of turn.played.tiles) {
+        const cell = turn.boardAfter[tile.coordinate];
+        const letter = typeof cell === "string" ? cell : cell?.letter;
+        if (letter !== tile.letter) {
+          issues.push({ turn: turn.turn, severity: "error", message: `Played tile missing at ${tile.coordinate}.` });
+        }
+      }
+    }
+  }
+  return issues;
+}

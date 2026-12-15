@@ -240,6 +240,24 @@ export default function MultiTurnReferences() {
     }
   }
 
+  function addContinuation() {
+    if (!reference || !turn) return;
+    const board = serializeBoard(editor.board);
+    const next: GameplayTurn = {
+      turn: reference.turns.length + 1, player: "Opponent", rack: [],
+      played: { word: "", score: 0, placementNote: "", direction: "horizontal" },
+      scoreAfter: null, bagCount: null, alternatives: [], reviewStatus: "draft",
+      boardBefore: board, boardAfter: board,
+    };
+    setReference({ ...reference, turns: [
+      ...reference.turns.map((item) => item.turn === turn.turn
+        ? { ...item, boardAfter: board, rack: [...editor.rack] } : item),
+      next,
+    ] });
+    setSearchParams({ game: gameId, turn: String(next.turn) });
+    editor.load(toBoard(board), "");
+  }
+
   function editDraftTurn(change: Partial<GameplayTurn>) {
     setReference((current) => current && ({
       ...current,
@@ -284,6 +302,8 @@ export default function MultiTurnReferences() {
       {!creating && reference?.status === "draft" &&
         <button type="button" onClick={() => { setDraftId(gameId); setCreating(true); }}
           className="rounded-lg border border-primary p-2">Edit game draft</button>}
+      {creating && <button type="button" onClick={addContinuation}
+        className="rounded-lg border border-primary p-2">Add next turn</button>}
       {creating && <button type="button" onClick={saveGameDraft} disabled={saveState === "saving"}
         className="rounded-lg bg-primary p-2 text-primary-foreground">Save game draft</button>}
       {creating && <section className="space-y-2 rounded-xl border border-border p-3">

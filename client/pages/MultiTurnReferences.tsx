@@ -1,3 +1,4 @@
+import { checkContinuity } from "@/lib/reference-continuity";
 import { normalizeRack } from "@/lib/rack";
 import { nextGameId } from "@shared/reference-rules";
 import { authenticatedRequest } from "@/lib/authenticated-fetch";
@@ -108,6 +109,7 @@ export default function MultiTurnReferences() {
   const [creating, setCreating] = useState(false);
   const [draftId, setDraftId] = useState("");
   const [orderWarning, setOrderWarning] = useState("");
+  const [acknowledgeWarnings, setAcknowledgeWarnings] = useState(false);
   const [startMode, setStartMode] = useState<"empty" | "free-form">("empty");
   const [reference, setReference] = useState<GameplayReference | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -223,6 +225,13 @@ export default function MultiTurnReferences() {
       ? { ...item, boardAfter: serializeBoard(editor.board), rack: [...editor.rack] }
       : item);
     const draft = { ...reference, turns, status: "draft" };
+    const issues = checkContinuity(turns);
+    if (issues.some((issue) => issue.severity === "error") ||
+        (issues.length > 0 && !acknowledgeWarnings)) {
+      setError("Resolve errors or acknowledge continuity warnings before saving.");
+      setSaveState("error");
+      return;
+    }
     const exists = games.some((game) => game.gameId === gameId);
     try {
       const response = await authenticatedRequest(
@@ -237,6 +246,7 @@ export default function MultiTurnReferences() {
       setCreating(false);
       setSearchParams({ game: gameId, turn: String(turn.turn) });
       setSaveState("saved");
+      setAcknowledgeWarnings(false);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Save failed.");
       setSaveState("error");
@@ -344,6 +354,15 @@ export default function MultiTurnReferences() {
         className="rounded-lg border border-primary p-2">Move turn earlier</button>}
       {creating && <button type="button" onClick={() => reorderTurn(1)}
         className="rounded-lg border border-primary p-2">Move turn later</button>}
+      {creating && checkContinuity(reference?.turns ?? []).map((issue, index) =>
+        <p key={`${issue.turn}-${index}`} role="status" className="rounded-lg border border-amber-400 p-2">
+          Turn {issue.turn} · {issue.severity} · {issue.message}
+        </p>)}
+      {creating && <label className="flex gap-2">
+        <input type="checkbox" checked={acknowledgeWarnings}
+          onChange={(event) => setAcknowledgeWarnings(event.target.checked)} />
+        Acknowledge continuity warnings in this draft
+      </label>}
       {orderWarning && <p role="status" className="rounded-lg border border-amber-400 p-2">{orderWarning}</p>}
       {creating && <button type="button" onClick={saveGameDraft} disabled={saveState === "saving"}
         className="rounded-lg bg-primary p-2 text-primary-foreground">Save game draft</button>}

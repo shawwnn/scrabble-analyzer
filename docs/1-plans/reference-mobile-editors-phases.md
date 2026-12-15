@@ -114,7 +114,8 @@ Done when a stale or rejected write cannot erase a newer draft and review status
 - [x] 3b.ii.a.ii. Fix the shared bar to the compact viewport.
 - [x] 3b.ii.b. Connect the shared bar to multi-turn.
 - [x] 3c.i. Add a shared quick editor drawer for Pick, Rack, and Details.
-- [ ] 3c.ii. Connect common metadata and notes while keeping page-specific actions grouped.
+- [x] 3c.ii.a. Add a shared Reason/Foresight note form with conditional play type.
+- [ ] 3c.ii.b. Connect the shared form to both page detail drawers.
 - [ ] 3d. Keep multi-turn Prev/Next outside the bar; remove any single-turn turn-navigation affordance.
 
 Done when both pages share the same mobile controls, have no horizontal overflow, and retain desktop access.
@@ -173,3 +174,4 @@ Done when the new mobile workflow and existing reference behavior both pass thei
 | 2026-12-15 | 3b.ii.a.i | Connected single-turn bar and unreviewed Save | Typecheck | Local commit |
 | 2026-12-15 | 3b.ii.a.ii | Fixed the shared bar above the phone safe area | Typecheck | Local commit |
 | 2026-12-15 | 3b.ii.b | Connected multi-turn bar and quick editor | Typecheck | Local commit |
+| 2026-12-15 | 3c.ii.a | Added shared reference notes form | Typecheck | Local commit |

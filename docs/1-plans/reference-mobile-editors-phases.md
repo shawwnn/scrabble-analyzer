@@ -116,6 +116,7 @@ Done when a stale or rejected write cannot erase a newer draft and review status
 - [x] 3c.i. Add a shared quick editor drawer for Pick, Rack, and Details.
 - [x] 3c.ii.a. Add a shared Reason/Foresight note form with conditional play type.
 - [x] 3c.ii.b. Connect the shared form to both page detail drawers.
+- [x] 3c.iii. Keep the shared notes form available in desktop editors.
 - [x] 3d. Keep multi-turn Prev/Next outside the bar; remove any single-turn turn-navigation affordance.
 
 Done when both pages share the same mobile controls, have no horizontal overflow, and retain desktop access.
@@ -201,3 +202,4 @@ Done when the new mobile workflow and existing reference behavior both pass thei
 | 2026-12-15 | 5b | Kept editing active and current turn stable during autosave | Typecheck | Local commit |
 | 2026-12-15 | 6d.i | Surfaced note errors and stale-save conflicts | Typecheck | Local commit |
 | 2026-12-15 | 6d.ii | Kept edits on network failure and guarded navigation | Typecheck | Local commit |
+| 2026-12-15 | 3c.iii | Reused notes form in desktop editors | Typecheck | Local commit |

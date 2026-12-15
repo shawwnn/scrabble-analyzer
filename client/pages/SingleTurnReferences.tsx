@@ -272,11 +272,14 @@ export default function SingleTurnReferences() {
                 onChange={(event) => setSuggestedScore(event.target.value)}
                 className="w-full rounded-lg border border-input p-2" />
             </label>
-            <label className="block">Foresight note
-              <textarea value={foresightNote} onChange={(event) => setForesightNote(event.target.value)}
-                className="w-full rounded-lg border border-input p-2" />
-            </label>
           </div>}
+          <div className="hidden lg:block">
+            <ReferenceNotesEditor reason={reason} foresightNote={foresightNote} playType={playType}
+              onReason={setReason} onForesightNote={(value) => {
+                setForesightNote(value);
+                if (!value.trim()) setPlayType("");
+              }} onPlayType={setPlayType} />
+          </div>
           {isCreating && <div className="rounded-lg border border-border p-3">
             <p>Draft preview · {title} · {Object.keys(editedBoard).length} board tiles</p>
             <p>Rack {editedRack || "empty"} · Unreviewed</p>

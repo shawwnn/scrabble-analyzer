@@ -463,6 +463,13 @@ export default function MultiTurnReferences() {
           Use current board as starting position
         </button>}
       {creating && turn && <section className="grid gap-2 rounded-xl border border-border p-3 md:grid-cols-2">
+        <div className="hidden lg:col-span-2 lg:block">
+          <ReferenceNotesEditor reason={turn.reason ?? ""} foresightNote={turn.foresight_note ?? ""}
+            playType={turn.play_type ?? ""} onReason={(reason) => editDraftTurn({ reason })}
+            onForesightNote={(foresight_note) => editDraftTurn({ foresight_note,
+              ...(!foresight_note.trim() && { play_type: undefined }) })}
+            onPlayType={(play_type) => editDraftTurn({ play_type: play_type || undefined })} />
+        </div>
         <label>Player
           <input value={turn.player} onChange={(event) => editDraftTurn({ player: event.target.value })}
             className="w-full rounded-lg border border-input p-2" />

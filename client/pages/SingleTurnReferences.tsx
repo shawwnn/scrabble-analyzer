@@ -136,7 +136,7 @@ export default function SingleTurnReferences() {
           ...(playType && { play_type: playType }),
         }),
       });
-      if (!response.ok) throw new Error(response.status === 409 ? "Name already exists." : "Save failed.");
+      if (!response.ok) throw await referenceSaveError(response);
       const created = await response.json() as FixtureResponse;
       skipReload.current = id;
       setFixture(created.fixture);
@@ -207,6 +207,7 @@ export default function SingleTurnReferences() {
     if (!fixture || fixture.reviewed) return;
     if (!notesReady()) return;
     setSaveState("saving");
+    setError(null);
     try {
       const response = await authenticatedRequest(`/api/fixtures/${selected}/draft`, {
         method: "PUT",
@@ -226,6 +227,7 @@ export default function SingleTurnReferences() {
   async function reopenAsDraft() {
     if (!fixture?.reviewed || !notesReady()) return;
     setSaveState("saving");
+    setError(null);
     try {
       const response = await authenticatedRequest(`/api/fixtures/${selected}/draft`, {
         method: "PUT",
@@ -315,7 +317,7 @@ export default function SingleTurnReferences() {
           {isCreating && <div className="rounded-lg border border-border p-3">
             <p>Draft preview · {title} · {Object.keys(editedBoard).length} board tiles</p>
             <p>Rack {editedRack || "empty"} · Unreviewed</p>
-            <button type="button" onClick={saveNewReference} disabled={saveState === "saving"}
+            <button type="button" onClick={() => void flushDraft()} disabled={saveState === "saving"}
               className="mt-2 rounded-lg bg-primary p-2 text-primary-foreground">Save draft</button>
           </div>}
           <label className="block text-sm font-semibold">Review status<select value={reviewFilter} onChange={(event) => setReviewFilter(event.target.value)} className="mt-2 h-10 w-full rounded-lg border border-input bg-background px-3 text-sm"><option value="all">All references</option><option value="reviewed">Reviewed</option><option value="not-reviewed">Not reviewed</option></select></label>
@@ -354,9 +356,9 @@ export default function SingleTurnReferences() {
               onSelect: () => setMobilePanel("details") },
             { id: "reference-download", label: "Download JSON", icon: Download, onSelect: exportReference },
             { id: "reference-review", label: "Save and mark reviewed", icon: ShieldCheck,
-              disabled: !fixture, onSelect: captureCorrection },
+              disabled: !fixture || saveState === "saving", onSelect: captureCorrection },
             { id: "reference-reopen-draft", label: "Reopen as draft", icon: Pencil,
-              disabled: !fixture?.reviewed, onSelect: reopenAsDraft },
+              disabled: !fixture?.reviewed || saveState === "saving", onSelect: reopenAsDraft },
           ] }]} />
       <ReferenceQuickEditor panel={mobilePanel} onClose={() => setMobilePanel(null)}
         rack={editedRack} onRack={(value) => setEditedRack(normalizeRack(value))}

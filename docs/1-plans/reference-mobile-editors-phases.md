@@ -152,6 +152,7 @@ Done when notes and turn edits survive navigation, reorder, restart, save, expor
 - [x] 6a.ii. Let immediate Save and scheduled Save share the serialized request path.
 - [x] 6b.i. Connect single-turn draft changes and the Save button to the shared scheduler.
 - [x] 6b.ii. Protect new draft creation and edits made during an in-flight save.
+- [x] 6b.iii. Route desktop Save through the same serialized autosave path.
 - [x] 6c.i. Track game and turn metadata edits independently of board/rack edits.
 - [x] 6c.ii. Connect game draft autosave, creation, Save, and Retry.
 - [x] 6d.i. Show validation and conflict responses while retaining local edits.
@@ -217,3 +218,4 @@ Done when the new mobile workflow and existing reference behavior both pass thei
 | 2026-12-15 | 7a.i | Corrected board tool selector after phone preview | Browser inspection | Local commit |
 | 2026-12-15 | 7a.i.a | Removed mobile side panel after exposing its fields | Browser inspection | Local commit |
 | 2026-12-15 | 5c.iii.a | Added move metadata to mobile game Details | Typecheck | Local commit |
+| 2026-12-15 | 6b.iii | Prevented duplicate desktop and automatic POST saves | Typecheck | Local commit |

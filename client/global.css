@@ -405,6 +405,10 @@
   }
 
   @media (max-width: 1023px) {
+    .reference-desktop-fields {
+      display: none;
+    }
+
     .reference-mobile-editor {
       display: flex;
       flex-direction: column;

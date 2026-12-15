@@ -515,6 +515,8 @@ will use the same wrapper in the next sub-phase.
   mode. TurnPager remains outside the five-slot bar.
 - Menu also offers Restart free-form (RotateCcw icon), Move earlier/later (Arrow icons), and Edit draft
   (Pencil icon). Details includes game selection and name. Selection returns to the chosen game and turn.
+- On compact screens, game selection, turn forms, continuity warnings, and correction buttons appear through
+  Details or Menu. The duplicated desktop forms are hidden, and Save reports Unsaved/Saving/Saved/Retry.
 - Use board as starting position (Pencil icon) is enabled only on a free-form sequence start; Load previous
   turn board (ArrowLeft icon) requires an earlier turn. Details includes the selected turn, player, continuity
   issues, warning acknowledgement, and hotkey controls. Closing Details returns to that turn.

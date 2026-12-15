@@ -141,7 +141,7 @@ Done when a single-turn draft can be created, reopened, edited, saved, and delib
 - [x] 5c.ii. Surface continuity and remaining turn controls in the mobile editor.
 - [x] 5c.iii.a. Place core turn fields in the mobile Details drawer.
 - [x] 5c.iii.b. Place scores, placement detail, and alternatives in the drawer.
-- [ ] 5c.iii.c. Hide duplicate mobile forms once their fields are available in the drawer.
+- [x] 5c.iii.c. Hide duplicate mobile forms once their fields are available in the drawer.
 - [x] 5d. Update the mobile board action map for multi-turn states and return paths.
 
 Done when notes and turn edits survive navigation, reorder, restart, save, export, and reload.
@@ -222,3 +222,4 @@ Done when the new mobile workflow and existing reference behavior both pass thei
 | 2026-12-15 | 6b.iii | Prevented duplicate desktop and automatic POST saves | Typecheck | Local commit |
 | 2026-12-15 | 6c.iii | Fixed repeated game saves and warning acknowledgement | API tests, typecheck | Local commit |
 | 2026-12-15 | 5c.iii.b | Added remaining turn fields to mobile Details | Typecheck | Local commit |
+| 2026-12-15 | 5c.iii.c | Removed duplicate mobile forms and correction controls | Typecheck | Local commit |

@@ -423,20 +423,23 @@ export default function MultiTurnReferences() {
       {creating && <button type="button" onClick={() => reorderTurn(1)}
         className="rounded-lg border border-primary p-2">Move turn later</button>}
       {creating && checkContinuity(reference?.turns ?? []).map((issue, index) =>
-        <p key={`${issue.turn}-${index}`} role="status" className="rounded-lg border border-amber-400 p-2">
+        <p key={`${issue.turn}-${index}`} role="status"
+          className="reference-desktop-fields rounded-lg border border-amber-400 p-2">
           Turn {issue.turn} · {issue.severity} · {issue.message}
         </p>)}
-      {creating && <label className="flex gap-2">
+      {creating && <label className="reference-desktop-fields flex gap-2">
         <input type="checkbox" checked={acknowledgeWarnings}
           onChange={(event) => setAcknowledgeWarnings(event.target.checked)} />
         Acknowledge continuity warnings in this draft
       </label>}
-      {orderWarning && <p role="status" className="rounded-lg border border-amber-400 p-2">{orderWarning}</p>}
+      {orderWarning && <p role="status" className="reference-desktop-fields rounded-lg border border-amber-400 p-2">
+        {orderWarning}
+      </p>}
       {reference && <button type="button" onClick={exportGame}
         className="rounded-lg border border-primary p-2">Download game-data.json</button>}
       {creating && <button type="button" onClick={() => void flushGameDraft()} disabled={saveState === "saving"}
         className="rounded-lg bg-primary p-2 text-primary-foreground">Save game draft</button>}
-      {creating && <section className="space-y-2 rounded-xl border border-border p-3">
+      {creating && <section className="reference-desktop-fields space-y-2 rounded-xl border border-border p-3">
         <label className="block">Game name
           <input value={reference?.title ?? ""} onChange={(event) => {
             setReference((current) => current ? { ...current, title: event.target.value } : current);
@@ -461,7 +464,8 @@ export default function MultiTurnReferences() {
           className="rounded-lg border border-primary p-2">
           Use current board as starting position
         </button>}
-      {creating && turn && <section className="grid gap-2 rounded-xl border border-border p-3 md:grid-cols-2">
+      {creating && turn && <section className="reference-desktop-fields grid gap-2 rounded-xl border border-border p-3
+        md:grid-cols-2">
         <div className="hidden lg:col-span-2 lg:block">
           <ReferenceNotesEditor reason={turn.reason ?? ""} foresightNote={turn.foresight_note ?? ""}
             playType={turn.play_type ?? ""} onReason={(reason) => editDraftTurn({ reason })}
@@ -537,7 +541,8 @@ export default function MultiTurnReferences() {
           </select>
         </label>
       </section>}
-      <section className="grid gap-3 rounded-2xl border border-border bg-card p-4 shadow-sm md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <section className="reference-desktop-fields grid gap-3 rounded-2xl border border-border bg-card p-4 shadow-sm
+        md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <label className="text-sm font-semibold">
           Game
           <select
@@ -696,7 +701,7 @@ export default function MultiTurnReferences() {
                   ))}
                 </div>
               </div>
-              <div className="rounded-xl border border-primary/20 bg-primary/5 p-3">
+              <div className="hidden rounded-xl border border-primary/20 bg-primary/5 p-3 lg:block">
                 <p className="text-xs leading-5 text-muted-foreground">
                   Use the previous turn as your starting board, then place the
                   current move and save this turn.
@@ -931,6 +936,9 @@ export default function MultiTurnReferences() {
             <p key={`${issue.turn}-${index}`} role="status" className="rounded-lg border border-amber-400 p-2 text-sm">
               Turn {issue.turn} · {issue.severity} · {issue.message}
             </p>)}
+          {orderWarning && <p role="status" className="rounded-lg border border-amber-400 p-2 text-sm">
+            {orderWarning}
+          </p>}
           <p className="text-sm font-semibold">Turn {turn.turn} · {turn.player}</p>
           <ReferenceNotesEditor reason={turn.reason ?? ""} foresightNote={turn.foresight_note ?? ""}
             playType={turn.play_type ?? ""} onReason={(reason) => editDraftTurn({ reason })}

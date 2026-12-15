@@ -30,7 +30,7 @@ export default function ReferenceMobileActions({
         { id: "reference-new", label: "New", icon: Plus, onClick: onNew },
       ]}
       groups={groups}
-      status={status}
+      status={<span role="status">{status}</span>}
     />
     </div>
   );

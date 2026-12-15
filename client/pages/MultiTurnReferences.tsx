@@ -1,3 +1,4 @@
+import { nextGameId } from "@shared/reference-rules";
 import { authenticatedRequest } from "@/lib/authenticated-fetch";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
@@ -93,13 +94,16 @@ function getBoardAfter(
 export default function MultiTurnReferences() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [games, setGames] = useState<GameSummary[]>([]);
+  const [creating, setCreating] = useState(false);
+  const [draftId, setDraftId] = useState("");
+  const [startMode, setStartMode] = useState<"empty" | "free-form">("empty");
   const [reference, setReference] = useState<GameplayReference | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [saveState, setSaveState] = useState<
     "idle" | "saving" | "saved" | "error"
   >("idle");
   const editor = useBoardEditor();
-  const gameId = searchParams.get("game") ?? "full-game-001";
+  const gameId = creating ? draftId : searchParams.get("game") ?? "full-game-001";
   const turnNumber = Math.max(1, Number(searchParams.get("turn") ?? "1") || 1);
 
   useEffect(() => {
@@ -107,16 +111,17 @@ export default function MultiTurnReferences() {
       .then((response) => response.json() as Promise<{ games: GameSummary[] }>)
       .then(({ games: nextGames }) => {
         setGames(nextGames);
-        if (!nextGames.some((game) => game.gameId === gameId) && nextGames[0])
+        if (!creating && !nextGames.some((game) => game.gameId === gameId) && nextGames[0])
           setSearchParams(
             { game: nextGames[0].gameId, turn: "1" },
             { replace: true },
           );
       })
       .catch(() => setError("Unable to load gameplay references."));
-  }, [gameId, setSearchParams]);
+  }, [gameId, creating, setSearchParams]);
 
   useEffect(() => {
+    if (creating) return;
     setReference(null);
     fetch(`/api/gameplay-references/${encodeURIComponent(gameId)}`)
       .then((response) => {
@@ -125,7 +130,7 @@ export default function MultiTurnReferences() {
       })
       .then(setReference)
       .catch(() => setError("Unable to load this gameplay reference."));
-  }, [gameId]);
+  }, [gameId, creating]);
 
   const turn = useMemo(
     () =>
@@ -180,7 +185,22 @@ export default function MultiTurnReferences() {
   }
 
   function selectGame(nextGame: string) {
+    setCreating(false);
     setSearchParams({ game: nextGame, turn: "1" });
+  }
+
+  function startNewGame() {
+    const id = nextGameId(games.map((game) => game.gameId));
+    const firstTurn: GameplayTurn = {
+      turn: 1, player: "You", rack: [],
+      played: { word: "", score: 0, placementNote: "", direction: "horizontal" },
+      scoreAfter: null, bagCount: 0, alternatives: [], reviewStatus: "draft", boardBefore: {},
+    };
+    setDraftId(id);
+    setStartMode("empty");
+    setReference({ gameId: id, title: "New game reference", status: "draft", turns: [firstTurn] });
+    setCreating(true);
+    editor.load({}, "");
   }
 
   function inheritPreviousBoard(): void {
@@ -222,6 +242,23 @@ export default function MultiTurnReferences() {
 
   return (
     <div className="space-y-6">
+      <button type="button" onClick={startNewGame} className="rounded-lg bg-primary p-2 text-primary-foreground">
+        Create Game Reference
+      </button>
+      {creating && <section className="space-y-2 rounded-xl border border-border p-3">
+        <label className="block">Game name
+          <input value={reference?.title ?? ""} onChange={(event) =>
+            setReference((current) => current ? { ...current, title: event.target.value } : current)}
+            className="w-full rounded-lg border border-input p-2" />
+        </label>
+        <label className="block">Starting board
+          <select value={startMode} onChange={(event) => setStartMode(event.target.value as typeof startMode)}
+            className="w-full rounded-lg border border-input p-2">
+            <option value="empty">Empty board</option>
+            <option value="free-form">Free-form board</option>
+          </select>
+        </label>
+      </section>}
       <section className="grid gap-3 rounded-2xl border border-border bg-card p-4 shadow-sm md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <label className="text-sm font-semibold">
           Game
@@ -229,8 +266,9 @@ export default function MultiTurnReferences() {
             value={gameId}
             onChange={(event) => selectGame(event.target.value)}
             className="mt-2 h-11 w-full rounded-xl border border-input bg-background px-3 text-sm"
-            disabled={!games.length}
+            disabled={!games.length && !creating}
           >
+            {creating && <option value={draftId}>{reference?.title ?? draftId}</option>}
             {games.map((game) => (
               <option key={game.gameId} value={game.gameId}>
                 {game.title}

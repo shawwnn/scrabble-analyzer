@@ -509,7 +509,8 @@ will use the same wrapper in the next sub-phase.
 - Mobile bar uses the shared reference layout: Menu (menu icon), Pick tile (Type icon), Save (Save icon),
   Rack (Grid2X2 icon), New (Plus icon). Save is disabled without a draft or while saving. Pick and Rack open
   the shared drawers; closing them returns to the same turn. New starts an empty game.
-- Menu: Details (FileText icon), Add turn (ListPlus icon), Restart empty (RotateCcw icon), Download JSON
+- Menu: Details (FileText icon) edits per-turn Reason, Foresight note, and play type; Add turn (ListPlus icon),
+  Restart empty (RotateCcw icon), Download JSON
   (Download icon), and Save turn correction (ShieldCheck icon). Draft-only actions are disabled outside edit
   mode. TurnPager remains outside the five-slot bar.
 

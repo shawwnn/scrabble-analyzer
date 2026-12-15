@@ -22,6 +22,7 @@ import type { ReferenceNotes } from "@shared/reference-notes";
 import ReferenceMobileActions from "@/components/ReferenceMobileActions";
 import ReferenceQuickEditor, { type ReferencePanel } from "@/components/ReferenceQuickEditor";
 import { Download, FileText, ListPlus, RotateCcw, ShieldCheck } from "lucide-react";
+import ReferenceNotesEditor from "@/components/ReferenceNotesEditor";
 
 type Alternative = {
   rank: number;
@@ -769,7 +770,14 @@ export default function MultiTurnReferences() {
         selectedLetter={editor.selectedLetter} canUndo={editor.canUndo}
         onSelect={(letter) => { editor.setSelectedLetter(letter); editor.setSelectedRackIndex(null); }}
         onClear={() => editor.setSelectedLetter("")} onUndo={editor.undoLastPlacement}
-        details={<p className="text-sm">Game and turn details are available below the board.</p>} />
+        details={turn && <div className="space-y-4">
+          <p className="text-sm font-semibold">Turn {turn.turn} · {turn.player}</p>
+          <ReferenceNotesEditor reason={turn.reason ?? ""} foresightNote={turn.foresight_note ?? ""}
+            playType={turn.play_type ?? ""} onReason={(reason) => editDraftTurn({ reason })}
+            onForesightNote={(foresight_note) => editDraftTurn({ foresight_note,
+              ...(!foresight_note.trim() && { play_type: undefined }) })}
+            onPlayType={(play_type) => editDraftTurn({ play_type: play_type || undefined })} />
+        </div>} />
     </div>
   );
 }

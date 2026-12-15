@@ -131,7 +131,7 @@ Done when a single-turn draft can be created, reopened, edited, saved, and delib
 
 ### Phase 5 — Multi-turn editing
 
-- [ ] 5a. Add per-turn Reason, Foresight note, and play type to the selected turn editor.
+- [x] 5a. Add per-turn Reason, Foresight note, and play type to the selected turn editor.
 - [ ] 5b. Wire Save and navigation so pending edits stay with the correct turn.
 - [ ] 5c. Move Add turn, Restart, Reorder, continuity, and export into page-specific Menu groups.
 - [ ] 5d. Update the mobile board action map for multi-turn states and return paths.
@@ -177,3 +177,4 @@ Done when the new mobile workflow and existing reference behavior both pass thei
 | 2026-12-15 | 3b.ii.b | Connected multi-turn bar and quick editor | Typecheck | Local commit |
 | 2026-12-15 | 3c.ii.a | Added shared reference notes form | Typecheck | Local commit |
 | 2026-12-15 | 4a.i | Connected single-turn notes to draft state, save, and export | Typecheck | Local commit |
+| 2026-12-15 | 5a | Connected per-turn notes to the shared mobile drawer | Typecheck | Local commit |

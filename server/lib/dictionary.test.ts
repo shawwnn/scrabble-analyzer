@@ -52,12 +52,32 @@ describe("loadDictionary", () => {
     expect(dictionary.isWord("XI")).toBe(false);
   });
 
+  it("reads CSW2024 one-word-per-line files from DICTIONARY_DIR", () => {
+    const directory = mkdtempSync(path.join(tmpdir(), "csw-plain-dict-"));
+    writeFileSync(path.join(directory, "CSW2024.txt"), "QI\r\nUWU\r\n");
+    vi.stubEnv("DICTIONARY_DIR", directory);
+    const dictionary = loadDictionary("CSW2024");
+    expect(dictionary.isWord("QI")).toBe(true);
+    expect(dictionary.isWord("UWU")).toBe(true);
+    expect(dictionary.isWord("XI")).toBe(false);
+  });
+
   it("reads NWL2023 entries by their first word and ignores definitions", () => {
     const directory = mkdtempSync(path.join(tmpdir(), "nwl-dict-"));
     writeFileSync(
       path.join(directory, "NWL2023.txt"),
       "AA rough, cindery lava [n AAS]\r\nQI a Chinese term\r\n",
     );
+    vi.stubEnv("DICTIONARY_DIR", directory);
+    const dictionary = loadDictionary("NWL2023");
+    expect(dictionary.isWord("AA")).toBe(true);
+    expect(dictionary.isWord("QI")).toBe(true);
+    expect(dictionary.isWord("ROUGH")).toBe(false);
+  });
+
+  it("reads NWL2023 one-word-per-line files from DICTIONARY_DIR", () => {
+    const directory = mkdtempSync(path.join(tmpdir(), "nwl-plain-dict-"));
+    writeFileSync(path.join(directory, "NWL2023.txt"), "AA\nQI\n");
     vi.stubEnv("DICTIONARY_DIR", directory);
     const dictionary = loadDictionary("NWL2023");
     expect(dictionary.isWord("AA")).toBe(true);

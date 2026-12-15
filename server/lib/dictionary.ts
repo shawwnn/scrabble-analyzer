@@ -108,8 +108,11 @@ export function createDictionary(words: Iterable<string>): Dictionary {
 
 function parseCswLines(contents: string): string[] {
   return contents.split(/\r?\n/).flatMap((line) => {
-    const match = /^\('([^']+)'/.exec(line);
-    return match ? [match[1]] : [];
+    const tableMatch = /^\('([^']+)'/.exec(line);
+    if (tableMatch) return [tableMatch[1]];
+
+    const word = line.trim();
+    return /^[A-Za-z]+$/.test(word) ? [word] : [];
   });
 }
 

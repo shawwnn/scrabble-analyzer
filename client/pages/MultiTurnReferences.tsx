@@ -21,7 +21,8 @@ import { tilePoints } from "@shared/tiles";
 import type { ReferenceNotes } from "@shared/reference-notes";
 import ReferenceMobileActions from "@/components/ReferenceMobileActions";
 import ReferenceQuickEditor, { type ReferencePanel } from "@/components/ReferenceQuickEditor";
-import { Download, FileText, ListPlus, RotateCcw, ShieldCheck } from "lucide-react";
+import { ArrowLeft, ArrowRight, Download, FileText, ListPlus, Pencil,
+  RotateCcw, ShieldCheck } from "lucide-react";
 import ReferenceNotesEditor from "@/components/ReferenceNotesEditor";
 
 type Alternative = {
@@ -760,6 +761,16 @@ export default function MultiTurnReferences() {
               disabled: !creating, onSelect: addContinuation },
             { id: "game-reference-restart", label: "Restart from empty board", icon: RotateCcw,
               disabled: !creating, onSelect: () => addRestart("empty") },
+            { id: "game-reference-restart-freeform", label: "Restart from free-form board", icon: RotateCcw,
+              disabled: !creating, onSelect: () => addRestart("free-form") },
+            { id: "game-reference-move-earlier", label: "Move turn earlier", icon: ArrowLeft,
+              disabled: !creating || turnIndex <= 0, onSelect: () => reorderTurn(-1) },
+            { id: "game-reference-move-later", label: "Move turn later", icon: ArrowRight,
+              disabled: !creating || turnIndex >= (reference?.turns.length ?? 0) - 1,
+              onSelect: () => reorderTurn(1) },
+            { id: "game-reference-edit-draft", label: "Edit game draft", icon: Pencil,
+              disabled: creating || reference?.status !== "draft",
+              onSelect: () => { setDraftId(gameId); setCreating(true); } },
             { id: "game-reference-download", label: "Download JSON", icon: Download,
               disabled: !reference, onSelect: exportGame },
             { id: "game-reference-verify", label: "Save turn correction", icon: ShieldCheck,
@@ -771,6 +782,18 @@ export default function MultiTurnReferences() {
         onSelect={(letter) => { editor.setSelectedLetter(letter); editor.setSelectedRackIndex(null); }}
         onClear={() => editor.setSelectedLetter("")} onUndo={editor.undoLastPlacement}
         details={turn && <div className="space-y-4">
+          <label className="block text-sm font-semibold">Game
+            <select value={gameId} onChange={(event) => selectGame(event.target.value)}
+              className="mt-2 w-full rounded-lg border border-input bg-background p-3">
+              {creating && <option value={draftId}>{reference?.title ?? draftId}</option>}
+              {games.map((game) => <option key={game.gameId} value={game.gameId}>{game.title}</option>)}
+            </select>
+          </label>
+          {creating && <label className="block text-sm font-semibold">Game name
+            <input value={reference?.title ?? ""} onChange={(event) =>
+              setReference((current) => current ? { ...current, title: event.target.value } : current)}
+              className="mt-2 w-full rounded-lg border border-input bg-background p-3" />
+          </label>}
           <p className="text-sm font-semibold">Turn {turn.turn} · {turn.player}</p>
           <ReferenceNotesEditor reason={turn.reason ?? ""} foresightNote={turn.foresight_note ?? ""}
             playType={turn.play_type ?? ""} onReason={(reason) => editDraftTurn({ reason })}

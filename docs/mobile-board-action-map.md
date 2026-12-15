@@ -513,6 +513,8 @@ will use the same wrapper in the next sub-phase.
   Restart empty (RotateCcw icon), Download JSON
   (Download icon), and Save turn correction (ShieldCheck icon). Draft-only actions are disabled outside edit
   mode. TurnPager remains outside the five-slot bar.
+- Menu also offers Restart free-form (RotateCcw icon), Move earlier/later (Arrow icons), and Edit draft
+  (Pencil icon). Details includes game selection and name. Selection returns to the chosen game and turn.
 
 - Create Game Reference is a text button with no icon in the page header. It opens an empty or free-form draft.
 - Add next turn and both Restart actions are text buttons beside Save. They return to the selected draft turn.

@@ -63,6 +63,40 @@ The first end-to-end version was approved as the prerequisite boundary. The
 new Defensive plan now proceeds separately and must not alter Offensive
 ranking or result codes.
 
+### Offensive result ranking and preview contract
+
+Offensive Foresight enumerates all legal current moves from the analyzed board
+and rack, including moves omitted from Analyze's displayed suggestions. It
+groups repeated placements under one current word and returns up to five
+distinct current words. Each group contains distinct connected next-turn word
+branches.
+
+Rank future branches and current-word groups deterministically by:
+
+1. A result with a real next-turn play ranks ahead of a current-only result.
+2. Fewest required tiles from the next refill. A move that can be made entirely
+   from the rack leave ranks above every branch that needs a draw, regardless
+   of score.
+3. Highest probability that the normal refill supplies the missing tile
+   multiset, calculated without replacement from the live unseen bag. A blank
+   can substitute for any missing letter; repeated letters require repeated
+   copies or blanks.
+4. Highest potential two-turn points (current play plus follow-up score), then
+   stable score and coordinate tie-breakers.
+
+The refill size is the number of tiles used by the supporting move, capped by
+the number of tiles remaining in the bag. Existing board letters and tiles in
+the rack leave do not count as draws. The result shows the follow-up word and
+score, supporting move and coordinate, potential two-turn points, required
+draw count, missing letters, refill size, and estimated draw probability.
+Potential points do not guarantee the board remains open: intervening opponent
+moves are not modeled by this Offensive calculation.
+
+Clicking **Preview [word] at [coordinate]** on a result group stages that
+supporting move from the original analyzed rack and board. It does not
+automatically change the preview when results arrive. Existing committed board
+tiles stay fixed; an unsubmitted draft is replaced with the selected move.
+
 ## Defensive Foresight — safety boundary and current MVP
 
 Defensive Foresight remains a separate pipeline from Offensive Foresight. Its

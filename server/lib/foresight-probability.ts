@@ -42,6 +42,69 @@ export function favorableDrawProbability(
   return Number(ways[drawCount]) / Number(choose(bag.length, drawCount));
 }
 
+/** Probability that a refill supplies every required letter, using blanks as wildcards. */
+export function favorableDrawProbabilityWithBlanks(
+  bag: ReadonlyArray<string>,
+  requiredLetters: ReadonlyArray<string>,
+  drawCount: number,
+): number | null {
+  if (drawCount < 0 || drawCount > bag.length) return null;
+
+  const available = count(bag);
+  const required = count(requiredLetters);
+  const blankCount = available.get("?") ?? 0;
+  const letterEntries = [...required.entries()];
+  const relevantLetterCount = letterEntries.reduce(
+    (total, [letter]) => total + (available.get(letter) ?? 0),
+    0,
+  );
+  const fillerCount = bag.length - blankCount - relevantLetterCount;
+  let favorableWays = 0n;
+
+  function visit(
+    index: number,
+    selectedLetters: number,
+    deficits: number,
+    combinations: bigint,
+  ): void {
+    if (index === letterEntries.length) {
+      const firstBlankCount = deficits;
+      const lastBlankCount = Math.min(blankCount, drawCount - selectedLetters);
+      for (
+        let blanks = firstBlankCount;
+        blanks <= lastBlankCount;
+        blanks += 1
+      ) {
+        const fillers = drawCount - selectedLetters - blanks;
+        if (fillers < 0 || fillers > fillerCount) continue;
+        favorableWays +=
+          combinations *
+          choose(blankCount, blanks) *
+          choose(fillerCount, fillers);
+      }
+      return;
+    }
+
+    const [letter, amountNeeded] = letterEntries[index];
+    const amountAvailable = available.get(letter) ?? 0;
+    for (
+      let selected = 0;
+      selected <= Math.min(amountAvailable, drawCount - selectedLetters);
+      selected += 1
+    ) {
+      visit(
+        index + 1,
+        selectedLetters + selected,
+        deficits + Math.max(0, amountNeeded - selected),
+        combinations * choose(amountAvailable, selected),
+      );
+    }
+  }
+
+  visit(0, 0, 0, 1n);
+  return Number(favorableWays) / Number(choose(bag.length, drawCount));
+}
+
 export function exactDrawProbability(
   bag: ReadonlyArray<string>,
   draw: ReadonlyArray<string>,

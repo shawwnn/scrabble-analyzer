@@ -28,18 +28,41 @@ export type ForesightScenario = {
   currentMove: Move;
   futureMove: Move | null;
   favorableTiles: string[];
+  missingLetters: string[];
+  requiredDrawCount: number;
   alternateDraws?: ForesightDrawAlternative[];
+  /** Probability of the displayed physical tile route, separate from blank-adjusted availability. */
+  drawPathProbability: number;
   /** Number of tiles expected in the next refill, including unrestricted fillers. */
   refillCount: number;
   drawProbability: number | null;
   probabilityStatus: "calculated" | "impossible" | "unavailable";
   expectedFutureScore: number | null;
   rankingScore: number | null;
+  projectedScore: number | null;
   bingoMonitoring: ForesightBingoMonitoring;
   interveningResponse: Move | null;
   responseStatus: "not-modeled" | "provided";
   reason: string;
 };
+
+/** Rank certainty first, probability second, then projected score and stable ties. */
+export function compareForesightScenarios(
+  left: ForesightScenario,
+  right: ForesightScenario,
+): number {
+  return (
+    Number(!left.futureMove) - Number(!right.futureMove) ||
+    left.requiredDrawCount - right.requiredDrawCount ||
+    (right.drawProbability ?? -1) - (left.drawProbability ?? -1) ||
+    (right.projectedScore ?? -1) - (left.projectedScore ?? -1) ||
+    (right.rankingScore ?? -1) - (left.rankingScore ?? -1) ||
+    right.currentMove.score - left.currentMove.score ||
+    left.currentMove.word.localeCompare(right.currentMove.word) ||
+    left.currentMove.row - right.currentMove.row ||
+    left.currentMove.col - right.currentMove.col
+  );
+}
 
 export type ForesightCandidateGroup = {
   id: string;
@@ -57,7 +80,9 @@ export function foresightCurrentPlayKey(move: Move): string {
   const tiles = move.tiles
     .slice()
     .sort((left, right) => left.row - right.row || left.col - right.col)
-    .map((tile) => `${tile.row},${tile.col}:${tile.letter}:${tile.blank ? 1 : 0}`)
+    .map(
+      (tile) => `${tile.row},${tile.col}:${tile.letter}:${tile.blank ? 1 : 0}`,
+    )
     .join("|");
   return `${move.word}|${move.direction}|${move.row},${move.col}|${tiles}`;
 }
@@ -71,35 +96,35 @@ export function groupForesightScenarios(
     const id = foresightCurrentPlayKey(scenario.currentMove);
     const group = groups.get(id);
     if (group) group.branches.push(scenario);
-    else groups.set(id, { id, currentMove: scenario.currentMove, branches: [scenario] });
+    else
+      groups.set(id, {
+        id,
+        currentMove: scenario.currentMove,
+        branches: [scenario],
+      });
   }
   for (const group of groups.values()) {
-    group.branches.sort(
-      (left, right) => {
-        const leftExtends = Number(
-          left.futureMove?.word.length === left.currentMove.word.length + 1 &&
-            left.futureMove.word.includes(left.currentMove.word),
-        );
-        const rightExtends = Number(
-          right.futureMove?.word.length === right.currentMove.word.length + 1 &&
-            right.futureMove.word.includes(right.currentMove.word),
-        );
-        return (
-          (right.drawProbability ?? -1) - (left.drawProbability ?? -1) ||
-          rightExtends - leftExtends ||
-          (right.rankingScore ?? -1) - (left.rankingScore ?? -1)
-        );
-      },
-    );
+    group.branches.sort(compareForesightScenarios);
   }
-  return [...groups.values()].slice(0, limit);
+  return [...groups.values()]
+    .sort((left, right) => {
+      const leftBest = left.branches[0];
+      const rightBest = right.branches[0];
+      if (leftBest && rightBest)
+        return compareForesightScenarios(leftBest, rightBest);
+      if (leftBest) return -1;
+      if (rightBest) return 1;
+      return left.currentMove.word.localeCompare(right.currentMove.word);
+    })
+    .slice(0, limit);
 }
 
 export type ForesightRequest = {
   board: BoardTileInput[];
   rack: string[];
   dictionary: DictionaryName;
-  candidates: Move[];
+  /** Legacy Analyze suggestions; Foresight enumerates legal support moves itself. */
+  candidates?: Move[];
   bag: string[];
   maxDrawTiles?: number;
   interveningResponse?: Move;

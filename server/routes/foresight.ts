@@ -6,13 +6,18 @@ import type {
   ForesightStreamEvent,
 } from "@shared/foresight";
 import { DICTIONARY_NAMES } from "../../shared/api.js";
-import { foresightCurrentPlayKey } from "../../shared/foresight.js";
-import { DictionaryUnavailableError, loadDictionary } from "../lib/dictionary.js";
+import {
+  DictionaryUnavailableError,
+  loadDictionary,
+} from "../lib/dictionary.js";
 import { searchForesightScenariosProgressively } from "../lib/foresight-search.js";
 
 const CACHE_TTL_MS = 5 * 60 * 1000;
 const MAX_CACHED_RESULTS = 8;
-const responseCache = new Map<string, { expiresAt: number; response: ForesightResponse }>();
+const responseCache = new Map<
+  string,
+  { expiresAt: number; response: ForesightResponse }
+>();
 
 function cachedResponse(key: string): ForesightResponse | undefined {
   const entry = responseCache.get(key);
@@ -45,15 +50,20 @@ const tile = z.object({
   letter: z.string().regex(/^[A-Za-z]$/),
   blank: z.boolean().optional(),
 });
-const move = z.object({
-  tiles: z.array(tile),
-  leftoverRack: z.array(z.string().regex(/^[A-Za-z?]$/)).max(7),
-}).passthrough();
+const move = z
+  .object({
+    tiles: z.array(tile),
+    leftoverRack: z.array(z.string().regex(/^[A-Za-z?]$/)).max(7),
+  })
+  .passthrough();
 const requestSchema = z.object({
   board: z.array(tile),
-  rack: z.array(z.string().regex(/^[A-Za-z?]$/)).min(1).max(7),
+  rack: z
+    .array(z.string().regex(/^[A-Za-z?]$/))
+    .min(1)
+    .max(7),
   dictionary: z.enum(DICTIONARY_NAMES),
-  candidates: z.array(move).min(1).max(100),
+  candidates: z.array(move).max(100).default([]),
   bag: z.array(z.string().regex(/^[A-Za-z?]$/)).max(100),
   maxDrawTiles: z.number().int().min(1).max(7).default(7),
   interveningResponse: move.optional(),
@@ -69,12 +79,17 @@ export const handleForesight: RequestHandler = async (req, res) => {
   try {
     const input = parsed.data as unknown as ForesightRequest;
     const startedAt = Date.now();
-    const key = JSON.stringify(input);
+    const key = JSON.stringify({
+      board: [...input.board].sort(
+        (left, right) => left.row - right.row || left.col - right.col,
+      ),
+      rack: [...input.rack].sort(),
+      dictionary: input.dictionary,
+      bag: [...input.bag].sort(),
+      maxDrawTiles: input.maxDrawTiles,
+      interveningResponse: input.interveningResponse,
+    });
     const cached = cachedResponse(key);
-    const totalCurrentPlays = Math.min(
-      5,
-      new Set(input.candidates.map((candidate) => candidate.word)).size,
-    );
     res.setHeader("Content-Type", "application/x-ndjson; charset=utf-8");
     res.setHeader("Cache-Control", "no-cache, no-transform");
     res.flushHeaders();
@@ -87,25 +102,15 @@ export const handleForesight: RequestHandler = async (req, res) => {
       res.end();
       return;
     }
-    const firstCandidate = input.candidates[0];
     sendEvent(res, {
       type: "progress",
       response: {
         status: "partial",
         scenarios: [],
-        candidateGroups: firstCandidate
-          ? [
-              {
-                id: foresightCurrentPlayKey(firstCandidate),
-                currentMove: firstCandidate,
-                branches: [],
-                status: "searching",
-              },
-            ]
-          : [],
-        progress: { completedCurrentPlays: 0, totalCurrentPlays },
+        candidateGroups: [],
         durationMs: 0,
-        message: "Loading the dictionary and searching future plays.",
+        message:
+          "Loading the dictionary and enumerating all legal supporting plays.",
       },
     });
     await new Promise<void>((resolve) => setImmediate(resolve));
@@ -115,7 +120,11 @@ export const handleForesight: RequestHandler = async (req, res) => {
       dictionary,
       (response) => sendEvent(res, { type: "progress", response }),
     );
-    const complete = { ...result, durationMs: Date.now() - startedAt, cacheHit: false };
+    const complete = {
+      ...result,
+      durationMs: Date.now() - startedAt,
+      cacheHit: false,
+    };
     rememberResponse(key, complete);
     sendEvent(res, {
       type: "complete",

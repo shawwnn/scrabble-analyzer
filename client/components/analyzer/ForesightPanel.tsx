@@ -1,5 +1,6 @@
 import { ChevronDown, LoaderCircle, Telescope } from "lucide-react";
 import { useEffect, useState } from "react";
+import type { Move } from "@shared/api";
 import {
   groupForesightScenarios,
   type ForesightResponse,
@@ -23,6 +24,8 @@ type Props = {
   blockedMessage?: string;
   showTrigger?: boolean;
   showHeading?: boolean;
+  onPreviewMove?: (move: Move) => void;
+  previewDisabled?: boolean;
 };
 export default function ForesightPanel({
   open,
@@ -36,6 +39,8 @@ export default function ForesightPanel({
   blockedMessage,
   showTrigger = true,
   showHeading = true,
+  onPreviewMove,
+  previewDisabled = false,
 }: Props) {
   const busy = isForesightBusy(stage);
   const groups =
@@ -71,7 +76,10 @@ export default function ForesightPanel({
               ].join(" ")}
             >
               {busy ? (
-                <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" />
+                <LoaderCircle
+                  className="h-4 w-4 animate-spin"
+                  aria-hidden="true"
+                />
               ) : (
                 <Telescope className="h-4 w-4" aria-hidden="true" />
               )}
@@ -100,8 +108,15 @@ export default function ForesightPanel({
       {open && (
         <div className="mt-3 space-y-1 text-sm" aria-live="polite">
           <div className="flex items-center gap-2">
-            {busy && <LoaderCircle className="h-4 w-4 animate-spin" aria-label="Searching" />}
-            <p className="font-semibold text-foreground">{foresightStageCopy[stage]}</p>
+            {busy && (
+              <LoaderCircle
+                className="h-4 w-4 animate-spin"
+                aria-label="Searching"
+              />
+            )}
+            <p className="font-semibold text-foreground">
+              {foresightStageCopy[stage]}
+            </p>
           </div>
           {errorMessage && (
             <p role="alert" className="text-xs text-destructive">
@@ -110,7 +125,8 @@ export default function ForesightPanel({
           )}
           {result?.progress && (
             <p className="text-xs text-muted-foreground">
-              {result.progress.completedCurrentPlays} of {result.progress.totalCurrentPlays}
+              {result.progress.completedCurrentPlays} of{" "}
+              {result.progress.totalCurrentPlays}
               {" current plays checked."}
             </p>
           )}
@@ -118,8 +134,8 @@ export default function ForesightPanel({
             <div className="space-y-2">
               {result.durationMs !== undefined && (
                 <p className="text-xs text-muted-foreground">
-                  {busy ? "Elapsed" : "Calculated in"} {(result.durationMs / 1000).toFixed(1)}s
-                  {busy ? "" : "."}
+                  {busy ? "Elapsed" : "Calculated in"}{" "}
+                  {(result.durationMs / 1000).toFixed(1)}s{busy ? "" : "."}
                 </p>
               )}
               {groups.map((group, index) => (
@@ -144,6 +160,8 @@ export default function ForesightPanel({
                       return current;
                     })
                   }
+                  onPreviewMove={onPreviewMove}
+                  previewDisabled={previewDisabled}
                 />
               ))}
               {result.message && (

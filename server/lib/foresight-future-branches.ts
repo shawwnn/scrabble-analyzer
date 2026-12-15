@@ -3,11 +3,15 @@ import type {
   ForesightBingoMonitoring,
   ForesightScenario,
 } from "@shared/foresight";
+import { compareForesightScenarios } from "../../shared/foresight.js";
 import { compareMoves, findInvalidBoardWords } from "./analyze.js";
 import { buildGrid } from "./board.js";
 import type { Dictionary } from "./dictionary.js";
 import { generateMoves } from "./movegen.js";
-import { favorableDrawProbability } from "./foresight-probability.js";
+import {
+  favorableDrawProbability,
+  favorableDrawProbabilityWithBlanks,
+} from "./foresight-probability.js";
 import { scoreMove } from "./score.js";
 import { tilePoints } from "../../shared/tiles.js";
 
@@ -16,10 +20,14 @@ const MAX_ROUTE_CANDIDATES = 96;
 type RouteCandidate = {
   move: Move;
   draw: string[];
+  missingLetters: string[];
   probability: number;
+  pathProbability: number;
   estimate: number;
   directExtension: boolean;
 };
+
+type RequirementVariant = { draw: string[]; missingLetters: string[] };
 
 function count(tiles: ReadonlyArray<string>): Map<string, number> {
   const result = new Map<string, number>();
@@ -34,7 +42,7 @@ function requirementVariants(
   move: Move,
   leave: ReadonlyArray<string>,
   bagCounts: ReadonlyMap<string, number>,
-): string[][] {
+): RequirementVariant[] {
   const leaveCounts = count(leave);
   const missing: string[] = [];
   for (const tile of move.tiles) {
@@ -59,7 +67,7 @@ function requirementVariants(
     }
     variants = next;
   }
-  return variants;
+  return variants.map((draw) => ({ draw, missingLetters: [...missing] }));
 }
 
 function routeKey(move: Move): string {
@@ -165,7 +173,10 @@ function uniqueRouteDrawCandidates(
   }
   return [...unique.values()].sort(
     (left, right) =>
-      right.estimate - left.estimate || compareMoves(left.move, right.move),
+      left.missingLetters.length - right.missingLetters.length ||
+      right.probability - left.probability ||
+      right.estimate - left.estimate ||
+      compareMoves(left.move, right.move),
   );
 }
 
@@ -203,21 +214,7 @@ function preferScenario(
   left: ForesightScenario,
   right: ForesightScenario,
 ): boolean {
-  const leftMove = left.futureMove;
-  const rightMove = right.futureMove;
-  if (!leftMove) return false;
-  if (!rightMove) return true;
-  const leftBlankCount = left.favorableTiles.filter(
-    (tile) => tile === "?",
-  ).length;
-  const rightBlankCount = right.favorableTiles.filter(
-    (tile) => tile === "?",
-  ).length;
-  if (leftBlankCount !== rightBlankCount)
-    return leftBlankCount < rightBlankCount;
-  if (leftMove.score !== rightMove.score)
-    return leftMove.score > rightMove.score;
-  return (left.drawProbability ?? 0) > (right.drawProbability ?? 0);
+  return compareForesightScenarios(left, right) < 0;
 }
 
 function groupDrawOptionsByFutureWord(
@@ -251,7 +248,7 @@ function groupDrawOptionsByFutureWord(
       })
       .map((option) => ({
         tiles: option.favorableTiles,
-        probability: option.drawProbability ?? 0,
+        probability: option.drawPathProbability,
         futureScore: option.futureMove?.score ?? 0,
       }));
     return { ...primary, ...(alternateDraws.length ? { alternateDraws } : {}) };
@@ -268,25 +265,17 @@ function selectVisibleBranches(
       futureMove && extendsCurrentWord(futureMove.word, currentWord),
   );
   const guaranteedExtensions = directExtensions.filter(
-    (branch) => branch.favorableTiles.length === 0,
+    (branch) => branch.requiredDrawCount === 0,
   );
   const guaranteedOther = branches
     .filter(
       (branch) =>
-        branch.favorableTiles.length === 0 &&
-        !directExtensions.includes(branch),
+        branch.requiredDrawCount === 0 && !directExtensions.includes(branch),
     )
-    .sort(
-      (left, right) =>
-        (right.expectedFutureScore ?? 0) - (left.expectedFutureScore ?? 0),
-    );
+    .sort(compareForesightScenarios);
   const likelyExtensions = directExtensions
-    .filter((branch) => branch.favorableTiles.length > 0)
-    .sort(
-      (left, right) =>
-        (right.drawProbability ?? 0) - (left.drawProbability ?? 0) ||
-        (right.expectedFutureScore ?? 0) - (left.expectedFutureScore ?? 0),
-    );
+    .filter((branch) => branch.requiredDrawCount > 0)
+    .sort(compareForesightScenarios);
   const add = (items: ForesightScenario[], limit: number) => {
     let added = 0;
     for (const branch of items) {
@@ -301,23 +290,8 @@ function selectVisibleBranches(
   add(guaranteedOther, 2);
   add(likelyExtensions, 6);
   const remainingSlots = Math.max(0, 12 - selected.size);
-  add(
-    branches
-      .slice()
-      .sort(
-        (left, right) =>
-          (right.drawProbability ?? 0) - (left.drawProbability ?? 0) ||
-          (right.expectedFutureScore ?? 0) - (left.expectedFutureScore ?? 0),
-      ),
-    remainingSlots,
-  );
-  return [...selected.values()]
-    .sort(
-      (left, right) =>
-        (right.drawProbability ?? 0) - (left.drawProbability ?? 0) ||
-        (right.expectedFutureScore ?? 0) - (left.expectedFutureScore ?? 0),
-    )
-    .slice(0, 12);
+  add(branches.slice().sort(compareForesightScenarios), remainingSlots);
+  return [...selected.values()].sort(compareForesightScenarios).slice(0, 12);
 }
 
 export function findForesightFutureBranches(
@@ -330,10 +304,13 @@ export function findForesightFutureBranches(
   interveningResponse: Move | null,
 ): ForesightScenario[] {
   const actualDrawCount = Math.min(drawCount, bag.length);
-  if (actualDrawCount === 0) return [];
   const { grid, issues } = buildGrid(board as BoardTileInput[]);
-  if (issues.length || findInvalidBoardWords(grid, dictionary).length) return [];
-  const futureRack = [...leave, ...Array.from({ length: actualDrawCount }, () => "?")];
+  if (issues.length || findInvalidBoardWords(grid, dictionary).length)
+    return [];
+  const futureRack = [
+    ...leave,
+    ...Array.from({ length: actualDrawCount }, () => "?"),
+  ];
   const futureMoves = generateMoves(grid, dictionary, futureRack, {
     leave,
     bag,
@@ -343,22 +320,31 @@ export function findForesightFutureBranches(
   const probabilityCache = new Map<string, number | null>();
   const bagCounts = count(bag);
   for (const move of futureMoves) {
-    for (const draw of requirementVariants(move, leave, bagCounts)) {
+    for (const variant of requirementVariants(move, leave, bagCounts)) {
+      const { draw, missingLetters } = variant;
       if (draw.length > actualDrawCount) continue;
-      const probabilityKey = [...draw].sort().join("");
+      const probabilityKey = [...missingLetters].sort().join("");
       if (!probabilityCache.has(probabilityKey)) {
         probabilityCache.set(
           probabilityKey,
-          favorableDrawProbability(bag, draw, actualDrawCount),
+          favorableDrawProbabilityWithBlanks(
+            bag,
+            missingLetters,
+            actualDrawCount,
+          ),
         );
       }
       const probability = probabilityCache.get(probabilityKey) ?? null;
       if (probability === null || probability <= 0) continue;
+      const pathProbability =
+        favorableDrawProbability(bag, draw, actualDrawCount) ?? 0;
       possible.push({
         move,
         draw,
+        missingLetters,
         probability,
-        estimate: expectedEstimate(move, draw, probability),
+        pathProbability,
+        estimate: expectedEstimate(move, draw, pathProbability),
         directExtension: extendsCurrentWord(move.word, currentMove.word),
       });
     }
@@ -381,16 +367,20 @@ export function findForesightFutureBranches(
       currentMove,
       futureMove,
       favorableTiles: candidate.draw,
+      missingLetters: candidate.missingLetters,
+      requiredDrawCount: candidate.missingLetters.length,
+      drawPathProbability: candidate.pathProbability,
       refillCount: actualDrawCount,
       drawProbability: candidate.probability,
       probabilityStatus: "calculated",
       expectedFutureScore,
       rankingScore: currentMove.score + expectedFutureScore,
+      projectedScore: currentMove.score + futureMove.score,
       bingoMonitoring,
       interveningResponse,
       responseStatus: interveningResponse ? "provided" : "not-modeled",
       reason: candidate.draw.length
-        ? `Score ${currentMove.score} now; drawing ${candidate.draw.join(", ")} ` +
+        ? `Score ${currentMove.score} now; draw ${candidate.draw.join(", ")} ` +
           `among ${actualDrawCount} refill tiles enables ${futureMove.word} next.`
         : `Score ${currentMove.score} now; ${futureMove.word} is available next using the leave already on the rack.`,
     });

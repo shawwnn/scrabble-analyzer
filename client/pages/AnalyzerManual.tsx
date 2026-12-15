@@ -75,7 +75,7 @@ import { buildManualTileInventory } from "@/lib/manual-tile-inventory";
 import { tilePoints } from "@shared/tiles";
 import type { ForesightResponse } from "@shared/foresight";
 import type { DefensiveForesightResponse } from "@shared/foresight-defensive-contract";
-import type { AnalyzeResponse } from "@shared/api";
+import type { AnalyzeResponse, Move } from "@shared/api";
 import JsonBoardLoader from "@/components/analyzer/JsonBoardLoader";
 import AnalyzerActionButtons from "@/components/analyzer/AnalyzerActionButtons";
 import RackTileRow from "@/components/RackTileRow";
@@ -209,9 +209,6 @@ export default function AnalyzerManual() {
         board: data.board,
         rack: data.rack,
         dictionary: data.dictionary,
-        candidates: data.foresightCandidates?.length
-          ? data.foresightCandidates
-          : data.suggestions,
         bag: foresightBag,
         maxDrawTiles: 7,
       }
@@ -703,6 +700,23 @@ export default function AnalyzerManual() {
     setAnalysisOpen(false);
   };
 
+  function previewForesightMove(move: Move): void {
+    if (!data) return;
+    const dictionaryAnalysis = analyses.find(
+      (item) => item.dictionary === data.dictionary,
+    );
+    if (!dictionaryAnalysis) return;
+    analysis.select(move, dictionaryAnalysis, {
+      id: `foresight:${move.word}`,
+      word: move.word,
+      bestMove: move,
+      placementCount: 1,
+    });
+    returnToPreview.current = true;
+    setAnalysisOpen(false);
+    setForesightOpen(false);
+  }
+
   function focusPreview(event: Event) {
     if (!returnToPreview.current) return;
     event.preventDefault();
@@ -942,6 +956,7 @@ export default function AnalyzerManual() {
                   }
                   onRun={runSelectedForesight}
                   onToggle={() => setForesightOpen(false)}
+                  onPreviewMove={previewForesightMove}
                 />
               ) : (
                 <DefensiveForesightPanel
@@ -1288,6 +1303,7 @@ export default function AnalyzerManual() {
                   }
                   onRun={runSelectedForesight}
                   onToggle={() => setForesightOpen(false)}
+                  onPreviewMove={previewForesightMove}
                 />
               ) : (
                 <DefensiveForesightPanel

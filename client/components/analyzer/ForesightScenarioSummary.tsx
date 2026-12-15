@@ -39,10 +39,19 @@ export default function ForesightScenarioSummary({ scenario }: Props) {
         </p>
       )}
       {future && (
-        <p className="text-muted-foreground">
-          {scenario.favorableTiles.length
-            ? `Needs ${scenario.favorableTiles.map((tile) => (tile === "?" ? "a blank" : tile)).join(", ")} in a ${scenario.refillCount}-tile refill; other drawn tiles can be anything.`
-            : "Guaranteed from the leave; no favorable draw is needed."}
+        <p className="font-semibold text-primary">
+          Potential two-turn points: {scenario.currentMove.score} +{" "}
+          {future.score} = {scenario.projectedScore ?? "—"}
+        </p>
+      )}
+      {future && (
+        <p>
+          Draw dependency: {scenario.requiredDrawCount} tile
+          {scenario.requiredDrawCount === 1 ? "" : "s"}
+          {scenario.missingLetters.length
+            ? ` · needs ${scenario.missingLetters.join(", ")}`
+            : " · all tiles available from leave"}
+          {` · ${scenario.refillCount}-tile refill · ${foresightProbabilityLabel(scenario)}`}
         </p>
       )}
       {scenario.alternateDraws && (

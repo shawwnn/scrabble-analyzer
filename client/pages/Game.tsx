@@ -670,9 +670,6 @@ function PersistedActionGameShell({
                 board: gameAnalysisRequest.board,
                 rack: gameAnalysisRequest.rack,
                 dictionary: position.dictionary,
-                candidates: position.foresightCandidates?.length
-                  ? position.foresightCandidates
-                  : position.suggestions,
                 bag: foresightBag,
                 maxDrawTiles: 7,
               },
@@ -1177,6 +1174,15 @@ function PersistedActionGameShell({
       );
     }
     return true;
+  };
+
+  const previewForesightMove = (move: Move) => {
+    if (!canAct || userNeedsRackTiles) return;
+    const selected = selectAnalysisPlacement({
+      groupKey: `foresight:${move.word}`,
+      move,
+    });
+    if (selected) setForesightOpen(false);
   };
 
   const cyclePlacement = (step: -1 | 1) => {
@@ -2358,6 +2364,8 @@ function PersistedActionGameShell({
                   errorMessage={foresightError ?? undefined}
                   onRun={runSelectedForesight}
                   onToggle={() => setForesightOpen((open) => !open)}
+                  onPreviewMove={previewForesightMove}
+                  previewDisabled={!canAct || userNeedsRackTiles}
                 />
               ) : (
                 <DefensiveForesightPanel

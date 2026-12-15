@@ -2,115 +2,186 @@ import type {
   ForesightCandidateGroup,
   ForesightRequest,
   ForesightResponse,
+  ForesightScenario,
 } from "@shared/foresight";
-import { compareMoves } from "./analyze.js";
+import type { Move } from "@shared/api";
+import { compareForesightScenarios } from "../../shared/foresight.js";
+import { compareMoves, findInvalidBoardWords } from "./analyze.js";
+import { buildGrid } from "./board.js";
 import type { Dictionary } from "./dictionary.js";
 import { projectForesightBoard } from "./foresight-board.js";
 import { findForesightFutureBranches } from "./foresight-future-branches.js";
+import { generateMoves } from "./movegen.js";
 import {
   foresightCurrentPlayKey,
   groupForesightScenarios,
 } from "../../shared/foresight.js";
 
-const MAX_CANDIDATE_WORDS = 5;
+const MAX_RESULT_WORDS = 5;
 const MAX_BRANCHES_PER_CANDIDATE = 12;
 const DEFAULT_MAX_DRAW_TILES = 7;
 
-function uniqueWordCandidates(supplied: ForesightRequest["candidates"]) {
-  const bestByWord = new Map<string, ForesightRequest["candidates"][number]>();
-  for (const move of supplied) {
-    const current = bestByWord.get(move.word);
-    if (!current || compareMoves(move, current) < 0)
-      bestByWord.set(move.word, move);
+export function generateForesightCurrentMoves(
+  input: ForesightRequest,
+  dictionary: Dictionary,
+) {
+  const { grid, issues } = buildGrid(input.board);
+  if (issues.length || findInvalidBoardWords(grid, dictionary).length)
+    return [];
+
+  const unique = new Map<string, Move>();
+  for (const move of generateMoves(
+    grid,
+    dictionary,
+    input.rack.map((tile) => tile.toUpperCase()),
+  )) {
+    unique.set(foresightCurrentPlayKey(move), move);
   }
-  return [...bestByWord.values()].sort(compareMoves);
+  return [...unique.values()].sort(compareMoves);
+}
+
+function searchCurrentMove(
+  input: ForesightRequest,
+  dictionary: Dictionary,
+  currentMove: Move,
+): ForesightResponse {
+  const drawCount = currentMove.tiles.length;
+  if (drawCount === 0 || (currentMove.bingo && input.bag.length === 0)) {
+    const scenario: ForesightScenario = {
+      currentMove,
+      futureMove: null,
+      favorableTiles: [],
+      missingLetters: [],
+      requiredDrawCount: 0,
+      drawPathProbability: 1,
+      refillCount: 0,
+      drawProbability: 1,
+      probabilityStatus: "calculated",
+      expectedFutureScore: null,
+      rankingScore: currentMove.score,
+      projectedScore: currentMove.score,
+      bingoMonitoring: {
+        horizontal: 0,
+        vertical: 0,
+        routes: [],
+        coverage: "analyzed-suggestions",
+      },
+      interveningResponse: input.interveningResponse ?? null,
+      responseStatus: input.interveningResponse ? "provided" : "not-modeled",
+      reason:
+        drawCount === 0
+          ? `Play ${currentMove.word} now; this play uses no rack tiles.`
+          : `Play ${currentMove.word} now; the tile bag is empty, so this result has no follow-up draw.`,
+    };
+    return {
+      status: "ready",
+      scenarios: [scenario],
+      candidateGroups: groupForesightScenarios([scenario], 1),
+    };
+  }
+
+  if (
+    drawCount < 1 ||
+    drawCount > (input.maxDrawTiles ?? DEFAULT_MAX_DRAW_TILES)
+  ) {
+    return { status: "partial", scenarios: [], candidateGroups: [] };
+  }
+
+  const projectedBoard = projectForesightBoard(input.board, currentMove);
+  const board = input.interveningResponse
+    ? projectForesightBoard(projectedBoard, input.interveningResponse)
+    : projectedBoard;
+  const branches = findForesightFutureBranches(
+    board,
+    currentMove.leftoverRack,
+    drawCount,
+    input.bag,
+    dictionary,
+    currentMove,
+    input.interveningResponse ?? null,
+  );
+  const scenarios = branches.slice(0, MAX_BRANCHES_PER_CANDIDATE);
+  return {
+    status: "ready",
+    scenarios,
+    candidateGroups: groupForesightScenarios(scenarios, 1),
+  };
+}
+
+function compareGroups(
+  left: ForesightCandidateGroup,
+  right: ForesightCandidateGroup,
+): number {
+  const leftBest = left.branches[0];
+  const rightBest = right.branches[0];
+  if (leftBest && rightBest)
+    return compareForesightScenarios(leftBest, rightBest);
+  if (leftBest) return -1;
+  if (rightBest) return 1;
+  return left.currentMove.word.localeCompare(right.currentMove.word);
+}
+
+function topWordGroups(
+  byWord: ReadonlyMap<string, ForesightCandidateGroup>,
+): ForesightCandidateGroup[] {
+  return [...byWord.values()].sort(compareGroups).slice(0, MAX_RESULT_WORDS);
+}
+
+function responseForGroups(
+  groups: ForesightCandidateGroup[],
+  status: ForesightResponse["status"],
+  progress?: ForesightResponse["progress"],
+  message?: string,
+  durationMs?: number,
+): ForesightResponse {
+  const scenarios = groups
+    .flatMap(({ branches }) => branches)
+    .sort(compareForesightScenarios);
+  return {
+    status,
+    scenarios,
+    candidateGroups: groups,
+    ...(progress ? { progress } : {}),
+    ...(message ? { message } : {}),
+    ...(durationMs === undefined ? {} : { durationMs }),
+  };
+}
+
+function updateBestWordGroup(
+  byWord: Map<string, ForesightCandidateGroup>,
+  group: ForesightCandidateGroup | undefined,
+): void {
+  if (!group?.branches.length) return;
+  const word = group.currentMove.word;
+  const current = byWord.get(word);
+  if (!current || compareGroups(group, current) < 0) {
+    byWord.set(word, { ...group, id: word });
+  }
 }
 
 export function searchForesightScenarios(
   input: ForesightRequest,
   dictionary: Dictionary,
+  currentMoves = generateForesightCurrentMoves(input, dictionary),
 ): ForesightResponse {
-  const candidatePool = uniqueWordCandidates(input.candidates);
-  const currentMoves = candidatePool.slice(0, MAX_CANDIDATE_WORDS);
-  let truncated = candidatePool.length > currentMoves.length;
-  let skipped = 0;
-  const scenarios = [] as ForesightResponse["scenarios"];
-
+  const byWord = new Map<string, ForesightCandidateGroup>();
+  let incomplete = false;
   for (const currentMove of currentMoves) {
-    const drawCount = 7 - currentMove.leftoverRack.length;
-    if (currentMove.bingo || drawCount === 0) {
-      scenarios.push({
-        currentMove,
-        futureMove: null,
-        favorableTiles: [],
-        refillCount: 0,
-        drawProbability: 1,
-        probabilityStatus: "calculated",
-        expectedFutureScore: null,
-        rankingScore: currentMove.score,
-        bingoMonitoring: {
-          horizontal: 0,
-          vertical: 0,
-          routes: [],
-          coverage: "analyzed-suggestions",
-        },
-        interveningResponse: input.interveningResponse ?? null,
-        responseStatus: input.interveningResponse ? "provided" : "not-modeled",
-        reason: `Play ${currentMove.word} now; this current-turn play needs no future draw analysis.`,
-      });
-      continue;
-    }
-    if (
-      drawCount < 1 ||
-      drawCount > (input.maxDrawTiles ?? DEFAULT_MAX_DRAW_TILES)
-    ) {
-      skipped += 1;
-      continue;
-    }
-
-    const projectedBoard = projectForesightBoard(input.board, currentMove);
-    const board = input.interveningResponse
-      ? projectForesightBoard(projectedBoard, input.interveningResponse)
-      : projectedBoard;
-    const branches = findForesightFutureBranches(
-      board,
-      currentMove.leftoverRack,
-      drawCount,
-      input.bag,
-      dictionary,
-      currentMove,
-      input.interveningResponse ?? null,
-    );
-    if (branches.length > MAX_BRANCHES_PER_CANDIDATE) truncated = true;
-    scenarios.push(...branches.slice(0, MAX_BRANCHES_PER_CANDIDATE));
+    const result = searchCurrentMove(input, dictionary, currentMove);
+    if (result.status === "partial") incomplete = true;
+    updateBestWordGroup(byWord, result.candidateGroups?.[0]);
   }
-
-  scenarios.sort(
-    (left, right) => (right.rankingScore ?? 0) - (left.rankingScore ?? 0),
+  const groups = topWordGroups(byWord);
+  const message =
+    byWord.size > MAX_RESULT_WORDS
+      ? `Searched ${currentMoves.length} legal plays; showing the five highest-ranked words.`
+      : undefined;
+  return responseForGroups(
+    groups,
+    groups.length ? (incomplete ? "partial" : "ready") : "unavailable",
+    undefined,
+    message,
   );
-  return {
-    status: scenarios.length
-      ? skipped || truncated
-        ? "partial"
-        : "ready"
-      : "unavailable",
-    scenarios,
-    candidateGroups: groupForesightScenarios(scenarios, MAX_CANDIDATE_WORDS),
-    ...(skipped || truncated
-      ? {
-          message: [
-            skipped
-              ? `${skipped} candidates exceed the configured draw depth.`
-              : "",
-            truncated
-              ? "Results were capped to five current words and ranked future branches."
-              : "",
-          ]
-            .filter(Boolean)
-            .join(" "),
-        }
-      : {}),
-  };
 }
 
 export async function searchForesightScenariosProgressively(
@@ -118,69 +189,51 @@ export async function searchForesightScenariosProgressively(
   dictionary: Dictionary,
   onProgress: (response: ForesightResponse) => void,
 ): Promise<ForesightResponse> {
-  const allCandidates = uniqueWordCandidates(input.candidates);
-  const currentMoves = allCandidates.slice(0, MAX_CANDIDATE_WORDS);
-  const scenarios: ForesightResponse["scenarios"] = [];
-  const candidateGroups: ForesightCandidateGroup[] = [];
-  const messages = new Set<string>();
-  let incomplete = allCandidates.length > currentMoves.length;
+  const currentMoves = generateForesightCurrentMoves(input, dictionary);
+  const byWord = new Map<string, ForesightCandidateGroup>();
+  let incomplete = false;
   const startedAt = Date.now();
+  onProgress(
+    responseForGroups([], "partial", {
+      completedCurrentPlays: 0,
+      totalCurrentPlays: currentMoves.length,
+    }),
+  );
+  await new Promise<void>((resolve) => setImmediate(resolve));
 
   for (const [index, currentMove] of currentMoves.entries()) {
-    const searchingGroup: ForesightCandidateGroup = {
-      id: foresightCurrentPlayKey(currentMove),
-      currentMove,
-      branches: [],
-      status: "searching",
-    };
-    onProgress({
-      status: "partial",
-      scenarios: scenarios.slice(),
-      candidateGroups: [...candidateGroups, searchingGroup],
-      progress: {
-        completedCurrentPlays: index,
-        totalCurrentPlays: currentMoves.length,
-      },
-      durationMs: Date.now() - startedAt,
-    });
-    await new Promise<void>((resolve) => setImmediate(resolve));
-    const result = searchForesightScenarios(
-      { ...input, candidates: [currentMove] },
-      dictionary,
-    );
+    const result = searchCurrentMove(input, dictionary, currentMove);
     if (result.status === "partial") incomplete = true;
-    if (result.message) messages.add(result.message);
-    candidateGroups.push(
-      result.candidateGroups?.[0] ?? { ...searchingGroup, status: "unavailable" },
+    updateBestWordGroup(byWord, result.candidateGroups?.[0]);
+    const progress = {
+      completedCurrentPlays: index + 1,
+      totalCurrentPlays: currentMoves.length,
+    };
+    onProgress(
+      responseForGroups(
+        topWordGroups(byWord),
+        "partial",
+        progress,
+        undefined,
+        Date.now() - startedAt,
+      ),
     );
-    scenarios.push(...result.scenarios);
-    scenarios.sort(
-      (left, right) => (right.rankingScore ?? 0) - (left.rankingScore ?? 0),
-    );
-    onProgress({
-      status: "partial",
-      scenarios: scenarios.slice(),
-      candidateGroups: candidateGroups.slice(),
-      progress: {
-        completedCurrentPlays: index + 1,
-        totalCurrentPlays: currentMoves.length,
-      },
-      durationMs: Date.now() - startedAt,
-    });
     await new Promise<void>((resolve) => setImmediate(resolve));
   }
 
-  return {
-    status: scenarios.length ? (incomplete ? "partial" : "ready") : "unavailable",
-    scenarios,
-    candidateGroups,
-    progress: {
+  const groups = topWordGroups(byWord);
+  const message =
+    byWord.size > MAX_RESULT_WORDS
+      ? `Searched ${currentMoves.length} legal plays; showing the five highest-ranked words.`
+      : undefined;
+  return responseForGroups(
+    groups,
+    groups.length ? (incomplete ? "partial" : "ready") : "unavailable",
+    {
       completedCurrentPlays: currentMoves.length,
       totalCurrentPlays: currentMoves.length,
     },
-    durationMs: Date.now() - startedAt,
-    ...(incomplete || messages.size
-      ? { message: [...messages].join(" ") || "Some current plays were not searched." }
-      : {}),
-  };
+    message,
+    Date.now() - startedAt,
+  );
 }

@@ -1,5 +1,6 @@
 import { ChevronDown } from "lucide-react";
 import { useState } from "react";
+import type { Move } from "@shared/api";
 import type { ForesightCandidateGroup } from "@shared/foresight";
 import ForesightScenarioSummary, {
   foresightProbabilityLabel,
@@ -10,6 +11,8 @@ type Props = {
   index: number;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  onPreviewMove?: (move: Move) => void;
+  previewDisabled?: boolean;
 };
 
 function coordinate(row: number, col: number): string {
@@ -21,9 +24,28 @@ export default function ForesightCandidateGroupSummary({
   index,
   open,
   onOpenChange,
+  onPreviewMove,
+  previewDisabled = false,
 }: Props) {
   const move = group.currentMove;
-  const [selectedBranchIndex, setSelectedBranchIndex] = useState(0);
+  const moveIdentity = [
+    move.word,
+    move.row,
+    move.col,
+    move.direction,
+    ...move.tiles
+      .map(
+        (tile) =>
+          `${tile.row},${tile.col}:${tile.letter}:${tile.blank ? 1 : 0}`,
+      )
+      .sort(),
+  ].join("|");
+  const [branchSelection, setBranchSelection] = useState({
+    moveIdentity: "",
+    index: 0,
+  });
+  const selectedBranchIndex =
+    branchSelection.moveIdentity === moveIdentity ? branchSelection.index : 0;
   const selectedBranch = group.branches[selectedBranchIndex];
 
   return (
@@ -56,9 +78,19 @@ export default function ForesightCandidateGroupSummary({
         </span>
       </summary>
       <div className="space-y-2 border-t border-border p-2">
+        {onPreviewMove && (
+          <button
+            type="button"
+            disabled={previewDisabled}
+            onClick={() => onPreviewMove(move)}
+            className="min-h-9 rounded-md border border-primary/40 px-3 text-xs font-semibold text-primary hover:bg-primary/10 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            Preview {move.word} at {coordinate(move.row, move.col)}
+          </button>
+        )}
         {group.branches.length > 0 && (
           <p className="px-1 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-            Future words · ranked by draw chance
+            Next-turn options · certainty, probability, then points
           </p>
         )}
         <div className="space-y-1">
@@ -67,7 +99,9 @@ export default function ForesightCandidateGroupSummary({
               key={`${group.id}-${branchIndex}`}
               type="button"
               aria-pressed={selectedBranchIndex === branchIndex}
-              onClick={() => setSelectedBranchIndex(branchIndex)}
+              onClick={() =>
+                setBranchSelection({ moveIdentity, index: branchIndex })
+              }
               className={`flex min-h-10 w-full items-center gap-2 rounded-md border px-2 py-2 text-left text-xs transition-colors ${
                 selectedBranchIndex === branchIndex
                   ? "border-premium-tl/70 bg-premium-tl/10 text-foreground"

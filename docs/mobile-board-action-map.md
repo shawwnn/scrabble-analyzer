@@ -504,8 +504,9 @@ follow **#1 → #3 → #2**. The draw check ends the turn.
 Both reference pages use `MobileBoardActionBar` through `ReferenceMobileActions`.
 The shared `reference-undo` action uses `RotateCcw` on the sticky bar. It is disabled until a board or rack edit
 exists, reverses one edit, stays on the same reference and turn, and is available during and after Save.
-Its history ends when another position or turn loads, or when the page reloads. Single-turn places it sixth,
-after New. Multi-turn places it fifth, between Rack and New. The existing picker Undo uses the same history.
+History is kept separately for each position or turn during the page visit, including across Save and turn
+navigation; it ends on page exit or reload. Single-turn places Undo sixth, after New. Multi-turn places it
+fifth, between Rack and New. The existing picker Undo uses the same history.
 
 ### Multi-Turn References
 

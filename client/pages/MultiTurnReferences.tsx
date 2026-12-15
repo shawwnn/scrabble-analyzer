@@ -204,7 +204,8 @@ export default function MultiTurnReferences() {
 
   useEffect(() => {
     if (!turn) return;
-    editor.load(toBoard(boardAfter), turn.rack.join(""));
+    editor.load(toBoard(boardAfter), turn.rack.join(""),
+      { historyScope: `${gameId}/${turn.turnId ?? turn.turn}` });
     setSaveState("idle");
   }, [gameId, turn?.turn]);
 
@@ -265,7 +266,7 @@ export default function MultiTurnReferences() {
     setSearchParams({ game: id, turn: "1" });
     setCreating(true);
     setMetadataDirty(false);
-    editor.load({}, "");
+    editor.load({}, "", { historyScope: `${id}/${firstTurn.turnId}` });
   }
 
   async function saveGameDraft() {
@@ -332,7 +333,7 @@ export default function MultiTurnReferences() {
       next,
     ] });
     setSearchParams({ game: gameId, turn: String(next.turn) });
-    editor.load(toBoard(board), "");
+    editor.load(toBoard(board), "", { historyScope: `${gameId}/${next.turnId}` });
   }
 
   function addRestart(mode: "empty" | "free-form") {
@@ -348,7 +349,7 @@ export default function MultiTurnReferences() {
     };
     setReference({ ...reference, turns: [...previous, next] });
     setSearchParams({ game: gameId, turn: String(next.turn) });
-    editor.load({}, "");
+    editor.load({}, "", { historyScope: `${gameId}/${next.turnId}` });
   }
 
   function reorderTurn(step: -1 | 1) {

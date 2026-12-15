@@ -79,7 +79,8 @@ export default function SingleTurnReferences() {
         setForesightNote(nextFixture.foresight_note ?? "");
         setPlayType(nextFixture.play_type ?? "");
         setIsCreating(false);
-        loadEditor(fixtureToBoard(nextFixture.occupied_tiles), (nextFixture.rack ?? []).join(""));
+        loadEditor(fixtureToBoard(nextFixture.occupied_tiles), (nextFixture.rack ?? []).join(""),
+          { historyScope: selected });
         setCaptured(null);
         setSaveState("idle");
       })
@@ -110,7 +111,7 @@ export default function SingleTurnReferences() {
     setForesightNote("");
     setReason("");
     setPlayType("");
-    loadEditor({}, "");
+    loadEditor({}, "", { historyScope: crypto.randomUUID() });
     setSaveState("idle");
   }
   function notesReady(): boolean {
@@ -143,6 +144,7 @@ export default function SingleTurnReferences() {
       });
       if (!response.ok) throw await referenceSaveError(response);
       const created = await response.json() as FixtureResponse;
+      editor.renameHistoryScope(id);
       skipReload.current = id;
       setFixture(created.fixture);
       setNames((current) => [...current, id].sort());

@@ -125,7 +125,6 @@ export default function MultiTurnReferences() {
   const [error, setError] = useState<string | null>(null);
   const [mobilePanel, setMobilePanel] = useState<ReferencePanel>(null);
   const [metadataDirty, setMetadataDirty] = useState(false);
-  const skipReload = useRef<string | null>(null);
   const latestDraftSnapshot = useRef("");
   const [saveState, setSaveState] = useState<
     "idle" | "saving" | "saved" | "error"
@@ -150,10 +149,6 @@ export default function MultiTurnReferences() {
 
   useEffect(() => {
     if (creating) return;
-    if (skipReload.current === gameId) {
-      skipReload.current = null;
-      return;
-    }
     setReference(null);
     fetch(`/api/gameplay-references/${encodeURIComponent(gameId)}`)
       .then((response) => {
@@ -194,7 +189,7 @@ export default function MultiTurnReferences() {
   }, [gameId, turn?.turn]);
 
   function keepCurrentBoard() {
-    if (!creating || !turn) return;
+    if (!turn || reference?.status !== "draft") return;
     if (dirty) setMetadataDirty(true);
     setReference((current) => current && ({
       ...current, turns: current.turns.map((item) => item.turn === turn.turn
@@ -252,7 +247,6 @@ export default function MultiTurnReferences() {
   async function saveGameDraft() {
     if (!reference || !turn) return;
     const savingSnapshot = latestDraftSnapshot.current;
-    const wasCreating = creating;
     setSaveState("saving");
     const turns = reference.turns.map((item) => item.turn === turn.turn
       ? { ...item, boardAfter: serializeBoard(editor.board), rack: [...editor.rack] }
@@ -282,9 +276,6 @@ export default function MultiTurnReferences() {
       }]);
       setReference((current) => hasNewerEdits && current
         ? { ...current, revision: saved.revision } : saved);
-      if (wasCreating) skipReload.current = gameId;
-      setCreating(false);
-      setSearchParams({ game: gameId, turn: String(turn.turn) });
       setSaveState(hasNewerEdits ? "idle" : "saved");
       if (!hasNewerEdits) {
         setMetadataDirty(false);

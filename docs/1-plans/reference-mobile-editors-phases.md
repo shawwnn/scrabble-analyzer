@@ -133,7 +133,7 @@ Done when a single-turn draft can be created, reopened, edited, saved, and delib
 ### Phase 5 — Multi-turn editing
 
 - [x] 5a. Add per-turn Reason, Foresight note, and play type to the selected turn editor.
-- [ ] 5b. Wire Save and navigation so pending edits stay with the correct turn.
+- [x] 5b. Wire Save and navigation so pending edits stay with the correct turn.
 - [x] 5c.i. Move Add turn, Restart, Reorder, editing, and export into the mobile Menu.
 - [x] 5c.ii. Surface continuity and remaining turn controls in the mobile editor.
 - [x] 5d. Update the mobile board action map for multi-turn states and return paths.
@@ -197,3 +197,4 @@ Done when the new mobile workflow and existing reference behavior both pass thei
 | 2026-12-15 | 6b.ii | Kept local edits when automatic creation completes | Typecheck | Local commit |
 | 2026-12-15 | 6c.i | Tracked game title and turn metadata edits | Typecheck | Local commit |
 | 2026-12-15 | 6c.ii | Connected game draft autosave and preserved newer edits | Typecheck | Local commit |
+| 2026-12-15 | 5b | Kept editing active and current turn stable during autosave | Typecheck | Local commit |

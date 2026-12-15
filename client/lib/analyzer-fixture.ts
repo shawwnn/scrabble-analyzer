@@ -3,6 +3,7 @@ import { parseCoordinate } from "@shared/coordinates";
 import { tilePoints } from "@shared/tiles";
 
 export type AnalyzerFixture = {
+  title?: string;
   rack?: string[];
   reviewed?: boolean;
   occupied_tiles?: Record<string, string | { letter: string; blank?: boolean }>;

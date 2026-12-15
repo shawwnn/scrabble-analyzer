@@ -1,3 +1,4 @@
+import { downloadReferenceJson, serializePosition } from "@/lib/reference-export";
 import { useUnsavedReference } from "@/hooks/useUnsavedReference";
 import { nextReferenceId, referenceId } from "@shared/reference-rules";
 import { authenticatedRequest } from "@/lib/authenticated-fetch";
@@ -9,7 +10,6 @@ import MobileTilePicker from "@/components/MobileTilePicker";
 import RackTileRow from "@/components/RackTileRow";
 import JsonBoardLoader from "@/components/analyzer/JsonBoardLoader";
 import { fixtureToBoard, type AnalyzerFixture } from "@/lib/analyzer-fixture";
-import { formatCoordinate } from "@shared/coordinates";
 import { useBoardEditor } from "@/hooks/useBoardEditor";
 import { normalizeRack } from "@/lib/rack";
 import { useSearchParams } from "react-router-dom";
@@ -89,11 +89,7 @@ export default function SingleTurnReferences() {
     setSaveState("saving");
     setError(null);
     const id = nextReferenceId(referenceId(title, normalizeRack(editedRack).split("")), names);
-    const occupied_tiles = Object.fromEntries(Object.entries(editedBoard).map(([key, tile]) => {
-      const [row, col] = key.split(",").map(Number);
-      return [formatCoordinate(row, col),
-        tile.wildcard ? { letter: tile.letter, blank: true } : tile.letter];
-    }));
+    const occupied_tiles = serializePosition(editedBoard);
     try {
       const response = await authenticatedRequest("/api/fixtures", {
         method: "POST",
@@ -118,6 +114,14 @@ export default function SingleTurnReferences() {
       setSaveState("error");
     }
   }
+  function exportReference() {
+    const document = {
+      ...(fixture ?? {}), title: isCreating ? title : fixture?.title,
+      occupied_tiles: serializePosition(editedBoard), rack: [...normalizeRack(editedRack)],
+      reviewed: isCreating || dirty ? false : fixture?.reviewed ?? false,
+    };
+    downloadReferenceJson(`${isCreating ? referenceId(title) : selected}-board.json`, document);
+  }
   const suggestion = fixture?.user_suggested_best_word;
   const suggestedMove = fixture?.user_suggested_best_move;
 
@@ -135,11 +139,7 @@ export default function SingleTurnReferences() {
 
   async function captureCorrection() {
     setError(null);
-    const occupied_tiles = Object.fromEntries(Object.entries(editedBoard).map(([key, tile]) => {
-      const [row, col] = key.split(",").map(Number);
-      return [formatCoordinate(row, col),
-        tile.wildcard ? { letter: tile.letter, blank: true } : tile.letter];
-    }));
+    const occupied_tiles = serializePosition(editedBoard);
     const rack = normalizeRack(editedRack).split("");
     setSaveState("saving");
     try {
@@ -214,6 +214,8 @@ export default function SingleTurnReferences() {
             {!names.length && <option>Loading references…</option>}
             {names.map((name) => <option key={name} value={name}>{name}</option>)}
           </select></label>
+          {(fixture || isCreating) && <button type="button" onClick={exportReference}
+            className="w-full rounded-lg border border-primary p-2">Download JSON</button>}
           {dirty && <p role="status">Unsaved changes</p>}
           {error && <p className="rounded-lg bg-rose-50 p-3 text-sm text-rose-700">{error}</p>}
           {fixture && <>

@@ -15,6 +15,8 @@ import { normalizeRack } from "@/lib/rack";
 import ReferenceMobileActions from "@/components/ReferenceMobileActions";
 import ReferenceQuickEditor, { type ReferencePanel } from "@/components/ReferenceQuickEditor";
 import { Download, FileText, ShieldCheck } from "lucide-react";
+import ReferenceNotesEditor from "@/components/ReferenceNotesEditor";
+import type { PlayType } from "@shared/reference-notes";
 import { useSearchParams } from "react-router-dom";
 
 type FixtureListResponse = { fixtures: string[] };
@@ -28,6 +30,8 @@ export default function SingleTurnReferences() {
   const [suggestedWord, setSuggestedWord] = useState("");
   const [suggestedScore, setSuggestedScore] = useState("");
   const [foresightNote, setForesightNote] = useState("");
+  const [reason, setReason] = useState("");
+  const [playType, setPlayType] = useState<PlayType | "">("");
   const [selected, setSelected] = useState("");
   const [reviewFilter, setReviewFilter] = useState("all");
   const [searchParams, setSearchParams] = useSearchParams();
@@ -59,6 +63,9 @@ export default function SingleTurnReferences() {
       .then((response) => response.json() as Promise<FixtureResponse>)
       .then(({ fixture: nextFixture }) => {
         setFixture(nextFixture);
+        setReason(nextFixture.reason ?? "");
+        setForesightNote(nextFixture.foresight_note ?? "");
+        setPlayType(nextFixture.play_type ?? "");
         setIsCreating(false);
         loadEditor(fixtureToBoard(nextFixture.occupied_tiles), (nextFixture.rack ?? []).join(""));
         setCaptured(null);
@@ -70,10 +77,11 @@ export default function SingleTurnReferences() {
   const board = editedBoard;
   const dirty = isCreating
     ? Boolean(editedRack || Object.keys(editedBoard).length || titleEdited ||
-      suggestedWord || suggestedScore || foresightNote)
+      suggestedWord || suggestedScore || foresightNote || reason || playType)
     : Boolean(fixture && (
     JSON.stringify(editedBoard) !== JSON.stringify(fixtureToBoard(fixture.occupied_tiles)) ||
-    editedRack !== (fixture.rack ?? []).join("")
+    editedRack !== (fixture.rack ?? []).join("") || reason !== (fixture.reason ?? "") ||
+    foresightNote !== (fixture.foresight_note ?? "") || playType !== (fixture.play_type ?? "")
   ));
   useUnsavedReference(dirty);
   const suggestedTitle = normalizeRack(editedRack) || "New position";
@@ -86,6 +94,8 @@ export default function SingleTurnReferences() {
     setSuggestedWord("");
     setSuggestedScore("");
     setForesightNote("");
+    setReason("");
+    setPlayType("");
     loadEditor({}, "");
     setSaveState("idle");
   }
@@ -104,6 +114,8 @@ export default function SingleTurnReferences() {
             ...(suggestedScore && { score: Number(suggestedScore) }),
           } }),
           ...(foresightNote && { foresight_note: foresightNote }),
+          ...(reason && { reason }),
+          ...(playType && { play_type: playType }),
         }),
       });
       if (!response.ok) throw new Error(response.status === 409 ? "Name already exists." : "Save failed.");
@@ -121,6 +133,7 @@ export default function SingleTurnReferences() {
   function exportReference() {
     const document = {
       ...(fixture ?? {}), title: isCreating ? title : fixture?.title,
+      reason, foresight_note: foresightNote, ...(playType && { play_type: playType }),
       occupied_tiles: serializePosition(editedBoard), rack: [...normalizeRack(editedRack)],
       reviewed: isCreating || dirty ? false : fixture?.reviewed ?? false,
     };
@@ -175,7 +188,8 @@ export default function SingleTurnReferences() {
       const response = await authenticatedRequest(`/api/fixtures/${selected}/draft`, {
         method: "PUT",
         body: JSON.stringify({ ...fixture, occupied_tiles: serializePosition(editedBoard),
-          rack: [...normalizeRack(editedRack)], revision: fixture.revision ?? 0 }),
+          rack: [...normalizeRack(editedRack)], reason, foresight_note: foresightNote,
+          ...(playType && { play_type: playType }), revision: fixture.revision ?? 0 }),
       });
       if (!response.ok) throw new Error("Draft save failed.");
       const result = await response.json() as FixtureResponse;
@@ -278,7 +292,11 @@ export default function SingleTurnReferences() {
         selectedLetter={selectedLetter} canUndo={editor.canUndo}
         onSelect={(letter) => { setSelectedLetter(letter); setSelectedRackIndex(null); }}
         onClear={() => setSelectedLetter("")} onUndo={editor.undoLastPlacement}
-        details={<p className="text-sm">Reference details are available in the form below the board.</p>} />
+        details={<ReferenceNotesEditor reason={reason} foresightNote={foresightNote} playType={playType}
+          onReason={setReason} onForesightNote={(value) => {
+            setForesightNote(value);
+            if (!value.trim()) setPlayType("");
+          }} onPlayType={setPlayType} />} />
     </div>
   );
 }

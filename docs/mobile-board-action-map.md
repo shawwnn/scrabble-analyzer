@@ -549,7 +549,8 @@ will use the same wrapper in the next sub-phase.
   opens the letter drawer; Save (Save icon) writes an unreviewed draft and shows saving/error state; Rack
   (Grid2X2 icon) opens rack entry; New (Plus icon) starts an empty draft. Save is disabled for reviewed
   records and while saving.
-- Menu: Details and notes (FileText icon) opens the details drawer; Download JSON (Download icon) exports
+- Menu: Details and notes (FileText icon) opens editable Reason and Foresight fields with a conditional
+  Offensive/Defensive choice; Download JSON (Download icon) exports
   without leaving; Save and mark reviewed (ShieldCheck icon) keeps the explicit review flow and is disabled
   without a selected existing reference. Closing a drawer returns to the same position.
 - The bar stays fixed at the bottom of compact viewports; page padding keeps rack and forms scrollable above it.

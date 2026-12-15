@@ -122,7 +122,8 @@ Done when both pages share the same mobile controls, have no horizontal overflow
 
 ### Phase 4 — Single-turn editing
 
-- [ ] 4a. Edit Reason, Foresight note, and play type on new and existing single-turn records.
+- [x] 4a.i. Edit and save Reason, Foresight note, and play type on new and draft single-turn records.
+- [ ] 4a.ii. Preserve those fields through explicit review of an existing reference.
 - [ ] 4b. Wire immediate Save to draft persistence, distinct from Save and mark reviewed.
 - [ ] 4c. Move secondary actions into Menu and update the mobile board action map.
 
@@ -175,3 +176,4 @@ Done when the new mobile workflow and existing reference behavior both pass thei
 | 2026-12-15 | 3b.ii.a.ii | Fixed the shared bar above the phone safe area | Typecheck | Local commit |
 | 2026-12-15 | 3b.ii.b | Connected multi-turn bar and quick editor | Typecheck | Local commit |
 | 2026-12-15 | 3c.ii.a | Added shared reference notes form | Typecheck | Local commit |
+| 2026-12-15 | 4a.i | Connected single-turn notes to draft state, save, and export | Typecheck | Local commit |

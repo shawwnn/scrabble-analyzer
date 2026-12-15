@@ -826,6 +826,8 @@ export default function MultiTurnReferences() {
             onForesightNote={(foresight_note) => editDraftTurn({ foresight_note,
               ...(!foresight_note.trim() && { play_type: undefined }) })}
             onPlayType={(play_type) => editDraftTurn({ play_type: play_type || undefined })} />
+          <KeyboardTileStatus enabled={editor.keyboardHotkeysEnabled} armed={editor.keyboardBoardArmed}
+            selectedLetter={editor.selectedLetter} onToggle={editor.toggleKeyboardHotkeys} />
         </div>} />
     </div>
   );

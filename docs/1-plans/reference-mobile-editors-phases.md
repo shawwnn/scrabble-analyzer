@@ -115,7 +115,7 @@ Done when a stale or rejected write cannot erase a newer draft and review status
 - [x] 3b.ii.b. Connect the shared bar to multi-turn.
 - [x] 3c.i. Add a shared quick editor drawer for Pick, Rack, and Details.
 - [x] 3c.ii.a. Add a shared Reason/Foresight note form with conditional play type.
-- [ ] 3c.ii.b. Connect the shared form to both page detail drawers.
+- [x] 3c.ii.b. Connect the shared form to both page detail drawers.
 - [x] 3d. Keep multi-turn Prev/Next outside the bar; remove any single-turn turn-navigation affordance.
 
 Done when both pages share the same mobile controls, have no horizontal overflow, and retain desktop access.
@@ -136,7 +136,7 @@ Done when a single-turn draft can be created, reopened, edited, saved, and delib
 - [ ] 5b. Wire Save and navigation so pending edits stay with the correct turn.
 - [x] 5c.i. Move Add turn, Restart, Reorder, editing, and export into the mobile Menu.
 - [x] 5c.ii. Surface continuity and remaining turn controls in the mobile editor.
-- [ ] 5d. Update the mobile board action map for multi-turn states and return paths.
+- [x] 5d. Update the mobile board action map for multi-turn states and return paths.
 
 Done when notes and turn edits survive navigation, reorder, restart, save, export, and reload.
 
@@ -187,3 +187,4 @@ Done when the new mobile workflow and existing reference behavior both pass thei
 | 2026-12-15 | 5c.i | Completed game draft action group and selection | Typecheck | Local commit |
 | 2026-12-15 | 5c.ii | Added turn selection, continuity, and start board controls | Typecheck | Local commit |
 | 2026-12-15 | 4c.ii | Moved single-turn filter, keyboard, and JSON paste into Details | Typecheck | Local commit |
+| 2026-12-15 | 3c.ii.b/5d | Shared notes, hotkeys, and turn return path | Typecheck | Local commit |

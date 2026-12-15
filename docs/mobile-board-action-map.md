@@ -517,7 +517,7 @@ will use the same wrapper in the next sub-phase.
   (Pencil icon). Details includes game selection and name. Selection returns to the chosen game and turn.
 - Use board as starting position (Pencil icon) is enabled only on a free-form sequence start; Load previous
   turn board (ArrowLeft icon) requires an earlier turn. Details includes the selected turn, player, continuity
-  issues, and warning acknowledgement. Closing Details returns to that turn.
+  issues, warning acknowledgement, and hotkey controls. Closing Details returns to that turn.
 
 - Create Game Reference is a text button with no icon in the page header. It opens an empty or free-form draft.
 - Add next turn and both Restart actions are text buttons beside Save. They return to the selected draft turn.

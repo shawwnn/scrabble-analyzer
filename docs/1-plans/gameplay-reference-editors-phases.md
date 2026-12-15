@@ -15,7 +15,7 @@ edits survive a seed run. Tests and a production build pass, and the deployed si
 ## Execution and tracking
 
 - Branch: `codex/gameplay-reference-editors`.
-- Status: sub-phase 4a complete; continuing automatically.
+- Status: sub-phase 4b complete; continuing automatically.
 - Each sub-phase changes at most 50 lines of code. Count added and changed production code lines; split work further
   when necessary. Tests and documentation stay focused and readable. Avoid padding work to reach the limit.
 - Keep every code and plan line within 120 characters. Prefer simple functions and existing controls.
@@ -37,7 +37,7 @@ edits survive a seed run. Tests and a production build pass, and the deployed si
 - [x] 3a. Reuse the shared board editor and rack controls already used by both pages.
 - [x] 3b. Preserve keyboard, touch, blank, undo, and unsaved-change behavior.
 - [x] 4a. Add new single-turn draft mode and editable rack-based title suggestion.
-- [ ] 4b. Add preview, save, list refresh, and deliberate review flow.
+- [x] 4b. Add preview, save, list refresh, and deliberate review flow.
 - [ ] 4c. Add optional suggestion and Foresight fields without requiring them.
 - [ ] 5a. Add game title and empty-board or free-form starting mode.
 - [ ] 5b. Add turn fields and visual board editing for a new game.
@@ -68,7 +68,8 @@ edits survive a seed run. Tests and a production build pass, and the deployed si
 | 2026-12-15 | 2c | Added game creation and draft updates | Store test, typecheck | c629d7b |
 | 2026-12-15 | 3a | Confirmed both pages already share useBoardEditor | Typecheck | cf3e536 |
 | 2026-12-15 | 3b | Added unsaved state and leave warning | Typecheck | 897e278 |
-| 2026-12-15 | 4a | Added new position editor and rack title | Typecheck | Pending |
+| 2026-12-15 | 4a | Added new position editor and rack title | Typecheck | 9176317 |
+| 2026-12-15 | 4b | Added preview and create/save flow | Typecheck | Pending |
 
 ## Decisions
 

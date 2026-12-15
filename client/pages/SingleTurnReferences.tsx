@@ -1,4 +1,5 @@
 import { useUnsavedReference } from "@/hooks/useUnsavedReference";
+import { nextReferenceId, referenceId } from "@shared/reference-rules";
 import { authenticatedRequest } from "@/lib/authenticated-fetch";
 import { useEffect, useState } from "react";
 import ScrabbleBoard from "@/components/ScrabbleBoard";
@@ -77,6 +78,31 @@ export default function SingleTurnReferences() {
     loadEditor({}, "");
     setSaveState("idle");
   }
+  async function saveNewReference() {
+    setSaveState("saving");
+    setError(null);
+    const id = nextReferenceId(referenceId(title, normalizeRack(editedRack).split("")), names);
+    const occupied_tiles = Object.fromEntries(Object.entries(editedBoard).map(([key, tile]) => {
+      const [row, col] = key.split(",").map(Number);
+      return [formatCoordinate(row, col), tile.letter];
+    }));
+    try {
+      const response = await authenticatedRequest("/api/fixtures", {
+        method: "POST",
+        body: JSON.stringify({ id, title, occupied_tiles, rack: normalizeRack(editedRack).split("") }),
+      });
+      if (!response.ok) throw new Error(response.status === 409 ? "Name already exists." : "Save failed.");
+      setNames((current) => [...current, id].sort());
+      setReviewFilter("all");
+      setIsCreating(false);
+      setSelected(id);
+      setSearchParams({ fixture: id });
+      setSaveState("saved");
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Save failed.");
+      setSaveState("error");
+    }
+  }
   const suggestion = fixture?.user_suggested_best_word;
   const suggestedMove = fixture?.user_suggested_best_move;
 
@@ -146,6 +172,12 @@ export default function SingleTurnReferences() {
               setEditedRack(normalizeRack(event.target.value))}
               className="mt-2 w-full rounded-lg border border-input p-2" />
           </label>}
+          {isCreating && <div className="rounded-lg border border-border p-3">
+            <p>Draft preview · {title} · {Object.keys(editedBoard).length} board tiles</p>
+            <p>Rack {editedRack || "empty"} · Unreviewed</p>
+            <button type="button" onClick={saveNewReference} disabled={saveState === "saving"}
+              className="mt-2 rounded-lg bg-primary p-2 text-primary-foreground">Save draft</button>
+          </div>}
           <label className="block text-sm font-semibold">Review status<select value={reviewFilter} onChange={(event) => setReviewFilter(event.target.value)} className="mt-2 h-10 w-full rounded-lg border border-input bg-background px-3 text-sm"><option value="all">All references</option><option value="reviewed">Reviewed</option><option value="not-reviewed">Not reviewed</option></select></label>
           <label className="block text-sm font-semibold">Position reference<select value={selected} onChange={(event) => { const next = event.target.value; setSelected(next); setSearchParams({ fixture: next }); }} className="mt-2 h-11 w-full rounded-xl border border-input bg-background px-3 text-sm" disabled={!names.length}>
             {!names.length && <option>Loading references…</option>}

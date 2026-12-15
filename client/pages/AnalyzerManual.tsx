@@ -562,7 +562,7 @@ export default function AnalyzerManual() {
       const { fixture } = (await response.json()) as FixtureResponse;
       if (fixture.reviewed !== true) {
         setFixtureError(
-          "This fixture is not reviewed yet. Open Fixture Lab, verify its board coordinates and rack, then choose “Save & mark reviewed” before loading it here.",
+          "This fixture is not reviewed yet. Open Single-Turn References, verify its board coordinates and rack, then choose “Save & mark reviewed” before loading it here.",
         );
         setLoadedFixture("");
         return;
@@ -858,7 +858,7 @@ export default function AnalyzerManual() {
         {
           id: "fixture",
           label: "Load reviewed fixture",
-          description: "Choose a saved position from Fixture Lab.",
+          description: "Choose a saved position from Single-Turn References.",
           icon: FolderOpen,
           onSelect: () => setFixtureOpen(true),
         },
@@ -1108,7 +1108,7 @@ export default function AnalyzerManual() {
                     {selectedFixture
                       ? fixtureReviewStatus[selectedFixture]
                         ? "Reviewed fixture"
-                        : "Needs Fixture Lab review"
+                        : "Needs Single-Turn References review"
                       : "Choose a fixture"}
                   </span>
                   <span
@@ -1162,13 +1162,13 @@ export default function AnalyzerManual() {
                       !fixtureReviewStatus[selectedFixture] && (
                         <>
                           <p className="text-xs font-semibold text-amber-700">
-                            Review this fixture in Fixture Lab before loading.
+                            Review this fixture in Single-Turn References before loading.
                           </p>
                           <Link
-                            to="/analyzer/fixtures"
+                            to="/analyzer/references/single-turn"
                             className="inline-block text-xs font-semibold text-primary underline underline-offset-2"
                           >
-                            Open Fixture Lab
+                            Open Single-Turn References
                           </Link>
                         </>
                       )}
@@ -1646,7 +1646,7 @@ export default function AnalyzerManual() {
           <DrawerHeader className="shrink-0 px-0 pb-3 pt-0 text-left">
             <DrawerTitle>Load reviewed fixture</DrawerTitle>
             <DrawerDescription className="sr-only">
-              Choose a reviewed board position from Fixture Lab.
+              Choose a reviewed board position from Single-Turn References.
             </DrawerDescription>
           </DrawerHeader>
           <div
@@ -1687,10 +1687,10 @@ export default function AnalyzerManual() {
                       Load JSON
                     </Button>
                     <Link
-                      to="/analyzer/fixtures"
+                      to="/analyzer/references/single-turn"
                       className="font-semibold text-primary underline"
                     >
-                      Open Fixture Lab
+                      Open Single-Turn References
                     </Link>
                   </div>
                 </div>
@@ -1751,13 +1751,13 @@ export default function AnalyzerManual() {
               {selectedFixture && !fixtureReviewStatus[selectedFixture] && (
                 <>
                   <p className="text-xs font-semibold text-amber-700">
-                    Review this fixture in Fixture Lab before loading.
+                    Review this fixture in Single-Turn References before loading.
                   </p>
                   <Link
-                    to="/analyzer/fixtures"
+                    to="/analyzer/references/single-turn"
                     className="inline-block text-xs font-semibold text-primary underline underline-offset-2"
                   >
-                    Open Fixture Lab
+                    Open Single-Turn References
                   </Link>
                 </>
               )}

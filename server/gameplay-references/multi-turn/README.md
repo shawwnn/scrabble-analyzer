@@ -2,15 +2,16 @@
 
 This directory stores move-by-move gameplay records extracted from the reference UI sessions used to guide the end product's UI, turn flow, and review experience.
 
-Keep this collection separate from `server/fixtures`: fixtures are executable test data, while these files preserve the played sequence and UI state for a full game from start to finish. Reference photos remain in the conversation unless explicitly requested to be copied into the repository.
+Single-turn positions live in the sibling `single-turn/` directory. These multi-turn records preserve the played sequence and UI state. Reference photos remain in the conversation unless explicitly requested to be copied into the repository.
 
-## Suggested layout
+## Layout
 
 ```text
-gameplay-reference/
+multi-turn/
 ├── full-game-001/
 │   ├── game-record.md
 │   └── game-data.json
+├── GAME_CAPTURE_INSTRUCTIONS.md
 └── README.md
 ```
 
@@ -22,7 +23,7 @@ gameplay-reference/
 - Record the visible UI state alongside each move: screen title, player/opponent scores, bag count, rack, board placement, move score, rank, and displayed alternatives.
 - Put good-play branches or either/or routes under the relevant move as analysis branches, clearly marked as not played.
 - Keep uncertainty and questions in a short note under the move instead of guessing.
-- The public Reference Games page is available at `/analyzer/references`; it navigates the JSON `turns` array and keeps the selected game and turn in the URL. The legacy `/analyzer/gameplay` route redirects there.
+- The Multi-Turn References page is available at `/analyzer/references/multi-turn`; it navigates the JSON `turns` array and keeps the selected game and turn in the URL. The legacy `/analyzer/gameplay` route redirects there.
 
 ## UI-first move-record format
 

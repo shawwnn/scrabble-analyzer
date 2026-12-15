@@ -1,13 +1,13 @@
 # Gameplay Reference Capture Instructions
 
-Use this workflow for every new complete game added under `server/gameplay-reference/`.
+Use this workflow for every new complete game added under `server/gameplay-references/multi-turn/`.
 
 ## Folder structure
 
 Create one folder per game:
 
 ```text
-server/gameplay-reference/
+server/gameplay-references/multi-turn/
 └── full-game-002/
     ├── game-record.md
     └── game-data.json

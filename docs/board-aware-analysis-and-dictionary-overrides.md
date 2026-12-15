@@ -137,7 +137,7 @@ This separation keeps the feature useful for real-world dictionary drift without
 
 ## Reviewed fixtures
 
-The Fixture Lab is the source of reviewed board scenarios. A fixture stores board coordinates, letters, rack contents, optional recorded suggestions, and a `reviewed` flag in `server/fixtures/*-board.json`.
+The Fixture Lab is the source of reviewed board scenarios. A fixture stores board coordinates, letters, rack contents, optional recorded suggestions, and a `reviewed` flag in `server/gameplay-references/single-turn/*-board.json`.
 
 ### New fixture default
 

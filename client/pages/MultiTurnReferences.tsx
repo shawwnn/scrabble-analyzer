@@ -88,7 +88,7 @@ function getBoardAfter(
   };
 }
 
-export default function AnalyzerGameplay() {
+export default function MultiTurnReferences() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [games, setGames] = useState<GameSummary[]>([]);
   const [reference, setReference] = useState<GameplayReference | null>(null);

@@ -8,7 +8,7 @@ The page is a reference viewer. It does not change the scoring engine, rank move
 
 ## Source files
 
-Each game uses two files under `server/gameplay-reference/`:
+Each game uses two files under `server/gameplay-references/multi-turn/`:
 
 ```text
 full-game-###/

@@ -81,4 +81,4 @@ Before production use, collect representative photos covering different lighting
 - average cost per successful scan;
 - correction rate after user review.
 
-The existing files under `server/fixtures/` can provide seed cases for downstream board-state tests, but image fixtures and expected detections should be added separately when the integration is implemented.
+The existing files under `server/gameplay-references/single-turn/` can provide seed cases for downstream board-state tests, but image fixtures and expected detections should be added separately when the integration is implemented.

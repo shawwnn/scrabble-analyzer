@@ -30,7 +30,7 @@ The repository currently contains:
 The six `foresight-*-board.json` files are valuable position fixtures, but they
 are not complete games and should not be counted as additional turn-by-turn
 games. No second complete game is currently present under
-`server/gameplay-reference/`.
+`server/gameplay-references/multi-turn/`.
 
 ## Review unit
 
@@ -147,7 +147,7 @@ Foresight training example only after:
 ## Adding more games
 
 When another complete game is available, add it as
-`server/gameplay-reference/full-game-002/` with `game-record.md` and
+`server/gameplay-references/multi-turn/full-game-002/` with `game-record.md` and
 `game-data.json`. Update the inventory, then review its turns using the same
 two-pass workflow. Do not mix full-game turn records with single-position
 Foresight fixtures.

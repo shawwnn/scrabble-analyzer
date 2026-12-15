@@ -22,7 +22,7 @@ Use one *-board.json file for each Foresight position.
 
 The JSON files are the source data in Git.
 
-- With no Supabase server configuration, the API reads `server/fixtures`
+- With no Supabase server configuration, the API reads `server/gameplay-references/single-turn`
   directly.
 - With `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` configured, the API
   reads the Supabase `reference_documents` table instead of the local files.
@@ -36,7 +36,7 @@ The JSON files are the source data in Git.
 
   The command upserts all fixture and gameplay-reference JSON into Supabase.
   It is safe to run again after every batch of fixture changes.
-- Refresh the Fixtures page after seeding. The API lists fixture IDs without
+- Refresh the Single-Turn References page after seeding. The API lists fixture IDs without
   the `-board.json` suffix, such as `foresight-gor-j8`.
 
 ## Current collection phase

@@ -24,19 +24,19 @@ import AnalyzerUpload from "./pages/AnalyzerUpload";
 import AnalyzerProcessing from "./pages/AnalyzerProcessing";
 import AnalyzerResults from "./pages/AnalyzerResults";
 import AnalyzerError from "./pages/AnalyzerError";
-import AnalyzerFixtures from "./pages/AnalyzerFixtures";
+import SingleTurnReferences from "./pages/SingleTurnReferences";
 import AnalyzerManual from "./pages/AnalyzerManual";
-import AnalyzerGameplay from "./pages/AnalyzerGameplay";
+import MultiTurnReferences from "./pages/MultiTurnReferences";
 import AnalyzerHome from "./pages/AnalyzerHome";
 import InterviewPrep from "./pages/InterviewPrep";
 import { AuthProvider } from "./auth/AuthProvider";
 import { ThemeProvider } from "next-themes";
 
-function LegacyGameplayRedirect() {
+function ReferenceRedirect({ destination }: { destination: "single-turn" | "multi-turn" }) {
   const location = useLocation();
   return (
     <Navigate
-      to={{ pathname: "/analyzer/references", search: location.search }}
+      to={{ pathname: `/analyzer/references/${destination}`, search: location.search }}
       replace
     />
   );
@@ -72,9 +72,11 @@ const App = () => (
                   <Route index element={<AnalyzerHome />} />
                   <Route path="interview-prep" element={<InterviewPrep />} />
                   <Route path="upload" element={<AnalyzerUpload />} />
-                  <Route path="fixtures" element={<AnalyzerFixtures />} />
-                  <Route path="references" element={<AnalyzerGameplay />} />
-                  <Route path="gameplay" element={<LegacyGameplayRedirect />} />
+                  <Route path="references/single-turn" element={<SingleTurnReferences />} />
+                  <Route path="references/multi-turn" element={<MultiTurnReferences />} />
+                  <Route path="fixtures" element={<ReferenceRedirect destination="single-turn" />} />
+                  <Route path="references" element={<ReferenceRedirect destination="multi-turn" />} />
+                  <Route path="gameplay" element={<ReferenceRedirect destination="multi-turn" />} />
                   <Route path="manual" element={<AnalyzerManual />} />
                   <Route path="processing" element={<AnalyzerProcessing />} />
                   <Route path="results" element={<AnalyzerResults />} />

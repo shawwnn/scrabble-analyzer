@@ -131,7 +131,7 @@ describe("searchForesightScenarios", () => {
     const fixture = JSON.parse(
       readFileSync(
         new URL(
-          "../fixtures/foresight-incidents/foresight-defensive-ivy-live-hooks.json",
+          "../gameplay-references/single-turn/foresight-incidents/foresight-defensive-ivy-live-hooks.json",
           import.meta.url,
         ),
         "utf8",
@@ -222,7 +222,7 @@ describe("searchForesightScenarios", () => {
     const fixture = JSON.parse(
       readFileSync(
         new URL(
-          "../fixtures/foresight-incidents/foresight-defensive-ivy-live-hooks.json",
+          "../gameplay-references/single-turn/foresight-incidents/foresight-defensive-ivy-live-hooks.json",
           import.meta.url,
         ),
         "utf8",

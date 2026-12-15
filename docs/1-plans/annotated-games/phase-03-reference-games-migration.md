@@ -16,12 +16,12 @@ it contains reference records, not their private game history.
 
 ## Existing source and behavior
 
-- `client/pages/AnalyzerGameplay.tsx` loads the public reference list and one
+- `client/pages/MultiTurnReferences.tsx` loads the public reference list and one
   selected JSON-shaped record through the API.
 - `server/routes/gameplayReferences.ts` exposes list, read, and correction APIs.
 - `server/lib/reference-store.ts` reads Supabase `reference_documents` when
   configured and local JSON otherwise.
-- `server/gameplay-reference/full-game-001/game-data.json` remains seed/source
+- `server/gameplay-references/multi-turn/full-game-001/game-data.json` remains seed/source
   data, not a user game.
 
 ## UI changes

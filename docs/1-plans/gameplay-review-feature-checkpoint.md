@@ -19,7 +19,7 @@ The primary analyzer navigation currently keeps Fixtures, Reference Games, and M
 Each captured game uses:
 
 ```text
-server/gameplay-reference/full-game-###/
+server/gameplay-references/multi-turn/full-game-###/
 ├── game-record.md
 └── game-data.json
 ```
@@ -95,4 +95,4 @@ Ranks are global within each dictionary result set, not restarted for every leng
 
 ## Working-tree handoff
 
-This checkpoint documents the current implementation, but it does not imply that the working tree is committed. Before archiving or switching branches, inspect `git status` and decide whether to commit or keep these changes in progress. An untracked fixture is currently present at `server/fixtures/vibcidf-board.json`; it is separate from the gameplay-reference JSON contract and should be intentionally kept, documented, or removed in a later cleanup decision.
+This checkpoint documents the current implementation, but it does not imply that the working tree is committed. Before archiving or switching branches, inspect `git status` and decide whether to commit or keep these changes in progress. An untracked fixture is currently present at `server/gameplay-references/single-turn/vibcidf-board.json`; it is separate from the gameplay-reference JSON contract and should be intentionally kept, documented, or removed in a later cleanup decision.

@@ -2,7 +2,7 @@ import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
-const directory = path.resolve(process.cwd(), "server/fixtures");
+const directory = path.resolve(process.cwd(), "server/gameplay-references/single-turn");
 
 describe("fixture completeness", () => {
   it("provides board and rack data for every JSON fixture", async () => {

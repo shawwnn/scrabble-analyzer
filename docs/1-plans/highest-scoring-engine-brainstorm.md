@@ -44,7 +44,7 @@ The UI should be planned as part of this feature, but it should remain a small u
 Reuse:
 
 - `AnalyzerUpload` for input capture,
-- `AnalyzerFixtures` for deterministic board/rack review,
+- `SingleTurnReferences` for deterministic board/rack review,
 - `ScrabbleBoard` for board rendering and move highlighting,
 - `AnalyzerResults` and `SuggestionCard` for ranked options,
 - the shared Analyzer shell and navigation.

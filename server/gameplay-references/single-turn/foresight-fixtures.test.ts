@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { standardTileDistribution } from "../../shared/tiles";
+import { standardTileDistribution } from "../../../shared/tiles";
 
 const offensiveFixtures = [
   "foresight-um-i8-board.json",

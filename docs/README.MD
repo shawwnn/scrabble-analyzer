@@ -62,7 +62,7 @@ Available in the current web app:
   ranking, lazy placement details, sorting, and score filtering
 * Gameplay reference review and Fixture Lab correction workflows
 
-The app opens at `/analyzer`, a temporary overview page for possible Dashboard, Practice Hub, or Analysis History work. Manual board is at `/analyzer/manual`; `/analyzer/fixtures` and `/analyzer/references` are supported companion routes, while `/analyzer/results` is reached after analysis. The legacy `/analyzer/gameplay` route redirects to Reference Games. Other analyzer routes remain in the router for the surrounding workflow but are not presented as primary navigation destinations.
+The app opens at `/analyzer`, a temporary overview page for possible Dashboard, Practice Hub, or Analysis History work. Manual board is at `/analyzer/manual`; `/analyzer/references/single-turn` and `/analyzer/references/multi-turn` are the Gameplay References routes, while `/analyzer/results` is reached after analysis. The legacy `/analyzer/fixtures`, `/analyzer/references`, and `/analyzer/gameplay` routes redirect to their corresponding reference pages. Other analyzer routes remain in the router for the surrounding workflow but are not presented as primary navigation destinations.
 
 ### Copy-paste board and rack JSON
 

@@ -251,7 +251,7 @@ evidence, not a historical production network capture.
 ### Reviewed-fixture measurement — 2026-12-04
 
 The measurement used the 13 JSON fixtures marked `reviewed: true` in
-`server/fixtures`, with CSW2024 as the primary Manual Board dictionary. A
+`server/gameplay-references/single-turn`, with CSW2024 as the primary Manual Board dictionary. A
 selected NWL2023 case was included where the board was valid for that list.
 
 | Fixture | Dictionary | Board tiles | Legacy rows | Summary rows | All legal placements | Legacy bytes | Summary bytes | Summary time |

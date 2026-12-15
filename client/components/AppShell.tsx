@@ -33,9 +33,12 @@ const guestGameNav = [
   { to: "/history", label: "Game History", end: true },
 ];
 
+const referenceNav = [
+  { to: "/analyzer/references/single-turn", label: "Single-Turn References" },
+  { to: "/analyzer/references/multi-turn", label: "Multi-Turn References" },
+];
+
 const developerNav = [
-  { to: "/analyzer/references", label: "Reference Games", end: false },
-  { to: "/analyzer/fixtures", label: "Fixtures", end: false },
   { to: "/settings", label: "Settings", end: true },
 ];
 
@@ -48,8 +51,8 @@ function getPageTitle(pathname: string, isOwner: boolean): string {
     return "Dashboard / Practice Hub / Analysis History";
   if (pathname === "/analyzer/manual") return "Manual board";
   if (pathname === "/analyzer/interview-prep") return "Interview Prep";
-  if (pathname === "/analyzer/references") return "Reference Games";
-  if (pathname === "/analyzer/fixtures") return "Fixtures";
+  if (pathname === "/analyzer/references/single-turn") return "Single-Turn References";
+  if (pathname === "/analyzer/references/multi-turn") return "Multi-Turn References";
   if (pathname === "/analyzer/upload") return "Upload screenshot";
   if (pathname === "/analyzer/processing") return "Processing";
   if (pathname === "/analyzer/results") return "Analysis results";
@@ -168,6 +171,25 @@ export default function AppShell() {
                 </NavLink>
               ))}
             </div>
+            {user && (
+              <div className="mt-6 space-y-2 border-t border-sidebar-border pt-6">
+                <p className="px-3 text-[10px] font-bold uppercase tracking-wider text-sidebar-foreground/45">
+                  Gameplay References
+                </p>
+                {referenceNav.map(({ to, label }) => (
+                  <NavLink
+                    key={to}
+                    to={to}
+                    onClick={() => setMobileOpen(false)}
+                    className={({ isActive }) =>
+                      `flex h-12 w-full items-center rounded-xl border px-3 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring ${isActive ? "border-sidebar-primary bg-sidebar-primary text-sidebar-primary-foreground" : "border-sidebar-border bg-sidebar-accent text-sidebar-foreground/70 hover:border-sidebar-primary/60 hover:text-sidebar-primary"}`
+                    }
+                  >
+                    {label}
+                  </NavLink>
+                ))}
+              </div>
+            )}
             {user && (
               <div className="mt-6 space-y-2 border-t border-sidebar-border pt-6">
                 <p className="px-3 text-[10px] font-bold uppercase tracking-wider text-sidebar-foreground/45">

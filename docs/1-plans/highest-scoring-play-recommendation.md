@@ -17,7 +17,7 @@ The user can provide a board state and rack, choose how many rack tiles a play s
 - `server/lib/analyze.ts` validates the board, generates suggestions, and ranks them.
 - `server/routes/analyze.ts` exposes `POST /api/analyze` for structured board/rack input.
 - `client/pages/Analyzer*.tsx` provides the analyzer flow and results UI.
-- `server/fixtures/` contains board/rack positions for regression and seed scenarios.
+- `server/gameplay-references/single-turn/` contains board/rack positions for regression and seed scenarios.
 - The analyzer now runs inside the shared application shell.
 - OCR/image recognition is an input adapter and is documented separately; it is not part of the scoring rules.
 

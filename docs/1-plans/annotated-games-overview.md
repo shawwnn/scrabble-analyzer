@@ -119,7 +119,7 @@ changing the mobile interaction model.
 - `server/routes/gameplayReferences.ts` and `reference-store.ts` for public data.
 - Existing `AuthProvider` and server auth middleware for ownership checks.
 
-The current replay logic in `AnalyzerGameplay.tsx` must be extracted into
+The current replay logic in `MultiTurnReferences.tsx` must be extracted into
 shared navigation code before the private game UI is built.
 
 ## Related existing plans

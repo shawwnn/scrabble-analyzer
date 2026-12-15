@@ -121,7 +121,7 @@ When those checks pass:
 After a production deployment, check:
 
 * `/analyzer/manual` opens.
-* `/analyzer/references` opens.
+* `/analyzer/references/single-turn` and `/analyzer/references/multi-turn` open.
 * `/api/fixtures` returns fixture names.
 * `/api/gameplay-references` returns gameplay records.
 * A fixture or gameplay edit remains present after a refresh.

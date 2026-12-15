@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { projectForesightBoard } from "../lib/foresight-board";
+import { projectForesightBoard } from "../../lib/foresight-board";
 
 const files = [
   "foresight-um-i8-board.json",

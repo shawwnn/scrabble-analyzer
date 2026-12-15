@@ -357,14 +357,14 @@ Foresight move wins.
 
 Current reference cases:
 
-- [2024 Word Cup, Round 29 — UM at I8](../server/fixtures/foresight-um-i8-board.json)
-- [2024 Word Cup, Round 30 — QI at K7](../server/fixtures/foresight-qi-k7-board.json)
-- [2024 Word Cup, Round 30 — GOR at J8](../server/fixtures/foresight-gor-j8-board.json)
-- [2012 North American Championship, Round 3 — AVA at I2](../server/fixtures/foresight-ava-i2-board.json)
-- [2012 North American Championship, Round 3 — ORZO at H6](../server/fixtures/foresight-rzo-h6-board.json)
-- [2012 North American Championship, Round 3 — HIERODULE at F8](../server/fixtures/foresight-hierodule-f8-board.json)
-- [2024 Word Cup, Round 19 — NEOLITH at M2 (defensive research candidate)](../server/fixtures/foresight-neolith-m2-board.json)
-- [User-provided position — DOT with a Z-fishing line through J6](../server/fixtures/foresight-z-j6-board.json)
+- [2024 Word Cup, Round 29 — UM at I8](../server/gameplay-references/single-turn/foresight-um-i8-board.json)
+- [2024 Word Cup, Round 30 — QI at K7](../server/gameplay-references/single-turn/foresight-qi-k7-board.json)
+- [2024 Word Cup, Round 30 — GOR at J8](../server/gameplay-references/single-turn/foresight-gor-j8-board.json)
+- [2012 North American Championship, Round 3 — AVA at I2](../server/gameplay-references/single-turn/foresight-ava-i2-board.json)
+- [2012 North American Championship, Round 3 — ORZO at H6](../server/gameplay-references/single-turn/foresight-rzo-h6-board.json)
+- [2012 North American Championship, Round 3 — HIERODULE at F8](../server/gameplay-references/single-turn/foresight-hierodule-f8-board.json)
+- [2024 Word Cup, Round 19 — NEOLITH at M2 (defensive research candidate)](../server/gameplay-references/single-turn/foresight-neolith-m2-board.json)
+- [User-provided position — DOT with a Z-fishing line through J6](../server/gameplay-references/single-turn/foresight-z-j6-board.json)
 
 ## Current phase: defensive MVP plus data collection
 
@@ -397,7 +397,7 @@ and automatic response search remain follow-up Offensive work.
 
 ### Defensive research candidate — NEOLITH at M2
 
-The new [NEOLITH fixture](../server/fixtures/foresight-neolith-m2-board.json)
+The new [NEOLITH fixture](../server/gameplay-references/single-turn/foresight-neolith-m2-board.json)
 records a defensive Foresight position from 2024 Word Cup Round 19. The player
 is already safely ahead and has two blanks remaining in the bag. From the rack
 `E H I I N O T`, the player uses six tiles to play `NEOLITH` down `M2:M8`,
@@ -420,7 +420,7 @@ enumeration and defensive comparison are being validated.
 
 ### Z-fishing research candidate — AIZLE through J6
 
-The [Z-fishing fixture](../server/fixtures/foresight-z-j6-board.json) records
+The [Z-fishing fixture](../server/gameplay-references/single-turn/foresight-z-j6-board.json) records
 an offensive setup from the user-provided position. The visible rack is
 `A Q D L T I O`, and the computed `DOT` candidate scores 19 while leaving
 `A Q L I`. The critical leave letters for the concrete continuation are `A`

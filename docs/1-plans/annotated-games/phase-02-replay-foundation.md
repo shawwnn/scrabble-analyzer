@@ -8,7 +8,7 @@ Implemented foundation on this branch. User-game integration remains in Phases
 ## Goal
 
 Extract the turn navigation behavior currently embedded in
-`client/pages/AnalyzerGameplay.tsx` so Reference Games, Ongoing Games, and Game
+`client/pages/MultiTurnReferences.tsx` so Reference Games, Ongoing Games, and Game
 History share one replay experience.
 
 ## Dependencies
@@ -17,7 +17,7 @@ History share one replay experience.
 
 ## Existing code to reuse
 
-- `AnalyzerGameplay.tsx` URL query selection and arrow-key listener.
+- `MultiTurnReferences.tsx` URL query selection and arrow-key listener.
 - Existing Previous/Next pager markup and disabled states.
 - `useSearchParams` for reloadable, deep-linkable turn selection.
 - `ScrabbleBoard` for rendering board snapshots.

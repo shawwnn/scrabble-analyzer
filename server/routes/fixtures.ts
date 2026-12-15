@@ -87,6 +87,11 @@ export const createFixture: RequestHandler = async (req, res) => {
     res.status(400).json({ error: "Invalid reference ID, board, or rack." });
     return;
   }
+  const noteError = validateReferenceNotes(body);
+  if (noteError) {
+    res.status(422).json({ error: noteError });
+    return;
+  }
   try {
     const fixture: Record<string, unknown> = { ...body, reviewed: false };
     delete fixture.id;
@@ -107,7 +112,11 @@ export const saveFixtureDraft: RequestHandler = async (req, res) => {
       typeof body.occupied_tiles !== "object" || Array.isArray(body.occupied_tiles) ||
       !Array.isArray(body.rack) || body.rack.length > 7 ||
       body.rack.some((tile) => typeof tile !== "string" || !/^[A-Z?]$/.test(tile)) ||
-      Object.entries(body.occupied_tiles).some(([coordinate]) => !parseCoordinate(coordinate))) {
+      Object.entries(body.occupied_tiles).some(([coordinate, tile]) => {
+        const letter = typeof tile === "string" ? tile :
+          tile && typeof tile === "object" && "letter" in tile ? tile.letter : null;
+        return !parseCoordinate(coordinate) || typeof letter !== "string" || !/^[A-Z]$/.test(letter);
+      })) {
     res.status(400).json({ error: "Invalid draft board or rack." });
     return;
   }

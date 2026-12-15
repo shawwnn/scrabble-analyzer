@@ -99,7 +99,7 @@ Done when old JSON still loads and new notes survive create, edit, export, and r
 ### Phase 2 — Safe draft persistence
 
 - [x] 2a. Add single-turn draft update without reviewing; retain the existing explicit review action.
-- [ ] 2b. Validate notes and classification on both create and draft update APIs.
+- [x] 2b. Validate notes and classification on both create and draft update APIs.
 - [ ] 2c. Add revision-aware save or equivalent atomic conflict check to the reference store and APIs.
 - [ ] 2d. Cover stale saves, missing records, collision, auth, and local/Supabase behavior with focused tests.
 
@@ -158,3 +158,4 @@ Done when the new mobile workflow and existing reference behavior both pass thei
 | 2026-12-15 | 1b | Typed single-turn notes and checked conditional label | Focused test, typecheck | Local commit |
 | 2026-12-15 | 1c | Shared per-turn note names survive object spreads and export | Typecheck | Local commit |
 | 2026-12-15 | 2a | Added separate unreviewed single-turn draft route | Typecheck | Local commit |
+| 2026-12-15 | 2b | Validated notes on create and draft writes | Typecheck, focused test | Local commit |

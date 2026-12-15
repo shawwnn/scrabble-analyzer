@@ -1,4 +1,5 @@
 import { checkContinuity } from "../../shared/reference-continuity.js";
+import { validateReferenceNotes } from "../../shared/reference-notes.js";
 import type { RequestHandler } from "express";
 import {
   createReferenceDocument, getReferenceDocument, listReferenceDocuments, saveReferenceDocument,
@@ -90,6 +91,11 @@ export const createGameplayReference: RequestHandler = async (req, res) => {
     res.status(400).json({ error: "Invalid game ID, title, or turns." });
     return;
   }
+  const noteError = body.turns.map((turn: Record<string, unknown>) => validateReferenceNotes(turn)).find(Boolean);
+  if (noteError) {
+    res.status(422).json({ error: noteError });
+    return;
+  }
   try {
     if (!await createReferenceDocument("gameplay", id, { ...body, status: "draft" })) {
       res.status(409).json({ error: "Game ID already exists." });
@@ -108,6 +114,11 @@ export const updateGameplayReference: RequestHandler = async (req, res) => {
       typeof body.title !== "string" || !Array.isArray(body.turns) ||
       body.turns.some((turn, index) => !turn || typeof turn !== "object" || turn.turn !== index + 1)) {
     res.status(400).json({ error: "Invalid game draft." });
+    return;
+  }
+  const noteError = body.turns.map((turn: Record<string, unknown>) => validateReferenceNotes(turn)).find(Boolean);
+  if (noteError) {
+    res.status(422).json({ error: noteError });
     return;
   }
   try {

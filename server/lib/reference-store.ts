@@ -1,4 +1,5 @@
-import { writeFile } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
+import path from "node:path";
 import { listReferenceIds, readReferenceFile, referenceFilePath } from "./reference-files.mjs";
 import { getSupabase, hasSupabaseConfig } from "../db/supabase.js";
 
@@ -68,6 +69,7 @@ export async function createReferenceDocument(
     return true;
   }
   try {
+    if (kind === "gameplay") await mkdir(path.dirname(referenceFilePath(kind, id)), { recursive: true });
     await writeFile(referenceFilePath(kind, id), `${JSON.stringify(document, null, 2)}\n`, { flag: "wx" });
     return true;
   } catch (error) {

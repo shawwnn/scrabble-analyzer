@@ -1,5 +1,7 @@
 import type { RequestHandler } from "express";
-import { getReferenceDocument, listReferenceDocuments, saveReferenceDocument } from "../lib/reference-store.js";
+import {
+  createReferenceDocument, getReferenceDocument, listReferenceDocuments, saveReferenceDocument,
+} from "../lib/reference-store.js";
 
 export const handleGameplayReferences: RequestHandler = async (_req, res) => {
   try {
@@ -65,5 +67,45 @@ export const updateGameplayTurn: RequestHandler = async (req, res) => {
     res.json(data);
   } catch {
     res.status(404).json({ error: "Gameplay reference not found or could not be saved." });
+  }
+};
+
+export const createGameplayReference: RequestHandler = async (req, res) => {
+  const body = req.body as Record<string, unknown> | undefined;
+  const id = body?.gameId;
+  if (typeof id !== "string" || !/^full-game-[0-9]{3}$/.test(id) ||
+      typeof body?.title !== "string" || !Array.isArray(body.turns)) {
+    res.status(400).json({ error: "Invalid game ID, title, or turns." });
+    return;
+  }
+  try {
+    if (!await createReferenceDocument("gameplay", id, { ...body, status: "draft" })) {
+      res.status(409).json({ error: "Game ID already exists." });
+      return;
+    }
+    res.status(201).json({ ...body, status: "draft" });
+  } catch {
+    res.status(500).json({ error: "Could not create game reference." });
+  }
+};
+
+export const updateGameplayReference: RequestHandler = async (req, res) => {
+  const id = String(req.params.gameId ?? "");
+  const body = req.body as Record<string, unknown> | undefined;
+  if (!/^full-game-[0-9]{3}$/.test(id) || body?.gameId !== id ||
+      typeof body.title !== "string" || !Array.isArray(body.turns) ||
+      body.turns.some((turn, index) => !turn || typeof turn !== "object" || turn.turn !== index + 1)) {
+    res.status(400).json({ error: "Invalid game draft." });
+    return;
+  }
+  try {
+    if (!await getReferenceDocument("gameplay", id)) {
+      res.status(404).json({ error: "Game reference not found." });
+      return;
+    }
+    await saveReferenceDocument("gameplay", id, body);
+    res.json(body);
+  } catch {
+    res.status(500).json({ error: "Could not save game reference." });
   }
 };

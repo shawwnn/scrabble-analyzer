@@ -44,6 +44,8 @@ describe("gameplay reference storage", () => {
     expect(JSON.parse(await readFile(referenceFilePath("fixture", "foresight-neolith-m2"), "utf8")))
       .toEqual({ reviewed: true });
     expect(await readReferenceFile("gameplay", "full-game-001")).toEqual({ turns: [1] });
+    expect(await createReferenceDocument("gameplay", "full-game-002", { turns: [] })).toBe(true);
+    expect(await getReferenceDocument("gameplay", "full-game-002")).toEqual({ turns: [] });
   });
 
   it("keeps checked-in references readable by the shared discovery used for seeding", async () => {

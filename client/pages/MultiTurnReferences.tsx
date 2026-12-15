@@ -125,6 +125,9 @@ export default function MultiTurnReferences() {
   const [startMode, setStartMode] = useState<"empty" | "free-form">("empty");
   const [reference, setReference] = useState<GameplayReference | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [listError, setListError] = useState<string | null>(null);
+  const [detailError, setDetailError] = useState<string | null>(null);
+  const [loadRetry, setLoadRetry] = useState(0);
   const [mobilePanel, setMobilePanel] = useState<ReferencePanel>(null);
   const [metadataDirty, setMetadataDirty] = useState(false);
   const latestDraftSnapshot = useRef("");
@@ -136,30 +139,45 @@ export default function MultiTurnReferences() {
   const turnNumber = Math.max(1, Number(searchParams.get("turn") ?? "1") || 1);
 
   useEffect(() => {
+    let active = true;
     fetch("/api/gameplay-references")
-      .then((response) => response.json() as Promise<{ games: GameSummary[] }>)
+      .then((response) => {
+        if (!response.ok) throw new Error("Game list request failed");
+        return response.json() as Promise<{ games: GameSummary[] }>;
+      })
       .then(({ games: nextGames }) => {
+        if (!active) return;
+        if (!Array.isArray(nextGames)) throw new Error("Invalid game list");
         setGames(nextGames);
+        setListError(null);
         if (!creating && !nextGames.some((game) => game.gameId === gameId) && nextGames[0])
           setSearchParams(
             { game: nextGames[0].gameId, turn: "1" },
             { replace: true },
           );
       })
-      .catch(() => setError("Unable to load gameplay references."));
-  }, [gameId, creating, setSearchParams]);
+      .catch(() => { if (active) setListError("Unable to load gameplay references."); });
+    return () => { active = false; };
+  }, [gameId, creating, loadRetry, setSearchParams]);
 
   useEffect(() => {
     if (creating) return;
+    let active = true;
     setReference(null);
+    setDetailError(null);
     fetch(`/api/gameplay-references/${encodeURIComponent(gameId)}`)
       .then((response) => {
         if (!response.ok) throw new Error("Reference not found");
         return response.json() as Promise<GameplayReference>;
       })
-      .then(setReference)
-      .catch(() => setError("Unable to load this gameplay reference."));
-  }, [gameId, creating]);
+      .then((data) => {
+        if (!active) return;
+        if (!Array.isArray(data.turns)) throw new Error("Invalid turns");
+        setReference(data);
+      })
+      .catch(() => { if (active) setDetailError("Unable to load this gameplay reference."); });
+    return () => { active = false; };
+  }, [gameId, creating, loadRetry]);
 
   const turn = useMemo(
     () =>

@@ -168,6 +168,8 @@ Done when either page saves after a short pause, Save acts immediately, and fail
 - [ ] 7a.ii. Check phone widths, on-screen keyboard, drawers, board zoom, drag, blank, and shortcuts.
 - [x] 7b.i. Check local stale-write protection and existing reference files.
 - [ ] 7b.ii. Check auth, seed protection, JSON exports, and Supabase write behavior.
+- [x] 7b.iii.a. Separate game list and detail load failures and ignore stale responses.
+- [ ] 7b.iii.b. Add a visible retry path for failed game loads.
 - [ ] 7c. Run typecheck, focused and full tests, build; record results and final local commit.
 
 Done when the new mobile workflow and existing reference behavior both pass their checks.
@@ -223,3 +225,4 @@ Done when the new mobile workflow and existing reference behavior both pass thei
 | 2026-12-15 | 6c.iii | Fixed repeated game saves and warning acknowledgement | API tests, typecheck | Local commit |
 | 2026-12-15 | 5c.iii.b | Added remaining turn fields to mobile Details | Typecheck | Local commit |
 | 2026-12-15 | 5c.iii.c | Removed duplicate mobile forms and correction controls | Typecheck | Local commit |
+| 2026-12-16 | 7b.iii.a | Separated list/detail errors and ignored stale reads | Typecheck | Local commit |

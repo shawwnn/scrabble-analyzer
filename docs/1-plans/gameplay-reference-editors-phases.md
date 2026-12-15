@@ -15,7 +15,7 @@ edits survive a seed run. Tests and a production build pass, and the deployed si
 ## Execution and tracking
 
 - Branch: `codex/gameplay-reference-editors`.
-- Status: local implementation complete; deployment verification follows a later release.
+- Status: deployed to production from main; public checks passed. Signed-in editor walkthrough remains open.
 - Each sub-phase changes at most 50 lines of code. Count added and changed production code lines; split work further
   when necessary. Tests and documentation stay focused and readable. Avoid padding work to reach the limit.
 - Keep every code and plan line within 120 characters. Prefer simple functions and existing controls.
@@ -58,7 +58,7 @@ edits survive a seed run. Tests and a production build pass, and the deployed si
 - [x] 9b. Verify mobile and keyboard interactions and update the board action map.
 - [x] 9c.i. Preserve board edits when changing draft turns.
 - [x] 9c.ii. Record exact placed tiles and a move start coordinate.
-- [x] 9c.iii. Run final tests and build; check deployment only after a later release.
+- [x] 9c.iii. Run final tests and build; verify production after release.
 
 ## Progress log
 
@@ -96,6 +96,7 @@ edits survive a seed run. Tests and a production build pass, and the deployed si
 | 2026-12-15 | 9c.i | Preserved edited boards during turn navigation | Typecheck | 70dd783 |
 | 2026-12-15 | 9c.ii | Derived played tiles from each board change | Test, typecheck | 8c6c34c |
 | 2026-12-15 | 9c.iii | Final 369 tests, typecheck, and build passed | Full suite, build | c3efb56 |
+| 2026-12-15 | Release | Main 1ec3972 live; both editors and API guards present | Live bundle and API | 1ec3972 |
 
 ## Decisions
 

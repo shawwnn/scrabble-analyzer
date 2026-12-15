@@ -18,6 +18,9 @@ type FixtureResponse = { name: string; fixture: AnalyzerFixture };
 
 export default function SingleTurnReferences() {
   const [names, setNames] = useState<string[]>([]);
+  const [isCreating, setIsCreating] = useState(false);
+  const [draftTitle, setDraftTitle] = useState("");
+  const [titleEdited, setTitleEdited] = useState(false);
   const [selected, setSelected] = useState("");
   const [reviewFilter, setReviewFilter] = useState("all");
   const [searchParams, setSearchParams] = useSearchParams();
@@ -48,6 +51,7 @@ export default function SingleTurnReferences() {
       .then((response) => response.json() as Promise<FixtureResponse>)
       .then(({ fixture: nextFixture }) => {
         setFixture(nextFixture);
+        setIsCreating(false);
         loadEditor(fixtureToBoard(nextFixture.occupied_tiles), (nextFixture.rack ?? []).join(""));
         setCaptured(null);
         setSaveState("idle");
@@ -56,11 +60,23 @@ export default function SingleTurnReferences() {
   }, [selected]);
 
   const board = editedBoard;
-  const dirty = Boolean(fixture && (
+  const dirty = isCreating
+    ? Boolean(editedRack || Object.keys(editedBoard).length || titleEdited)
+    : Boolean(fixture && (
     JSON.stringify(editedBoard) !== JSON.stringify(fixtureToBoard(fixture.occupied_tiles)) ||
     editedRack !== (fixture.rack ?? []).join("")
   ));
   useUnsavedReference(dirty);
+  const suggestedTitle = normalizeRack(editedRack) || "New position";
+  const title = titleEdited ? draftTitle : suggestedTitle;
+  function startNewReference() {
+    setIsCreating(true);
+    setFixture(null);
+    setDraftTitle("");
+    setTitleEdited(false);
+    loadEditor({}, "");
+    setSaveState("idle");
+  }
   const suggestion = fixture?.user_suggested_best_word;
   const suggestedMove = fixture?.user_suggested_best_move;
 
@@ -111,8 +127,25 @@ export default function SingleTurnReferences() {
       <div className="grid min-w-0 min-h-[calc(100vh-12rem)] gap-4 md:grid-cols-[minmax(0,1fr)_280px] md:items-start xl:grid-cols-[minmax(0,1fr)_320px]">
         <div className="flex min-w-0 min-h-[min(62vh,560px)] items-center justify-center md:min-h-[min(72vh,560px)]">
           <div className="scrabble-board-width flex min-w-0 flex-col gap-[8px]"><KeyboardTileStatus enabled={editor.keyboardHotkeysEnabled} armed={editor.keyboardBoardArmed} selectedLetter={selectedLetter} onToggle={editor.toggleKeyboardHotkeys} /><MobileTilePicker selectedLetter={selectedLetter} canUndo={editor.canUndo} onSelect={(letter) => { setSelectedLetter(letter); setSelectedRackIndex(null); }} onClear={() => setSelectedLetter("")} onUndo={editor.undoLastPlacement} /><JsonBoardLoader onLoad={(nextBoard, nextRack) => { loadEditor(nextBoard, nextRack); setCaptured(null); setSaveState("idle"); setError(null); }} /><div className="w-full min-w-0"><ScrabbleBoard board={board} onCellClick={(row, col) => { clickCell(row, col); setCaptured(null); }} onCellDrop={(row, col) => { dropTile(row, col); setCaptured(null); }} onBoardTileDragStart={setDraggedBoardKey} onBoardTilePointerDown={(key, event) => editor.startPointerDrag({ kind: "board", key }, event)} shouldSuppressClick={editor.consumeSuppressedClick} dragState={editor.dragState} />{fixture && <div className="mt-4 rounded-2xl border border-border bg-card p-3 shadow-sm"><p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Current rack</p><RackTileRow className="fixture-rack-row mt-2" value={editedRack} selectedIndex={selectedRackIndex} draggedIndex={draggedRackIndex} dragTarget={editor.dragState?.target} onPointerDown={(index, event) => editor.startPointerDrag({ kind: "rack", index }, event)} onSelectIndex={(index) => { if (editor.consumeSuppressedClick()) return; setSelectedRackIndex(index); }} onDragStart={setDraggedRackIndex} onDragEnd={() => setDraggedRackIndex(null)} onMoveIndex={editor.moveRackTile} onDropIndex={(index) => { if (draggedRackIndex !== null) editor.moveRackTile(draggedRackIndex, index); }} /></div>}</div></div>
+          {isCreating && <RackTileRow className="fixture-rack-row mt-2" value={editedRack}
+            selectedIndex={selectedRackIndex} draggedIndex={draggedRackIndex}
+            onSelectIndex={setSelectedRackIndex} onDragStart={setDraggedRackIndex}
+            onDragEnd={() => setDraggedRackIndex(null)} onMoveIndex={editor.moveRackTile} />}
         </div>
         <section className="min-w-0 space-y-4 overflow-x-hidden rounded-2xl border border-border bg-card p-4 shadow-sm md:sticky md:top-24 md:max-h-[calc(100vh-7rem)] md:overflow-y-auto">
+          <button type="button" onClick={startNewReference}
+            className="w-full rounded-lg bg-primary p-2 text-primary-foreground">
+            Create Reference
+          </button>
+          {isCreating && <label className="block text-sm font-semibold">Reference name
+            <input value={title} onChange={(event) => { setDraftTitle(event.target.value); setTitleEdited(true); }}
+              className="mt-2 w-full rounded-lg border border-input p-2" />
+          </label>}
+          {isCreating && <label className="block text-sm font-semibold">Rack tiles
+            <input aria-label="Rack tiles" value={editedRack} onChange={(event) =>
+              setEditedRack(normalizeRack(event.target.value))}
+              className="mt-2 w-full rounded-lg border border-input p-2" />
+          </label>}
           <label className="block text-sm font-semibold">Review status<select value={reviewFilter} onChange={(event) => setReviewFilter(event.target.value)} className="mt-2 h-10 w-full rounded-lg border border-input bg-background px-3 text-sm"><option value="all">All references</option><option value="reviewed">Reviewed</option><option value="not-reviewed">Not reviewed</option></select></label>
           <label className="block text-sm font-semibold">Position reference<select value={selected} onChange={(event) => { const next = event.target.value; setSelected(next); setSearchParams({ fixture: next }); }} className="mt-2 h-11 w-full rounded-xl border border-input bg-background px-3 text-sm" disabled={!names.length}>
             {!names.length && <option>Loading references…</option>}

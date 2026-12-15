@@ -1,3 +1,4 @@
+import { downloadReferenceJson } from "@/lib/reference-export";
 import { checkContinuity } from "@shared/reference-continuity";
 import { normalizeRack } from "@/lib/rack";
 import { nextGameId } from "@shared/reference-rules";
@@ -300,6 +301,14 @@ export default function MultiTurnReferences() {
     setSearchParams({ game: gameId, turn: String(to + 1) });
   }
 
+  function exportGame() {
+    if (!reference) return;
+    const turns = reference.turns.map((item) => item.turn === turn?.turn && dirty
+      ? { ...item, boardAfter: serializeBoard(editor.board), reviewStatus: "draft" as const }
+      : item);
+    downloadReferenceJson("game-data.json", { ...reference, turns });
+  }
+
   function editDraftTurn(change: Partial<GameplayTurn>) {
     setReference((current) => current && ({
       ...current,
@@ -364,6 +373,8 @@ export default function MultiTurnReferences() {
         Acknowledge continuity warnings in this draft
       </label>}
       {orderWarning && <p role="status" className="rounded-lg border border-amber-400 p-2">{orderWarning}</p>}
+      {reference && <button type="button" onClick={exportGame}
+        className="rounded-lg border border-primary p-2">Download game-data.json</button>}
       {creating && <button type="button" onClick={saveGameDraft} disabled={saveState === "saving"}
         className="rounded-lg bg-primary p-2 text-primary-foreground">Save game draft</button>}
       {creating && <section className="space-y-2 rounded-xl border border-border p-3">

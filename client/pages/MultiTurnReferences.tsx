@@ -19,6 +19,9 @@ import type { BoardTile } from "@/lib/game-data";
 import { formatCoordinate, parseCoordinate } from "@shared/coordinates";
 import { tilePoints } from "@shared/tiles";
 import type { ReferenceNotes } from "@shared/reference-notes";
+import ReferenceMobileActions from "@/components/ReferenceMobileActions";
+import ReferenceQuickEditor, { type ReferencePanel } from "@/components/ReferenceQuickEditor";
+import { Download, FileText, ListPlus, RotateCcw, ShieldCheck } from "lucide-react";
 
 type Alternative = {
   rank: number;
@@ -117,6 +120,7 @@ export default function MultiTurnReferences() {
   const [startMode, setStartMode] = useState<"empty" | "free-form">("empty");
   const [reference, setReference] = useState<GameplayReference | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [mobilePanel, setMobilePanel] = useState<ReferencePanel>(null);
   const [saveState, setSaveState] = useState<
     "idle" | "saving" | "saved" | "error"
   >("idle");
@@ -742,6 +746,30 @@ export default function MultiTurnReferences() {
           />
         </>
       )}
+      <ReferenceMobileActions onPick={() => setMobilePanel("pick")}
+        onRack={() => setMobilePanel("rack")}
+        onSave={saveGameDraft} onNew={startNewGame}
+        saving={saveState === "saving"} saveDisabled={!reference || (!creating && reference.status !== "draft")}
+        status={saveState === "error" ? "Retry save" : saveState === "saved" ? "Saved" : dirty ? "Unsaved" : "Ready"}
+        groups={[{ id: "game-reference-actions", label: "Game reference",
+          description: "Edit this game and its turns", icon: FileText, actions: [
+            { id: "game-reference-details", label: "Details and notes", icon: FileText,
+              onSelect: () => setMobilePanel("details") },
+            { id: "game-reference-add-turn", label: "Add next turn", icon: ListPlus,
+              disabled: !creating, onSelect: addContinuation },
+            { id: "game-reference-restart", label: "Restart from empty board", icon: RotateCcw,
+              disabled: !creating, onSelect: () => addRestart("empty") },
+            { id: "game-reference-download", label: "Download JSON", icon: Download,
+              disabled: !reference, onSelect: exportGame },
+            { id: "game-reference-verify", label: "Save turn correction", icon: ShieldCheck,
+              disabled: !turn, onSelect: saveTurnCorrection },
+          ] }]} />
+      <ReferenceQuickEditor panel={mobilePanel} onClose={() => setMobilePanel(null)}
+        rack={editor.rack} onRack={(value) => editor.setRack(normalizeRack(value))}
+        selectedLetter={editor.selectedLetter} canUndo={editor.canUndo}
+        onSelect={(letter) => { editor.setSelectedLetter(letter); editor.setSelectedRackIndex(null); }}
+        onClear={() => editor.setSelectedLetter("")} onUndo={editor.undoLastPlacement}
+        details={<p className="text-sm">Game and turn details are available below the board.</p>} />
     </div>
   );
 }

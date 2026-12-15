@@ -501,7 +501,8 @@ follow **#1 → #3 → #2**. The draw check ends the turn.
 
 ## Other Board Pages
 
-These pages have related actions but do not yet use the shared `MobileBoardActionBar`.
+Single-Turn References now uses `MobileBoardActionBar` through `ReferenceMobileActions`. Multi-Turn References
+will use the same wrapper in the next sub-phase.
 
 ### Multi-Turn References
 
@@ -536,6 +537,14 @@ These pages have related actions but do not yet use the shared `MobileBoardActio
   the results table.
 
 ### Single-Turn References
+
+- Mobile bar: Menu (menu icon) opens Reference actions and returns to the same board; Pick tile (Type icon)
+  opens the letter drawer; Save (Save icon) writes an unreviewed draft and shows saving/error state; Rack
+  (Grid2X2 icon) opens rack entry; New (Plus icon) starts an empty draft. Save is disabled for reviewed
+  records and while saving.
+- Menu: Details and notes (FileText icon) opens the details drawer; Download JSON (Download icon) exports
+  without leaving; Save and mark reviewed (ShieldCheck icon) keeps the explicit review flow and is disabled
+  without a selected existing reference. Closing a drawer returns to the same position.
 
 - Create Reference is a text button in the side panel. It opens a board, rack, name, and optional notes.
 - Save draft is a text button in the side panel. It is disabled while saving and returns to the new reference.

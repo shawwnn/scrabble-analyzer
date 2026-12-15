@@ -12,6 +12,9 @@ import JsonBoardLoader from "@/components/analyzer/JsonBoardLoader";
 import { fixtureToBoard, type AnalyzerFixture } from "@/lib/analyzer-fixture";
 import { useBoardEditor } from "@/hooks/useBoardEditor";
 import { normalizeRack } from "@/lib/rack";
+import ReferenceMobileActions from "@/components/ReferenceMobileActions";
+import ReferenceQuickEditor, { type ReferencePanel } from "@/components/ReferenceQuickEditor";
+import { Download, FileText, ShieldCheck } from "lucide-react";
 import { useSearchParams } from "react-router-dom";
 
 type FixtureListResponse = { fixtures: string[] };
@@ -34,6 +37,7 @@ export default function SingleTurnReferences() {
   const [captured, setCaptured] = useState<string | null>(null);
   const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [error, setError] = useState<string | null>(null);
+  const [mobilePanel, setMobilePanel] = useState<ReferencePanel>(null);
 
   useEffect(() => {
     fetch(`/api/fixtures?status=${reviewFilter}`)
@@ -164,6 +168,24 @@ export default function SingleTurnReferences() {
     }
   }
 
+  async function saveDraftReference() {
+    if (!fixture || fixture.reviewed) return;
+    setSaveState("saving");
+    try {
+      const response = await authenticatedRequest(`/api/fixtures/${selected}/draft`, {
+        method: "PUT",
+        body: JSON.stringify({ ...fixture, occupied_tiles: serializePosition(editedBoard),
+          rack: [...normalizeRack(editedRack)], revision: fixture.revision ?? 0 }),
+      });
+      if (!response.ok) throw new Error("Draft save failed.");
+      const result = await response.json() as FixtureResponse;
+      setFixture(result.fixture);
+      setSaveState("saved");
+    } catch {
+      setSaveState("error");
+    }
+  }
+
   return (
     <div className="reference-mobile-editor space-y-6">
       <div className="grid min-w-0 min-h-[calc(100vh-12rem)] gap-4 md:grid-cols-[minmax(0,1fr)_280px] md:items-start xl:grid-cols-[minmax(0,1fr)_320px]">
@@ -237,6 +259,26 @@ export default function SingleTurnReferences() {
         </section>
       </div>
       <BlankTileDialog open={Boolean(editor.wildcardKey)} onOpenChange={(open) => { if (!open) editor.setWildcardKey(null); }} onSelect={editor.chooseWildcardLetter} />
+      <ReferenceMobileActions onPick={() => setMobilePanel("pick")}
+        onRack={() => setMobilePanel("rack")}
+        onSave={isCreating ? saveNewReference : saveDraftReference}
+        onNew={startNewReference} saving={saveState === "saving"}
+        saveDisabled={Boolean(fixture?.reviewed) || (!isCreating && !fixture)}
+        status={saveState === "error" ? "Retry save" : saveState === "saved" ? "Saved" : dirty ? "Unsaved" : "Ready"}
+        groups={[{ id: "reference-options", label: "Reference", description: "Edit or export this position",
+          icon: FileText, actions: [
+            { id: "reference-details", label: "Details and notes", icon: FileText,
+              onSelect: () => setMobilePanel("details") },
+            { id: "reference-download", label: "Download JSON", icon: Download, onSelect: exportReference },
+            { id: "reference-review", label: "Save and mark reviewed", icon: ShieldCheck,
+              disabled: !fixture, onSelect: captureCorrection },
+          ] }]} />
+      <ReferenceQuickEditor panel={mobilePanel} onClose={() => setMobilePanel(null)}
+        rack={editedRack} onRack={(value) => setEditedRack(normalizeRack(value))}
+        selectedLetter={selectedLetter} canUndo={editor.canUndo}
+        onSelect={(letter) => { setSelectedLetter(letter); setSelectedRackIndex(null); }}
+        onClear={() => setSelectedLetter("")} onUndo={editor.undoLastPlacement}
+        details={<p className="text-sm">Reference details are available in the form below the board.</p>} />
     </div>
   );
 }

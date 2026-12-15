@@ -7,6 +7,7 @@ export type AnalyzerFixture = ReferenceNotes & {
   title?: string;
   rack?: string[];
   reviewed?: boolean;
+  revision?: number;
   occupied_tiles?: Record<string, string | { letter: string; blank?: boolean }>;
   user_suggested_best_word?: { word?: string; score?: number; reason?: string };
   user_suggested_best_move?: { type?: string; tiles?: string[] };

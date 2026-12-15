@@ -71,7 +71,8 @@ export async function createReferenceDocument(
   }
   try {
     if (kind === "gameplay") await mkdir(path.dirname(referenceFilePath(kind, id)), { recursive: true });
-    await writeFile(referenceFilePath(kind, id), `${JSON.stringify({ ...document, origin: "site" }, null, 2)}\n`, { flag: "wx" });
+    const saved = { ...document, origin: "site" };
+    await writeFile(referenceFilePath(kind, id), `${JSON.stringify(saved, null, 2)}\n`, { flag: "wx" });
     return true;
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === "EEXIST") return false;

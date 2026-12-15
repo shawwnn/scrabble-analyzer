@@ -209,7 +209,8 @@ export default function MultiTurnReferences() {
     const firstTurn: GameplayTurn = {
       turn: 1, turnId: crypto.randomUUID(), player: "You", rack: [],
       played: { word: "", score: 0, placementNote: "", direction: "horizontal" },
-      scoreAfter: null, bagCount: null, alternatives: [], reviewStatus: "draft", sequenceStart: "empty", boardBefore: {},
+      scoreAfter: null, bagCount: null, alternatives: [], reviewStatus: "draft",
+      sequenceStart: "empty", boardBefore: {},
     };
     setDraftId(id);
     setStartMode("empty");

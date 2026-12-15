@@ -3,7 +3,9 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { listReferenceIds, readReferenceFile, referenceFilePath } from "./reference-files.mjs";
-import { createReferenceDocument, getReferenceDocument, listReferenceDocuments, saveReferenceDocument } from "./reference-store";
+import {
+  createReferenceDocument, getReferenceDocument, listReferenceDocuments, saveReferenceDocument,
+} from "./reference-store";
 
 vi.mock("../db/supabase.js", () => ({ hasSupabaseConfig: () => false, getSupabase: vi.fn() }));
 

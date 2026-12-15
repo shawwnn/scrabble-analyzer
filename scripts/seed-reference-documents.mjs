@@ -11,10 +11,20 @@ const rows = [];
 
 for (const kind of ["fixture", "gameplay"]) {
   for (const id of await listReferenceIds(kind)) {
-    rows.push({ kind, document_id: id, data: await readReferenceFile(kind, id) });
+    rows.push({ kind, document_id: id, data: { ...await readReferenceFile(kind, id), origin: "git" } });
   }
 }
 
-const { error } = await client.from("reference_documents").upsert(rows, { onConflict: "kind,document_id" });
-if (error) throw error;
-console.log(`Seeded ${rows.length} reference documents.`);
+const { data: existing, error: readError } = await client.from("reference_documents")
+  .select("kind,document_id,data");
+if (readError) throw readError;
+const protectedIds = new Set((existing ?? [])
+  .filter((row) => row.data?.origin === "site")
+  .map((row) => `${row.kind}/${row.document_id}`));
+const publish = rows.filter((row) => !protectedIds.has(`${row.kind}/${row.document_id}`));
+if (publish.length) {
+  const { error } = await client.from("reference_documents")
+    .upsert(publish, { onConflict: "kind,document_id" });
+  if (error) throw error;
+}
+console.log(`Seeded ${publish.length} reference documents; preserved ${rows.length - publish.length} site edits.`);

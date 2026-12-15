@@ -35,7 +35,7 @@ The JSON files are the source data in Git.
   ```
 
   The command upserts all fixture and gameplay-reference JSON into Supabase.
-  It is safe to run again after every batch of fixture changes.
+  It preserves references edited on the site; export those explicitly before updating Git.
 - Refresh the Single-Turn References page after seeding. The API lists fixture IDs without
   the `-board.json` suffix, such as `foresight-gor-j8`.
 

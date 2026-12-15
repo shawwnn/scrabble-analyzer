@@ -15,7 +15,7 @@ edits survive a seed run. Tests and a production build pass, and the deployed si
 ## Execution and tracking
 
 - Branch: `codex/gameplay-reference-editors`.
-- Status: sub-phase 8b complete; continuing automatically.
+- Status: sub-phase 8c complete; continuing automatically.
 - Each sub-phase changes at most 50 lines of code. Count added and changed production code lines; split work further
   when necessary. Tests and documentation stay focused and readable. Avoid padding work to reach the limit.
 - Keep every code and plan line within 120 characters. Prefer simple functions and existing controls.
@@ -53,7 +53,7 @@ edits survive a seed run. Tests and a production build pass, and the deployed si
 - [x] 8a.i. Preserve occupied blank tiles in single-turn drafts.
 - [x] 8a.ii. Export single-turn JSON in the current file shape.
 - [x] 8b. Export complete multi-turn JSON with starts and restarts.
-- [ ] 8c. Prevent seed overwrite of newer site edits and document Git handoff.
+- [x] 8c. Prevent seed overwrite of newer site edits and document Git handoff.
 - [ ] 9a. Verify auth, storage, routes, and old references.
 - [ ] 9b. Verify mobile and keyboard interactions and update the board action map.
 - [ ] 9c. Run final tests and build, then check the deployed site after release.
@@ -87,7 +87,8 @@ edits survive a seed run. Tests and a production build pass, and the deployed si
 | 2026-12-15 | 7c | Gated verified turns on known consistent fields | Test, typecheck | 03105ae |
 | 2026-12-15 | 8a.i | Preserved occupied blank tile identity | Test, typecheck | f398829 |
 | 2026-12-15 | 8a.ii | Added single-turn JSON download | Test, typecheck | 27e48b1 |
-| 2026-12-15 | 8b | Added complete game JSON download | Typecheck | Pending |
+| 2026-12-15 | 8b | Added complete game JSON download | Typecheck | 9d7b71f |
+| 2026-12-15 | 8c | Protected site edits from Git seed | Store test, typecheck | Pending |
 
 ## Decisions
 

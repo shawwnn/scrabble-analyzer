@@ -47,14 +47,15 @@ export async function saveReferenceDocument(kind: ReferenceKind, id: string, doc
     const { error } = await getSupabase().from(tableName).upsert({
       kind,
       document_id: id,
-      data: document,
+      data: { ...document, origin: "site" },
       updated_at: new Date().toISOString(),
     }, { onConflict: "kind,document_id" });
     if (error) throw error;
     return;
   }
 
-  await writeFile(referenceFilePath(kind, id), `${JSON.stringify(document, null, 2)}\n`, "utf8");
+  const saved = { ...document, origin: "site" };
+  await writeFile(referenceFilePath(kind, id), `${JSON.stringify(saved, null, 2)}\n`, "utf8");
 }
 
 export async function createReferenceDocument(
@@ -62,7 +63,7 @@ export async function createReferenceDocument(
 ): Promise<boolean> {
   if (hasSupabaseConfig()) {
     const { error } = await getSupabase().from(tableName).insert({
-      kind, document_id: id, data: document, updated_at: new Date().toISOString(),
+      kind, document_id: id, data: { ...document, origin: "site" }, updated_at: new Date().toISOString(),
     });
     if (error?.code === "23505") return false;
     if (error) throw error;
@@ -70,7 +71,7 @@ export async function createReferenceDocument(
   }
   try {
     if (kind === "gameplay") await mkdir(path.dirname(referenceFilePath(kind, id)), { recursive: true });
-    await writeFile(referenceFilePath(kind, id), `${JSON.stringify(document, null, 2)}\n`, { flag: "wx" });
+    await writeFile(referenceFilePath(kind, id), `${JSON.stringify({ ...document, origin: "site" }, null, 2)}\n`, { flag: "wx" });
     return true;
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === "EEXIST") return false;

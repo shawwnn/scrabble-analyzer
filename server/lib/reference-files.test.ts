@@ -38,14 +38,14 @@ describe("gameplay reference storage", () => {
     expect(await getReferenceDocument("fixture", "missing")).toBeNull();
     expect(await createReferenceDocument("fixture", "foresight-neolith-m2", {})).toBe(false);
     expect(await createReferenceDocument("fixture", "new-position", { rack: [] })).toBe(true);
-    expect(await getReferenceDocument("fixture", "new-position")).toEqual({ rack: [] });
+    expect(await getReferenceDocument("fixture", "new-position")).toEqual({ rack: [], origin: "site" });
     await saveReferenceDocument("fixture", "foresight-neolith-m2", { reviewed: true });
     await saveReferenceDocument("gameplay", "full-game-001", { turns: [1] });
     expect(JSON.parse(await readFile(referenceFilePath("fixture", "foresight-neolith-m2"), "utf8")))
-      .toEqual({ reviewed: true });
-    expect(await readReferenceFile("gameplay", "full-game-001")).toEqual({ turns: [1] });
+      .toEqual({ reviewed: true, origin: "site" });
+    expect(await readReferenceFile("gameplay", "full-game-001")).toEqual({ turns: [1], origin: "site" });
     expect(await createReferenceDocument("gameplay", "full-game-002", { turns: [] })).toBe(true);
-    expect(await getReferenceDocument("gameplay", "full-game-002")).toEqual({ turns: [] });
+    expect(await getReferenceDocument("gameplay", "full-game-002")).toEqual({ turns: [], origin: "site" });
   });
 
   it("keeps checked-in references readable by the shared discovery used for seeding", async () => {

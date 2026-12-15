@@ -195,7 +195,8 @@ export default function SingleTurnReferences() {
       if (!response.ok) throw new Error("Fixture save failed");
       const result = await response.json() as FixtureResponse;
       setFixture(result.fixture);
-      loadEditor(fixtureToBoard(result.fixture.occupied_tiles), (result.fixture.rack ?? []).join(""));
+      loadEditor(fixtureToBoard(result.fixture.occupied_tiles), (result.fixture.rack ?? []).join(""),
+        { preserveEditHistory: true });
       setCaptured(JSON.stringify(result.fixture, null, 2));
       try {
         await refreshFixtureList(selected);
@@ -407,7 +408,7 @@ export default function SingleTurnReferences() {
           <KeyboardTileStatus enabled={editor.keyboardHotkeysEnabled} armed={editor.keyboardBoardArmed}
             selectedLetter={selectedLetter} onToggle={editor.toggleKeyboardHotkeys} />
           <JsonBoardLoader onLoad={(nextBoard, nextRack) => {
-            loadEditor(nextBoard, nextRack);
+            loadEditor(nextBoard, nextRack, { recordEdit: true });
             setCaptured(null);
             setSaveState("idle");
             setError(null);

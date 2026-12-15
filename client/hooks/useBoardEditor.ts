@@ -9,7 +9,11 @@ export function useBoardEditor(trackEdits = false) {
   type PlacementAction = { key: string; previous?: BoardTile; returnedRackLetter?: string };
   type EditSnapshot = { board: Record<string, BoardTile>; rack: string; editableKeys: Set<string> };
   type EditorDragSource = { kind: "rack"; index: number } | { kind: "board"; key: string };
-  type LoadOptions = { editableBoardKeys?: ReadonlyArray<string> };
+  type LoadOptions = {
+    editableBoardKeys?: ReadonlyArray<string>;
+    recordEdit?: boolean;
+    preserveEditHistory?: boolean;
+  };
   const [board, setBoard] = useState<Record<string, BoardTile>>({});
   const [rack, setRack] = useState("");
   const [editableBoardKeys, setEditableBoardKeys] = useState<Set<string>>(new Set());
@@ -51,6 +55,7 @@ export function useBoardEditor(trackEdits = false) {
     nextRack: string,
     options: LoadOptions = {},
   ): void {
+    if (options.recordEdit) rememberEdit();
     setBoard(nextBoard);
     setRack(nextRack);
     setEditableBoardKeys(
@@ -63,7 +68,7 @@ export function useBoardEditor(trackEdits = false) {
     setSelectedLetter("");
     setKeyboardBoardArmed(false);
     setPlacementHistory([]);
-    setEditHistory([]);
+    if (!options.recordEdit && !options.preserveEditHistory) setEditHistory([]);
   }
 
   function clearBoard(): void {

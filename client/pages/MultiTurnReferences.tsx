@@ -390,7 +390,7 @@ export default function MultiTurnReferences() {
   function inheritPreviousBoard(): void {
     if (!turn || !reference || turnIndex <= 0) return;
     const previousTurn = reference.turns[turnIndex - 1];
-    editor.load(toBoard(getBoardAfter(previousTurn)), turn.rack.join(""));
+    editor.load(toBoard(getBoardAfter(previousTurn)), turn.rack.join(""), { recordEdit: true });
     setSaveState("idle");
   }
 

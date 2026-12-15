@@ -303,11 +303,26 @@ export default function SingleTurnReferences() {
         selectedLetter={selectedLetter} canUndo={editor.canUndo}
         onSelect={(letter) => { setSelectedLetter(letter); setSelectedRackIndex(null); }}
         onClear={() => setSelectedLetter("")} onUndo={editor.undoLastPlacement}
-        details={<ReferenceNotesEditor reason={reason} foresightNote={foresightNote} playType={playType}
-          onReason={setReason} onForesightNote={(value) => {
-            setForesightNote(value);
-            if (!value.trim()) setPlayType("");
-          }} onPlayType={setPlayType} />} />
+        details={<div className="space-y-4">
+          {!isCreating && <label className="block text-sm font-semibold">Reference
+            <select value={selected} onChange={(event) => {
+              setSelected(event.target.value);
+              setSearchParams({ fixture: event.target.value });
+              setMobilePanel(null);
+            }} className="mt-2 w-full rounded-lg border border-input bg-background p-3">
+              {names.map((name) => <option key={name} value={name}>{name}</option>)}
+            </select>
+          </label>}
+          {isCreating && <label className="block text-sm font-semibold">Reference name
+            <input value={title} onChange={(event) => { setDraftTitle(event.target.value); setTitleEdited(true); }}
+              className="mt-2 w-full rounded-lg border border-input bg-background p-3" />
+          </label>}
+          <ReferenceNotesEditor reason={reason} foresightNote={foresightNote} playType={playType}
+            onReason={setReason} onForesightNote={(value) => {
+              setForesightNote(value);
+              if (!value.trim()) setPlayType("");
+            }} onPlayType={setPlayType} />
+        </div>} />
     </div>
   );
 }

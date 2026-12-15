@@ -125,7 +125,8 @@ Done when both pages share the same mobile controls, have no horizontal overflow
 - [x] 4a.i. Edit and save Reason, Foresight note, and play type on new and draft single-turn records.
 - [x] 4a.ii. Preserve those fields through explicit review of an existing reference.
 - [x] 4b. Wire immediate Save to draft persistence, distinct from Save and mark reviewed.
-- [ ] 4c. Move secondary actions into Menu and update the mobile board action map.
+- [x] 4c.i. Make the single-turn details drawer usable for selecting and naming references.
+- [ ] 4c.ii. Move remaining secondary controls into Menu and finish the action map.
 
 Done when a single-turn draft can be created, reopened, edited, saved, and deliberately reviewed on mobile.
 
@@ -181,3 +182,4 @@ Done when the new mobile workflow and existing reference behavior both pass thei
 | 2026-12-15 | 4a.ii | Kept notes through explicit single-turn review | Typecheck | Local commit |
 | 2026-12-15 | 4b | Checked note label before immediate draft Save | Typecheck | Local commit |
 | 2026-12-15 | 3d | Kept multi-turn pager outside the bar and board first | Typecheck | Local commit |
+| 2026-12-15 | 4c.i | Added reference selection and naming to mobile details | Typecheck | Local commit |

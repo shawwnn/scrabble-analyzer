@@ -1,3 +1,4 @@
+import { normalizeRack } from "@/lib/rack";
 import { nextGameId } from "@shared/reference-rules";
 import { authenticatedRequest } from "@/lib/authenticated-fetch";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -203,6 +204,13 @@ export default function MultiTurnReferences() {
     editor.load({}, "");
   }
 
+  function editDraftTurn(change: Partial<GameplayTurn>) {
+    setReference((current) => current && ({
+      ...current,
+      turns: current.turns.map((item) => item.turn === turnNumber ? { ...item, ...change } : item),
+    }));
+  }
+
   function inheritPreviousBoard(): void {
     if (!turn || !reference || turnIndex <= 0) return;
     const previousTurn = reference.turns[turnIndex - 1];
@@ -256,6 +264,36 @@ export default function MultiTurnReferences() {
             className="w-full rounded-lg border border-input p-2">
             <option value="empty">Empty board</option>
             <option value="free-form">Free-form board</option>
+          </select>
+        </label>
+      </section>}
+      {creating && turn && <section className="grid gap-2 rounded-xl border border-border p-3 md:grid-cols-2">
+        <label>Player
+          <input value={turn.player} onChange={(event) => editDraftTurn({ player: event.target.value })}
+            className="w-full rounded-lg border border-input p-2" />
+        </label>
+        <label>Rack
+          <input value={editor.rack} onChange={(event) => {
+            const rack = normalizeRack(event.target.value);
+            editor.setRack(rack);
+            editDraftTurn({ rack: [...rack] });
+          }} className="w-full rounded-lg border border-input p-2" />
+        </label>
+        <label>Played word
+          <input value={turn.played.word} onChange={(event) => editDraftTurn({
+            played: { ...turn.played, word: event.target.value.toUpperCase() },
+          })} className="w-full rounded-lg border border-input p-2" />
+        </label>
+        <label>Move score
+          <input type="number" value={turn.played.score} onChange={(event) => editDraftTurn({
+            played: { ...turn.played, score: Number(event.target.value) },
+          })} className="w-full rounded-lg border border-input p-2" />
+        </label>
+        <label>Direction
+          <select value={turn.played.direction} onChange={(event) => editDraftTurn({
+            played: { ...turn.played, direction: event.target.value as "horizontal" | "vertical" },
+          })} className="w-full rounded-lg border border-input p-2">
+            <option value="horizontal">Horizontal</option><option value="vertical">Vertical</option>
           </select>
         </label>
       </section>}

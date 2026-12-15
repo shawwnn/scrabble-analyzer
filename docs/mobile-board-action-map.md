@@ -555,6 +555,8 @@ will use the same wrapper in the next sub-phase.
   without leaving; Save and mark reviewed (ShieldCheck icon) keeps the explicit review flow and is disabled
   without a selected existing reference. Closing a drawer returns to the same position.
 - The bar stays fixed at the bottom of compact viewports; page padding keeps rack and forms scrollable above it.
+- Single-turn has no previous or next controls. On multi-turn, TurnPager stays outside the bar, directly after
+  the board area on compact screens.
 
 - Create Reference is a text button in the side panel. It opens a board, rack, name, and optional notes.
 - Save draft is a text button in the side panel. It is disabled while saving and returns to the new reference.

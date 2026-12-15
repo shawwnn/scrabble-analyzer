@@ -406,7 +406,21 @@
 
   @media (max-width: 1023px) {
     .reference-mobile-editor {
+      display: flex;
+      flex-direction: column;
       padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+    }
+
+    .reference-mobile-editor > .reference-board-stack {
+      order: -2;
+    }
+
+    .reference-mobile-editor > nav[aria-label="Turn pagination"] {
+      order: -1;
+    }
+
+    .reference-mobile-editor > button {
+      display: none;
     }
 
     .reference-mobile-actions {

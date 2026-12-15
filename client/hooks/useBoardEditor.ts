@@ -5,7 +5,7 @@ import { useTileHotkeys } from "@/hooks/useTileHotkeys";
 import { tilePoints } from "@shared/tiles";
 import { reorderRack } from "@/lib/rack";
 
-export function useBoardEditor() {
+export function useBoardEditor(trackEdits = false) {
   type PlacementAction = { key: string; previous?: BoardTile; returnedRackLetter?: string };
   type EditSnapshot = { board: Record<string, BoardTile>; rack: string; editableKeys: Set<string> };
   type EditorDragSource = { kind: "rack"; index: number } | { kind: "board"; key: string };
@@ -24,6 +24,7 @@ export function useBoardEditor() {
   const [editHistory, setEditHistory] = useState<EditSnapshot[]>([]);
 
   function rememberEdit(): void {
+    if (!trackEdits) return;
     setEditHistory((current) => [...current, { board, rack, editableKeys: new Set(editableBoardKeys) }]);
   }
 
@@ -92,6 +93,7 @@ export function useBoardEditor() {
     if (!letter) return;
     const key = `${row},${col}`;
     if (board[key]) return;
+    rememberEdit();
     rememberPlacement(key, board[key], rackIndex !== null ? letter : undefined);
     setBoard((current) => ({ ...current, [key]: { letter, points: tilePoints[letter] ?? 0, ...(letter === "?" ? { wildcard: true } : {}) } }));
     setEditableBoardKeys((current) => new Set(current).add(key));
@@ -105,6 +107,8 @@ export function useBoardEditor() {
     const tile = board[fromKey];
     const targetKey = `${row},${col}`;
     if (!tile || !editableBoardKeys.has(fromKey) || (targetKey !== fromKey && board[targetKey])) return;
+    if (targetKey === fromKey) return;
+    rememberEdit();
     setBoard((current) => { const next = { ...current }; delete next[fromKey]; next[targetKey] = tile; return next; });
     setEditableBoardKeys((current) => {
       const next = new Set(current);
@@ -120,6 +124,7 @@ export function useBoardEditor() {
   function returnBoardTileToRack(fromKey: string, rackIndex = rack.length): void {
     const tile = board[fromKey];
     if (!tile || !editableBoardKeys.has(fromKey) || rack.length >= 7) return;
+    rememberEdit();
     const letter = tile.wildcard ? "?" : tile.letter;
     const insertionIndex = Math.max(0, Math.min(rackIndex, rack.length));
     setBoard((current) => {
@@ -164,6 +169,7 @@ export function useBoardEditor() {
         setWildcardKey(key);
         return;
       }
+      rememberEdit();
       setBoard((current) => { const next = { ...current }; delete next[key]; return next; });
       setEditableBoardKeys((current) => {
         const next = new Set(current);
@@ -179,6 +185,7 @@ export function useBoardEditor() {
       return;
     }
     if (!selectedLetter) return;
+    rememberEdit();
     rememberPlacement(key, board[key]);
     setBoard((current) => ({ ...current, [key]: { letter: selectedLetter, points: tilePoints[selectedLetter] ?? 0, ...(selectedLetter === "?" ? { wildcard: true } : {}) } }));
     setEditableBoardKeys((current) => new Set(current).add(key));
@@ -209,7 +216,8 @@ export function useBoardEditor() {
     enabled: keyboardHotkeysEnabled && keyboardBoardArmed,
     onKey: (key) => {
       if (key === "Backspace") {
-        undoLastPlacement();
+        if (trackEdits) undoLastEdit();
+        else undoLastPlacement();
         setSelectedLetter("");
         setSelectedRackIndex(null);
         return;
@@ -222,6 +230,7 @@ export function useBoardEditor() {
 
   function chooseWildcardLetter(letter: string): void {
     if (!wildcardKey) return;
+    rememberEdit();
     setBoard((current) => {
       const tile = current[wildcardKey];
       if (!tile) return current;
@@ -231,6 +240,8 @@ export function useBoardEditor() {
   }
 
   function moveRackTile(fromIndex: number, toIndex: number): void {
+    if (fromIndex === toIndex || reorderRack(rack, fromIndex, toIndex) === rack) return;
+    rememberEdit();
     setRack((current) => reorderRack(current, fromIndex, toIndex));
     setSelectedRackIndex(toIndex);
     setDraggedRackIndex(null);

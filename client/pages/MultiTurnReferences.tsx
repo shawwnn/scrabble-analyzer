@@ -771,6 +771,11 @@ export default function MultiTurnReferences() {
             { id: "game-reference-edit-draft", label: "Edit game draft", icon: Pencil,
               disabled: creating || reference?.status !== "draft",
               onSelect: () => { setDraftId(gameId); setCreating(true); } },
+            { id: "game-reference-use-start", label: "Use board as starting position", icon: Pencil,
+              disabled: !creating || turn?.sequenceStart !== "free-form",
+              onSelect: () => editDraftTurn({ boardBefore: serializeBoard(editor.board) }) },
+            { id: "game-reference-inherit-board", label: "Load previous turn board", icon: ArrowLeft,
+              disabled: !turn || turnIndex <= 0, onSelect: inheritPreviousBoard },
             { id: "game-reference-download", label: "Download JSON", icon: Download,
               disabled: !reference, onSelect: exportGame },
             { id: "game-reference-verify", label: "Save turn correction", icon: ShieldCheck,
@@ -794,6 +799,27 @@ export default function MultiTurnReferences() {
               setReference((current) => current ? { ...current, title: event.target.value } : current)}
               className="mt-2 w-full rounded-lg border border-input bg-background p-3" />
           </label>}
+          <label className="block text-sm font-semibold">Turn
+            <select value={turn.turn} onChange={(event) => selectTurn(Number(event.target.value))}
+              className="mt-2 w-full rounded-lg border border-input bg-background p-3">
+              {reference?.turns.map((item) => <option key={item.turn} value={item.turn}>
+                Turn {item.turn} · {item.player} · {item.played.word}
+              </option>)}
+            </select>
+          </label>
+          {creating && <label className="block text-sm font-semibold">Player
+            <input value={turn.player} onChange={(event) => editDraftTurn({ player: event.target.value })}
+              className="mt-2 w-full rounded-lg border border-input bg-background p-3" />
+          </label>}
+          {creating && <label className="flex items-center gap-2 text-sm">
+            <input type="checkbox" checked={acknowledgeWarnings}
+              onChange={(event) => setAcknowledgeWarnings(event.target.checked)} />
+            Acknowledge continuity warnings
+          </label>}
+          {checkContinuity(reference?.turns ?? []).map((issue, index) =>
+            <p key={`${issue.turn}-${index}`} role="status" className="rounded-lg border border-amber-400 p-2 text-sm">
+              Turn {issue.turn} · {issue.severity} · {issue.message}
+            </p>)}
           <p className="text-sm font-semibold">Turn {turn.turn} · {turn.player}</p>
           <ReferenceNotesEditor reason={turn.reason ?? ""} foresightNote={turn.foresight_note ?? ""}
             playType={turn.play_type ?? ""} onReason={(reason) => editDraftTurn({ reason })}

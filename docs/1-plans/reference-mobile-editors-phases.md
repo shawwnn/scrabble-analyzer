@@ -135,7 +135,7 @@ Done when a single-turn draft can be created, reopened, edited, saved, and delib
 - [x] 5a. Add per-turn Reason, Foresight note, and play type to the selected turn editor.
 - [ ] 5b. Wire Save and navigation so pending edits stay with the correct turn.
 - [x] 5c.i. Move Add turn, Restart, Reorder, editing, and export into the mobile Menu.
-- [ ] 5c.ii. Surface continuity and remaining turn controls in the mobile editor.
+- [x] 5c.ii. Surface continuity and remaining turn controls in the mobile editor.
 - [ ] 5d. Update the mobile board action map for multi-turn states and return paths.
 
 Done when notes and turn edits survive navigation, reorder, restart, save, export, and reload.
@@ -185,3 +185,4 @@ Done when the new mobile workflow and existing reference behavior both pass thei
 | 2026-12-15 | 3d | Kept multi-turn pager outside the bar and board first | Typecheck | Local commit |
 | 2026-12-15 | 4c.i | Added reference selection and naming to mobile details | Typecheck | Local commit |
 | 2026-12-15 | 5c.i | Completed game draft action group and selection | Typecheck | Local commit |
+| 2026-12-15 | 5c.ii | Added turn selection, continuity, and start board controls | Typecheck | Local commit |

@@ -1,8 +1,9 @@
 import type { BoardTile } from "@/lib/game-data";
 import { parseCoordinate } from "@shared/coordinates";
 import { tilePoints } from "@shared/tiles";
+import type { ReferenceNotes } from "@shared/reference-notes";
 
-export type AnalyzerFixture = {
+export type AnalyzerFixture = ReferenceNotes & {
   title?: string;
   rack?: string[];
   reviewed?: boolean;

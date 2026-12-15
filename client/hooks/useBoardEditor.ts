@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import type { BoardTile } from "@/lib/game-data";
 import { usePointerDragDrop } from "@/hooks/usePointerDragDrop";
 import { useTileHotkeys } from "@/hooks/useTileHotkeys";
@@ -13,6 +13,7 @@ export function useBoardEditor(trackEdits = false) {
     editableBoardKeys?: ReadonlyArray<string>;
     recordEdit?: boolean;
     preserveEditHistory?: boolean;
+    historyScope?: string;
   };
   const [board, setBoard] = useState<Record<string, BoardTile>>({});
   const [rack, setRack] = useState("");
@@ -26,6 +27,14 @@ export function useBoardEditor(trackEdits = false) {
   const [keyboardBoardArmed, setKeyboardBoardArmed] = useState(false);
   const [placementHistory, setPlacementHistory] = useState<PlacementAction[]>([]);
   const [editHistory, setEditHistory] = useState<EditSnapshot[]>([]);
+  const historyByScope = useRef(new Map<string, EditSnapshot[]>());
+  const activeHistoryScope = useRef<string | null>(null);
+
+  function renameHistoryScope(nextScope: string): void {
+    const previousScope = activeHistoryScope.current;
+    if (previousScope && previousScope !== nextScope) historyByScope.current.delete(previousScope);
+    activeHistoryScope.current = nextScope;
+  }
 
   function rememberEdit(): void {
     if (!trackEdits) return;
@@ -56,6 +65,13 @@ export function useBoardEditor(trackEdits = false) {
     options: LoadOptions = {},
   ): void {
     if (options.recordEdit) rememberEdit();
+    const changingScope = options.historyScope !== undefined &&
+      options.historyScope !== activeHistoryScope.current;
+    if (changingScope) {
+      if (activeHistoryScope.current) historyByScope.current.set(activeHistoryScope.current, editHistory);
+      activeHistoryScope.current = options.historyScope ?? null;
+      setEditHistory(historyByScope.current.get(options.historyScope ?? "") ?? []);
+    }
     setBoard(nextBoard);
     setRack(nextRack);
     setEditableBoardKeys(
@@ -68,7 +84,8 @@ export function useBoardEditor(trackEdits = false) {
     setSelectedLetter("");
     setKeyboardBoardArmed(false);
     setPlacementHistory([]);
-    if (!options.recordEdit && !options.preserveEditHistory) setEditHistory([]);
+    if (!changingScope && !options.historyScope && !options.recordEdit && !options.preserveEditHistory)
+      setEditHistory([]);
   }
 
   function clearBoard(): void {
@@ -288,6 +305,7 @@ export function useBoardEditor(trackEdits = false) {
 
   return {
     board, rack, setRack, editRack, canUndoEdit: editHistory.length > 0, undoLastEdit,
+    renameHistoryScope,
     selectedLetter, setSelectedLetter, selectedRackIndex, setSelectedRackIndex,
     draggedRackIndex, setDraggedRackIndex, draggedBoardKey, setDraggedBoardKey,
     wildcardKey, setWildcardKey, chooseWildcardLetter, keyboardHotkeysEnabled,

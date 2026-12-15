@@ -25,7 +25,7 @@ import { ArrowLeft, ArrowRight, Download, FileText, ListPlus, Pencil,
   RotateCcw, ShieldCheck } from "lucide-react";
 import ReferenceNotesEditor from "@/components/ReferenceNotesEditor";
 import { useReferenceAutosave } from "@/hooks/useReferenceAutosave";
-import { referenceSaveError } from "@/lib/reference-save-error";
+import { referenceNetworkError, referenceSaveError } from "@/lib/reference-save-error";
 import { validateReferenceNotes } from "@shared/reference-notes";
 
 type Alternative = {
@@ -225,11 +225,15 @@ export default function MultiTurnReferences() {
   }
 
   function selectGame(nextGame: string) {
+    if (saveState === "saving") return;
+    if ((dirty || metadataDirty) && !window.confirm("Discard unsaved changes and open another game?")) return;
     setCreating(false);
     setSearchParams({ game: nextGame, turn: "1" });
   }
 
   function startNewGame() {
+    if (saveState === "saving") return;
+    if ((dirty || metadataDirty) && !window.confirm("Discard unsaved changes and start a new game?")) return;
     const id = nextGameId(games.map((game) => game.gameId));
     const firstTurn: GameplayTurn = {
       turn: 1, turnId: crypto.randomUUID(), player: "You", rack: [],
@@ -291,7 +295,7 @@ export default function MultiTurnReferences() {
         setAcknowledgeWarnings(false);
       }
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Save failed.");
+      setError(referenceNetworkError(reason));
       setSaveState("error");
     }
   }

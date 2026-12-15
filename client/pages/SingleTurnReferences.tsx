@@ -18,7 +18,7 @@ import { Download, FileText, ShieldCheck } from "lucide-react";
 import ReferenceNotesEditor from "@/components/ReferenceNotesEditor";
 import { validateReferenceNotes, type PlayType } from "@shared/reference-notes";
 import { useReferenceAutosave } from "@/hooks/useReferenceAutosave";
-import { referenceSaveError } from "@/lib/reference-save-error";
+import { referenceNetworkError, referenceSaveError } from "@/lib/reference-save-error";
 import { useSearchParams } from "react-router-dom";
 
 type FixtureListResponse = { fixtures: string[] };
@@ -94,6 +94,8 @@ export default function SingleTurnReferences() {
   const suggestedTitle = normalizeRack(editedRack) || "New position";
   const title = titleEdited ? draftTitle : suggestedTitle;
   function startNewReference() {
+    if (saveState === "saving") return;
+    if (dirty && !window.confirm("Discard unsaved changes and start a new reference?")) return;
     setIsCreating(true);
     setFixture(null);
     setDraftTitle("");
@@ -145,7 +147,7 @@ export default function SingleTurnReferences() {
       setSearchParams({ fixture: id });
       setSaveState("saved");
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Save failed.");
+      setError(referenceNetworkError(reason));
       setSaveState("error");
     }
   }
@@ -217,7 +219,7 @@ export default function SingleTurnReferences() {
       setFixture(result.fixture);
       setSaveState("saved");
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Draft save failed.");
+      setError(referenceNetworkError(reason));
       setSaveState("error");
     }
   }
@@ -322,7 +324,11 @@ export default function SingleTurnReferences() {
         onClear={() => setSelectedLetter("")} onUndo={editor.undoLastPlacement}
         details={<div className="space-y-4">
           <label className="block text-sm font-semibold">Show references
-            <select value={reviewFilter} onChange={(event) => setReviewFilter(event.target.value)}
+            <select value={reviewFilter} onChange={(event) => {
+              if (saveState === "saving") return;
+              if (dirty && !window.confirm("Discard unsaved changes and change the filter?")) return;
+              setReviewFilter(event.target.value);
+            }}
               className="mt-2 w-full rounded-lg border border-input bg-background p-3">
               <option value="all">All references</option>
               <option value="reviewed">Reviewed</option>
@@ -331,6 +337,8 @@ export default function SingleTurnReferences() {
           </label>
           {!isCreating && <label className="block text-sm font-semibold">Reference
             <select value={selected} onChange={(event) => {
+              if (saveState === "saving") return;
+              if (dirty && !window.confirm("Discard unsaved changes and open another reference?")) return;
               setSelected(event.target.value);
               setSearchParams({ fixture: event.target.value });
               setMobilePanel(null);

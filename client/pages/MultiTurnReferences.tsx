@@ -175,7 +175,7 @@ export default function MultiTurnReferences() {
     if (!turn) return;
     editor.load(toBoard(boardAfter), turn.rack.join(""));
     setSaveState("idle");
-  }, [turn?.turn]);
+  }, [gameId, turn?.turn]);
 
   function keepCurrentBoard() {
     if (!creating || !turn) return;

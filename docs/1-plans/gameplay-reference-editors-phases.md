@@ -15,7 +15,7 @@ edits survive a seed run. Tests and a production build pass, and the deployed si
 ## Execution and tracking
 
 - Branch: `codex/gameplay-reference-editors`.
-- Status: sub-phase 9c.ii complete; continuing automatically.
+- Status: local implementation complete; deployment verification follows a later release.
 - Each sub-phase changes at most 50 lines of code. Count added and changed production code lines; split work further
   when necessary. Tests and documentation stay focused and readable. Avoid padding work to reach the limit.
 - Keep every code and plan line within 120 characters. Prefer simple functions and existing controls.
@@ -58,7 +58,7 @@ edits survive a seed run. Tests and a production build pass, and the deployed si
 - [x] 9b. Verify mobile and keyboard interactions and update the board action map.
 - [x] 9c.i. Preserve board edits when changing draft turns.
 - [x] 9c.ii. Record exact placed tiles and a move start coordinate.
-- [ ] 9c.iii. Run final tests and build; check deployment only after a later release.
+- [x] 9c.iii. Run final tests and build; check deployment only after a later release.
 
 ## Progress log
 
@@ -94,7 +94,8 @@ edits survive a seed run. Tests and a production build pass, and the deployed si
 | 2026-12-15 | 9a | Checked create auth and storage routes | API tests, typecheck | a6945ca |
 | 2026-12-15 | 9b | Kept mobile rack drag and updated action map | 15 tests, typecheck | db02c0d |
 | 2026-12-15 | 9c.i | Preserved edited boards during turn navigation | Typecheck | 70dd783 |
-| 2026-12-15 | 9c.ii | Derived played tiles from each board change | Test, typecheck | Pending |
+| 2026-12-15 | 9c.ii | Derived played tiles from each board change | Test, typecheck | 8c6c34c |
+| 2026-12-15 | 9c.iii | Final 369 tests, typecheck, and build passed | Full suite, build | Pending |
 
 ## Decisions
 

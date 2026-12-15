@@ -60,7 +60,7 @@ each action change, including stable IDs, icon, state, nested flow, and return p
 
 - Single-turn: add editable `reason`, keep `foresight_note`, and add a play type with values `offensive` or
   `defensive`. Keep the existing suggested move fields. Existing records without new fields remain valid.
-- Multi-turn: add `reason`, `foresightNote`, and play type to each turn. Keep `played.placementNote` for
+- Multi-turn: add `reason`, `foresight_note`, and play type to each turn. Keep `played.placementNote` for
   where the move was placed. Export and reload all new fields without dropping unknown legacy metadata.
 - Create a persistent draft at the first eligible save, including an autosave, then update its stable ID.
   Do not create a draft just by opening New. Handle name/ID collisions without losing the typed position.
@@ -92,7 +92,7 @@ each action change, including stable IDs, icon, state, nested flow, and return p
 
 - [x] 1a. Define shared Reason, Foresight note, and play type fields with legacy-safe readers.
 - [x] 1b. Validate the conditional play type and round-trip new fields through single-turn export.
-- [ ] 1c. Round-trip per-turn fields through multi-turn export and restart/reorder operations.
+- [x] 1c. Round-trip per-turn fields through multi-turn export and restart/reorder operations.
 
 Done when old JSON still loads and new notes survive create, edit, export, and reload.
 
@@ -156,3 +156,4 @@ Done when the new mobile workflow and existing reference behavior both pass thei
 
 | 2026-12-15 | 1a | Added shared note reader and validation contract | Typecheck | Local commit |
 | 2026-12-15 | 1b | Typed single-turn notes and checked conditional label | Focused test, typecheck | Local commit |
+| 2026-12-15 | 1c | Shared per-turn note names survive object spreads and export | Typecheck | Local commit |

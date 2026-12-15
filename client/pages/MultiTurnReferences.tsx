@@ -18,6 +18,7 @@ import { useTurnNavigation } from "@/hooks/useTurnNavigation";
 import type { BoardTile } from "@/lib/game-data";
 import { formatCoordinate, parseCoordinate } from "@shared/coordinates";
 import { tilePoints } from "@shared/tiles";
+import type { ReferenceNotes } from "@shared/reference-notes";
 
 type Alternative = {
   rank: number;
@@ -26,7 +27,7 @@ type Alternative = {
   played?: boolean;
 };
 type SerializedBoardCell = string | { letter: string; blank?: boolean };
-type GameplayTurn = {
+type GameplayTurn = ReferenceNotes & {
   turn: number;
   turnId?: string;
   player: string;

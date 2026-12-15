@@ -1,4 +1,4 @@
-import { Grid2X2, Plus, Save, Type } from "lucide-react";
+import { Grid2X2, Plus, RotateCcw, Save, Type } from "lucide-react";
 import MobileBoardActionBar, { type MobileBoardActionGroup } from "./MobileBoardActionBar";
 
 type Props = {
@@ -6,6 +6,9 @@ type Props = {
   onSave: () => void;
   onRack: () => void;
   onNew: () => void;
+  onUndo: () => void;
+  canUndo: boolean;
+  undoAfterNew?: boolean;
   groups: MobileBoardActionGroup[];
   status: string;
   saving: boolean;
@@ -13,11 +16,15 @@ type Props = {
 };
 
 export default function ReferenceMobileActions({
-  onPick, onSave, onRack, onNew, groups, status, saving, saveDisabled,
+  onPick, onSave, onRack, onNew, onUndo, canUndo, undoAfterNew,
+  groups, status, saving, saveDisabled,
 }: Props) {
+  const undo = { id: "reference-undo", label: "Undo", icon: RotateCcw,
+    disabled: !canUndo, onClick: onUndo };
+  const create = { id: "reference-new", label: "New", icon: Plus, onClick: onNew };
   return (
     <div className="reference-mobile-actions lg:hidden">
-    <MobileBoardActionBar
+      <MobileBoardActionBar
       mobileBreakpoint="lg"
       menuAsDrawer
       sticky
@@ -27,11 +34,11 @@ export default function ReferenceMobileActions({
         busy: saving, disabled: saveDisabled, onClick: onSave }}
       trailingActions={[
         { id: "reference-edit-rack", label: "Rack", icon: Grid2X2, onClick: onRack },
-        { id: "reference-new", label: "New", icon: Plus, onClick: onNew },
+        ...(undoAfterNew ? [create, undo] : [undo, create]),
       ]}
       groups={groups}
       status={<span role="status">{status}</span>}
-    />
+      />
     </div>
   );
 }

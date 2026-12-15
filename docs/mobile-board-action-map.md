@@ -501,13 +501,17 @@ follow **#1 → #3 → #2**. The draw check ends the turn.
 
 ## Other Board Pages
 
-Single-Turn References now uses `MobileBoardActionBar` through `ReferenceMobileActions`. Multi-Turn References
-will use the same wrapper in the next sub-phase.
+Both reference pages use `MobileBoardActionBar` through `ReferenceMobileActions`.
+The shared `reference-undo` action uses `RotateCcw` on the sticky bar. It is disabled until a board or rack edit
+exists, reverses one edit, stays on the same reference and turn, and is available during and after Save.
+Its history ends when another position or turn loads, or when the page reloads. Single-turn places it sixth,
+after New. Multi-turn places it fifth, between Rack and New. The existing picker Undo uses the same history.
 
 ### Multi-Turn References
 
 - Mobile bar uses the shared reference layout: Menu (menu icon), Pick tile (Type icon), Save (Save icon),
-  Rack (Grid2X2 icon), New (Plus icon). Save is disabled without a draft or while saving. Pick and Rack open
+  Rack (Grid2X2 icon), Undo (RotateCcw icon), New (Plus icon). Save is disabled without a draft or while saving.
+  Pick and Rack open
   the shared drawers; closing them returns to the same turn. New starts an empty game.
 - Menu: Details (FileText icon) edits per-turn Reason, Foresight note, and play type; Add turn (ListPlus icon),
   Restart empty (RotateCcw icon), Download JSON

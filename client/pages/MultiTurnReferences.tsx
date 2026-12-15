@@ -826,6 +826,7 @@ export default function MultiTurnReferences() {
       )}
       <ReferenceMobileActions onPick={() => setMobilePanel("pick")}
         onRack={() => setMobilePanel("rack")}
+        onUndo={editor.undoLastEdit} canUndo={editor.canUndoEdit}
         onSave={() => void flushGameDraft()} onNew={startNewGame}
         saving={saveState === "saving"} saveDisabled={!reference || (!creating && reference.status !== "draft")}
         status={saveState === "error" ? "Retry save" : saveState === "saving" ? "Saving" :

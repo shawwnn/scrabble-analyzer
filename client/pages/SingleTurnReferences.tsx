@@ -350,6 +350,7 @@ export default function SingleTurnReferences() {
       <BlankTileDialog open={Boolean(editor.wildcardKey)} onOpenChange={(open) => { if (!open) editor.setWildcardKey(null); }} onSelect={editor.chooseWildcardLetter} />
       <ReferenceMobileActions onPick={() => setMobilePanel("pick")}
         onRack={() => setMobilePanel("rack")}
+        onUndo={editor.undoLastEdit} canUndo={editor.canUndoEdit} undoAfterNew
         onSave={() => void flushDraft()}
         onNew={startNewReference} saving={saveState === "saving"}
         saveDisabled={Boolean(fixture?.reviewed) || (!isCreating && !fixture)}

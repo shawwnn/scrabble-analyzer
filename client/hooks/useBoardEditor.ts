@@ -7,6 +7,7 @@ import { reorderRack } from "@/lib/rack";
 
 export function useBoardEditor() {
   type PlacementAction = { key: string; previous?: BoardTile; returnedRackLetter?: string };
+  type EditSnapshot = { board: Record<string, BoardTile>; rack: string; editableKeys: Set<string> };
   type EditorDragSource = { kind: "rack"; index: number } | { kind: "board"; key: string };
   type LoadOptions = { editableBoardKeys?: ReadonlyArray<string> };
   const [board, setBoard] = useState<Record<string, BoardTile>>({});
@@ -20,6 +21,29 @@ export function useBoardEditor() {
   const [keyboardHotkeysEnabled, setKeyboardHotkeysEnabled] = useState(true);
   const [keyboardBoardArmed, setKeyboardBoardArmed] = useState(false);
   const [placementHistory, setPlacementHistory] = useState<PlacementAction[]>([]);
+  const [editHistory, setEditHistory] = useState<EditSnapshot[]>([]);
+
+  function rememberEdit(): void {
+    setEditHistory((current) => [...current, { board, rack, editableKeys: new Set(editableBoardKeys) }]);
+  }
+
+  function undoLastEdit(): void {
+    const previous = editHistory[editHistory.length - 1];
+    if (!previous) return;
+    setBoard(previous.board);
+    setRack(previous.rack);
+    setEditableBoardKeys(previous.editableKeys);
+    setEditHistory((current) => current.slice(0, -1));
+    setPlacementHistory([]);
+    setWildcardKey(null);
+    setSelectedRackIndex(null);
+  }
+
+  function editRack(nextRack: string): void {
+    if (nextRack === rack) return;
+    rememberEdit();
+    setRack(nextRack);
+  }
 
   function load(
     nextBoard: Record<string, BoardTile>,
@@ -38,6 +62,7 @@ export function useBoardEditor() {
     setSelectedLetter("");
     setKeyboardBoardArmed(false);
     setPlacementHistory([]);
+    setEditHistory([]);
   }
 
   function clearBoard(): void {
@@ -50,6 +75,7 @@ export function useBoardEditor() {
     setWildcardKey(null);
     setKeyboardBoardArmed(false);
     setPlacementHistory([]);
+    setEditHistory([]);
   }
 
   function rememberPlacement(
@@ -241,5 +267,14 @@ export function useBoardEditor() {
     canDropOnRack,
   });
 
-  return { board, rack, setRack, selectedLetter, setSelectedLetter, selectedRackIndex, setSelectedRackIndex, draggedRackIndex, setDraggedRackIndex, draggedBoardKey, setDraggedBoardKey, wildcardKey, setWildcardKey, chooseWildcardLetter, keyboardHotkeysEnabled, keyboardBoardArmed, toggleKeyboardHotkeys, canUndo: placementHistory.length > 0, undoLastPlacement, load, clearBoard, clickCell, dropTile, moveRackTile, returnBoardTileToRack, isBoardTileEditable, startPointerDrag: pointerDrag.startPointerDrag, consumeSuppressedClick: pointerDrag.consumeSuppressedClick, dragState: pointerDrag.dragState };
+  return {
+    board, rack, setRack, editRack, canUndoEdit: editHistory.length > 0, undoLastEdit,
+    selectedLetter, setSelectedLetter, selectedRackIndex, setSelectedRackIndex,
+    draggedRackIndex, setDraggedRackIndex, draggedBoardKey, setDraggedBoardKey,
+    wildcardKey, setWildcardKey, chooseWildcardLetter, keyboardHotkeysEnabled,
+    keyboardBoardArmed, toggleKeyboardHotkeys, canUndo: placementHistory.length > 0,
+    undoLastPlacement, load, clearBoard, clickCell, dropTile, moveRackTile,
+    returnBoardTileToRack, isBoardTileEditable, startPointerDrag: pointerDrag.startPointerDrag,
+    consumeSuppressedClick: pointerDrag.consumeSuppressedClick, dragState: pointerDrag.dragState,
+  };
 }

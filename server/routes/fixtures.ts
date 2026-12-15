@@ -1,5 +1,8 @@
+import { parseCoordinate } from "../../shared/coordinates.js";
 import type { RequestHandler } from "express";
-import { getReferenceDocument, listReferenceDocuments, saveReferenceDocument } from "../lib/reference-store.js";
+import {
+  createReferenceDocument, getReferenceDocument, listReferenceDocuments, saveReferenceDocument,
+} from "../lib/reference-store.js";
 
 export const handleFixtures: RequestHandler = async (req, res) => {
   try {
@@ -63,5 +66,32 @@ export const updateFixture: RequestHandler = async (req, res) => {
     res.json({ name, fixture });
   } catch {
     res.status(404).json({ error: "Fixture not found or could not be saved." });
+  }
+};
+
+export const createFixture: RequestHandler = async (req, res) => {
+  const body = req.body as Record<string, unknown> | undefined;
+  const id = body?.id;
+  const board = body?.occupied_tiles;
+  const rack = body?.rack;
+  if (typeof id !== "string" || !/^[a-z0-9-]+$/.test(id) ||
+      !board || typeof board !== "object" || Array.isArray(board) ||
+      !Array.isArray(rack) || rack.length > 7 ||
+      rack.some((tile) => typeof tile !== "string" || !/^[A-Z?]$/.test(tile)) ||
+      Object.entries(board).some(([coord, tile]) => !parseCoordinate(coord) ||
+        typeof tile !== "string" || !/^[A-Z]$/.test(tile))) {
+    res.status(400).json({ error: "Invalid reference ID, board, or rack." });
+    return;
+  }
+  try {
+    const fixture: Record<string, unknown> = { ...body, reviewed: false };
+    delete fixture.id;
+    if (!await createReferenceDocument("fixture", id, fixture)) {
+      res.status(409).json({ error: "Reference ID already exists." });
+      return;
+    }
+    res.status(201).json({ name: id, fixture });
+  } catch {
+    res.status(500).json({ error: "Could not create reference." });
   }
 };

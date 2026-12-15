@@ -3,7 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { listReferenceIds, readReferenceFile, referenceFilePath } from "./reference-files.mjs";
-import { getReferenceDocument, listReferenceDocuments, saveReferenceDocument } from "./reference-store";
+import { createReferenceDocument, getReferenceDocument, listReferenceDocuments, saveReferenceDocument } from "./reference-store";
 
 vi.mock("../db/supabase.js", () => ({ hasSupabaseConfig: () => false, getSupabase: vi.fn() }));
 
@@ -36,6 +36,9 @@ describe("gameplay reference storage", () => {
       { id: "full-game-001", data: { turns: [] } },
     ]);
     expect(await getReferenceDocument("fixture", "missing")).toBeNull();
+    expect(await createReferenceDocument("fixture", "foresight-neolith-m2", {})).toBe(false);
+    expect(await createReferenceDocument("fixture", "new-position", { rack: [] })).toBe(true);
+    expect(await getReferenceDocument("fixture", "new-position")).toEqual({ rack: [] });
     await saveReferenceDocument("fixture", "foresight-neolith-m2", { reviewed: true });
     await saveReferenceDocument("gameplay", "full-game-001", { turns: [1] });
     expect(JSON.parse(await readFile(referenceFilePath("fixture", "foresight-neolith-m2"), "utf8")))

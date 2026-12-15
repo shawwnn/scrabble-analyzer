@@ -55,3 +55,23 @@ export async function saveReferenceDocument(kind: ReferenceKind, id: string, doc
 
   await writeFile(referenceFilePath(kind, id), `${JSON.stringify(document, null, 2)}\n`, "utf8");
 }
+
+export async function createReferenceDocument(
+  kind: ReferenceKind, id: string, document: ReferenceDocument,
+): Promise<boolean> {
+  if (hasSupabaseConfig()) {
+    const { error } = await getSupabase().from(tableName).insert({
+      kind, document_id: id, data: document, updated_at: new Date().toISOString(),
+    });
+    if (error?.code === "23505") return false;
+    if (error) throw error;
+    return true;
+  }
+  try {
+    await writeFile(referenceFilePath(kind, id), `${JSON.stringify(document, null, 2)}\n`, { flag: "wx" });
+    return true;
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "EEXIST") return false;
+    throw error;
+  }
+}

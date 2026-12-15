@@ -109,7 +109,8 @@ Done when a stale or rejected write cannot erase a newer draft and review status
 ### Phase 3 — Shared mobile editor shell
 
 - [x] 3a. Extract the shared board-then-rack layout and fix narrow-screen sizing on both pages.
-- [ ] 3b. Add a shared five-slot reference action bar with Menu, Pick, Save, Rack, and New.
+- [x] 3b.i. Create a shared five-slot reference action bar with Menu, Pick, Save, Rack, and New.
+- [ ] 3b.ii. Connect the bar to both reference pages.
 - [ ] 3c. Place common metadata and notes in a shared drawer/form; keep page-specific actions grouped.
 - [ ] 3d. Keep multi-turn Prev/Next outside the bar; remove any single-turn turn-navigation affordance.
 
@@ -164,3 +165,4 @@ Done when the new mobile workflow and existing reference behavior both pass thei
 | 2026-12-15 | 2c.ii | Guarded both draft APIs and returned revisions | Typecheck | Local commit |
 | 2026-12-15 | 2d | Covered auth, collisions, stale saves, and note validation | API tests, typecheck | Local commit |
 | 2026-12-15 | 3a | Shared board stack sizing and mobile board/rack order | Typecheck | Local commit |
+| 2026-12-15 | 3b.i | Added reusable five-slot action wrapper | Typecheck | Local commit |

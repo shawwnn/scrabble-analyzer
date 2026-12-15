@@ -3,7 +3,6 @@ import { validateReferenceNotes } from "../../shared/reference-notes.js";
 import type { RequestHandler } from "express";
 import {
   createReferenceDocument, getReferenceDocument, listReferenceDocuments, saveDraftIfCurrent,
-  saveReferenceDocument,
 } from "../lib/reference-store.js";
 
 export const handleFixtures: RequestHandler = async (req, res) => {
@@ -72,8 +71,12 @@ export const updateFixture: RequestHandler = async (req, res) => {
       if (field in req.body) fixture[field] = req.body[field];
     }
     if (typeof body.reviewed === "boolean") fixture.reviewed = body.reviewed;
-    await saveReferenceDocument("fixture", name, fixture);
-    res.json({ name, fixture });
+    const saved = await saveDraftIfCurrent("fixture", name, fixture, Number(fixture.revision ?? 0));
+    if (!saved) {
+      res.status(409).json({ error: "Reference changed elsewhere. Reload before reviewing." });
+      return;
+    }
+    res.json({ name, fixture: saved });
   } catch {
     res.status(404).json({ error: "Fixture not found or could not be saved." });
   }

@@ -103,6 +103,7 @@ Done when old JSON still loads and new notes survive create, edit, export, and r
 - [x] 2c.i. Add an atomic revision-aware write to the reference store.
 - [x] 2c.ii. Use revision-aware writes in both draft APIs and return conflicts.
 - [x] 2d. Cover stale saves, missing records, collision, auth, and local/Supabase behavior with focused tests.
+- [x] 2e. Advance revisions on explicit review and verification so drafts cannot overwrite them.
 
 Done when a stale or rejected write cannot erase a newer draft and review status never changes implicitly.
 
@@ -205,3 +206,4 @@ Done when the new mobile workflow and existing reference behavior both pass thei
 | 2026-12-15 | 6d.ii | Kept edits on network failure and guarded navigation | Typecheck | Local commit |
 | 2026-12-15 | 3c.iii | Reused notes form in desktop editors | Typecheck | Local commit |
 | 2026-12-15 | 4a.iii | Added explicit reviewed-to-draft transition | API test, typecheck | Local commit |
+| 2026-12-15 | 2e | Guarded explicit review and verification with revisions | API test, typecheck | Local commit |

@@ -101,3 +101,13 @@ it("requires an explicit transition to reopen a reviewed position", async () => 
   expect((await save(true)).status).toBe(200);
   expect(records.get(key)?.reviewed).toBe(false);
 });
+
+it("advances the revision when a position is reviewed", async () => {
+  const path = `${baseUrl}/api/fixtures/rack-ae`;
+  const response = await fetch(path, { method: "PUT", headers: {
+    "Content-Type": "application/json", Authorization: "Bearer valid",
+  }, body: JSON.stringify({ occupied_tiles: { H8: "A" }, rack: ["A"], reviewed: true }) });
+  expect(response.status).toBe(200);
+  expect((await response.json()).fixture.revision).toBe(4);
+  expect(records.get("fixture/rack-ae")?.reviewed).toBe(true);
+});

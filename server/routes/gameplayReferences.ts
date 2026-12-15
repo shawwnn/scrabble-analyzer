@@ -3,7 +3,6 @@ import { validateReferenceNotes } from "../../shared/reference-notes.js";
 import type { RequestHandler } from "express";
 import {
   createReferenceDocument, getReferenceDocument, listReferenceDocuments, saveDraftIfCurrent,
-  saveReferenceDocument,
 } from "../lib/reference-store.js";
 
 export const handleGameplayReferences: RequestHandler = async (_req, res) => {
@@ -54,7 +53,9 @@ export const updateGameplayTurn: RequestHandler = async (req, res) => {
   }
 
   try {
-    const data = await getReferenceDocument("gameplay", gameId) as { turns?: Array<Record<string, unknown>> } | null;
+    const data = await getReferenceDocument("gameplay", gameId) as {
+      turns?: Array<Record<string, unknown>>; revision?: number;
+    } | null;
     if (!data) {
       res.status(404).json({ error: "Gameplay reference not found or could not be saved." });
       return;
@@ -77,8 +78,12 @@ export const updateGameplayTurn: RequestHandler = async (req, res) => {
     }
     turn.boardAfter = body.boardAfter;
     turn.reviewStatus = "verified";
-    await saveReferenceDocument("gameplay", gameId, data);
-    res.json(data);
+    const saved = await saveDraftIfCurrent("gameplay", gameId, data, Number(data.revision ?? 0));
+    if (!saved) {
+      res.status(409).json({ error: "Game changed elsewhere. Reload before verifying." });
+      return;
+    }
+    res.json(saved);
   } catch {
     res.status(404).json({ error: "Gameplay reference not found or could not be saved." });
   }

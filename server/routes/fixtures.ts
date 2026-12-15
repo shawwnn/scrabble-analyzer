@@ -54,6 +54,11 @@ export const updateFixture: RequestHandler = async (req, res) => {
     res.status(400).json({ error: "Fixture updates require occupied_tiles and rack." });
     return;
   }
+  const noteError = validateReferenceNotes(req.body as Record<string, unknown>);
+  if (noteError) {
+    res.status(422).json({ error: noteError });
+    return;
+  }
 
   try {
     const fixture = await getReferenceDocument("fixture", name);
@@ -63,6 +68,9 @@ export const updateFixture: RequestHandler = async (req, res) => {
     }
     fixture.occupied_tiles = body.occupied_tiles;
     fixture.rack = body.rack;
+    for (const field of ["reason", "foresight_note", "play_type"] as const) {
+      if (field in req.body) fixture[field] = req.body[field];
+    }
     if (typeof body.reviewed === "boolean") fixture.reviewed = body.reviewed;
     await saveReferenceDocument("fixture", name, fixture);
     res.json({ name, fixture });

@@ -163,7 +163,8 @@ export default function SingleTurnReferences() {
       const response = await authenticatedRequest(`/api/fixtures/${selected}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ occupied_tiles, rack, reviewed: true }),
+        body: JSON.stringify({ occupied_tiles, rack, reviewed: true, reason,
+          foresight_note: foresightNote, play_type: playType || undefined }),
       });
       if (!response.ok) throw new Error("Fixture save failed");
       const result = await response.json() as FixtureResponse;

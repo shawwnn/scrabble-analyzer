@@ -25,6 +25,7 @@ type Alternative = {
 type SerializedBoardCell = string | { letter: string; blank?: boolean };
 type GameplayTurn = {
   turn: number;
+  turnId?: string;
   player: string;
   rack: string[];
   played: {
@@ -106,6 +107,7 @@ export default function MultiTurnReferences() {
   const [games, setGames] = useState<GameSummary[]>([]);
   const [creating, setCreating] = useState(false);
   const [draftId, setDraftId] = useState("");
+  const [orderWarning, setOrderWarning] = useState("");
   const [startMode, setStartMode] = useState<"empty" | "free-form">("empty");
   const [reference, setReference] = useState<GameplayReference | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -202,7 +204,7 @@ export default function MultiTurnReferences() {
   function startNewGame() {
     const id = nextGameId(games.map((game) => game.gameId));
     const firstTurn: GameplayTurn = {
-      turn: 1, player: "You", rack: [],
+      turn: 1, turnId: crypto.randomUUID(), player: "You", rack: [],
       played: { word: "", score: 0, placementNote: "", direction: "horizontal" },
       scoreAfter: null, bagCount: null, alternatives: [], reviewStatus: "draft", sequenceStart: "empty", boardBefore: {},
     };
@@ -245,7 +247,7 @@ export default function MultiTurnReferences() {
     if (!reference || !turn) return;
     const board = serializeBoard(editor.board);
     const next: GameplayTurn = {
-      turn: reference.turns.length + 1, player: "Opponent", rack: [],
+      turn: reference.turns.length + 1, turnId: crypto.randomUUID(), player: "Opponent", rack: [],
       played: { word: "", score: 0, placementNote: "", direction: "horizontal" },
       scoreAfter: null, bagCount: null, alternatives: [], reviewStatus: "draft",
       boardBefore: board, boardAfter: board,
@@ -262,7 +264,7 @@ export default function MultiTurnReferences() {
   function addRestart(mode: "empty" | "free-form") {
     if (!reference) return;
     const next: GameplayTurn = {
-      turn: reference.turns.length + 1, player: "You", rack: [],
+      turn: reference.turns.length + 1, turnId: crypto.randomUUID(), player: "You", rack: [],
       played: { word: "", score: 0, placementNote: "", direction: "horizontal" },
       scoreAfter: null, bagCount: null, alternatives: [], reviewStatus: "draft",
       sequenceStart: mode, boardBefore: {}, boardAfter: {},
@@ -270,6 +272,22 @@ export default function MultiTurnReferences() {
     setReference({ ...reference, turns: [...reference.turns, next] });
     setSearchParams({ game: gameId, turn: String(next.turn) });
     editor.load({}, "");
+  }
+
+  function reorderTurn(step: -1 | 1) {
+    if (!reference || !turn) return;
+    const from = reference.turns.findIndex((item) => item.turn === turn.turn);
+    const to = from + step;
+    if (to < 0 || to >= reference.turns.length || reference.turns[from].sequenceStart ||
+        reference.turns[to].sequenceStart) {
+      setOrderWarning("A restart is the start of a sequence. Move turns within that sequence.");
+      return;
+    }
+    const turns = reference.turns.map((item) => ({ ...item, turnId: item.turnId ?? crypto.randomUUID() }));
+    [turns[from], turns[to]] = [turns[to], turns[from]];
+    setReference({ ...reference, turns: turns.map((item, index) => ({ ...item, turn: index + 1 })) });
+    setOrderWarning(`Board continuity may have changed from turn ${Math.min(from, to) + 1} onward.`);
+    setSearchParams({ game: gameId, turn: String(to + 1) });
   }
 
   function editDraftTurn(change: Partial<GameplayTurn>) {
@@ -322,6 +340,11 @@ export default function MultiTurnReferences() {
         className="rounded-lg border border-primary p-2">Restart from free-form board</button>}
       {creating && <button type="button" onClick={addContinuation}
         className="rounded-lg border border-primary p-2">Add next turn</button>}
+      {creating && <button type="button" onClick={() => reorderTurn(-1)}
+        className="rounded-lg border border-primary p-2">Move turn earlier</button>}
+      {creating && <button type="button" onClick={() => reorderTurn(1)}
+        className="rounded-lg border border-primary p-2">Move turn later</button>}
+      {orderWarning && <p role="status" className="rounded-lg border border-amber-400 p-2">{orderWarning}</p>}
       {creating && <button type="button" onClick={saveGameDraft} disabled={saveState === "saving"}
         className="rounded-lg bg-primary p-2 text-primary-foreground">Save game draft</button>}
       {creating && <section className="space-y-2 rounded-xl border border-border p-3">

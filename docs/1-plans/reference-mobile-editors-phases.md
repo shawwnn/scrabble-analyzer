@@ -139,6 +139,9 @@ Done when a single-turn draft can be created, reopened, edited, saved, and delib
 - [x] 5b. Wire Save and navigation so pending edits stay with the correct turn.
 - [x] 5c.i. Move Add turn, Restart, Reorder, editing, and export into the mobile Menu.
 - [x] 5c.ii. Surface continuity and remaining turn controls in the mobile editor.
+- [x] 5c.iii.a. Place core turn fields in the mobile Details drawer.
+- [ ] 5c.iii.b. Place scores, placement detail, and alternatives in the drawer.
+- [ ] 5c.iii.c. Hide duplicate mobile forms once their fields are available in the drawer.
 - [x] 5d. Update the mobile board action map for multi-turn states and return paths.
 
 Done when notes and turn edits survive navigation, reorder, restart, save, export, and reload.
@@ -213,3 +216,4 @@ Done when the new mobile workflow and existing reference behavior both pass thei
 | 2026-12-15 | 7b.i | Covered local stale-write protection | Focused test | Local commit |
 | 2026-12-15 | 7a.i | Corrected board tool selector after phone preview | Browser inspection | Local commit |
 | 2026-12-15 | 7a.i.a | Removed mobile side panel after exposing its fields | Browser inspection | Local commit |
+| 2026-12-15 | 5c.iii.a | Added move metadata to mobile game Details | Typecheck | Local commit |

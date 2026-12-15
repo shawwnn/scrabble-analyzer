@@ -855,6 +855,38 @@ export default function MultiTurnReferences() {
             <input value={turn.player} onChange={(event) => editDraftTurn({ player: event.target.value })}
               className="mt-2 w-full rounded-lg border border-input bg-background p-3" />
           </label>}
+          {creating && turn.sequenceStart && <label className="block text-sm font-semibold">Starting board
+            <select value={turn.sequenceStart} onChange={(event) => {
+              const mode = event.target.value as "empty" | "free-form";
+              setStartMode(mode);
+              editDraftTurn({ sequenceStart: mode });
+            }} className="mt-2 w-full rounded-lg border border-input bg-background p-3">
+              <option value="empty">Empty board</option>
+              <option value="free-form">Free-form board</option>
+            </select>
+          </label>}
+          {creating && <label className="block text-sm font-semibold">Played word
+            <input value={turn.played.word} onChange={(event) => editDraftTurn({
+              played: { ...turn.played, word: event.target.value.toUpperCase() },
+            })} className="mt-2 w-full rounded-lg border border-input bg-background p-3" />
+          </label>}
+          {creating && <label className="block text-sm font-semibold">Move score
+            <input type="number" value={turn.played.score} onChange={(event) => editDraftTurn({
+              played: { ...turn.played, score: Number(event.target.value) },
+            })} className="mt-2 w-full rounded-lg border border-input bg-background p-3" />
+          </label>}
+          {creating && <label className="block text-sm font-semibold">Start coordinate
+            <input value={turn.played.start ?? ""} onChange={(event) => editDraftTurn({
+              played: { ...turn.played, start: event.target.value.toUpperCase() },
+            })} className="mt-2 w-full rounded-lg border border-input bg-background p-3" />
+          </label>}
+          {creating && <label className="block text-sm font-semibold">Direction
+            <select value={turn.played.direction} onChange={(event) => editDraftTurn({
+              played: { ...turn.played, direction: event.target.value as "horizontal" | "vertical" },
+            })} className="mt-2 w-full rounded-lg border border-input bg-background p-3">
+              <option value="horizontal">Horizontal</option><option value="vertical">Vertical</option>
+            </select>
+          </label>}
           {creating && <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" checked={acknowledgeWarnings}
               onChange={(event) => setAcknowledgeWarnings(event.target.checked)} />

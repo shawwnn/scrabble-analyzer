@@ -368,7 +368,7 @@ export default function MultiTurnReferences() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="reference-mobile-editor space-y-6">
       <button type="button" onClick={startNewGame} className="rounded-lg bg-primary p-2 text-primary-foreground">
         Create Game Reference
       </button>
@@ -557,7 +557,7 @@ export default function MultiTurnReferences() {
             </span>
           </div>
 
-          <div className="scrabble-board-split-grid grid xl:items-start">
+          <div className="reference-board-stack scrabble-board-split-grid grid xl:items-start">
             <div className="space-y-3">
               <KeyboardTileStatus
                 enabled={editor.keyboardHotkeysEnabled}

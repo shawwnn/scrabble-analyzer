@@ -397,6 +397,24 @@
     width: min(100%, 40rem);
   }
 
+  .reference-mobile-editor,
+  .reference-board-stack,
+  .reference-board-stack > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  @media (max-width: 767px) {
+    .reference-board-stack {
+      align-items: stretch;
+      gap: 0.5rem;
+    }
+
+    .reference-board-stack.flex {
+      flex-direction: column;
+    }
+  }
+
   .rack-tile-row-compact {
     display: flex;
     flex-wrap: nowrap;

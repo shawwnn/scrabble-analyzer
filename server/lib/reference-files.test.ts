@@ -4,7 +4,8 @@ import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { listReferenceIds, readReferenceFile, referenceFilePath } from "./reference-files.mjs";
 import {
-  createReferenceDocument, getReferenceDocument, listReferenceDocuments, saveReferenceDocument,
+  createReferenceDocument, getReferenceDocument, listReferenceDocuments, saveDraftIfCurrent,
+  saveReferenceDocument,
 } from "./reference-store";
 
 vi.mock("../db/supabase.js", () => ({ hasSupabaseConfig: () => false, getSupabase: vi.fn() }));
@@ -60,5 +61,16 @@ describe("gameplay reference storage", () => {
         expect(await readReferenceFile(kind, id)).toEqual(expect.any(Object));
       }
     }
+  });
+
+  it("rejects a stale local draft write without changing the saved file", async () => {
+    const root = await mkdtemp(path.join(os.tmpdir(), "scrabble-revisions-"));
+    temporaryRoots.push(root);
+    await mkdir(path.join(root, "server/gameplay-references/single-turn"), { recursive: true });
+    vi.spyOn(process, "cwd").mockReturnValue(root);
+    expect(await createReferenceDocument("fixture", "revision-test", { reason: "First", revision: 1 })).toBe(true);
+    expect((await saveDraftIfCurrent("fixture", "revision-test", { reason: "New" }, 1))?.revision).toBe(2);
+    expect(await saveDraftIfCurrent("fixture", "revision-test", { reason: "Stale" }, 1)).toBeNull();
+    expect((await getReferenceDocument("fixture", "revision-test"))?.reason).toBe("New");
   });
 });

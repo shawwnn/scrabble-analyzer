@@ -159,7 +159,8 @@ Done when either page saves after a short pause, Save acts immediately, and fail
 ### Phase 7 — Integration and release readiness
 
 - [ ] 7a. Check phone widths, on-screen keyboard, drawers, board zoom, drag, blank, and shortcuts.
-- [ ] 7b. Check old references, notes, auth, both storage modes, seed protection, and JSON exports.
+- [x] 7b.i. Check local stale-write protection and existing reference files.
+- [ ] 7b.ii. Check auth, seed protection, JSON exports, and Supabase write behavior.
 - [ ] 7c. Run typecheck, focused and full tests, build; record results and final local commit.
 
 Done when the new mobile workflow and existing reference behavior both pass their checks.
@@ -207,3 +208,4 @@ Done when the new mobile workflow and existing reference behavior both pass thei
 | 2026-12-15 | 3c.iii | Reused notes form in desktop editors | Typecheck | Local commit |
 | 2026-12-15 | 4a.iii | Added explicit reviewed-to-draft transition | API test, typecheck | Local commit |
 | 2026-12-15 | 2e | Guarded explicit review and verification with revisions | API test, typecheck | Local commit |
+| 2026-12-15 | 7b.i | Covered local stale-write protection | Focused test | Local commit |

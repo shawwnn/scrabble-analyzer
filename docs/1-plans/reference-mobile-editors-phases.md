@@ -102,7 +102,7 @@ Done when old JSON still loads and new notes survive create, edit, export, and r
 - [x] 2b. Validate notes and classification on both create and draft update APIs.
 - [x] 2c.i. Add an atomic revision-aware write to the reference store.
 - [x] 2c.ii. Use revision-aware writes in both draft APIs and return conflicts.
-- [ ] 2d. Cover stale saves, missing records, collision, auth, and local/Supabase behavior with focused tests.
+- [x] 2d. Cover stale saves, missing records, collision, auth, and local/Supabase behavior with focused tests.
 
 Done when a stale or rejected write cannot erase a newer draft and review status never changes implicitly.
 
@@ -162,3 +162,4 @@ Done when the new mobile workflow and existing reference behavior both pass thei
 | 2026-12-15 | 2b | Validated notes on create and draft writes | Typecheck, focused test | Local commit |
 | 2026-12-15 | 2c.i | Added revision-guarded store write | Typecheck | Local commit |
 | 2026-12-15 | 2c.ii | Guarded both draft APIs and returned revisions | Typecheck | Local commit |
+| 2026-12-15 | 2d | Covered auth, collisions, stale saves, and note validation | API tests, typecheck | Local commit |

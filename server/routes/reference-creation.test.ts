@@ -18,6 +18,14 @@ vi.mock("../lib/reference-store.js", () => ({
   saveReferenceDocument: vi.fn(async (kind: string, id: string, data: Record<string, unknown>) => {
     records.set(`${kind}/${id}`, data);
   }),
+  saveDraftIfCurrent: vi.fn(async (kind: string, id: string, data: Record<string, unknown>, revision: number) => {
+    const key = `${kind}/${id}`;
+    const current = records.get(key);
+    if (!current || (current.revision ?? 0) !== revision) return null;
+    const saved = { ...data, revision: revision + 1 };
+    records.set(key, saved);
+    return saved;
+  }),
 }));
 vi.mock("../middleware/auth.js", () => ({
   requireOwner: (req: { header: (name: string) => string | undefined }, res: {
@@ -54,4 +62,30 @@ it("creates and saves a multi-turn draft", async () => {
     "Content-Type": "application/json", Authorization: "Bearer valid",
   }, body: JSON.stringify(game) })).status).toBe(201);
   expect((await (await fetch(`${path}/full-game-001`)).json()).status).toBe("draft");
+});
+
+it("rejects missing play type, stale revisions, and implicit review", async () => {
+  const path = `${baseUrl}/api/fixtures/rack-ae/draft`;
+  const save = (revision: number, note: string, playType?: string) => fetch(path, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json", Authorization: "Bearer valid" },
+    body: JSON.stringify({ occupied_tiles: { H8: "A" }, rack: ["A"], revision,
+      foresight_note: note, play_type: playType }),
+  });
+  expect((await save(1, "Block lane")).status).toBe(422);
+  expect((await save(1, "Block lane", "defensive")).status).toBe(200);
+  expect((await save(1, "Old edit", "defensive")).status).toBe(409);
+  expect(records.get("fixture/rack-ae")?.reviewed).toBe(false);
+});
+
+it("keeps the newer game draft when a stale save arrives", async () => {
+  const path = `${baseUrl}/api/gameplay-references/full-game-001`;
+  const save = (revision: number, title: string) => fetch(path, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json", Authorization: "Bearer valid" },
+    body: JSON.stringify({ gameId: "full-game-001", title, turns: [], revision }),
+  });
+  expect((await save(1, "Newer game")).status).toBe(200);
+  expect((await save(1, "Older game")).status).toBe(409);
+  expect(records.get("gameplay/full-game-001")?.title).toBe("Newer game");
 });

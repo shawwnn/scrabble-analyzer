@@ -2,7 +2,8 @@ import { checkContinuity } from "../../shared/reference-continuity.js";
 import { validateReferenceNotes } from "../../shared/reference-notes.js";
 import type { RequestHandler } from "express";
 import {
-  createReferenceDocument, getReferenceDocument, listReferenceDocuments, saveReferenceDocument,
+  createReferenceDocument, getReferenceDocument, listReferenceDocuments, saveDraftIfCurrent,
+  saveReferenceDocument,
 } from "../lib/reference-store.js";
 
 export const handleGameplayReferences: RequestHandler = async (_req, res) => {
@@ -97,11 +98,11 @@ export const createGameplayReference: RequestHandler = async (req, res) => {
     return;
   }
   try {
-    if (!await createReferenceDocument("gameplay", id, { ...body, status: "draft" })) {
+    if (!await createReferenceDocument("gameplay", id, { ...body, status: "draft", revision: 1 })) {
       res.status(409).json({ error: "Game ID already exists." });
       return;
     }
-    res.status(201).json({ ...body, status: "draft" });
+    res.status(201).json({ ...body, status: "draft", revision: 1 });
   } catch {
     res.status(500).json({ error: "Could not create game reference." });
   }
@@ -121,13 +122,21 @@ export const updateGameplayReference: RequestHandler = async (req, res) => {
     res.status(422).json({ error: noteError });
     return;
   }
+  if (!Number.isInteger(body.revision) || Number(body.revision) < 0) {
+    res.status(400).json({ error: "Draft revision is required." });
+    return;
+  }
   try {
     if (!await getReferenceDocument("gameplay", id)) {
       res.status(404).json({ error: "Game reference not found." });
       return;
     }
-    await saveReferenceDocument("gameplay", id, body);
-    res.json(body);
+    const saved = await saveDraftIfCurrent("gameplay", id, body, Number(body.revision));
+    if (!saved) {
+      res.status(409).json({ error: "This game changed elsewhere. Reload before saving." });
+      return;
+    }
+    res.json(saved);
   } catch {
     res.status(500).json({ error: "Could not save game reference." });
   }

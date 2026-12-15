@@ -2,7 +2,8 @@ import { parseCoordinate } from "../../shared/coordinates.js";
 import { validateReferenceNotes } from "../../shared/reference-notes.js";
 import type { RequestHandler } from "express";
 import {
-  createReferenceDocument, getReferenceDocument, listReferenceDocuments, saveReferenceDocument,
+  createReferenceDocument, getReferenceDocument, listReferenceDocuments, saveDraftIfCurrent,
+  saveReferenceDocument,
 } from "../lib/reference-store.js";
 
 export const handleFixtures: RequestHandler = async (req, res) => {
@@ -93,7 +94,7 @@ export const createFixture: RequestHandler = async (req, res) => {
     return;
   }
   try {
-    const fixture: Record<string, unknown> = { ...body, reviewed: false };
+    const fixture: Record<string, unknown> = { ...body, reviewed: false, revision: 1 };
     delete fixture.id;
     if (!await createReferenceDocument("fixture", id, fixture)) {
       res.status(409).json({ error: "Reference ID already exists." });
@@ -125,6 +126,10 @@ export const saveFixtureDraft: RequestHandler = async (req, res) => {
     res.status(422).json({ error: noteError });
     return;
   }
+  if (!Number.isInteger(body.revision) || Number(body.revision) < 0) {
+    res.status(400).json({ error: "Draft revision is required." });
+    return;
+  }
   try {
     const previous = await getReferenceDocument("fixture", name);
     if (!previous) {
@@ -136,8 +141,12 @@ export const saveFixtureDraft: RequestHandler = async (req, res) => {
       return;
     }
     const draft = { ...previous, ...body, reviewed: false };
-    await saveReferenceDocument("fixture", name, draft);
-    res.json({ name, fixture: draft });
+    const saved = await saveDraftIfCurrent("fixture", name, draft, Number(body.revision));
+    if (!saved) {
+      res.status(409).json({ error: "This reference changed elsewhere. Reload before saving." });
+      return;
+    }
+    res.json({ name, fixture: saved });
   } catch {
     res.status(500).json({ error: "Could not save draft." });
   }

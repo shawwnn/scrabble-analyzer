@@ -53,6 +53,7 @@ type GameplayReference = {
   title: string;
   dictionary?: string;
   status: string;
+  revision?: number;
   turns: GameplayTurn[];
 };
 type GameSummary = {
@@ -241,7 +242,7 @@ export default function MultiTurnReferences() {
     const recorded = turns.map((item) => ({ ...item, played: {
       ...item.played, tiles: placedTiles(item.boardBefore, item.boardAfter),
     } }));
-    const draft = { ...reference, turns: recorded, status: "draft" };
+    const draft = { ...reference, turns: recorded, status: "draft", revision: reference.revision ?? 0 };
     const issues = checkContinuity(turns);
     if (issues.some((issue) => issue.severity === "error") ||
         (issues.length > 0 && !acknowledgeWarnings)) {
@@ -259,7 +260,7 @@ export default function MultiTurnReferences() {
       setGames((current) => exists ? current : [...current, {
         gameId, title: draft.title, status: "draft", turnCount: recorded.length,
       }]);
-      setReference(draft);
+      setReference(await response.json() as GameplayReference);
       setCreating(false);
       setSearchParams({ game: gameId, turn: String(turn.turn) });
       setSaveState("saved");

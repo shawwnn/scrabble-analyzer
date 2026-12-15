@@ -171,8 +171,17 @@ export default function SingleTurnReferences() {
           <div className="scrabble-board-width flex min-w-0 flex-col gap-[8px]"><KeyboardTileStatus enabled={editor.keyboardHotkeysEnabled} armed={editor.keyboardBoardArmed} selectedLetter={selectedLetter} onToggle={editor.toggleKeyboardHotkeys} /><MobileTilePicker selectedLetter={selectedLetter} canUndo={editor.canUndo} onSelect={(letter) => { setSelectedLetter(letter); setSelectedRackIndex(null); }} onClear={() => setSelectedLetter("")} onUndo={editor.undoLastPlacement} /><JsonBoardLoader onLoad={(nextBoard, nextRack) => { loadEditor(nextBoard, nextRack); setCaptured(null); setSaveState("idle"); setError(null); }} /><div className="w-full min-w-0"><ScrabbleBoard board={board} onCellClick={(row, col) => { clickCell(row, col); setCaptured(null); }} onCellDrop={(row, col) => { dropTile(row, col); setCaptured(null); }} onBoardTileDragStart={setDraggedBoardKey} onBoardTilePointerDown={(key, event) => editor.startPointerDrag({ kind: "board", key }, event)} shouldSuppressClick={editor.consumeSuppressedClick} dragState={editor.dragState} />{fixture && <div className="mt-4 rounded-2xl border border-border bg-card p-3 shadow-sm"><p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Current rack</p><RackTileRow className="fixture-rack-row mt-2" value={editedRack} selectedIndex={selectedRackIndex} draggedIndex={draggedRackIndex} dragTarget={editor.dragState?.target} onPointerDown={(index, event) => editor.startPointerDrag({ kind: "rack", index }, event)} onSelectIndex={(index) => { if (editor.consumeSuppressedClick()) return; setSelectedRackIndex(index); }} onDragStart={setDraggedRackIndex} onDragEnd={() => setDraggedRackIndex(null)} onMoveIndex={editor.moveRackTile} onDropIndex={(index) => { if (draggedRackIndex !== null) editor.moveRackTile(draggedRackIndex, index); }} /></div>}</div></div>
           {isCreating && <RackTileRow className="fixture-rack-row mt-2" value={editedRack}
             selectedIndex={selectedRackIndex} draggedIndex={draggedRackIndex}
-            onSelectIndex={setSelectedRackIndex} onDragStart={setDraggedRackIndex}
-            onDragEnd={() => setDraggedRackIndex(null)} onMoveIndex={editor.moveRackTile} />}
+            dragTarget={editor.dragState?.target}
+            onPointerDown={(index, event) => editor.startPointerDrag({ kind: "rack", index }, event)}
+            onSelectIndex={(index) => {
+              if (editor.consumeSuppressedClick()) return;
+              setSelectedRackIndex(index);
+            }}
+            onDragStart={setDraggedRackIndex} onDragEnd={() => setDraggedRackIndex(null)}
+            onMoveIndex={editor.moveRackTile}
+            onDropIndex={(index) => {
+              if (draggedRackIndex !== null) editor.moveRackTile(draggedRackIndex, index);
+            }} />}
         </div>
         <section className="min-w-0 space-y-4 overflow-x-hidden rounded-2xl border border-border bg-card p-4 shadow-sm md:sticky md:top-24 md:max-h-[calc(100vh-7rem)] md:overflow-y-auto">
           <button type="button" onClick={startNewReference}

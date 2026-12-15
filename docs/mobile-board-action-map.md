@@ -505,6 +505,11 @@ These pages have related actions but do not yet use the shared `MobileBoardActio
 
 ### Multi-Turn References
 
+- Create Game Reference is a text button with no icon in the page header. It opens an empty or free-form draft.
+- Add next turn and both Restart actions are text buttons beside Save. They return to the selected draft turn.
+- Move earlier/later are text buttons beside Save. They keep the user in the sequence and show continuity warnings.
+- Download game-data.json is a text button beside Save. Saving returns to the selected turn.
+- Draft controls are hidden while reading an existing non-draft reference. Save is disabled while saving.
 - Select game.
 - Select turn.
 - Pick tile.
@@ -532,6 +537,10 @@ These pages have related actions but do not yet use the shared `MobileBoardActio
 
 ### Single-Turn References
 
+- Create Reference is a text button in the side panel. It opens a board, rack, name, and optional notes.
+- Save draft is a text button in the side panel. It is disabled while saving and returns to the new reference.
+- Download JSON is a text button in the side panel. It exports the visible position without leaving the page.
+- Keyboard selection, tile picker, and rack drag stay available in draft mode.
 - Select fixture.
 - Filter reviewed/unreviewed fixtures.
 - Pick tiles.

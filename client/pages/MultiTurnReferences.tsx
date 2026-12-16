@@ -308,7 +308,7 @@ export default function MultiTurnReferences() {
       const saved = await response.json() as GameplayReference;
       const hasNewerEdits = latestDraftSnapshot.current !== savingSnapshot;
       setGames((current) => exists ? current : [...current, {
-        gameId, title: draft.title, status: "draft", turnCount: recorded.length,
+        gameId, title: draft.title, status: "draft", turnCount: recorded.length, canDelete: true,
       }]);
       setReference((current) => hasNewerEdits && current
         ? { ...current, revision: saved.revision } : saved);
@@ -430,7 +430,6 @@ export default function MultiTurnReferences() {
 
   function requestDelete() {
     if (!reference || !canDelete) return;
-    if ((dirty || metadataDirty) && !window.confirm("Discard unsaved changes and delete this reference?")) return;
     setDeleteError(null);
     setDeleteOpen(true);
   }
@@ -632,6 +631,14 @@ export default function MultiTurnReferences() {
           </select>
         </label>
       </section>
+
+      <div className="reference-desktop-fields hidden justify-end lg:flex">
+        <button type="button" onClick={requestDelete} disabled={!canDelete}
+          className="inline-flex items-center gap-2 rounded-lg border border-destructive/30 px-3 py-2 text-sm
+            font-semibold text-destructive hover:bg-destructive/5 disabled:pointer-events-none disabled:opacity-50">
+          <Trash2 className="h-4 w-4" aria-hidden="true" /> Delete reference
+        </button>
+      </div>
 
       {(listError || detailError) && <div role="alert"
         className="space-y-2 rounded-xl border border-rose-300 bg-rose-50 p-4 text-sm text-rose-700">
@@ -896,6 +903,8 @@ export default function MultiTurnReferences() {
               disabled: !reference, onSelect: exportGame },
             { id: "game-reference-verify", label: "Save turn correction", icon: ShieldCheck,
               disabled: !turn, onSelect: saveTurnCorrection },
+            { id: "game-reference-delete", label: "Delete reference", icon: Trash2, destructive: true,
+              disabled: !canDelete, onSelect: requestDelete },
           ] }]} />
       <ReferenceQuickEditor panel={mobilePanel} onClose={() => setMobilePanel(null)}
         rack={editor.rack} onRack={(value) => editor.editRack(normalizeRack(value))}
@@ -1025,6 +1034,29 @@ export default function MultiTurnReferences() {
           <KeyboardTileStatus enabled={editor.keyboardHotkeysEnabled} armed={editor.keyboardBoardArmed}
             selectedLetter={editor.selectedLetter} onToggle={editor.toggleKeyboardHotkeys} />
         </div>} />
+      <AlertDialog open={deleteOpen} onOpenChange={(open) => {
+        if (!open && !deleteLoading) { setDeleteOpen(false); setDeleteError(null); }
+      }}>
+        <AlertDialogContent aria-busy={deleteLoading}>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete gameplay reference?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This permanently deletes {selectedGame?.title ?? "this reference"}. {dirty || metadataDirty
+                ? "Any unsaved edits will also be discarded. " : ""}This cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          {deleteError && <p role="alert" className="rounded-lg bg-rose-50 p-3 text-sm text-rose-700">{deleteError}</p>}
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={deleteLoading}>Keep reference</AlertDialogCancel>
+            <AlertDialogAction disabled={deleteLoading} onClick={(event) => {
+              event.preventDefault();
+              if (!deleteLoading) void confirmDelete();
+            }} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+              {deleteLoading ? "Deleting…" : "Delete reference"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

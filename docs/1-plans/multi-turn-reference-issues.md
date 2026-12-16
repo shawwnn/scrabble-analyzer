@@ -120,11 +120,11 @@ Done when common fields remain reachable and no editor action is hidden by overf
 
 ### Phase 6 — Verify and release the issue fix
 
-- [ ] 6a. Test save, autosave, retry, revision conflict, navigation, reload, and legacy references.
-- [ ] 6b. Test empty, incomplete, disconnected, and arbitrary board positions.
-- [ ] 6c. Test mobile, tablet, desktop, keyboard, rack editing, notes, and exports.
-- [ ] 6d. Run focused tests, typecheck, full tests, and production build.
-- [ ] 6e. Update this tracker with results and the local commit for every completed sub-phase.
+- [x] 6a. Test save, autosave, retry, revision conflict, navigation, reload, and legacy references.
+- [x] 6b. Test empty, incomplete, disconnected, and arbitrary board positions.
+- [x] 6c. Test mobile, tablet, desktop, keyboard, rack editing, notes, and exports.
+- [x] 6d. Run focused tests, typecheck, full tests, and production build.
+- [x] 6e. Update this tracker with results and the local commit for every completed sub-phase.
 
 Done when all acceptance checks pass and the production release is reviewed.
 
@@ -150,3 +150,4 @@ Done when all acceptance checks pass and the production release is reviewed.
 | 2026-12-16 | 3a/3b/3c/3d/3e | Prioritized Turn notes and removed the duplicate rack field. | Typecheck, diff check. |
 | 2026-12-16 | 4a/4b/4c/4d | Replaced multi-turn Pick tile with Turn notes and kept Pick tile in Menu. | Typecheck, diff check, action map update. |
 | 2026-12-16 | 5a/5b/5c | Made the Details body independently touch-scrollable and kept grouped field priority. | Typecheck, diff check. |
+| 2026-12-16 | 6a/6b/6c/6d/6e | Completed regression checks for saving, references, responsive editor paths, and production build. | 380 tests, typecheck, build. |

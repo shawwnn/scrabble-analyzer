@@ -22,7 +22,9 @@ import type { ReferenceNotes } from "@shared/reference-notes";
 import ReferenceMobileActions from "@/components/ReferenceMobileActions";
 import ReferenceQuickEditor, { type ReferencePanel } from "@/components/ReferenceQuickEditor";
 import { ArrowLeft, ArrowRight, Download, FileText, ListPlus, Pencil,
-  RotateCcw, ShieldCheck, Type } from "lucide-react";
+  RotateCcw, ShieldCheck, Trash2, Type } from "lucide-react";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import ReferenceNotesEditor from "@/components/ReferenceNotesEditor";
 import { useReferenceAutosave } from "@/hooks/useReferenceAutosave";
 import { referenceNetworkError, referenceSaveError } from "@/lib/reference-save-error";
@@ -134,9 +136,14 @@ export default function MultiTurnReferences() {
   const [saveState, setSaveState] = useState<
     "idle" | "saving" | "saved" | "error"
   >("idle");
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [deleteLoading, setDeleteLoading] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
   const editor = useBoardEditor(true);
-  const gameId = creating ? draftId : searchParams.get("game") ?? "full-game-001";
+  const gameId = creating ? draftId : searchParams.get("game") ?? "";
   const turnNumber = Math.max(1, Number(searchParams.get("turn") ?? "1") || 1);
+  const selectedGame = games.find((game) => game.gameId === gameId);
+  const canDelete = Boolean(!creating && selectedGame?.canDelete && saveState !== "saving");
 
   useEffect(() => {
     let active = true;
@@ -161,7 +168,7 @@ export default function MultiTurnReferences() {
   }, [gameId, creating, loadRetry, setSearchParams]);
 
   useEffect(() => {
-    if (creating) return;
+    if (creating || !gameId) return;
     let active = true;
     setReference(null);
     setDetailError(null);
@@ -419,6 +426,36 @@ export default function MultiTurnReferences() {
     setListError(null);
     setDetailError(null);
     setLoadRetry((current) => current + 1);
+  }
+
+  function requestDelete() {
+    if (!reference || !canDelete) return;
+    if ((dirty || metadataDirty) && !window.confirm("Discard unsaved changes and delete this reference?")) return;
+    setDeleteError(null);
+    setDeleteOpen(true);
+  }
+
+  async function confirmDelete() {
+    if (!selectedGame) return;
+    setDeleteLoading(true);
+    try {
+      const response = await authenticatedRequest(`/api/gameplay-references/${encodeURIComponent(gameId)}`, {
+        method: "DELETE",
+      });
+      if (!response.ok) {
+        const body = await response.json().catch(() => null) as { error?: string } | null;
+        throw new Error(body?.error ?? `Delete failed (${response.status}).`);
+      }
+      const remaining = games.filter((game) => game.gameId !== gameId);
+      setGames(remaining);
+      setReference(null);
+      setDeleteOpen(false);
+      setDeleteLoading(false);
+      setSearchParams(remaining[0] ? { game: remaining[0].gameId, turn: "1" } : {});
+    } catch (reason) {
+      setDeleteError(reason instanceof Error ? reason.message : "Could not delete this reference.");
+      setDeleteLoading(false);
+    }
   }
 
   const draftSnapshot = JSON.stringify({ reference, board: editor.board, rack: editor.rack,

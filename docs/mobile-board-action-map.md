@@ -517,8 +517,10 @@ fifth, between Rack and New. The existing picker Undo uses the same history.
   Restart empty (RotateCcw icon), Download JSON
   (Download icon), and Save turn correction (ShieldCheck icon). Draft-only actions are disabled outside edit
   mode. TurnPager remains outside the five-slot bar.
-- Menu also offers Restart free-form (RotateCcw icon), Move earlier/later (Arrow icons), and Edit draft
-  (Pencil icon). Details includes game selection and name. Selection returns to the chosen game and turn.
+- Menu also offers Restart free-form (RotateCcw icon), Move earlier/later (Arrow icons), and Edit reference
+  (Pencil icon). Edit reference is available for a loaded reference, including needs-review records, and
+  enables the game name, player name, optional facts, notes, and Save controls. Selection returns to the chosen
+  game and turn.
 - Menu offers Delete reference (`game-reference-delete`, Trash2 icon) for saved site-owned references. It is
   disabled while creating, saving, or viewing a protected Git-backed reference. Selecting it opens an explicit
   destructive confirmation; cancel returns to the same turn, while confirming deletes the reference and returns
@@ -539,7 +541,7 @@ fifth, between Rack and New. The existing picker Undo uses the same history.
 - Add next turn and both Restart actions are text buttons beside Save. They return to the selected draft turn.
 - Move earlier/later are text buttons beside Save. They keep the user in the sequence and show continuity warnings.
 - Download game-data.json is a text button beside Save. Saving returns to the selected turn.
-- Draft controls are hidden while reading an existing non-draft reference. Save is disabled while saving.
+- Draft controls are hidden while reading a reference. Edit reference enables them; Save is disabled while saving.
 - Select game.
 - Select turn.
 - Pick tile remains available through the Game reference menu.

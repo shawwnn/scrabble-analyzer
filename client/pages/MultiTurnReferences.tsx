@@ -436,6 +436,14 @@ export default function MultiTurnReferences() {
     setDeleteOpen(true);
   }
 
+  function editReference() {
+    if (!reference || creating) return;
+    setDraftId(gameId);
+    setStartMode(turn?.sequenceStart ?? "empty");
+    setMetadataDirty(false);
+    setCreating(true);
+  }
+
   async function confirmDelete() {
     if (!selectedGame) return;
     setDeleteLoading(true);
@@ -470,9 +478,9 @@ export default function MultiTurnReferences() {
       <button type="button" onClick={startNewGame} className="rounded-lg bg-primary p-2 text-primary-foreground">
         Create Game Reference
       </button>
-      {!creating && reference?.status === "draft" &&
-        <button type="button" onClick={() => { setDraftId(gameId); setCreating(true); }}
-          className="rounded-lg border border-primary p-2">Edit game draft</button>}
+      {!creating && reference &&
+        <button type="button" onClick={editReference}
+          className="rounded-lg border border-primary p-2">Edit reference</button>}
       {creating && <button type="button" onClick={() => addRestart("empty")}
         className="rounded-lg border border-primary p-2">Restart from empty board</button>}
       {creating && <button type="button" onClick={() => addRestart("free-form")}
@@ -893,9 +901,8 @@ export default function MultiTurnReferences() {
             { id: "game-reference-move-later", label: "Move turn later", icon: ArrowRight,
               disabled: !creating || turnIndex >= (reference?.turns.length ?? 0) - 1,
               onSelect: () => reorderTurn(1) },
-            { id: "game-reference-edit-draft", label: "Edit game draft", icon: Pencil,
-              disabled: creating || reference?.status !== "draft",
-              onSelect: () => { setDraftId(gameId); setCreating(true); } },
+            { id: "game-reference-edit-draft", label: "Edit reference", icon: Pencil,
+              disabled: creating || !reference, onSelect: editReference },
             { id: "game-reference-use-start", label: "Use board as starting position", icon: Pencil,
               disabled: !creating || turn?.sequenceStart !== "free-form",
               onSelect: () => editDraftTurn({ boardBefore: serializeBoard(editor.board) }) },

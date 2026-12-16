@@ -456,14 +456,14 @@ export default function MultiTurnReferences() {
           className="reference-desktop-fields rounded-lg border border-amber-400 p-2">
           Turn {issue.turn} · {issue.severity} · {issue.message}
         </p>)}
+      {orderWarning && <p role="status" className="reference-desktop-fields rounded-lg border border-amber-400 p-2">
+        {orderWarning}
+      </p>}
       {creating && hasHistoryWarning && <label className="reference-desktop-fields flex gap-2">
         <input type="checkbox" checked={acknowledgeWarnings}
           onChange={(event) => setAcknowledgeWarnings(event.target.checked)} />
         Save despite the board history warning
       </label>}
-      {orderWarning && <p role="status" className="reference-desktop-fields rounded-lg border border-amber-400 p-2">
-        {orderWarning}
-      </p>}
       {reference && <button type="button" onClick={exportGame}
         className="rounded-lg border border-primary p-2">Download game-data.json</button>}
       {creating && <button type="button" onClick={() => void flushGameDraft()} disabled={saveState === "saving"}
@@ -516,62 +516,65 @@ export default function MultiTurnReferences() {
         <details className="md:col-span-2 rounded-lg border border-border p-3">
           <summary className="cursor-pointer font-semibold">Optional recorded facts</summary>
           <div className="mt-3 grid gap-2 md:grid-cols-2">
-        <label>Played word
-          <input value={turn.played.word} onChange={(event) => editDraftTurn({
-            played: { ...turn.played, word: event.target.value.toUpperCase() },
-          })} className="w-full rounded-lg border border-input p-2" />
-        </label>
-        <label>Move score
-          <input type="number" value={turn.played.score} onChange={(event) => editDraftTurn({
-            played: { ...turn.played, score: Number(event.target.value) },
-          })} className="w-full rounded-lg border border-input p-2" />
-        </label>
-        <label>Bag count
-          <input type="number" min="0" value={turn.bagCount ?? ""}
-            onChange={(event) => editDraftTurn({ bagCount: event.target.value ? Number(event.target.value) : null })}
-            className="w-full rounded-lg border border-input p-2" />
-        </label>
-        {(["you", "opponent"] as const).map((side) => <label key={side}>Score after · {side}
-          <input type="number" value={turn.scoreAfter?.[side] ?? ""} onChange={(event) => {
-            const value = event.target.value ? Number(event.target.value) : null;
-            editDraftTurn({ scoreAfter: {
-              you: side === "you" ? value : turn.scoreAfter?.you ?? null,
-              opponent: side === "opponent" ? value : turn.scoreAfter?.opponent ?? null,
-            } });
-          }} className="w-full rounded-lg border border-input p-2" />
-        </label>)}
-        <label className="md:col-span-2">Move notes
-          <textarea value={turn.played.placementNote} onChange={(event) => editDraftTurn({
-            played: { ...turn.played, placementNote: event.target.value },
-          })} className="w-full rounded-lg border border-input p-2" />
-        </label>
-        <div className="md:col-span-2">Alternatives
-          {turn.alternatives.map((alternative, index) => <div key={index} className="flex gap-2">
-            <input aria-label={`Alternative ${index + 1} word`} value={alternative.word}
-              onChange={(event) => editDraftTurn({ alternatives: turn.alternatives.map((item, position) =>
-                position === index ? { ...item, word: event.target.value } : item) })}
-              className="min-w-0 flex-1 rounded-lg border border-input p-2" />
-            <input aria-label={`Alternative ${index + 1} score`} type="number" value={alternative.score}
-              onChange={(event) => editDraftTurn({ alternatives: turn.alternatives.map((item, position) =>
-                position === index ? { ...item, score: Number(event.target.value) } : item) })}
-              className="w-20 rounded-lg border border-input p-2" />
-          </div>)}
-          <button type="button" onClick={() => editDraftTurn({ alternatives: [
-            ...turn.alternatives, { rank: turn.alternatives.length + 1, word: "", score: 0 },
-          ] })}>Add alternative</button>
-        </div>
-        <label>Start coordinate
-          <input value={turn.played.start ?? ""} onChange={(event) => editDraftTurn({
-            played: { ...turn.played, start: event.target.value.toUpperCase() },
-          })} className="w-full rounded-lg border border-input p-2" />
-        </label>
-        <label>Direction
-          <select value={turn.played.direction} onChange={(event) => editDraftTurn({
-            played: { ...turn.played, direction: event.target.value as "horizontal" | "vertical" },
-          })} className="w-full rounded-lg border border-input p-2">
-            <option value="horizontal">Horizontal</option><option value="vertical">Vertical</option>
-          </select>
-        </label>
+            <label>Played word
+              <input value={turn.played.word} onChange={(event) => editDraftTurn({
+                played: { ...turn.played, word: event.target.value.toUpperCase() },
+              })} className="w-full rounded-lg border border-input p-2" />
+            </label>
+            <label>Move score
+              <input type="number" value={turn.played.score} onChange={(event) => editDraftTurn({
+                played: { ...turn.played, score: Number(event.target.value) },
+              })} className="w-full rounded-lg border border-input p-2" />
+            </label>
+            <label>Bag count
+              <input type="number" min="0" value={turn.bagCount ?? ""}
+                onChange={(event) => editDraftTurn({
+                  bagCount: event.target.value ? Number(event.target.value) : null,
+                })}
+                className="w-full rounded-lg border border-input p-2" />
+            </label>
+            {(["you", "opponent"] as const).map((side) => <label key={side}>Score after · {side}
+              <input type="number" value={turn.scoreAfter?.[side] ?? ""} onChange={(event) => {
+                const value = event.target.value ? Number(event.target.value) : null;
+                editDraftTurn({ scoreAfter: {
+                  you: side === "you" ? value : turn.scoreAfter?.you ?? null,
+                  opponent: side === "opponent" ? value : turn.scoreAfter?.opponent ?? null,
+                } });
+              }} className="w-full rounded-lg border border-input p-2" />
+            </label>)}
+            <label className="md:col-span-2">Move notes
+              <textarea value={turn.played.placementNote} onChange={(event) => editDraftTurn({
+                played: { ...turn.played, placementNote: event.target.value },
+              })} className="w-full rounded-lg border border-input p-2" />
+            </label>
+            <div className="md:col-span-2">
+              <p className="font-semibold">Alternatives</p>
+              {turn.alternatives.map((alternative, index) => <div key={index} className="flex gap-2">
+                <input aria-label={`Alternative ${index + 1} word`} value={alternative.word}
+                  onChange={(event) => editDraftTurn({ alternatives: turn.alternatives.map((item, position) =>
+                    position === index ? { ...item, word: event.target.value } : item) })}
+                  className="min-w-0 flex-1 rounded-lg border border-input p-2" />
+                <input aria-label={`Alternative ${index + 1} score`} type="number" value={alternative.score}
+                  onChange={(event) => editDraftTurn({ alternatives: turn.alternatives.map((item, position) =>
+                    position === index ? { ...item, score: Number(event.target.value) } : item) })}
+                  className="w-20 rounded-lg border border-input p-2" />
+              </div>)}
+              <button type="button" onClick={() => editDraftTurn({ alternatives: [
+                ...turn.alternatives, { rank: turn.alternatives.length + 1, word: "", score: 0 },
+              ] })} className="mt-2 rounded-lg border border-primary p-2">Add alternative</button>
+            </div>
+            <label>Start coordinate
+              <input value={turn.played.start ?? ""} onChange={(event) => editDraftTurn({
+                played: { ...turn.played, start: event.target.value.toUpperCase() },
+              })} className="w-full rounded-lg border border-input p-2" />
+            </label>
+            <label>Direction
+              <select value={turn.played.direction} onChange={(event) => editDraftTurn({
+                played: { ...turn.played, direction: event.target.value as "horizontal" | "vertical" },
+              })} className="w-full rounded-lg border border-input p-2">
+                <option value="horizontal">Horizontal</option><option value="vertical">Vertical</option>
+              </select>
+            </label>
           </div>
         </details>
       </section>}
@@ -916,75 +919,76 @@ export default function MultiTurnReferences() {
           {creating && <details className="rounded-lg border border-border p-3">
             <summary className="cursor-pointer text-sm font-semibold">Optional recorded facts</summary>
             <div className="mt-3 space-y-4">
-          {creating && <label className="block text-sm font-semibold">Played word
-            <input value={turn.played.word} onChange={(event) => editDraftTurn({
-              played: { ...turn.played, word: event.target.value.toUpperCase() },
-            })} className="mt-2 w-full rounded-lg border border-input bg-background p-3" />
-          </label>}
-          {creating && <label className="block text-sm font-semibold">Move score
-            <input type="number" value={turn.played.score} onChange={(event) => editDraftTurn({
-              played: { ...turn.played, score: Number(event.target.value) },
-            })} className="mt-2 w-full rounded-lg border border-input bg-background p-3" />
-          </label>}
-          {creating && <label className="block text-sm font-semibold">Start coordinate
-            <input value={turn.played.start ?? ""} onChange={(event) => editDraftTurn({
-              played: { ...turn.played, start: event.target.value.toUpperCase() },
-            })} className="mt-2 w-full rounded-lg border border-input bg-background p-3" />
-          </label>}
-          {creating && <label className="block text-sm font-semibold">Direction
-            <select value={turn.played.direction} onChange={(event) => editDraftTurn({
-              played: { ...turn.played, direction: event.target.value as "horizontal" | "vertical" },
-            })} className="mt-2 w-full rounded-lg border border-input bg-background p-3">
-              <option value="horizontal">Horizontal</option><option value="vertical">Vertical</option>
-            </select>
-          </label>}
-          {creating && <label className="block text-sm font-semibold">Bag count
-            <input type="number" min="0" value={turn.bagCount ?? ""}
-              onChange={(event) => editDraftTurn({
-                bagCount: event.target.value ? Number(event.target.value) : null,
-              })} className="mt-2 w-full rounded-lg border border-input bg-background p-3" />
-          </label>}
-          {creating && (["you", "opponent"] as const).map((side) =>
-            <label key={side} className="block text-sm font-semibold">Score after · {side}
-              <input type="number" value={turn.scoreAfter?.[side] ?? ""} onChange={(event) => {
-                const value = event.target.value ? Number(event.target.value) : null;
-                editDraftTurn({ scoreAfter: {
-                  you: side === "you" ? value : turn.scoreAfter?.you ?? null,
-                  opponent: side === "opponent" ? value : turn.scoreAfter?.opponent ?? null,
-                } });
-              }} className="mt-2 w-full rounded-lg border border-input bg-background p-3" />
-            </label>)}
-          {creating && <label className="block text-sm font-semibold">Placement detail
-            <textarea value={turn.played.placementNote} onChange={(event) => editDraftTurn({
-              played: { ...turn.played, placementNote: event.target.value },
-            })} className="mt-2 min-h-20 w-full rounded-lg border border-input bg-background p-3" />
-          </label>}
-          {creating && <div className="space-y-2 text-sm font-semibold">Alternatives
-            {turn.alternatives.map((item, index) => <div key={index} className="flex gap-2">
-              <input aria-label={`Alternative ${index + 1} word`} value={item.word}
-                onChange={(event) => editDraftTurn({ alternatives: turn.alternatives.map((entry, position) =>
-                  position === index ? { ...entry, word: event.target.value } : entry) })}
-                className="min-w-0 flex-1 rounded-lg border border-input bg-background p-2" />
-              <input aria-label={`Alternative ${index + 1} score`} type="number" value={item.score}
-                onChange={(event) => editDraftTurn({ alternatives: turn.alternatives.map((entry, position) =>
-                  position === index ? { ...entry, score: Number(event.target.value) } : entry) })}
-                className="w-20 rounded-lg border border-input bg-background p-2" />
-            </div>)}
-            <button type="button" onClick={() => editDraftTurn({ alternatives: [
-              ...turn.alternatives, { rank: turn.alternatives.length + 1, word: "", score: 0 },
-            ] })} className="rounded-lg border border-primary p-2">Add alternative</button>
-          </div>}
+              {creating && <label className="block text-sm font-semibold">Played word
+                <input value={turn.played.word} onChange={(event) => editDraftTurn({
+                  played: { ...turn.played, word: event.target.value.toUpperCase() },
+                })} className="mt-2 w-full rounded-lg border border-input bg-background p-3" />
+              </label>}
+              {creating && <label className="block text-sm font-semibold">Move score
+                <input type="number" value={turn.played.score} onChange={(event) => editDraftTurn({
+                  played: { ...turn.played, score: Number(event.target.value) },
+                })} className="mt-2 w-full rounded-lg border border-input bg-background p-3" />
+              </label>}
+              {creating && <label className="block text-sm font-semibold">Start coordinate
+                <input value={turn.played.start ?? ""} onChange={(event) => editDraftTurn({
+                  played: { ...turn.played, start: event.target.value.toUpperCase() },
+                })} className="mt-2 w-full rounded-lg border border-input bg-background p-3" />
+              </label>}
+              {creating && <label className="block text-sm font-semibold">Direction
+                <select value={turn.played.direction} onChange={(event) => editDraftTurn({
+                  played: { ...turn.played, direction: event.target.value as "horizontal" | "vertical" },
+                })} className="mt-2 w-full rounded-lg border border-input bg-background p-3">
+                  <option value="horizontal">Horizontal</option><option value="vertical">Vertical</option>
+                </select>
+              </label>}
+              {creating && <label className="block text-sm font-semibold">Bag count
+                <input type="number" min="0" value={turn.bagCount ?? ""}
+                  onChange={(event) => editDraftTurn({
+                    bagCount: event.target.value ? Number(event.target.value) : null,
+                  })} className="mt-2 w-full rounded-lg border border-input bg-background p-3" />
+              </label>}
+              {creating && (["you", "opponent"] as const).map((side) =>
+                <label key={side} className="block text-sm font-semibold">Score after · {side}
+                  <input type="number" value={turn.scoreAfter?.[side] ?? ""} onChange={(event) => {
+                    const value = event.target.value ? Number(event.target.value) : null;
+                    editDraftTurn({ scoreAfter: {
+                      you: side === "you" ? value : turn.scoreAfter?.you ?? null,
+                      opponent: side === "opponent" ? value : turn.scoreAfter?.opponent ?? null,
+                    } });
+                  }} className="mt-2 w-full rounded-lg border border-input bg-background p-3" />
+                </label>)}
+              {creating && <label className="block text-sm font-semibold">Placement detail
+                <textarea value={turn.played.placementNote} onChange={(event) => editDraftTurn({
+                  played: { ...turn.played, placementNote: event.target.value },
+                })} className="mt-2 min-h-20 w-full rounded-lg border border-input bg-background p-3" />
+              </label>}
+              {creating && <div className="space-y-2 text-sm font-semibold">
+                <p>Alternatives</p>
+                {turn.alternatives.map((item, index) => <div key={index} className="flex gap-2">
+                  <input aria-label={`Alternative ${index + 1} word`} value={item.word}
+                    onChange={(event) => editDraftTurn({ alternatives: turn.alternatives.map((entry, position) =>
+                      position === index ? { ...entry, word: event.target.value } : entry) })}
+                    className="min-w-0 flex-1 rounded-lg border border-input bg-background p-2" />
+                  <input aria-label={`Alternative ${index + 1} score`} type="number" value={item.score}
+                    onChange={(event) => editDraftTurn({ alternatives: turn.alternatives.map((entry, position) =>
+                      position === index ? { ...entry, score: Number(event.target.value) } : entry) })}
+                    className="w-20 rounded-lg border border-input bg-background p-2" />
+                </div>)}
+                <button type="button" onClick={() => editDraftTurn({ alternatives: [
+                  ...turn.alternatives, { rank: turn.alternatives.length + 1, word: "", score: 0 },
+                ] })} className="mt-2 rounded-lg border border-primary p-2">Add alternative</button>
+              </div>}
             </div>
           </details>}
+          {continuityIssues.map((issue, index) =>
+            <p key={`${issue.turn}-${index}`} role="status" className="rounded-lg border border-amber-400 p-2 text-sm">
+              Turn {issue.turn} · {issue.severity} · {issue.message}
+            </p>)}
           {creating && hasHistoryWarning && <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" checked={acknowledgeWarnings}
               onChange={(event) => setAcknowledgeWarnings(event.target.checked)} />
             Save despite the board history warning
           </label>}
-          {continuityIssues.map((issue, index) =>
-            <p key={`${issue.turn}-${index}`} role="status" className="rounded-lg border border-amber-400 p-2 text-sm">
-              Turn {issue.turn} · {issue.severity} · {issue.message}
-            </p>)}
           {orderWarning && <p role="status" className="rounded-lg border border-amber-400 p-2 text-sm">
             {orderWarning}
           </p>}

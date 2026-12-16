@@ -93,11 +93,11 @@ Done when a user can name the game and record either player on each turn, then r
 
 ### Phase 3 — Simplify turn information
 
-- [ ] 3a. Put Reason and Foresight note at the top of the turn details flow.
-- [ ] 3b. Keep the current turn player clear and connected to the names shown in Game details.
-- [ ] 3c. Remove the duplicate rack input from the details form; keep Edit rack as the rack editor.
-- [ ] 3d. Keep played word and placement information available without making them required to save.
-- [ ] 3e. Keep scores, bag count, totals, and alternatives under a clearly named optional section.
+- [x] 3a. Put Reason and Foresight note at the top of the turn details flow.
+- [x] 3b. Keep the current turn player clear and connected to the names shown in Game details.
+- [x] 3c. Remove the duplicate rack input from the details form; keep Edit rack as the rack editor.
+- [x] 3d. Keep played word and placement information available without making them required to save.
+- [x] 3e. Keep scores, bag count, totals, and alternatives under a clearly named optional section.
 
 Done when the common turn notes are reachable first and rack editing has one clear entry point.
 
@@ -147,3 +147,4 @@ Done when all acceptance checks pass and the production release is reviewed.
 | 2026-12-16 | 1d | Drafts may contain an unfinished Foresight note; malformed note values remain rejected. | Focused notes test, typecheck. |
 | 2026-12-16 | 1e | Kept autosave, manual Save, retry, revision checks, and local edits intact. | Existing save-path audit; typecheck. |
 | 2026-12-16 | 2a/2b/2c/2d | Reused title and turn player storage and clarified both editable controls. | Typecheck; legacy shape unchanged. |
+| 2026-12-16 | 3a/3b/3c/3d/3e | Prioritized Turn notes and removed the duplicate rack field. | Typecheck, diff check. |

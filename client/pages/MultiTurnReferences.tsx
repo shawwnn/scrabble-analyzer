@@ -495,13 +495,6 @@ export default function MultiTurnReferences() {
             placeholder="You or opponent"
             className="w-full rounded-lg border border-input p-2" />
         </label>
-        <label>Rack
-          <input value={editor.rack} onChange={(event) => {
-            const rack = normalizeRack(event.target.value);
-            editor.editRack(rack);
-            editDraftTurn({ rack: [...rack] });
-          }} className="w-full rounded-lg border border-input p-2" />
-        </label>
         <details className="md:col-span-2 rounded-lg border border-border p-3">
           <summary className="cursor-pointer font-semibold">Optional recorded facts</summary>
           <div className="mt-3 grid gap-2 md:grid-cols-2">
@@ -906,6 +899,16 @@ export default function MultiTurnReferences() {
               <option value="free-form">Free-form board</option>
             </select>
           </label>}
+          <section className="rounded-lg border border-primary/30 p-3">
+            <h3 className="text-sm font-semibold">Turn notes</h3>
+            <div className="mt-3">
+              <ReferenceNotesEditor reason={turn.reason ?? ""} foresightNote={turn.foresight_note ?? ""}
+                playType={turn.play_type ?? ""} onReason={(reason) => editDraftTurn({ reason })}
+                onForesightNote={(foresight_note) => editDraftTurn({ foresight_note,
+                  ...(!foresight_note.trim() && { play_type: undefined }) })}
+                onPlayType={(play_type) => editDraftTurn({ play_type: play_type || undefined })} />
+            </div>
+          </section>
           {creating && <details className="rounded-lg border border-border p-3">
             <summary className="cursor-pointer text-sm font-semibold">Optional recorded facts</summary>
             <div className="mt-3 space-y-4">
@@ -978,11 +981,6 @@ export default function MultiTurnReferences() {
             {orderWarning}
           </p>}
           <p className="text-sm font-semibold">Turn {turn.turn} · {turn.player}</p>
-          <ReferenceNotesEditor reason={turn.reason ?? ""} foresightNote={turn.foresight_note ?? ""}
-            playType={turn.play_type ?? ""} onReason={(reason) => editDraftTurn({ reason })}
-            onForesightNote={(foresight_note) => editDraftTurn({ foresight_note,
-              ...(!foresight_note.trim() && { play_type: undefined }) })}
-            onPlayType={(play_type) => editDraftTurn({ play_type: play_type || undefined })} />
           <KeyboardTileStatus enabled={editor.keyboardHotkeysEnabled} armed={editor.keyboardBoardArmed}
             selectedLetter={editor.selectedLetter} onToggle={editor.toggleKeyboardHotkeys} />
         </div>} />

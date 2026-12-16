@@ -138,7 +138,7 @@ Done when all acceptance checks pass and the progress log contains reproducible 
 | --- | --- | --- | --- |
 | 2026-12-16 | 0a/0b | Audited API, storage, UI, auth, and action paths. | No delete implementation exists. |
 | 2026-12-16 | 0c/0d | Protected Git-backed records and documented the contract. | Scope and safety boundaries. |
-| 2026-12-16 | 1a/1b/1c/1d/1e | Added backend deletion outcomes with local source-file protection. | 3 storage tests, typecheck; `a76e1e9`. |
+| 2026-12-16 | 1a-1e | Added protected backend deletion outcomes. | 3 tests, typecheck; `a76e1e9`. |
 
 ## Implementation commits
 

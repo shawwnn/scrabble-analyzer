@@ -15,6 +15,14 @@ vi.mock("../lib/reference-store.js", () => ({
     records.set(key, data);
     return true;
   }),
+  deleteReferenceDocument: vi.fn(async (kind: string, id: string) => {
+    const key = `${kind}/${id}`;
+    const current = records.get(key);
+    if (!current) return "missing";
+    if (current.origin !== "site") return "protected";
+    records.delete(key);
+    return "deleted";
+  }),
   saveReferenceDocument: vi.fn(async (kind: string, id: string, data: Record<string, unknown>) => {
     records.set(`${kind}/${id}`, data);
   }),
@@ -62,6 +70,17 @@ it("creates and saves a multi-turn draft", async () => {
     "Content-Type": "application/json", Authorization: "Bearer valid",
   }, body: JSON.stringify(game) })).status).toBe(201);
   expect((await (await fetch(`${path}/full-game-001`)).json()).status).toBe("draft");
+});
+
+it("protects Git references and deletes site-owned drafts", async () => {
+  const path = `${baseUrl}/api/gameplay-references`;
+  records.set("gameplay/full-game-004", { origin: "git", turns: [] });
+  records.set("gameplay/full-game-005", { origin: "site", turns: [] });
+  const headers = { Authorization: "Bearer valid" };
+  expect((await fetch(`${path}/full-game-004`, { method: "DELETE" })).status).toBe(401);
+  expect((await fetch(`${path}/full-game-004`, { method: "DELETE", headers })).status).toBe(409);
+  expect((await fetch(`${path}/full-game-005`, { method: "DELETE", headers })).status).toBe(204);
+  expect((await fetch(`${path}/full-game-005`, { method: "DELETE", headers })).status).toBe(404);
 });
 
 it("rejects missing play type, stale revisions, and implicit review", async () => {

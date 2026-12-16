@@ -15,7 +15,7 @@ import {
 } from "./routes/fixtures.js";
 import {
   createGameplayReference, handleGameplayReference, handleGameplayReferences,
-  updateGameplayReference, updateGameplayTurn,
+  deleteGameplayReference, updateGameplayReference, updateGameplayTurn,
 } from "./routes/gameplayReferences.js";
 import authRouter from "./routes/auth.js";
 import { requireOwner } from "./middleware/auth.js";
@@ -51,6 +51,7 @@ export function createServer() {
   app.get("/api/gameplay-references", handleGameplayReferences);
   app.post("/api/gameplay-references", requireOwner, createGameplayReference);
   app.put("/api/gameplay-references/:gameId", requireOwner, updateGameplayReference);
+  app.delete("/api/gameplay-references/:gameId", requireOwner, deleteGameplayReference);
   app.get("/api/gameplay-references/:gameId", handleGameplayReference);
   app.put(
     "/api/gameplay-references/:gameId/turns/:turnNumber",

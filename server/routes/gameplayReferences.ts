@@ -2,7 +2,8 @@ import { checkContinuity } from "../../shared/reference-continuity.js";
 import { validateReferenceNotes } from "../../shared/reference-notes.js";
 import type { RequestHandler } from "express";
 import {
-  createReferenceDocument, getReferenceDocument, listReferenceDocuments, saveDraftIfCurrent,
+  createReferenceDocument, deleteReferenceDocument, getReferenceDocument, listReferenceDocuments,
+  saveDraftIfCurrent,
 } from "../lib/reference-store.js";
 
 export const handleGameplayReferences: RequestHandler = async (_req, res) => {
@@ -146,5 +147,27 @@ export const updateGameplayReference: RequestHandler = async (req, res) => {
     res.json(saved);
   } catch {
     res.status(500).json({ error: "Could not save game reference." });
+  }
+};
+
+export const deleteGameplayReference: RequestHandler = async (req, res) => {
+  const id = String(req.params.gameId ?? "");
+  if (!/^full-game-[0-9]{3}$/.test(id)) {
+    res.status(400).json({ error: "Invalid gameplay reference." });
+    return;
+  }
+  try {
+    const result = await deleteReferenceDocument("gameplay", id);
+    if (result === "missing") {
+      res.status(404).json({ error: "Game reference not found." });
+      return;
+    }
+    if (result === "protected") {
+      res.status(409).json({ error: "Git-backed game references cannot be deleted." });
+      return;
+    }
+    res.status(204).send();
+  } catch {
+    res.status(500).json({ error: "Could not delete game reference." });
   }
 };

@@ -97,7 +97,8 @@ export const createGameplayReference: RequestHandler = async (req, res) => {
     res.status(400).json({ error: "Invalid game ID, title, or turns." });
     return;
   }
-  const noteError = body.turns.map((turn: Record<string, unknown>) => validateReferenceNotes(turn)).find(Boolean);
+  const noteError = body.turns.map((turn: Record<string, unknown>) =>
+    validateReferenceNotes(turn, { allowIncompletePlayType: true })).find(Boolean);
   if (noteError) {
     res.status(422).json({ error: noteError });
     return;
@@ -122,7 +123,8 @@ export const updateGameplayReference: RequestHandler = async (req, res) => {
     res.status(400).json({ error: "Invalid game draft." });
     return;
   }
-  const noteError = body.turns.map((turn: Record<string, unknown>) => validateReferenceNotes(turn)).find(Boolean);
+  const noteError = body.turns.map((turn: Record<string, unknown>) =>
+    validateReferenceNotes(turn, { allowIncompletePlayType: true })).find(Boolean);
   if (noteError) {
     res.status(422).json({ error: noteError });
     return;

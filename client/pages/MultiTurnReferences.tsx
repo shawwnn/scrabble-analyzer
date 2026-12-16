@@ -282,7 +282,9 @@ export default function MultiTurnReferences() {
       ...item.played, tiles: placedTiles(item.boardBefore, item.boardAfter),
     } }));
     const draft = { ...reference, turns: recorded, status: "draft", revision: reference.revision ?? 0 };
-    const noteError = recorded.map((item) => validateReferenceNotes({ ...item })).find(Boolean);
+    const noteError = recorded.map((item) => validateReferenceNotes(
+      { ...item }, { allowIncompletePlayType: true },
+    )).find(Boolean);
     if (noteError) {
       setError(noteError);
       setSaveState("error");

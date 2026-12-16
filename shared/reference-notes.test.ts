@@ -9,6 +9,12 @@ describe("reference notes", () => {
     expect(validateReferenceNotes({ foresight_note: "Block a lane", play_type: "defensive" })).toBeNull();
   });
 
+  it("allows an unfinished foresight note in a draft", () => {
+    expect(validateReferenceNotes(
+      { foresight_note: "Open a lane" }, { allowIncompletePlayType: true },
+    )).toBeNull();
+  });
+
   it("reads existing and new note fields without changing them", () => {
     expect(readReferenceNotes({ foresight_note: "Save Z", play_type: "offensive" }))
       .toEqual({ reason: undefined, foresight_note: "Save Z", play_type: "offensive" });

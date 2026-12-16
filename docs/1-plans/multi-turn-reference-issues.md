@@ -77,7 +77,7 @@ Done when the failure has a reproducible case and the fix can be checked against
 - [x] 1a. Remove continuity and placed-tile completeness from draft-save blocking rules.
 - [x] 1b. Keep continuity information as a warning that does not prevent draft saving.
 - [x] 1c. Allow unfinished turns and arbitrary board contents to pass draft-save validation.
-- [ ] 1d. Preserve note type checks that protect the stored data shape.
+- [x] 1d. Preserve note type checks that protect the stored data shape.
 - [ ] 1e. Keep autosave, manual Save, retry, revision checks, and local edits after failure working.
 
 Done when Save succeeds for empty, partial, disconnected, and freely placed boards.
@@ -144,3 +144,4 @@ Done when all acceptance checks pass and the production release is reviewed.
 | 2026-12-16 | Review | Recorded user concerns and audited current UI/save paths. | Code inspection; no fixes yet. |
 | 2026-12-16 | 0a/0b | Reproduced the client-side continuity gate in `saveGameDraft()`. | Code audit; fix begins in Phase 1. |
 | 2026-12-16 | 1a/1b/1c | Draft saving no longer blocks on continuity or placed-tile completeness. | Typecheck pending; note validation remains. |
+| 2026-12-16 | 1d | Drafts may contain an unfinished Foresight note; malformed note values remain rejected. | Focused notes test, typecheck. |

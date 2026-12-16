@@ -15,12 +15,15 @@ export function readReferenceNotes(value: Record<string, unknown>): ReferenceNot
   return { reason, foresight_note, play_type };
 }
 
-export function validateReferenceNotes(value: Record<string, unknown>): string | null {
+export function validateReferenceNotes(
+  value: Record<string, unknown>, options: { allowIncompletePlayType?: boolean } = {},
+): string | null {
   if (value.reason !== undefined && typeof value.reason !== "string") return "Reason must be text.";
   if (value.foresight_note !== undefined && typeof value.foresight_note !== "string") {
     return "Foresight note must be text.";
   }
-  if (typeof value.foresight_note === "string" && value.foresight_note.trim() &&
+  if (!options.allowIncompletePlayType && typeof value.foresight_note === "string" &&
+      value.foresight_note.trim() &&
       value.play_type !== "offensive" && value.play_type !== "defensive") {
     return "Choose Offensive or Defensive for the Foresight note.";
   }

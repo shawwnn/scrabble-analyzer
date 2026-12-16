@@ -137,7 +137,7 @@ Done when all acceptance checks pass and the progress log contains reproducible 
 | Date | Phase | Result | Evidence |
 | --- | --- | --- | --- |
 | 2026-12-16 | 0a/0b | Audited API, storage, UI, auth, and action paths. | No delete implementation exists. |
-| 2026-12-16 | 0c/0d | Protected Git-backed records and documented the delete contract. | Scope and safety boundaries above. |
+| 2026-12-16 | 0c/0d | Protected Git-backed records and documented the contract. | Scope and safety boundaries. |
 
 ## Implementation commits
 

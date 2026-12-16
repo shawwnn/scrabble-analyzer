@@ -90,6 +90,15 @@ it("keeps the newer game draft when a stale save arrives", async () => {
   expect(records.get("gameplay/full-game-001")?.title).toBe("Newer game");
 });
 
+it("saves a multi-turn draft with an unfinished Foresight note", async () => {
+  const path = `${baseUrl}/api/gameplay-references`;
+  const headers = { "Content-Type": "application/json", Authorization: "Bearer valid" };
+  const game = { gameId: "full-game-003", title: "Draft", turns: [
+    { turn: 1, player: "You", foresight_note: "Keep the lane open" },
+  ] };
+  expect((await fetch(path, { method: "POST", headers, body: JSON.stringify(game) })).status).toBe(201);
+});
+
 it("requires an explicit transition to reopen a reviewed position", async () => {
   const key = "fixture/rack-ae";
   records.set(key, { ...records.get(key), reviewed: true, revision: 2 });

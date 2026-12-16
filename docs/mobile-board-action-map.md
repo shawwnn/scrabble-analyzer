@@ -522,6 +522,9 @@ fifth, between Rack and New. The existing picker Undo uses the same history.
   (Pencil icon). Details includes game selection and name. Selection returns to the chosen game and turn.
 - On compact screens, game selection, turn forms, continuity warnings, and correction buttons appear through
   Details or Menu. The duplicated desktop forms are hidden, and Save reports Unsaved/Saving/Saved/Retry.
+- Details keeps player, rack, and Reason/Foresight notes visible. Played word, move score, coordinates,
+  direction, bag count, totals, placement notes, and alternatives sit in collapsed Optional recorded facts.
+  The board history override appears only when the current turns produce a warning.
 - Retry loading (RotateCcw icon) appears in Menu when list or game loading fails. The page also shows an
   explicit Retry button; a successful retry returns to the selected game.
 - Use board as starting position (Pencil icon) is enabled only on a free-form sequence start; Load previous

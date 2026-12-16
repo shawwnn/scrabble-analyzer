@@ -40,7 +40,8 @@ export function checkContinuity(turns: Turn[]): ContinuityIssue[] {
 
 export function draftContinuityError(turns: Turn[], acknowledged: boolean): string | null {
   const issues = checkContinuity(turns);
-  if (issues.some((issue) => issue.severity === "error")) return "Resolve turn errors before saving.";
-  if (issues.length > 0 && !acknowledged) return "Acknowledge continuity warnings before saving.";
+  if (issues.some((issue) => issue.severity === "error"))
+    return "A recorded tile is missing from the board. Check this turn before saving.";
+  if (issues.length > 0 && !acknowledged) return "Check the board history warning before saving.";
   return null;
 }

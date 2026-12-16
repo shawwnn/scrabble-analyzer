@@ -193,6 +193,9 @@ export default function MultiTurnReferences() {
     turn?.boardBefore && turn.played.start && turn.played.tiles?.length,
   );
   const boardAfter = turn ? getBoardAfter(turn) : {};
+  const continuityIssues = checkContinuity(reference?.turns.map((item) =>
+    item.turn === turn?.turn ? { ...item, boardAfter: serializeBoard(editor.board) } : item) ?? []);
+  const hasHistoryWarning = continuityIssues.some((issue) => issue.severity === "warning");
   const dirty = Boolean(turn && (
     JSON.stringify(editor.board) !== JSON.stringify(toBoard(boardAfter)) ||
     editor.rack !== turn.rack.join("")
@@ -265,6 +268,7 @@ export default function MultiTurnReferences() {
     setReference({ gameId: id, title: "New game reference", status: "draft", turns: [firstTurn] });
     setSearchParams({ game: id, turn: "1" });
     setCreating(true);
+    setAcknowledgeWarnings(false);
     setMetadataDirty(false);
     editor.load({}, "", { historyScope: `${id}/${firstTurn.turnId}` });
   }
@@ -447,15 +451,15 @@ export default function MultiTurnReferences() {
         className="rounded-lg border border-primary p-2">Move turn earlier</button>}
       {creating && <button type="button" onClick={() => reorderTurn(1)}
         className="rounded-lg border border-primary p-2">Move turn later</button>}
-      {creating && checkContinuity(reference?.turns ?? []).map((issue, index) =>
+      {creating && continuityIssues.map((issue, index) =>
         <p key={`${issue.turn}-${index}`} role="status"
           className="reference-desktop-fields rounded-lg border border-amber-400 p-2">
           Turn {issue.turn} · {issue.severity} · {issue.message}
         </p>)}
-      {creating && <label className="reference-desktop-fields flex gap-2">
+      {creating && hasHistoryWarning && <label className="reference-desktop-fields flex gap-2">
         <input type="checkbox" checked={acknowledgeWarnings}
           onChange={(event) => setAcknowledgeWarnings(event.target.checked)} />
-        Acknowledge continuity warnings in this draft
+        Save despite the board history warning
       </label>}
       {orderWarning && <p role="status" className="reference-desktop-fields rounded-lg border border-amber-400 p-2">
         {orderWarning}
@@ -972,12 +976,12 @@ export default function MultiTurnReferences() {
           </div>}
             </div>
           </details>}
-          {creating && <label className="flex items-center gap-2 text-sm">
+          {creating && hasHistoryWarning && <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" checked={acknowledgeWarnings}
               onChange={(event) => setAcknowledgeWarnings(event.target.checked)} />
-            Acknowledge continuity warnings
+            Save despite the board history warning
           </label>}
-          {checkContinuity(reference?.turns ?? []).map((issue, index) =>
+          {continuityIssues.map((issue, index) =>
             <p key={`${issue.turn}-${index}`} role="status" className="rounded-lg border border-amber-400 p-2 text-sm">
               Turn {issue.turn} · {issue.severity} · {issue.message}
             </p>)}

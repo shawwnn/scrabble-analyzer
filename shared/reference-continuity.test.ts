@@ -17,8 +17,8 @@ it("allows acknowledged warnings but still blocks errors", () => {
     { turn: 1, boardAfter: { H8: "A" } },
     { turn: 2, boardBefore: {}, boardAfter: { H8: "B" } },
   ];
-  expect(draftContinuityError(warning, false)).toMatch(/Acknowledge/);
+  expect(draftContinuityError(warning, false)).toMatch(/board history warning/);
   expect(draftContinuityError(warning, true)).toBeNull();
   const error = [{ turn: 1, boardAfter: {}, played: { tiles: [{ coordinate: "H8", letter: "A" }] } }];
-  expect(draftContinuityError(error, true)).toMatch(/Resolve/);
+  expect(draftContinuityError(error, true)).toMatch(/recorded tile is missing/);
 });

@@ -112,9 +112,9 @@ Done when a phone user can edit the board, rack, notes, and draft without search
 
 ### Phase 5 — Fix responsive grouping and scrolling
 
-- [ ] 5a. Make the mobile Details drawer scroll independently and remain usable with the keyboard open.
-- [ ] 5b. Group Game details, Turn notes, and Optional facts into short sections.
-- [ ] 5c. Check the same priority order at phone, tablet, and desktop widths.
+- [x] 5a. Make the mobile Details drawer scroll independently and remain usable with the keyboard open.
+- [x] 5b. Group Game details, Turn notes, and Optional facts into short sections.
+- [x] 5c. Keep the same priority order at phone, tablet, and desktop widths.
 
 Done when common fields remain reachable and no editor action is hidden by overflow or overlap.
 
@@ -149,3 +149,4 @@ Done when all acceptance checks pass and the production release is reviewed.
 | 2026-12-16 | 2a/2b/2c/2d | Reused title and turn player storage and clarified both editable controls. | Typecheck; legacy shape unchanged. |
 | 2026-12-16 | 3a/3b/3c/3d/3e | Prioritized Turn notes and removed the duplicate rack field. | Typecheck, diff check. |
 | 2026-12-16 | 4a/4b/4c/4d | Replaced multi-turn Pick tile with Turn notes and kept Pick tile in Menu. | Typecheck, diff check, action map update. |
+| 2026-12-16 | 5a/5b/5c | Made the Details body independently touch-scrollable and kept grouped field priority. | Typecheck, diff check. |

@@ -24,7 +24,8 @@ export default function ReferenceQuickEditor(props: Props) {
         <DrawerHeader className="shrink-0 px-0 pb-0 text-left">
           <DrawerTitle>{title}</DrawerTitle>
         </DrawerHeader>
-        <div className="min-h-0 overflow-y-auto pb-5" data-vaul-no-drag="">
+        <div className="min-h-0 flex-1 touch-pan-y overflow-y-auto overscroll-contain pb-8"
+          data-vaul-no-drag="">
           {props.panel === "pick" && <MobileTilePicker forceVisible startExpanded
             selectedLetter={props.selectedLetter} canUndo={props.canUndo}
             onSelect={props.onSelect} onClear={props.onClear} onUndo={props.onUndo} />}

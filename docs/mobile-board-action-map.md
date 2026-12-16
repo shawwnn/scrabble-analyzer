@@ -510,10 +510,9 @@ fifth, between Rack and New. The existing picker Undo uses the same history.
 
 ### Multi-Turn References
 
-- Mobile bar uses the shared reference layout: Menu (menu icon), Pick tile (Type icon), Save (Save icon),
+- Mobile bar uses the shared reference layout: Menu (menu icon), Turn notes (FileText icon), Save (Save icon),
   Rack (Grid2X2 icon), Undo (RotateCcw icon), New (Plus icon). Save is disabled without a draft or while saving.
-  Pick and Rack open
-  the shared drawers; closing them returns to the same turn. New starts an empty game.
+  Turn notes and Rack open the shared drawers; closing them returns to the same turn. New starts an empty game.
 - Menu: Details (FileText icon) edits per-turn Reason, Foresight note, and play type; Add turn (ListPlus icon),
   Restart empty (RotateCcw icon), Download JSON
   (Download icon), and Save turn correction (ShieldCheck icon). Draft-only actions are disabled outside edit
@@ -525,7 +524,7 @@ fifth, between Rack and New. The existing picker Undo uses the same history.
 - Details keeps player and Reason/Foresight notes visible; Rack remains on the sticky bar.
   Played word, move score, coordinates,
   direction, bag count, totals, placement notes, and alternatives sit in collapsed Optional recorded facts.
-  The board history override appears only when the current turns produce a warning.
+  Board history warnings are informational and do not block draft saving.
 - Retry loading (RotateCcw icon) appears in Menu when list or game loading fails. The page also shows an
   explicit Retry button; a successful retry returns to the selected game.
 - Use board as starting position (Pencil icon) is enabled only on a free-form sequence start; Load previous
@@ -539,7 +538,7 @@ fifth, between Rack and New. The existing picker Undo uses the same history.
 - Draft controls are hidden while reading an existing non-draft reference. Save is disabled while saving.
 - Select game.
 - Select turn.
-- Pick tile.
+- Pick tile remains available through the Game reference menu.
 - Keyboard controls.
 - Load previous turn board.
 - Save turn correction.

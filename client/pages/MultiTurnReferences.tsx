@@ -22,7 +22,7 @@ import type { ReferenceNotes } from "@shared/reference-notes";
 import ReferenceMobileActions from "@/components/ReferenceMobileActions";
 import ReferenceQuickEditor, { type ReferencePanel } from "@/components/ReferenceQuickEditor";
 import { ArrowLeft, ArrowRight, Download, FileText, ListPlus, Pencil,
-  RotateCcw, ShieldCheck } from "lucide-react";
+  RotateCcw, ShieldCheck, Type } from "lucide-react";
 import ReferenceNotesEditor from "@/components/ReferenceNotesEditor";
 import { useReferenceAutosave } from "@/hooks/useReferenceAutosave";
 import { referenceNetworkError, referenceSaveError } from "@/lib/reference-save-error";
@@ -819,7 +819,8 @@ export default function MultiTurnReferences() {
           />
         </>
       )}
-      <ReferenceMobileActions onPick={() => setMobilePanel("pick")}
+      <ReferenceMobileActions onPick={() => setMobilePanel("pick")} onNotes={() => setMobilePanel("details")}
+        notesAction
         onRack={() => setMobilePanel("rack")}
         onUndo={editor.undoLastEdit} canUndo={editor.canUndoEdit}
         onSave={() => void flushGameDraft()} onNew={startNewGame}
@@ -828,6 +829,8 @@ export default function MultiTurnReferences() {
           dirty || metadataDirty ? "Unsaved" : saveState === "saved" ? "Saved" : "Ready"}
         groups={[{ id: "game-reference-actions", label: "Game reference",
           description: "Edit this game and its turns", icon: FileText, actions: [
+            { id: "game-reference-pick-tile", label: "Pick tile", icon: Type,
+              onSelect: () => setMobilePanel("pick") },
             { id: "game-reference-details", label: "Details and notes", icon: FileText,
               onSelect: () => setMobilePanel("details") },
             { id: "game-reference-retry-load", label: "Retry loading", icon: RotateCcw,

@@ -103,10 +103,10 @@ Done when the common turn notes are reachable first and rack editing has one cle
 
 ### Phase 4 — Reorder mobile actions
 
-- [ ] 4a. Replace the multi-turn Pick tile slot with Turn notes if board letter entry remains accessible.
-- [ ] 4b. Keep Save, Rack, Undo, and New in the shared mobile action bar.
-- [ ] 4c. Keep tile selection available through Menu or another direct board control.
-- [ ] 4d. Update stable action IDs and nesting in `docs/mobile-board-action-map.md`.
+- [x] 4a. Replace the multi-turn Pick tile slot with Turn notes; retain board letter entry in the menu.
+- [x] 4b. Keep Save, Rack, Undo, and New in the shared mobile action bar.
+- [x] 4c. Keep tile selection available through the Game reference menu.
+- [x] 4d. Update stable action IDs and nesting in `docs/mobile-board-action-map.md`.
 
 Done when a phone user can edit the board, rack, notes, and draft without searching through the drawer.
 
@@ -148,3 +148,4 @@ Done when all acceptance checks pass and the production release is reviewed.
 | 2026-12-16 | 1e | Kept autosave, manual Save, retry, revision checks, and local edits intact. | Existing save-path audit; typecheck. |
 | 2026-12-16 | 2a/2b/2c/2d | Reused title and turn player storage and clarified both editable controls. | Typecheck; legacy shape unchanged. |
 | 2026-12-16 | 3a/3b/3c/3d/3e | Prioritized Turn notes and removed the duplicate rack field. | Typecheck, diff check. |
+| 2026-12-16 | 4a/4b/4c/4d | Replaced multi-turn Pick tile with Turn notes and kept Pick tile in Menu. | Typecheck, diff check, action map update. |

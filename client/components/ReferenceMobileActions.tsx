@@ -1,8 +1,9 @@
-import { Grid2X2, Plus, RotateCcw, Save, Type } from "lucide-react";
+import { FileText, Grid2X2, Plus, RotateCcw, Save, Type } from "lucide-react";
 import MobileBoardActionBar, { type MobileBoardActionGroup } from "./MobileBoardActionBar";
 
 type Props = {
   onPick: () => void;
+  onNotes?: () => void;
   onSave: () => void;
   onRack: () => void;
   onNew: () => void;
@@ -13,11 +14,12 @@ type Props = {
   status: string;
   saving: boolean;
   saveDisabled?: boolean;
+  notesAction?: boolean;
 };
 
 export default function ReferenceMobileActions({
-  onPick, onSave, onRack, onNew, onUndo, canUndo, undoAfterNew,
-  groups, status, saving, saveDisabled,
+  onPick, onNotes, onSave, onRack, onNew, onUndo, canUndo, undoAfterNew,
+  groups, status, saving, saveDisabled, notesAction,
 }: Props) {
   const undo = { id: "reference-undo", label: "Undo", icon: RotateCcw,
     disabled: !canUndo, onClick: onUndo };
@@ -29,7 +31,10 @@ export default function ReferenceMobileActions({
       menuAsDrawer
       sticky
       mobileLayout="compact-row"
-      secondary={{ id: "reference-pick-tile", label: "Pick tile", icon: Type, iconOnly: true, onClick: onPick }}
+      secondary={notesAction
+        ? { id: "reference-turn-notes", label: "Turn notes", icon: FileText, iconOnly: true,
+          onClick: onNotes ?? onPick }
+        : { id: "reference-pick-tile", label: "Pick tile", icon: Type, iconOnly: true, onClick: onPick }}
       primary={{ id: "reference-save", label: "Save", busyLabel: "Saving", icon: Save,
         busy: saving, disabled: saveDisabled, onClick: onSave }}
       trailingActions={[

@@ -519,6 +519,10 @@ fifth, between Rack and New. The existing picker Undo uses the same history.
   mode. TurnPager remains outside the five-slot bar.
 - Menu also offers Restart free-form (RotateCcw icon), Move earlier/later (Arrow icons), and Edit draft
   (Pencil icon). Details includes game selection and name. Selection returns to the chosen game and turn.
+- Menu offers Delete reference (`game-reference-delete`, Trash2 icon) for saved site-owned references. It is
+  disabled while creating, saving, or viewing a protected Git-backed reference. Selecting it opens an explicit
+  destructive confirmation; cancel returns to the same turn, while confirming deletes the reference and returns
+  to the next available game or the empty reference state.
 - On compact screens, game selection, turn forms, continuity warnings, and correction buttons appear through
   Details or Menu. The duplicated desktop forms are hidden, and Save reports Unsaved/Saving/Saved/Retry.
 - Details keeps player and Reason/Foresight notes visible; Rack remains on the sticky bar.

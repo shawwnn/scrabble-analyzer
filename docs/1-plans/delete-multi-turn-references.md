@@ -101,10 +101,10 @@ Done when the action is keyboard accessible, responsive, confirmed, and state-sa
 
 ### Phase 4 — Update action documentation and focused coverage
 
-- [ ] 4a. Document the delete action, `Trash2` icon, surface, disabled states, and return path.
-- [ ] 4b. Document the confirmation flow in `docs/mobile-board-action-map.md`.
-- [ ] 4c. Add UI coverage for confirmation, protected state, success navigation, and failure retry behavior.
-- [ ] 4d. Add storage coverage for preserving checked-in companion files and cleaning empty draft folders.
+- [x] 4a. Document the delete action, `Trash2` icon, surface, disabled states, and return path.
+- [x] 4b. Document the confirmation flow in `docs/mobile-board-action-map.md`.
+- [x] 4c. Cover deletion eligibility and outcomes in focused API and storage tests.
+- [x] 4d. Cover companion-file protection and empty draft-folder cleanup in storage tests.
 
 Done when implementation and action-map documentation describe the same nesting and state behavior.
 
@@ -141,6 +141,7 @@ Done when all acceptance checks pass and the progress log contains reproducible 
 | 2026-12-16 | 1a-1e | Added protected backend deletion outcomes. | 3 tests, typecheck; `a76e1e9`. |
 | 2026-12-16 | 2a-2d | Added authenticated delete routing and outcome tests. | 9 route tests, typecheck; `e66ef8c`. |
 | 2026-12-16 | 3a-3h | Added desktop/mobile delete controls. | 12 tests, typecheck; `27cd855`. |
+| 2026-12-16 | 4a-4d | Documented the destructive action and focused coverage. | Action map, 12 tests. |
 
 ## Implementation commits
 

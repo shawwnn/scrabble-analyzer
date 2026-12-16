@@ -88,14 +88,14 @@ Done when route tests cover authorization, success, protected data, missing data
 
 ### Phase 3 — Add the desktop and mobile delete flow
 
-- [ ] 3a. Add delete target, loading, and error state to `MultiTurnReferences`.
-- [ ] 3b. Add a desktop delete control near game selection with an accessible label.
-- [ ] 3c. Add mobile action ID `game-reference-delete` under the Game reference menu.
-- [ ] 3d. Use a reference-specific confirmation dialog with destructive styling and loading state.
-- [ ] 3e. Explain that unsaved edits will be discarded before confirmation.
-- [ ] 3f. Disable deletion for protected, unsaved, or currently saving references.
-- [ ] 3g. After success, remove the item and navigate to the next valid reference or empty state.
-- [ ] 3h. Keep the current reference and edits intact when deletion fails.
+- [x] 3a. Add delete target, loading, and error state to `MultiTurnReferences`.
+- [x] 3b. Add a desktop delete control near game selection with an accessible label.
+- [x] 3c. Add mobile action ID `game-reference-delete` under the Game reference menu.
+- [x] 3d. Use a reference-specific confirmation dialog with destructive styling and loading state.
+- [x] 3e. Explain that unsaved edits will be discarded before confirmation.
+- [x] 3f. Disable deletion for protected, unsaved, or currently saving references.
+- [x] 3g. After success, remove the item and navigate to the next valid reference or empty state.
+- [x] 3h. Keep the current reference and edits intact when deletion fails.
 
 Done when the action is keyboard accessible, responsive, confirmed, and state-safe on success or failure.
 
@@ -140,6 +140,7 @@ Done when all acceptance checks pass and the progress log contains reproducible 
 | 2026-12-16 | 0c/0d | Protected Git-backed records and documented the contract. | Scope and safety boundaries. |
 | 2026-12-16 | 1a-1e | Added protected backend deletion outcomes. | 3 tests, typecheck; `a76e1e9`. |
 | 2026-12-16 | 2a-2d | Added authenticated delete routing and outcome tests. | 9 route tests, typecheck; `e66ef8c`. |
+| 2026-12-16 | 3a-3h | Added desktop/mobile delete controls and confirmation state. | 12 focused tests, typecheck; `27cd855`. |
 
 ## Implementation commits
 
@@ -147,3 +148,4 @@ Done when all acceptance checks pass and the progress log contains reproducible 
 | --- | --- | --- | --- |
 | `a76e1e9` | 1a/1b/1c/1d/1e | Added protected reference deletion storage. | Focused tests, typecheck. |
 | `e66ef8c` | 2a/2b/2c/2d | Added authenticated multi-turn deletion API. | Route tests, typecheck. |
+| `27cd855` | 3a/3b/3c/3d/3e/3f/3g/3h | Added confirmed deletion UI. | Focused tests, typecheck. |

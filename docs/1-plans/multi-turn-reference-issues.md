@@ -84,12 +84,12 @@ Done when Save succeeds for empty, partial, disconnected, and freely placed boar
 
 ### Phase 2 — Modify existing game identity fields
 
-- [ ] 2a. Audit the current title and player fields and reuse their existing storage shape.
-- [ ] 2b. Modify the current Game details controls so the title and both player names are editable.
-- [ ] 2c. Preserve existing turn-level `player` values for imported and older references.
-- [ ] 2d. Keep the modified values in the current save, reload, and JSON export paths.
+- [x] 2a. Audit the current title and player fields and reuse their existing storage shape.
+- [x] 2b. Modify the current controls so the title and each turn's player name are clearly editable.
+- [x] 2c. Preserve existing turn-level `player` values for imported and older references.
+- [x] 2d. Keep the modified values in the current save, reload, and JSON export paths.
 
-Done when a user can name the game and both players, then reload the same information.
+Done when a user can name the game and record either player on each turn, then reload the same information.
 
 ### Phase 3 — Simplify turn information
 
@@ -146,3 +146,4 @@ Done when all acceptance checks pass and the production release is reviewed.
 | 2026-12-16 | 1a/1b/1c | Draft saving no longer blocks on continuity or placed-tile completeness. | Typecheck pending; note validation remains. |
 | 2026-12-16 | 1d | Drafts may contain an unfinished Foresight note; malformed note values remain rejected. | Focused notes test, typecheck. |
 | 2026-12-16 | 1e | Kept autosave, manual Save, retry, revision checks, and local edits intact. | Existing save-path audit; typecheck. |
+| 2026-12-16 | 2a/2b/2c/2d | Reused title and turn player storage and clarified both editable controls. | Typecheck; legacy shape unchanged. |

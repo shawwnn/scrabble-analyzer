@@ -490,8 +490,9 @@ export default function MultiTurnReferences() {
               ...(!foresight_note.trim() && { play_type: undefined }) })}
             onPlayType={(play_type) => editDraftTurn({ play_type: play_type || undefined })} />
         </div>
-        <label>Player
+        <label>Player name for this turn
           <input value={turn.player} onChange={(event) => editDraftTurn({ player: event.target.value })}
+            placeholder="You or opponent"
             className="w-full rounded-lg border border-input p-2" />
         </label>
         <label>Rack
@@ -890,8 +891,9 @@ export default function MultiTurnReferences() {
               </option>)}
             </select>
           </label>
-          {creating && <label className="block text-sm font-semibold">Player
+          {creating && <label className="block text-sm font-semibold">Player name for this turn
             <input value={turn.player} onChange={(event) => editDraftTurn({ player: event.target.value })}
+              placeholder="You or opponent"
               className="mt-2 w-full rounded-lg border border-input bg-background p-3" />
           </label>}
           {creating && turn.sequenceStart && <label className="block text-sm font-semibold">Starting board

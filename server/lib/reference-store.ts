@@ -1,10 +1,11 @@
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readdir, rmdir, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { listReferenceIds, readReferenceFile, referenceFilePath } from "./reference-files.mjs";
 import { getSupabase, hasSupabaseConfig } from "../db/supabase.js";
 
 export type ReferenceKind = "fixture" | "gameplay";
 export type ReferenceDocument = Record<string, unknown>;
+export type DeleteReferenceResult = "deleted" | "missing" | "protected";
 
 const tableName = "reference_documents";
 
@@ -99,4 +100,31 @@ export async function createReferenceDocument(
     if ((error as NodeJS.ErrnoException).code === "EEXIST") return false;
     throw error;
   }
+}
+
+export async function deleteReferenceDocument(
+  kind: ReferenceKind, id: string,
+): Promise<DeleteReferenceResult> {
+  if (hasSupabaseConfig()) {
+    const { data, error } = await getSupabase().from(tableName).select("data")
+      .eq("kind", kind).eq("document_id", id).maybeSingle();
+    if (error) throw error;
+    if (!data?.data) return "missing";
+    if (data.data.origin !== "site") return "protected";
+    const { data: deleted, error: deleteError } = await getSupabase().from(tableName).delete()
+      .eq("kind", kind).eq("document_id", id).eq("data->>origin", "site").select("document_id");
+    if (deleteError) throw deleteError;
+    return deleted?.length ? "deleted" : "missing";
+  }
+  const file = referenceFilePath(kind, id);
+  const current = await getReferenceDocument(kind, id);
+  if (!current) return "missing";
+  if (current.origin !== "site") return "protected";
+  const entries = await readdir(path.dirname(file));
+  if (entries.some((entry) => entry !== path.basename(file))) return "protected";
+  await unlink(file);
+  try { await rmdir(path.dirname(file)); } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== "ENOTEMPTY") throw error;
+  }
+  return "deleted";
 }

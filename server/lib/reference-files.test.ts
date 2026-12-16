@@ -4,8 +4,8 @@ import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { listReferenceIds, readReferenceFile, referenceFilePath } from "./reference-files.mjs";
 import {
-  createReferenceDocument, getReferenceDocument, listReferenceDocuments, saveDraftIfCurrent,
-  saveReferenceDocument,
+  createReferenceDocument, deleteReferenceDocument, getReferenceDocument, listReferenceDocuments,
+  saveDraftIfCurrent, saveReferenceDocument,
 } from "./reference-store";
 
 vi.mock("../db/supabase.js", () => ({ hasSupabaseConfig: () => false, getSupabase: vi.fn() }));
@@ -49,6 +49,11 @@ describe("gameplay reference storage", () => {
     expect(await readReferenceFile("gameplay", "full-game-001")).toEqual({ turns: [1], origin: "site" });
     expect(await createReferenceDocument("gameplay", "full-game-002", { turns: [] })).toBe(true);
     expect(await getReferenceDocument("gameplay", "full-game-002")).toEqual({ turns: [], origin: "site" });
+    expect(await deleteReferenceDocument("gameplay", "full-game-002")).toBe("deleted");
+    expect(await getReferenceDocument("gameplay", "full-game-002")).toBeNull();
+    await writeFile(path.join(multi, "game-record.md"), "protected");
+    expect(await deleteReferenceDocument("gameplay", "full-game-001")).toBe("protected");
+    expect(await getReferenceDocument("gameplay", "full-game-001")).toEqual({ turns: [1], origin: "site" });
   });
 
   it("keeps checked-in references readable by the shared discovery used for seeding", async () => {

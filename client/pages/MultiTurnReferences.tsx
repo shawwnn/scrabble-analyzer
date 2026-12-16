@@ -509,6 +509,9 @@ export default function MultiTurnReferences() {
             editDraftTurn({ rack: [...rack] });
           }} className="w-full rounded-lg border border-input p-2" />
         </label>
+        <details className="md:col-span-2 rounded-lg border border-border p-3">
+          <summary className="cursor-pointer font-semibold">Optional recorded facts</summary>
+          <div className="mt-3 grid gap-2 md:grid-cols-2">
         <label>Played word
           <input value={turn.played.word} onChange={(event) => editDraftTurn({
             played: { ...turn.played, word: event.target.value.toUpperCase() },
@@ -565,6 +568,8 @@ export default function MultiTurnReferences() {
             <option value="horizontal">Horizontal</option><option value="vertical">Vertical</option>
           </select>
         </label>
+          </div>
+        </details>
       </section>}
       <section className="reference-desktop-fields grid gap-3 rounded-2xl border border-border bg-card p-4 shadow-sm
         md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
@@ -904,6 +909,9 @@ export default function MultiTurnReferences() {
               <option value="free-form">Free-form board</option>
             </select>
           </label>}
+          {creating && <details className="rounded-lg border border-border p-3">
+            <summary className="cursor-pointer text-sm font-semibold">Optional recorded facts</summary>
+            <div className="mt-3 space-y-4">
           {creating && <label className="block text-sm font-semibold">Played word
             <input value={turn.played.word} onChange={(event) => editDraftTurn({
               played: { ...turn.played, word: event.target.value.toUpperCase() },
@@ -962,6 +970,8 @@ export default function MultiTurnReferences() {
               ...turn.alternatives, { rank: turn.alternatives.length + 1, word: "", score: 0 },
             ] })} className="rounded-lg border border-primary p-2">Add alternative</button>
           </div>}
+            </div>
+          </details>}
           {creating && <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" checked={acknowledgeWarnings}
               onChange={(event) => setAcknowledgeWarnings(event.target.checked)} />

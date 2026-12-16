@@ -69,6 +69,7 @@ type GameSummary = {
   title: string;
   status: string;
   turnCount: number;
+  canDelete?: boolean;
 };
 
 function toBoard(

@@ -77,6 +77,9 @@ it("protects Git references and deletes site-owned drafts", async () => {
   records.set("gameplay/full-game-004", { origin: "git", turns: [] });
   records.set("gameplay/full-game-005", { origin: "site", turns: [] });
   const headers = { Authorization: "Bearer valid" };
+  const listing = await (await fetch(path)).json() as { games: Array<{ gameId: string; canDelete?: boolean }> };
+  expect(listing.games.find((game) => game.gameId === "full-game-004")?.canDelete).toBe(false);
+  expect(listing.games.find((game) => game.gameId === "full-game-005")?.canDelete).toBe(true);
   expect((await fetch(`${path}/full-game-004`, { method: "DELETE" })).status).toBe(401);
   expect((await fetch(`${path}/full-game-004`, { method: "DELETE", headers })).status).toBe(409);
   expect((await fetch(`${path}/full-game-005`, { method: "DELETE", headers })).status).toBe(204);

@@ -14,6 +14,7 @@ export const handleGameplayReferences: RequestHandler = async (_req, res) => {
       title: typeof data.title === "string" ? data.title : id,
       status: typeof data.status === "string" ? data.status : "draft",
       turnCount: Array.isArray(data.turns) ? data.turns.length : 0,
+      canDelete: data.origin === "site",
     }));
     res.json({ games });
   } catch {

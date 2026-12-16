@@ -140,7 +140,7 @@ Done when all acceptance checks pass and the progress log contains reproducible 
 | 2026-12-16 | 0c/0d | Protected Git-backed records and documented the contract. | Scope and safety boundaries. |
 | 2026-12-16 | 1a-1e | Added protected backend deletion outcomes. | 3 tests, typecheck; `a76e1e9`. |
 | 2026-12-16 | 2a-2d | Added authenticated delete routing and outcome tests. | 9 route tests, typecheck; `e66ef8c`. |
-| 2026-12-16 | 3a-3h | Added desktop/mobile delete controls and confirmation state. | 12 focused tests, typecheck; `27cd855`. |
+| 2026-12-16 | 3a-3h | Added desktop/mobile delete controls. | 12 tests, typecheck; `27cd855`. |
 
 ## Implementation commits
 

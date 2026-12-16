@@ -68,11 +68,11 @@ Done when the deletion boundary and response behavior are agreed before code cha
 
 ### Phase 1 — Add storage deletion primitives
 
-- [ ] 1a. Add a typed `deleteReferenceDocument` operation to the reference store.
-- [ ] 1b. For Supabase, scope deletion by `kind`, `document_id`, and site ownership.
-- [ ] 1c. For local JSON, reject protected records before unlinking any file.
-- [ ] 1d. Remove only the gameplay JSON and an empty directory; preserve companion source files.
-- [ ] 1e. Return explicit deleted, missing, and protected outcomes to the route layer.
+- [x] 1a. Add a typed `deleteReferenceDocument` operation to the reference store.
+- [x] 1b. For Supabase, scope deletion by `kind`, `document_id`, and site ownership.
+- [x] 1c. For local JSON, reject protected records before unlinking any file.
+- [x] 1d. Remove only the gameplay JSON and an empty directory; preserve companion source files.
+- [x] 1e. Return explicit deleted, missing, and protected outcomes to the route layer.
 
 Done when storage tests prove that eligible records delete and protected records remain intact
 in both backends.
@@ -138,9 +138,10 @@ Done when all acceptance checks pass and the progress log contains reproducible 
 | --- | --- | --- | --- |
 | 2026-12-16 | 0a/0b | Audited API, storage, UI, auth, and action paths. | No delete implementation exists. |
 | 2026-12-16 | 0c/0d | Protected Git-backed records and documented the contract. | Scope and safety boundaries. |
+| 2026-12-16 | 1a/1b/1c/1d/1e | Added backend deletion outcomes with local source-file protection. | 3 storage tests, typecheck; `a76e1e9`. |
 
 ## Implementation commits
 
 | Commit | Phase | Summary | Verification |
 | --- | --- | --- | --- |
-| — | — | Not started. | — |
+| `a76e1e9` | 1a/1b/1c/1d/1e | Added protected reference deletion storage. | Focused tests, typecheck. |

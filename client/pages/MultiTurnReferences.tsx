@@ -917,6 +917,7 @@ export default function MultiTurnReferences() {
           ] }]} />
       <ReferenceQuickEditor panel={mobilePanel} onClose={() => setMobilePanel(null)}
         rack={editor.rack} onRack={(value) => editor.editRack(normalizeRack(value))}
+        rackReadOnly={!creating}
         selectedLetter={editor.selectedLetter} canUndo={editor.canUndo}
         onSelect={(letter) => { editor.setSelectedLetter(letter); editor.setSelectedRackIndex(null); }}
         onClear={() => editor.setSelectedLetter("")} onUndo={editor.undoLastPlacement}
@@ -962,6 +963,7 @@ export default function MultiTurnReferences() {
             <h3 className="text-sm font-semibold">Turn notes</h3>
             <div className="mt-3">
               <ReferenceNotesEditor reason={turn.reason ?? ""} foresightNote={turn.foresight_note ?? ""}
+                disabled={!creating}
                 playType={turn.play_type ?? ""} onReason={(reason) => editDraftTurn({ reason })}
                 onForesightNote={(foresight_note) => editDraftTurn({ foresight_note,
                   ...(!foresight_note.trim() && { play_type: undefined }) })}

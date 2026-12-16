@@ -13,6 +13,7 @@ type Props = {
   onSelect: (letter: string) => void;
   onClear: () => void;
   onUndo: () => void;
+  rackReadOnly?: boolean;
   details?: React.ReactNode;
 };
 
@@ -31,7 +32,8 @@ export default function ReferenceQuickEditor(props: Props) {
             onSelect={props.onSelect} onClear={props.onClear} onUndo={props.onUndo} />}
           {props.panel === "rack" && <label className="block space-y-2 text-sm font-semibold">
             Rack tiles
-            <input aria-label="Rack tiles" value={props.rack} onChange={(event) => props.onRack(event.target.value)}
+            <input aria-label="Rack tiles" value={props.rack} readOnly={props.rackReadOnly}
+              onChange={(event) => props.onRack(event.target.value)}
               maxLength={7} className="w-full rounded-lg border border-input bg-background p-3 uppercase" />
           </label>}
           {props.panel === "details" && props.details}

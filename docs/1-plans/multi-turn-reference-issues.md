@@ -67,8 +67,8 @@ continuing to the next one.
 
 ### Phase 0 — Reproduce the current save failure
 
-- [ ] 0a. Record the exact error path for a normal draft save, an incomplete board, and a disconnected board.
-- [ ] 0b. Confirm whether the failure is client validation, server validation, storage, or a revision conflict.
+- [x] 0a. Record the exact error path for a normal draft save, an incomplete board, and a disconnected board.
+- [x] 0b. Confirm whether the failure is client validation, server validation, storage, or a revision conflict.
 
 Done when the failure has a reproducible case and the fix can be checked against that case.
 
@@ -142,3 +142,4 @@ Done when all acceptance checks pass and the production release is reviewed.
 | Date | Phase | Result | Evidence |
 | --- | --- | --- | --- |
 | 2026-12-16 | Review | Recorded user concerns and audited current UI/save paths. | Code inspection; no fixes yet. |
+| 2026-12-16 | 0a/0b | Reproduced the client-side continuity gate in `saveGameDraft()`. | Code audit; fix begins in Phase 1. |

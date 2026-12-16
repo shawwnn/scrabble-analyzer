@@ -4,6 +4,8 @@ const state = vi.hoisted(() => ({
   revision: 1,
   calls: [] as Array<[string, unknown]>,
   error: null as Error | null,
+  documentOrigin: null as "site" | "git" | null,
+  deleteAffected: false,
 }));
 
 vi.mock("../db/supabase.js", () => ({
@@ -14,12 +16,16 @@ vi.mock("../db/supabase.js", () => ({
       update: (value: unknown) => { state.calls.push(["update", value]); return query; },
       eq: (key: string, value: unknown) => { state.calls.push([key, value]); return query; },
       is: (key: string, value: unknown) => { state.calls.push([key, value]); return query; },
-      select: async () => ({
-        data: (() => {
+      delete: () => { state.calls.push(["delete", true]); return query; },
+      maybeSingle: async () => ({
+        data: state.documentOrigin ? { data: { origin: state.documentOrigin } } : null,
+        error: state.error,
+      }),
+      select: (columns?: string) => columns === "data" ? query : Promise.resolve({
+        data: state.deleteAffected || (() => {
           const value = [...state.calls].reverse().find(([key]) => key === "data->>revision")?.[1];
           return value === String(state.revision) || (value === null && state.revision === 0);
-        })()
-          ? [{ document_id: "game" }] : [],
+        })() ? [{ document_id: "game" }] : [],
         error: state.error,
       }),
     };
@@ -27,7 +33,7 @@ vi.mock("../db/supabase.js", () => ({
   } }),
 }));
 
-import { saveDraftIfCurrent } from "./reference-store";
+import { deleteReferenceDocument, saveDraftIfCurrent } from "./reference-store";
 
 it("guards Supabase draft updates by kind, id, and revision", async () => {
   state.calls = [];
@@ -43,4 +49,17 @@ it("guards Supabase draft updates by kind, id, and revision", async () => {
   expect((await saveDraftIfCurrent("gameplay", "game", {}, 0))?.revision).toBe(1);
   state.error = new Error("write failed");
   await expect(saveDraftIfCurrent("gameplay", "game", {}, 0)).rejects.toThrow("write failed");
+});
+
+it("scopes Supabase deletion to site-owned references", async () => {
+  state.calls = [];
+  state.error = null;
+  state.documentOrigin = "site";
+  state.deleteAffected = true;
+  expect(await deleteReferenceDocument("gameplay", "game")).toBe("deleted");
+  expect(state.calls).toContainEqual(["data->>origin", "site"]);
+  state.documentOrigin = "git";
+  expect(await deleteReferenceDocument("gameplay", "game")).toBe("protected");
+  state.documentOrigin = null;
+  expect(await deleteReferenceDocument("gameplay", "game")).toBe("missing");
 });

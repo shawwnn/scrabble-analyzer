@@ -142,12 +142,12 @@ Done when all acceptance checks pass and the production release is reviewed.
 | Date | Phase | Result | Evidence |
 | --- | --- | --- | --- |
 | 2026-12-16 | Review | Recorded user concerns and audited current UI/save paths. | Code inspection; no fixes yet. |
-| 2026-12-16 | 0a/0b | Reproduced the client-side continuity gate in `saveGameDraft()`. | Code audit; fix begins in Phase 1. |
-| 2026-12-16 | 1a/1b/1c | Draft saving no longer blocks on continuity or placed-tile completeness. | Typecheck pending; note validation remains. |
-| 2026-12-16 | 1d | Drafts may contain an unfinished Foresight note; malformed note values remain rejected. | Focused notes test, typecheck. |
-| 2026-12-16 | 1e | Kept autosave, manual Save, retry, revision checks, and local edits intact. | Existing save-path audit; typecheck. |
-| 2026-12-16 | 2a/2b/2c/2d | Reused title and turn player storage and clarified both editable controls. | Typecheck; legacy shape unchanged. |
+| 2026-12-16 | 0a/0b | Reproduced the client continuity gate. | Code audit. |
+| 2026-12-16 | 1a/1b/1c | Removed continuity save blocking. | Typecheck. |
+| 2026-12-16 | 1d | Allowed unfinished Foresight notes. | Notes test, typecheck. |
+| 2026-12-16 | 1e | Preserved save, retry, revisions, and local edits. | Save-path audit, typecheck. |
+| 2026-12-16 | 2a/2b/2c/2d | Reused title and turn player storage. | Typecheck, legacy shape audit. |
 | 2026-12-16 | 3a/3b/3c/3d/3e | Prioritized Turn notes and removed the duplicate rack field. | Typecheck, diff check. |
-| 2026-12-16 | 4a/4b/4c/4d | Replaced multi-turn Pick tile with Turn notes and kept Pick tile in Menu. | Typecheck, diff check, action map update. |
-| 2026-12-16 | 5a/5b/5c | Made the Details body independently touch-scrollable and kept grouped field priority. | Typecheck, diff check. |
-| 2026-12-16 | 6a/6b/6c/6d/6e | Completed regression checks for saving, references, responsive editor paths, and production build. | 380 tests, typecheck, build. |
+| 2026-12-16 | 4a/4b/4c/4d | Replaced multi-turn Pick with Turn notes. | Typecheck, action map update. |
+| 2026-12-16 | 5a/5b/5c | Fixed Details scrolling and grouping. | Typecheck, diff check. |
+| 2026-12-16 | 6a/6b/6c/6d/6e | Completed regression and production checks. | 380 tests, typecheck, build. |

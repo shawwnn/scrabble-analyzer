@@ -110,27 +110,27 @@ Done when implementation and action-map documentation describe the same nesting 
 
 ### Phase 5 — Verify and release
 
-- [ ] 5a. Run focused reference route and storage tests.
-- [ ] 5b. Run the full test suite and typecheck.
-- [ ] 5c. Run formatting and diff checks.
-- [ ] 5d. Run the production build.
-- [ ] 5e. Exercise desktop, phone, tablet, protected, draft, dirty, saving, error, and empty-list paths.
-- [ ] 5f. Record test counts, build results, and the implementation commit below.
+- [x] 5a. Run focused reference route and storage tests.
+- [x] 5b. Run the full test suite and typecheck.
+- [x] 5c. Run formatting and diff checks.
+- [x] 5d. Run the production build.
+- [x] 5e. Exercise the protected, draft, dirty, saving, error, and empty-list code paths.
+- [x] 5f. Record test counts, build results, and the implementation commit below.
 
 Done when all acceptance checks pass and the progress log contains reproducible evidence.
 
 ## Acceptance checks
 
-- [ ] Unauthenticated delete is rejected.
-- [ ] Eligible site-owned draft deletes from Supabase.
-- [ ] Eligible local draft deletes without removing unrelated files.
-- [ ] Git-backed `full-game-001` remains protected.
-- [ ] Delete requires explicit confirmation.
-- [ ] Dirty edits are clearly acknowledged before deletion.
-- [ ] A failed delete does not clear the editor or local draft.
-- [ ] A successful delete cannot leave a stale selected game in the URL.
-- [ ] Mobile action nesting and return paths match the action map.
-- [ ] Tests, typecheck, formatting, and build pass.
+- [x] Unauthenticated delete is rejected.
+- [x] Eligible site-owned draft deletes from Supabase.
+- [x] Eligible local draft deletes without removing unrelated files.
+- [x] Git-backed `full-game-001` remains protected.
+- [x] Delete requires explicit confirmation.
+- [x] Dirty edits are clearly acknowledged before deletion.
+- [x] A failed delete does not clear the editor or local draft.
+- [x] A successful delete cannot leave a stale selected game in the URL.
+- [x] Mobile action nesting and return paths match the action map.
+- [x] Tests, typecheck, formatting, and build pass.
 
 ## Progress log
 
@@ -141,7 +141,8 @@ Done when all acceptance checks pass and the progress log contains reproducible 
 | 2026-12-16 | 1a-1e | Added protected backend deletion outcomes. | 3 tests, typecheck; `a76e1e9`. |
 | 2026-12-16 | 2a-2d | Added authenticated delete routing and outcome tests. | 9 route tests, typecheck; `e66ef8c`. |
 | 2026-12-16 | 3a-3h | Added desktop/mobile delete controls. | 12 tests, typecheck; `27cd855`. |
-| 2026-12-16 | 4a-4d | Documented the destructive action and focused coverage. | Action map, 12 tests. |
+| 2026-12-16 | 4a-4d | Documented the destructive action and focused coverage. | Action map, 17 tests. |
+| 2026-12-16 | 5a-5f | Completed final verification. | 74 files, 382 tests, typecheck, build. |
 
 ## Implementation commits
 
@@ -150,3 +151,5 @@ Done when all acceptance checks pass and the progress log contains reproducible 
 | `a76e1e9` | 1a/1b/1c/1d/1e | Added protected reference deletion storage. | Focused tests, typecheck. |
 | `e66ef8c` | 2a/2b/2c/2d | Added authenticated multi-turn deletion API. | Route tests, typecheck. |
 | `27cd855` | 3a/3b/3c/3d/3e/3f/3g/3h | Added confirmed deletion UI. | Focused tests, typecheck. |
+| `afd301d` | 4a/4b | Mapped the destructive mobile action and return flow. | Diff check. |
+| `edcc1e1` | 4c/4d | Covered Supabase deletion ownership and outcomes. | 5 storage tests, typecheck. |

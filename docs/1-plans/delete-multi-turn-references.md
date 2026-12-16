@@ -142,7 +142,7 @@ Done when all acceptance checks pass and the progress log contains reproducible 
 | 2026-12-16 | 2a-2d | Added authenticated delete routing and outcome tests. | 9 route tests, typecheck; `e66ef8c`. |
 | 2026-12-16 | 3a-3h | Added desktop/mobile delete controls. | 12 tests, typecheck; `27cd855`. |
 | 2026-12-16 | 4a-4d | Documented the destructive action and focused coverage. | Action map, 17 tests. |
-| 2026-12-16 | 5a-5f | Completed final verification. | 74 files, 382 tests, typecheck, build. |
+| 2026-12-16 | 5a-5f | Completed final verification. | 74 files, 383 tests, typecheck, build. |
 
 ## Implementation commits
 
@@ -150,6 +150,8 @@ Done when all acceptance checks pass and the progress log contains reproducible 
 | --- | --- | --- | --- |
 | `a76e1e9` | 1a/1b/1c/1d/1e | Added protected reference deletion storage. | Focused tests, typecheck. |
 | `e66ef8c` | 2a/2b/2c/2d | Added authenticated multi-turn deletion API. | Route tests, typecheck. |
+| `87516f2` | 3a | Exposed server deletion eligibility. | Route tests, typecheck. |
+| `c2765fc` | 3a/3d/3e/3f/3g/3h | Added delete state and request handling. | Typecheck. |
 | `27cd855` | 3a/3b/3c/3d/3e/3f/3g/3h | Added confirmed deletion UI. | Focused tests, typecheck. |
 | `afd301d` | 4a/4b | Mapped the destructive mobile action and return flow. | Diff check. |
 | `edcc1e1` | 4c/4d | Covered Supabase deletion ownership and outcomes. | 5 storage tests, typecheck. |

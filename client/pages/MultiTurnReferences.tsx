@@ -1,6 +1,6 @@
 import { placedTiles } from "@/lib/reference-tiles";
 import { downloadReferenceJson } from "@/lib/reference-export";
-import { checkContinuity, draftContinuityError } from "@shared/reference-continuity";
+import { checkContinuity } from "@shared/reference-continuity";
 import { normalizeRack } from "@/lib/rack";
 import { nextGameId } from "@shared/reference-rules";
 import { authenticatedRequest } from "@/lib/authenticated-fetch";
@@ -121,7 +121,6 @@ export default function MultiTurnReferences() {
   const [creating, setCreating] = useState(false);
   const [draftId, setDraftId] = useState("");
   const [orderWarning, setOrderWarning] = useState("");
-  const [acknowledgeWarnings, setAcknowledgeWarnings] = useState(false);
   const [startMode, setStartMode] = useState<"empty" | "free-form">("empty");
   const [reference, setReference] = useState<GameplayReference | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -195,7 +194,6 @@ export default function MultiTurnReferences() {
   const boardAfter = turn ? getBoardAfter(turn) : {};
   const continuityIssues = checkContinuity(reference?.turns.map((item) =>
     item.turn === turn?.turn ? { ...item, boardAfter: serializeBoard(editor.board) } : item) ?? []);
-  const hasHistoryWarning = continuityIssues.some((issue) => issue.severity === "warning");
   const dirty = Boolean(turn && (
     JSON.stringify(editor.board) !== JSON.stringify(toBoard(boardAfter)) ||
     editor.rack !== turn.rack.join("")
@@ -268,7 +266,6 @@ export default function MultiTurnReferences() {
     setReference({ gameId: id, title: "New game reference", status: "draft", turns: [firstTurn] });
     setSearchParams({ game: id, turn: "1" });
     setCreating(true);
-    setAcknowledgeWarnings(false);
     setMetadataDirty(false);
     editor.load({}, "", { historyScope: `${id}/${firstTurn.turnId}` });
   }
@@ -288,12 +285,6 @@ export default function MultiTurnReferences() {
     const noteError = recorded.map((item) => validateReferenceNotes({ ...item })).find(Boolean);
     if (noteError) {
       setError(noteError);
-      setSaveState("error");
-      return;
-    }
-    const continuityError = draftContinuityError(turns, acknowledgeWarnings);
-    if (continuityError) {
-      setError(continuityError);
       setSaveState("error");
       return;
     }
@@ -428,7 +419,7 @@ export default function MultiTurnReferences() {
   }
 
   const draftSnapshot = JSON.stringify({ reference, board: editor.board, rack: editor.rack,
-    acknowledgeWarnings });
+    });
   latestDraftSnapshot.current = draftSnapshot;
   const flushGameDraft = useReferenceAutosave(draftSnapshot,
     Boolean(reference?.status === "draft" && (dirty || metadataDirty)), saveGameDraft);
@@ -459,11 +450,6 @@ export default function MultiTurnReferences() {
       {orderWarning && <p role="status" className="reference-desktop-fields rounded-lg border border-amber-400 p-2">
         {orderWarning}
       </p>}
-      {creating && hasHistoryWarning && <label className="reference-desktop-fields flex gap-2">
-        <input type="checkbox" checked={acknowledgeWarnings}
-          onChange={(event) => setAcknowledgeWarnings(event.target.checked)} />
-        Save despite the board history warning
-      </label>}
       {reference && <button type="button" onClick={exportGame}
         className="rounded-lg border border-primary p-2">Download game-data.json</button>}
       {creating && <button type="button" onClick={() => void flushGameDraft()} disabled={saveState === "saving"}
@@ -984,11 +970,6 @@ export default function MultiTurnReferences() {
             <p key={`${issue.turn}-${index}`} role="status" className="rounded-lg border border-amber-400 p-2 text-sm">
               Turn {issue.turn} · {issue.severity} · {issue.message}
             </p>)}
-          {creating && hasHistoryWarning && <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" checked={acknowledgeWarnings}
-              onChange={(event) => setAcknowledgeWarnings(event.target.checked)} />
-            Save despite the board history warning
-          </label>}
           {orderWarning && <p role="status" className="rounded-lg border border-amber-400 p-2 text-sm">
             {orderWarning}
           </p>}

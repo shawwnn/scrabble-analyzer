@@ -219,7 +219,7 @@ export default function MultiTurnReferences() {
   }, [gameId, turn?.turn]);
 
   function keepCurrentBoard() {
-    if (!turn || reference?.status !== "draft") return;
+    if (!turn || !creating) return;
     if (dirty) setMetadataDirty(true);
     setReference((current) => current && ({
       ...current, turns: current.turns.map((item) => item.turn === turn.turn
@@ -307,9 +307,11 @@ export default function MultiTurnReferences() {
       if (!response.ok) throw await referenceSaveError(response);
       const saved = await response.json() as GameplayReference;
       const hasNewerEdits = latestDraftSnapshot.current !== savingSnapshot;
-      setGames((current) => exists ? current : [...current, {
-        gameId, title: draft.title, status: "draft", turnCount: recorded.length, canDelete: true,
-      }]);
+      setGames((current) => exists
+        ? current.map((game) => game.gameId === gameId
+          ? { ...game, title: saved.title, status: saved.status, turnCount: recorded.length, canDelete: true }
+          : game)
+        : [...current, { gameId, title: draft.title, status: "draft", turnCount: recorded.length, canDelete: true }]);
       setReference((current) => hasNewerEdits && current
         ? { ...current, revision: saved.revision } : saved);
       setSaveState(hasNewerEdits ? "idle" : "saved");
@@ -461,7 +463,7 @@ export default function MultiTurnReferences() {
     });
   latestDraftSnapshot.current = draftSnapshot;
   const flushGameDraft = useReferenceAutosave(draftSnapshot,
-    Boolean(reference?.status === "draft" && (dirty || metadataDirty)), saveGameDraft);
+    Boolean(creating && reference && (dirty || metadataDirty)), saveGameDraft);
 
   return (
     <div className="reference-mobile-editor space-y-6">

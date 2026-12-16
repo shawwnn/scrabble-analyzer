@@ -79,10 +79,10 @@ in both backends.
 
 ### Phase 2 — Add the authenticated delete API
 
-- [ ] 2a. Implement `deleteGameplayReference` with ID validation and storage outcome handling.
-- [ ] 2b. Register `DELETE /api/gameplay-references/:gameId` behind `requireOwner`.
-- [ ] 2c. Keep repeated deletion behavior explicit and covered by tests.
-- [ ] 2d. Return stable user-facing errors for authentication, protected data, missing data, and storage failure.
+- [x] 2a. Implement `deleteGameplayReference` with ID validation and storage outcome handling.
+- [x] 2b. Register `DELETE /api/gameplay-references/:gameId` behind `requireOwner`.
+- [x] 2c. Keep repeated deletion behavior explicit and covered by tests.
+- [x] 2d. Return stable user-facing errors for authentication, protected data, missing data, and storage failure.
 
 Done when route tests cover authorization, success, protected data, missing data, repeats, and failures.
 
@@ -139,9 +139,11 @@ Done when all acceptance checks pass and the progress log contains reproducible 
 | 2026-12-16 | 0a/0b | Audited API, storage, UI, auth, and action paths. | No delete implementation exists. |
 | 2026-12-16 | 0c/0d | Protected Git-backed records and documented the contract. | Scope and safety boundaries. |
 | 2026-12-16 | 1a-1e | Added protected backend deletion outcomes. | 3 tests, typecheck; `a76e1e9`. |
+| 2026-12-16 | 2a-2d | Added authenticated delete routing and outcome tests. | 9 route tests, typecheck; `e66ef8c`. |
 
 ## Implementation commits
 
 | Commit | Phase | Summary | Verification |
 | --- | --- | --- | --- |
 | `a76e1e9` | 1a/1b/1c/1d/1e | Added protected reference deletion storage. | Focused tests, typecheck. |
+| `e66ef8c` | 2a/2b/2c/2d | Added authenticated multi-turn deletion API. | Route tests, typecheck. |

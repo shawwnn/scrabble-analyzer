@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import type {
   DictionaryAnalysis,
   DictionaryName,
@@ -33,11 +33,15 @@ import {
 import ScoreThresholdFilters, {
   type ScoreThreshold,
 } from "@/components/analyzer/ScoreThresholdFilters";
+import FutureWordsPanel from "@/components/analyzer/FutureWordsPanel";
 import { ArrowLeft, ChevronDown, Search } from "lucide-react";
 
 type Props = {
   analyses: DictionaryAnalysis[];
   rack: string[];
+  futureBag: string[];
+  emptyAction?: ReactNode;
+  hasSuggestions: boolean;
   sourceKey: string;
   viewKey?: string;
   compact?: boolean;
@@ -123,6 +127,9 @@ function describeTargetFilter(filter: TargetedMoveFilter): string {
 export default function SuggestionList({
   analyses,
   rack,
+  futureBag,
+  emptyAction,
+  hasSuggestions,
   sourceKey,
   viewKey,
   compact = false,
@@ -650,10 +657,10 @@ export default function SuggestionList({
               </button>
             )}
             <p className="text-sm font-semibold">
-              {activeLevel === "placements" ? "Placements" : "Moves"}
+              {activeLevel === "placements" ? "Placements" : sequenceMode ? "Future words" : "Moves"}
             </p>
           </div>
-          <div
+          {!sequenceMode && <div
             className="flex shrink-0 items-center gap-0.5 rounded-lg border border-border bg-muted/40 p-0.5"
             aria-label={`Sort ${activeLevel}`}
           >
@@ -674,8 +681,8 @@ export default function SuggestionList({
                   : ""}
               </button>
             ))}
-          </div>
-          <ScoreThresholdFilters
+          </div>}
+          {!sequenceMode && <ScoreThresholdFilters
             activeThresholds={
               activeLevel === "placements"
                 ? childScoreFilters
@@ -687,7 +694,7 @@ export default function SuggestionList({
                 threshold,
               )
             }
-          />
+          />}
         </div>
         {activeLevel === "words" && (
           <div className="mt-2 flex gap-1" aria-label="Filter type">
@@ -716,40 +723,7 @@ export default function SuggestionList({
             ))}
           </div>
         )}
-        {activeLevel === "words" && sequenceMode ? (
-          <div className="mt-2 space-y-2">
-            <p className="hidden text-xs text-muted-foreground md:block">The sequence stays together and uses rack tiles. Each * matches a letter already on the board.</p>
-            <div className="grid grid-cols-[minmax(0,1fr)_4rem_auto] items-end gap-2 md:grid-cols-[minmax(0,1fr)_auto_auto]">
-              <label className="min-w-0 text-[11px] font-semibold text-muted-foreground">
-                Exact sequence
-                <input
-                  value={sequenceInput}
-                  onChange={(event) => setSequenceInput(event.target.value.toUpperCase())}
-                  placeholder="JO"
-                  aria-label="Exact sequence"
-                  className="mt-1 h-10 w-full rounded-lg border border-input bg-background px-2 text-sm font-bold uppercase"
-                />
-              </label>
-              <label className="text-[11px] font-semibold text-muted-foreground">
-                <span className="md:hidden">Board *</span>
-                <span className="hidden md:inline">Extra board letters</span>
-                <select
-                  aria-label="Extra board letters"
-                  value={extraBoardLetters}
-                  onChange={(event) => setExtraBoardLetters(Number(event.target.value))}
-                  className="mt-1 h-10 w-16 rounded-lg border border-input bg-background px-2 text-sm md:w-auto"
-                >
-                  <option value={0}>0</option>
-                  <option value={1}>1</option>
-                  <option value={2}>2</option>
-                </select>
-              </label>
-              <button type="submit" disabled={filtering} className="h-10 whitespace-nowrap rounded-lg bg-primary px-3 text-xs font-semibold text-primary-foreground">
-                {filtering ? "Filtering…" : "Filter"}
-              </button>
-            </div>
-          </div>
-        ) : (
+        {!(activeLevel === "words" && sequenceMode) && (
         <div className="mt-1.5 grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto_auto] items-end gap-2 sm:mt-3">
           <label className="min-w-0 text-[11px] font-semibold text-muted-foreground">
             Contains letters
@@ -829,7 +803,16 @@ export default function SuggestionList({
           </p>
         )}
       </form>
-      <SuggestionGroups
+      {sequenceMode && activeLevel === "words" ? <FutureWordsPanel
+        key={`${sourceKey}:${futureBag.join("")}`}
+        rack={rack}
+        bag={futureBag}
+        dictionaries={analyses.map((analysis) => analysis.dictionary)}
+        sequence={sequenceInput}
+        maxBagTiles={extraBoardLetters}
+        onSequenceChange={setSequenceInput}
+        onMaxBagTilesChange={setExtraBoardLetters}
+      /> : <SuggestionGroups
         preparedAnalyses={preparedAnalyses}
         childScoreFilters={childScoreFilters}
         childFilter={childFilter}
@@ -862,7 +845,13 @@ export default function SuggestionList({
           selectParentMove(move, analysis, group);
         }}
         onToggleGroup={(analysis, group) => void toggleGroup(analysis, group)}
-      />
+      />}
+      {!sequenceMode && !hasSuggestions && (
+        <div className="space-y-3 rounded-2xl border border-dashed border-border p-4 text-sm text-muted-foreground">
+          <p>No legal moves were found for this rack.</p>
+          {emptyAction}
+        </div>
+      )}
       {activeLevel === "words" && parentFilter?.sequence && visibleAnalyses.some((item) => item.groups.length < item.totalWordGroups) && (
         <button
           type="button"

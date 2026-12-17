@@ -36,6 +36,7 @@ type Props = {
   autoAnalyze?: boolean;
   compactResults?: boolean;
   onResultsChange?: (hasResults: boolean, rackSignature?: string) => void;
+  futureBag?: string[];
 };
 
 type CachedAnalysisState = {
@@ -72,6 +73,7 @@ export default function GameAnalysisPanel({
   onMoveChosen,
   activePlacement,
   onResultsChange,
+  futureBag,
 }: Props) {
   const currentRackLetters = normalizeRack(rack);
   const currentRackSignature = rackSignature(currentRackLetters);
@@ -359,6 +361,7 @@ export default function GameAnalysisPanel({
         <div className="rounded-lg border border-border bg-card p-0 sm:rounded-xl sm:p-3">
           <AnalysisSuggestions
             data={data}
+            futureBag={futureBag}
             viewKey={cacheKey}
             compact={compactResults}
             onSelect={selectMove}

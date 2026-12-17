@@ -148,6 +148,27 @@ export interface AnalyzeErrorResponse {
   code?: ImageAnalyzeErrorCode;
 }
 
+export interface FutureWordsRequest {
+  rack: string[];
+  sequence: string;
+  bag: string[];
+  dictionaries: DictionaryName[];
+  maxBagTiles: number;
+  offset?: number;
+  sort?: "length" | "alphabetical";
+}
+
+export interface FutureWord {
+  word: string;
+  /** Physical bag tiles required; ? is a blank tile. */
+  bagTiles: string[];
+}
+
+export interface FutureWordsResponse {
+  results: Array<{ dictionary: DictionaryName; words: FutureWord[]; total: number }>;
+  pageSize: number;
+}
+
 export const IMAGE_ANALYZE_ERROR_CODES = [
   "GEMINI_API_ERROR",
   "IMAGE_NOT_RECOGNIZED",

@@ -207,19 +207,19 @@ alone does not. Desktop uses its existing sidebar and wide results sheet.
 filter card on Manual Board and Ongoing Game, on phone, tablet, and desktop.
 It is available whenever analyzed results are open, including read-only game
 views that already show results. It does not add a board action-bar button.
-Choose **Exact sequence**, enter rack letters in order, select zero, one, or
-two extra board letters, then **Filter**. Invalid sequences are blocked inline;
-Filter is busy while searching. The selected count limits letters already on
-the board in the main word, and results contain only legal placements. Tap a
-word to follow the existing preview flow, or expand its placements. On phones,
-the sequence input, compact `Board *` selector, and Filter button share one
-row; the explanatory clue is hidden. Tablet and desktop retain the clue.
-Length, Points, and A–Z sort all matching words before paging; Length starts
-with the longest words.
-Clear the filter or switch to **Letters / target** to return to unfiltered move results;
-closing Results returns to the board and preserves the filter for that source
-position. A board/rack edit or turn change invalidates the filtered results.
-Read-only views retain their existing disabled board and game actions.
+Choose **Exact sequence**, enter exact rack letters in order, select up to
+zero, one, or two **Bag tiles**, then **Search**. Invalid sequences are blocked
+inline; Search is busy while searching. The sequence stays together. Other
+rack tiles may be used, and selected bag tiles can appear anywhere around it.
+The result is a separate dictionary-only Future words list with required bag
+tiles, not a legal move preview or score. Phones keep the sequence input, Bag
+tiles selector, and Search button in one row and hide the explanatory clue.
+Tablet and desktop show the clue. Sort by Length or A–Z and page results.
+Switch to **Letters / target** to return to playable moves. Closing Results
+returns to the board and preserves input for that source position. A board or
+rack edit or turn change invalidates the results. Read-only views retain their
+existing disabled board and game actions. The Ongoing Game bag is an unseen
+inventory, so future words are possible draws, not guaranteed draws.
 
 For Offensive Foresight, tap a current-word row or a nested predicted-word row
 to stage its supporting move. The separate chevron expands or collapses the

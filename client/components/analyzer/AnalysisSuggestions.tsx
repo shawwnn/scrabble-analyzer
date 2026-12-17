@@ -6,6 +6,7 @@ import type {
   Move,
 } from "@shared/api";
 import SuggestionList from "@/components/analyzer/SuggestionList";
+import { deriveFutureWordBag } from "@/lib/future-word-bag";
 import type { FilterGroupsOptions, TargetedMoveFilter } from "@/lib/suggestion-filtering";
 
 import type {
@@ -29,6 +30,7 @@ type Props = {
     options?: FilterGroupsOptions,
   ) => Promise<DictionaryAnalysis[]>;
   onFilterCleared?: () => void;
+  futureBag?: string[];
 };
 
 export function getAnalysisComparisons(
@@ -51,6 +53,7 @@ export default function AnalysisSuggestions({
   onLoadPlacements,
   onFilterGroups,
   onFilterCleared,
+  futureBag,
 }: Props) {
   const analyses = useMemo(() => getAnalysisComparisons(data), [data]);
   const warnings = useMemo(() => getAnalysisWarnings(analyses), [analyses]);
@@ -78,25 +81,21 @@ export default function AnalysisSuggestions({
           </ul>
         </div>
       )}
-      {hasSuggestions ? (
-        <SuggestionList
-          analyses={analyses}
-          rack={data.rack}
-          sourceKey={JSON.stringify([data.board, data.rack, analyses.map((item) => item.dictionary)])}
-          viewKey={viewKey}
-          compact={compact}
-          onSelect={onSelect}
-          activePlacement={activePlacement}
-          onLoadPlacements={onLoadPlacements}
-          onFilterGroups={onFilterGroups}
-          onFilterCleared={onFilterCleared}
-        />
-      ) : (
-        <div className="space-y-3 rounded-2xl border border-dashed border-border p-4 text-sm text-muted-foreground">
-          <p>No legal moves were found for this rack.</p>
-          {emptyAction}
-        </div>
-      )}
+      <SuggestionList
+        analyses={analyses}
+        rack={data.rack}
+        futureBag={futureBag ?? deriveFutureWordBag(data.board, data.rack)}
+        hasSuggestions={hasSuggestions}
+        emptyAction={emptyAction}
+        sourceKey={JSON.stringify([data.board, data.rack, analyses.map((item) => item.dictionary)])}
+        viewKey={viewKey}
+        compact={compact}
+        onSelect={onSelect}
+        activePlacement={activePlacement}
+        onLoadPlacements={onLoadPlacements}
+        onFilterGroups={onFilterGroups}
+        onFilterCleared={onFilterCleared}
+      />
     </div>
   );
 }

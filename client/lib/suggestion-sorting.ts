@@ -1,8 +1,8 @@
-import type { Move } from "@shared/api";
+import type { AnalysisGroupSort, Move } from "@shared/api";
 
-export type SuggestionSortMode = "letters" | "points" | "alphabetical";
-export type SuggestionSortDirection = "ascending" | "descending";
-export type SuggestionSortState = { mode: SuggestionSortMode; direction: SuggestionSortDirection };
+export type SuggestionSortMode = AnalysisGroupSort["mode"];
+export type SuggestionSortDirection = AnalysisGroupSort["direction"];
+export type SuggestionSortState = AnalysisGroupSort;
 
 export function nextSuggestionSortState(current: SuggestionSortState, mode: SuggestionSortMode): SuggestionSortState {
   if (current.mode === mode) {

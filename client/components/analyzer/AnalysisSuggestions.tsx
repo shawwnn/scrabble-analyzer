@@ -6,7 +6,7 @@ import type {
   Move,
 } from "@shared/api";
 import SuggestionList from "@/components/analyzer/SuggestionList";
-import type { TargetedMoveFilter } from "@/lib/suggestion-filtering";
+import type { FilterGroupsOptions, TargetedMoveFilter } from "@/lib/suggestion-filtering";
 
 import type {
   ActiveSuggestionPlacement,
@@ -26,8 +26,7 @@ type Props = {
   ) => Promise<Move[]>;
   onFilterGroups?: (
     filter: TargetedMoveFilter,
-    offset?: number,
-    isCurrent?: () => boolean,
+    options?: FilterGroupsOptions,
   ) => Promise<DictionaryAnalysis[]>;
   onFilterCleared?: () => void;
 };

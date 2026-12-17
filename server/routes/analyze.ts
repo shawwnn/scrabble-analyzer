@@ -38,6 +38,10 @@ const analyzeRequest = z.object({
   allowInvalidBoardWords: z.boolean().default(false),
   filter: analysisFilter.optional(),
   groupOffset: z.number().int().min(0).max(100_000).optional(),
+  groupSort: z.object({
+    mode: z.enum(["letters", "points", "alphabetical"]),
+    direction: z.enum(["ascending", "descending"]),
+  }).optional(),
 });
 
 const imageAnalyzeRequest = z.object({
@@ -161,7 +165,7 @@ export const handleAnalyze: RequestHandler = (req, res) => {
   }
 
   // Zod infers keys as optional when strictNullChecks is off, so the parsed shape is asserted.
-  const { board, rack, dictionary: dictionaryName, dictionaries, limitPerWordLength, allowInvalidBoardWords, filter, groupOffset } = parsed.data as AnalyzeRequest;
+  const { board, rack, dictionary: dictionaryName, dictionaries, limitPerWordLength, allowInvalidBoardWords, filter, groupOffset, groupSort } = parsed.data as AnalyzeRequest;
   const dictionaryNames = [...new Set(dictionaries ?? [dictionaryName])];
   const analyses: DictionaryAnalysis[] = [];
   const candidatesByDictionary = new Map<
@@ -188,6 +192,7 @@ export const handleAnalyze: RequestHandler = (req, res) => {
       allowInvalidBoardWords,
       filter,
       groupOffset,
+      groupSort,
       onTiming: ({ moveGenerationMs, resultProcessingMs }) => {
         timings[`moves-${name.toLowerCase()}`] = moveGenerationMs;
         timings[`rank-${name.toLowerCase()}`] = resultProcessingMs;

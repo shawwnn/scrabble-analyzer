@@ -258,7 +258,7 @@ export default function AnalyzerResults() {
                       ? loadWordPlacements(data, analysis, word)
                       : Promise.resolve([]);
                   }}
-                  onFilterGroups={(filter: TargetedMoveFilter, groupOffset = 0, isCurrent = () => true) =>
+                  onFilterGroups={(filter: TargetedMoveFilter, { offset = 0, sort, isCurrent = () => true, preserveSelection = false } = {}) =>
                     requestAnalysis({
                       board: data.board,
                       rack: data.rack,
@@ -268,9 +268,10 @@ export default function AnalyzerResults() {
                       limitPerWordLength: 5,
                       allowInvalidBoardWords: dictionaryWarnings.length > 0,
                       filter,
-                      groupOffset,
+                      groupOffset: offset,
+                      groupSort: sort,
                     }).then((result) => {
-                      if (groupOffset === 0 && isCurrent()) setSelected(result.recommendation);
+                      if (offset === 0 && !preserveSelection && isCurrent()) setSelected(result.recommendation);
                       return getAnalysisComparisons(result);
                     })
                   }

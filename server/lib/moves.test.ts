@@ -48,6 +48,22 @@ describe("ordinary move detection", () => {
     expect(first.groups).toHaveLength(50);
     expect(second.groups).toHaveLength(10);
     expect(new Set([...first.groups, ...second.groups].map((group) => group.word)).size).toBe(60);
+
+    const alphabetical = { ...options, groupSort: { mode: "alphabetical" as const, direction: "ascending" as const } };
+    const aToZ = [
+      ...analyzeBoard([], [..."JOINERS"], dictionary, alphabetical).groups,
+      ...analyzeBoard([], [..."JOINERS"], dictionary, { ...alphabetical, groupOffset: 50 }).groups,
+    ].map((group) => group.word);
+    expect(aToZ).toEqual([...aToZ].sort());
+  });
+
+  it("sorts exact-sequence lengths across all matching words", () => {
+    const result = analyzeBoard([], [..."JOINERS"], createDictionary(["JO", "JOINS", "JOINERS"]), {
+      mode: "summary",
+      filter: { sequence: "JO", extraBoardLetters: 0 },
+      groupSort: { mode: "letters", direction: "descending" },
+    });
+    expect(result.groups.map((group) => group.word)).toEqual(["JOINERS", "JOINS", "JO"]);
   });
 
   it("uses every existing board letter as a fixed hook without overwriting the board", () => {

@@ -371,7 +371,7 @@ export default function GameAnalysisPanel({
                 ? loadWordPlacements(data, analysis, word)
                 : Promise.resolve([]);
             }}
-            onFilterGroups={(filter: TargetedMoveFilter, groupOffset = 0, isCurrent = () => true) =>
+            onFilterGroups={(filter: TargetedMoveFilter, { offset = 0, sort, isCurrent = () => true, preserveSelection = false } = {}) =>
               requestSharedAnalysis({
                 board: boardToAnalysisInput(board),
                 rack: data.rack,
@@ -381,9 +381,10 @@ export default function GameAnalysisPanel({
                   (analysis) => (analysis.warnings?.length ?? 0) > 0,
                 ),
                 filter,
-                groupOffset,
+                groupOffset: offset,
+                groupSort: sort,
               }).then((result) => {
-                if (groupOffset > 0 || !isCurrent()) return getAnalysisComparisons(result);
+                if (offset > 0 || preserveSelection || !isCurrent()) return getAnalysisComparisons(result);
                 setFilteredRecommendation(result.recommendation);
                 const nextRecommendation = result.recommendation ?? null;
                 setSelected(nextRecommendation);

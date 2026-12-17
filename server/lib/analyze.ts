@@ -1,5 +1,6 @@
 import type {
   AnalysisFilter,
+  AnalysisGroupSort,
   AnalysisMode,
   BoardTileInput,
   Move,
@@ -55,6 +56,7 @@ export interface AnalysisOptions {
   includeAllMoves?: boolean;
   filter?: AnalysisFilter;
   groupOffset?: number;
+  groupSort?: AnalysisGroupSort;
   onTiming?: (timing: { moveGenerationMs: number; resultProcessingMs: number }) => void;
 }
 
@@ -108,10 +110,20 @@ export function analyzeBoard(
   const allGroups = groupMovesByWord(candidateMoves);
   const canonicalGroups = rankWordGroups(groupMovesByWord(moves), Number.MAX_SAFE_INTEGER);
   const canonicalRanks = new Map(canonicalGroups.map((group) => [group.word, group.rank ?? 0]));
+  const groupOrder = (a: WordGroupSummary, b: WordGroupSummary) => {
+    const rankOrder = (canonicalRanks.get(a.word) ?? 0) - (canonicalRanks.get(b.word) ?? 0);
+    const sort = options.filter?.sequence ? options.groupSort : undefined;
+    if (!sort) return rankOrder;
+    const value = sort.mode === "letters"
+      ? a.word.length - b.word.length
+      : sort.mode === "points"
+        ? a.bestMove.score - b.bestMove.score
+        : a.word.localeCompare(b.word);
+    return value * (sort.direction === "ascending" ? 1 : -1) || rankOrder;
+  };
   const groups = options.filter
     ? [...allGroups]
-      .sort((a, b) => (canonicalRanks.get(a.word) ?? Number.MAX_SAFE_INTEGER)
-        - (canonicalRanks.get(b.word) ?? Number.MAX_SAFE_INTEGER))
+      .sort(groupOrder)
       .slice(
         options.filter.sequence ? options.groupOffset ?? 0 : 0,
         (options.filter.sequence ? options.groupOffset ?? 0 : 0)

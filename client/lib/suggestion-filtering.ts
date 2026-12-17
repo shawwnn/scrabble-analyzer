@@ -1,8 +1,15 @@
 import type { AnalysisFilter, Move } from "@shared/api";
 import { parseCoordinate } from "@shared/coordinates";
 import { moveMatchesExactSequence } from "@shared/exact-sequence";
+import type { SuggestionSortState } from "@/lib/suggestion-sorting";
 
 export type TargetedMoveFilter = AnalysisFilter;
+export type FilterGroupsOptions = {
+  offset?: number;
+  sort?: SuggestionSortState;
+  isCurrent?: () => boolean;
+  preserveSelection?: boolean;
+};
 
 export const MINIMUM_SCORE_FILTER = 30;
 

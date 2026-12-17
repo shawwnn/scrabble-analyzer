@@ -32,7 +32,13 @@ export interface AnalyzeRequest {
   allowInvalidBoardWords?: boolean;
   filter?: AnalysisFilter;
   groupOffset?: number;
+  groupSort?: AnalysisGroupSort;
 }
+
+export type AnalysisGroupSort = {
+  mode: "letters" | "points" | "alphabetical";
+  direction: "ascending" | "descending";
+};
 
 export type AnalysisMode = "summary" | "legacy";
 

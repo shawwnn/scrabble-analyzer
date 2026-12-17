@@ -214,6 +214,8 @@ the board in the main word, and results contain only legal placements. Tap a
 word to follow the existing preview flow, or expand its placements. On phones,
 the sequence input, compact `Board *` selector, and Filter button share one
 row; the explanatory clue is hidden. Tablet and desktop retain the clue.
+Length, Points, and A–Z sort all matching words before paging; Length starts
+with the longest words.
 Clear the filter or switch to **Letters / target** to return to unfiltered move results;
 closing Results returns to the board and preserves the filter for that source
 position. A board/rack edit or turn change invalidates the filtered results.

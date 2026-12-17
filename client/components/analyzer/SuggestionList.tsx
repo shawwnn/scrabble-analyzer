@@ -23,7 +23,7 @@ import {
   type SuggestionSortMode,
   type SuggestionSortState,
 } from "@/lib/suggestion-sorting";
-import type { TargetedMoveFilter } from "@/lib/suggestion-filtering";
+import type { FilterGroupsOptions, TargetedMoveFilter } from "@/lib/suggestion-filtering";
 import { rackHasExactSequence } from "@shared/exact-sequence";
 import { markAnalyzer } from "@/lib/analyzer-performance";
 import {
@@ -49,8 +49,7 @@ type Props = {
   ) => Promise<Move[]>;
   onFilterGroups?: (
     filter: TargetedMoveFilter,
-    offset?: number,
-    isCurrent?: () => boolean,
+    options?: FilterGroupsOptions,
   ) => Promise<DictionaryAnalysis[]>;
   onFilterCleared?: () => void;
 };
@@ -347,7 +346,9 @@ export default function SuggestionList({
             ),
           )
         : filteredGroups;
-      const orderedGroups = sortWordGroups(scoreFiltered, parentSortState);
+      const orderedGroups = parentFilter?.sequence
+        ? scoreFiltered
+        : sortWordGroups(scoreFiltered, parentSortState);
       const ranks = new Map(
         sourceGroups.map((group, index) => [group.id, group.rank ?? index + 1]),
       );
@@ -372,7 +373,35 @@ export default function SuggestionList({
     if (activeLevel === "placements") {
       setChildSortState((current) => nextSuggestionSortState(current, mode));
     } else {
-      setParentSortState((current) => nextSuggestionSortState(current, mode));
+      const next = nextSuggestionSortState(parentSortState, mode);
+      setParentSortState(next);
+      if (parentFilter?.sequence && onFilterGroups) {
+        void refreshSortedSequence(parentFilter, next, parentSortState);
+      }
+    }
+  }
+
+  async function refreshSortedSequence(
+    filter: TargetedMoveFilter,
+    sort: SuggestionSortState,
+    previous: SuggestionSortState,
+  ): Promise<void> {
+    const request = ++filterRequestRef.current;
+    setFiltering(true);
+    setFilterError("");
+    try {
+      const next = await onFilterGroups?.(filter, {
+        sort,
+        isCurrent: () => request === filterRequestRef.current,
+        preserveSelection: true,
+      });
+      if (request === filterRequestRef.current && next) setVisibleAnalyses(next);
+    } catch (reason) {
+      if (request !== filterRequestRef.current) return;
+      setParentSortState(previous);
+      setFilterError(reason instanceof Error ? reason.message : "Unable to sort results.");
+    } finally {
+      if (request === filterRequestRef.current) setFiltering(false);
     }
   }
 
@@ -441,7 +470,10 @@ export default function SuggestionList({
     const request = ++filterRequestRef.current;
     try {
       const nextAnalyses = onFilterGroups
-        ? await onFilterGroups(filter, 0, () => request === filterRequestRef.current)
+        ? await onFilterGroups(filter, {
+            sort: parentSortState,
+            isCurrent: () => request === filterRequestRef.current,
+          })
         : analyses;
       if (request !== filterRequestRef.current) return;
       setVisibleAnalyses(nextAnalyses);
@@ -464,7 +496,12 @@ export default function SuggestionList({
     setFiltering(true);
     setFilterError("");
     try {
-      const next = await onFilterGroups(parentFilter, offset);
+      const next = await onFilterGroups(parentFilter, {
+        offset,
+        sort: parentSortState,
+        isCurrent: () => request === filterRequestRef.current,
+        preserveSelection: true,
+      });
       if (request !== filterRequestRef.current) return;
       setVisibleAnalyses((current) => current.map((item) => {
         const page = next.find((entry) => entry.dictionary === item.dictionary);

@@ -1,0 +1,164 @@
+import {
+  duplicateBoardKeys,
+  evaluatePosition,
+  parsePosition,
+  parseWildcardCoordinates,
+  referenceCandidate,
+  type Difference,
+  type Evaluation,
+  type Position,
+} from "./evaluation.ts";
+
+function element<T extends HTMLElement>(id: string): T {
+  const found = document.getElementById(id);
+  if (!found) throw new Error(`Missing lab element #${id}`);
+  return found as T;
+}
+
+const caseSelect = element<HTMLSelectElement>("case");
+const coordinateInput = element<HTMLInputElement>("coordinate");
+const bounds = ["left", "top", "width", "height"].map((id) => element<HTMLInputElement>(id));
+const overlay = element<HTMLCanvasElement>("overlay");
+const crop = element<HTMLCanvasElement>("crop");
+const candidateInput = element<HTMLTextAreaElement>("candidate");
+const report = element<HTMLDivElement>("report");
+const issues = element<HTMLUListElement>("issues");
+const cellLabel = element<HTMLParagraphElement>("cell-label");
+
+type ActiveCase = { id: number; expected: Position; wildcards: string[]; image: HTMLImageElement };
+let active: ActiveCase | null = null;
+let lastEvaluation: Evaluation | null = null;
+
+const sources = new Map([
+  [1, { json: new URL("./1-board-rack-json.json", import.meta.url).href, image: new URL("./1-board-rack-screenshot.jpg", import.meta.url).href }],
+  [2, { json: new URL("./2-board-rack-json.json", import.meta.url).href, image: new URL("./2-board-rack-screenshot.jpg", import.meta.url).href }],
+  [3, { json: new URL("./3-board-rack-json.json", import.meta.url).href, image: new URL("./3-board-rack-screenshot.jpg", import.meta.url).href }],
+  [4, { json: new URL("./4-board-rack-json.json", import.meta.url).href, image: new URL("./4-board-rack-screenshot.jpg", import.meta.url).href }],
+  [5, { json: new URL("./5-board-rack-json.json", import.meta.url).href, image: new URL("./5-board-rack-screenshot.jpg", import.meta.url).href }],
+]);
+const wildcardUrl = new URL("./wildcards.json", import.meta.url).href;
+
+function boardBounds() {
+  const [left, top, width, height] = bounds.map((input) => Number(input.value));
+  return { left, top, width, height, cellWidth: width / 15, cellHeight: height / 15 };
+}
+
+function coordinateParts(value: string): { col: number; row: number } | null {
+  const match = value.trim().toUpperCase().match(/^([A-O])(1[0-5]|[1-9])$/);
+  if (!match) return null;
+  return { col: match[1].charCodeAt(0) - 65, row: Number(match[2]) - 1 };
+}
+
+function draw() {
+  if (!active) return;
+  const context = overlay.getContext("2d");
+  const cropContext = crop.getContext("2d");
+  if (!context || !cropContext) return;
+  overlay.width = active.image.naturalWidth;
+  overlay.height = active.image.naturalHeight;
+  context.drawImage(active.image, 0, 0);
+  const box = boardBounds();
+  if ([box.left, box.top, box.width, box.height].some((number) => !Number.isFinite(number)) || box.width <= 0 || box.height <= 0) return;
+  context.strokeStyle = "rgba(0, 73, 255, .75)";
+  context.lineWidth = 1;
+  for (let index = 0; index <= 15; index++) {
+    context.beginPath();
+    context.moveTo(box.left + index * box.cellWidth, box.top);
+    context.lineTo(box.left + index * box.cellWidth, box.top + box.height);
+    context.moveTo(box.left, box.top + index * box.cellHeight);
+    context.lineTo(box.left + box.width, box.top + index * box.cellHeight);
+    context.stroke();
+  }
+  for (const difference of lastEvaluation?.differences ?? []) {
+    const square = coordinateParts(difference.location);
+    if (!square) continue;
+    context.fillStyle = "rgba(235, 40, 40, .38)";
+    context.fillRect(box.left + square.col * box.cellWidth, box.top + square.row * box.cellHeight, box.cellWidth, box.cellHeight);
+  }
+  const selected = coordinateParts(coordinateInput.value);
+  cropContext.clearRect(0, 0, crop.width, crop.height);
+  if (!selected) {
+    cellLabel.textContent = "Enter a coordinate from A1 to O15.";
+    return;
+  }
+  const x = box.left + selected.col * box.cellWidth;
+  const y = box.top + selected.row * box.cellHeight;
+  context.strokeStyle = "#f2d326";
+  context.lineWidth = 3;
+  context.strokeRect(x, y, box.cellWidth, box.cellHeight);
+  cropContext.imageSmoothingEnabled = false;
+  cropContext.drawImage(active.image, x, y, box.cellWidth, box.cellHeight, 0, 0, crop.width, crop.height);
+  const coordinate = coordinateInput.value.trim().toUpperCase();
+  const rawCell = active.expected.board[coordinate];
+  const expectedLetter = typeof rawCell === "string" ? rawCell : rawCell && "letter" in rawCell ? rawCell.letter : "empty";
+  cellLabel.textContent = `${coordinate}: ${expectedLetter}${active.wildcards.includes(coordinate) ? " (assigned blank, 0 points)" : ""}`;
+}
+
+function displayDifferences(differences: Difference[]) {
+  issues.replaceChildren();
+  for (const difference of differences) {
+    const item = document.createElement("li");
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = `${difference.location}: ${difference.kind}; expected ${difference.expected}, got ${difference.actual}`;
+    button.addEventListener("click", () => {
+      if (coordinateParts(difference.location)) coordinateInput.value = difference.location;
+      draw();
+    });
+    item.append(button);
+    issues.append(item);
+  }
+}
+
+function compare() {
+  if (!active) return;
+  try {
+    const duplicates = duplicateBoardKeys(candidateInput.value);
+    if (duplicates.length) throw new Error(`Duplicate board keys: ${duplicates.join(", ")}`);
+    const candidate = parsePosition(JSON.parse(candidateInput.value), true);
+    lastEvaluation = evaluatePosition(active.expected, active.wildcards, candidate);
+    const result = lastEvaluation;
+    report.textContent = `Board: ${result.exactBoard ? "exact" : "different"}\nRack: ${result.exactRack ? "exact" : "different"}\nExpected occupied cells: ${result.occupiedExpected}\nCandidate occupied cells: ${result.occupiedCandidate}\nCorrect auto-read tiles: ${result.autoReadTiles}\nDifferences: ${result.differences.length}`;
+    displayDifferences(result.differences);
+  } catch (error) {
+    lastEvaluation = null;
+    report.textContent = error instanceof Error ? error.message : "Invalid candidate JSON.";
+    issues.replaceChildren();
+  }
+  draw();
+}
+
+async function loadCase() {
+  const id = Number(caseSelect.value);
+  const source = sources.get(id);
+  if (!source) throw new Error(`Unknown pair ${id}.`);
+  report.textContent = `Loading pair ${id}…`;
+  const [rawExpected, rawWildcards] = await Promise.all([
+    fetch(source.json).then((response) => response.json() as Promise<unknown>),
+    fetch(wildcardUrl).then((response) => response.json() as Promise<unknown>),
+  ]);
+  const expected = parsePosition(rawExpected);
+  const wildcards = parseWildcardCoordinates(rawWildcards, id, expected.board);
+  const image = new Image();
+  image.src = source.image;
+  await image.decode();
+  active = { id, expected, wildcards, image };
+  candidateInput.value = JSON.stringify(referenceCandidate(expected, wildcards), null, 2);
+  compare();
+}
+
+caseSelect.addEventListener("change", () => { loadCase().catch(showError); });
+coordinateInput.addEventListener("input", draw);
+for (const input of bounds) input.addEventListener("input", draw);
+element<HTMLButtonElement>("compare").addEventListener("click", compare);
+element<HTMLButtonElement>("reset").addEventListener("click", () => {
+  if (!active) return;
+  candidateInput.value = JSON.stringify(referenceCandidate(active.expected, active.wildcards), null, 2);
+  compare();
+});
+
+function showError(error: unknown) {
+  report.textContent = error instanceof Error ? error.message : "Unable to load fixture.";
+}
+
+loadCase().catch(showError);

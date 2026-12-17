@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Scrabble Screenshot JSON Lab</title>
+    <style>
+      :root { font-family: system-ui, sans-serif; color: #1a2330; background: #f4f6f8; }
+      * { box-sizing: border-box; }
+      body { margin: 0; }
+      header { background: #152b3d; color: white; padding: 1rem max(1rem, calc((100vw - 1200px) / 2)); }
+      h1 { font-size: 1.25rem; margin: 0; }
+      main { max-width: 1200px; margin: auto; padding: 1rem; display: grid; grid-template-columns: minmax(0, 588px) minmax(300px, 1fr); gap: 1rem; }
+      section { background: white; border: 1px solid #d9e0e5; border-radius: .75rem; padding: 1rem; min-width: 0; }
+      p { line-height: 1.45; }
+      .muted { color: #536574; font-size: .9rem; }
+      .controls { display: flex; flex-wrap: wrap; gap: .65rem; margin-bottom: .75rem; align-items: end; }
+      label { display: grid; gap: .2rem; font-size: .85rem; font-weight: 600; }
+      input, select, button, textarea { font: inherit; }
+      input[type=number] { width: 5.5rem; }
+      input, select, textarea { border: 1px solid #abb9c4; border-radius: .4rem; padding: .45rem; background: white; color: #172633; }
+      button { border: 0; border-radius: .4rem; background: #165e83; color: white; padding: .55rem .8rem; cursor: pointer; }
+      button:hover { background: #124b69; }
+      textarea { width: 100%; min-height: 20rem; font-family: ui-monospace, monospace; font-size: .8rem; }
+      canvas { max-width: 100%; display: block; border: 1px solid #b4c1cb; }
+      #crop { width: 180px; height: 180px; image-rendering: pixelated; }
+      #report { white-space: pre-wrap; background: #eef5f8; padding: .75rem; border-radius: .4rem; min-height: 3rem; }
+      #issues { max-height: 18rem; overflow: auto; padding-left: 1.2rem; }
+      #issues button { background: transparent; color: #a52b2b; padding: .15rem; text-align: left; }
+      @media (max-width: 850px) { main { grid-template-columns: 1fr; } }
+    </style>
+  </head>
+  <body>
+    <header><h1>Screenshot-to-JSON visual lab</h1></header>
+    <main>
+      <section>
+        <div class="controls">
+          <label>Fixture <select id="case"><option value="1">Pair 1</option><option value="2">Pair 2</option><option value="3">Pair 3</option><option value="4">Pair 4</option><option value="5">Pair 5</option></select></label>
+          <label>Cell crop <input id="coordinate" value="H8" maxlength="3" /></label>
+        </div>
+        <p class="muted">The rectangle below is a manual debug overlay. Its default coordinates are approximate; changing them does not count as automatic board detection.</p>
+        <div class="controls">
+          <label>Left <input id="left" type="number" value="20" /></label>
+          <label>Top <input id="top" type="number" value="459" /></label>
+          <label>Width <input id="width" type="number" value="548" /></label>
+          <label>Height <input id="height" type="number" value="545" /></label>
+        </div>
+        <canvas id="overlay" aria-label="Screenshot with manual board grid overlay"></canvas>
+      </section>
+      <section>
+        <h2>Selected cell</h2>
+        <canvas id="crop" width="180" height="180" aria-label="Enlarged selected board square"></canvas>
+        <p id="cell-label" class="muted"></p>
+        <h2>Candidate JSON</h2>
+        <p class="muted">This starts with the verified reference plus wildcard flags. Edit it to inspect how errors are reported. No recognizer runs here yet.</p>
+        <textarea id="candidate" spellcheck="false" aria-label="Candidate board and rack JSON"></textarea>
+        <div class="controls"><button id="compare" type="button">Compare with reference</button><button id="reset" type="button">Reset candidate</button></div>
+        <h2>Comparison</h2>
+        <div id="report" role="status"></div>
+        <ul id="issues"></ul>
+      </section>
+    </main>
+    <script type="module" src="./lab.ts"></script>
+  </body>
+</html>

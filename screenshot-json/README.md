@@ -2,6 +2,32 @@
 
 This directory holds five user-provided Scrabble board-and-rack screenshots and their paired JSON outputs. It is a research dataset for a future screenshot-to-JSON recognizer. Nothing here is loaded by the production analyzer or by the gameplay reference system.
 
+The implementation sequence and Plan A/B/C decision gates are in [ROADMAP.md](./ROADMAP.md).
+
+## Initial foundation tools
+
+The shared S1–S3 foundation is isolated in this directory. It validates the fixture labels, compares predictions, and displays an inspection grid. It does **not** recognize letters or change the production analyzer.
+
+```bash
+node --experimental-strip-types screenshot-json/evaluate.ts
+node --experimental-strip-types screenshot-json/evaluate.ts path/to/predictions
+pnpm exec vitest --run screenshot-json/evaluation.test.ts
+pnpm exec tsc --project screenshot-json/tsconfig.json
+pnpm exec vite screenshot-json --host 127.0.0.1 --port 8081
+```
+
+Open `http://127.0.0.1:8081/` for the visual lab. The CLI expects candidate files named `1-board-rack-json.json` through `5-board-rack-json.json` in the supplied predictions directory. Candidate board cells may be plain letters or `{ "letter": "R", "blank": true }`; use the latter for assigned blanks. Node's TypeScript stripping requires a recent Node version (the development environment uses Node 24). The browser lab's rectangle is a **manual debug overlay** and is not a board detector.
+
+The direct reference JSON files omit blank flags, so using this directory itself as a candidate directory correctly reports seven `wrong-blank` observations. A candidate with those seven assigned blanks marked produces 5/5 exact comparisons.
+
+### Foundation verification (2026-12-17)
+
+- Fixture CLI: five pairs, 125 board letters, 35 rack letters, seven assigned-blank observations validated.
+- Focused Vitest: three tests passed, including deliberate wrong occupancy, letter, blank, and rack values.
+- Standalone TypeScript check and Vite lab build passed. Local Vite served the page, script, image, and JSON with HTTP 200.
+- Production `pnpm build:client` passed; no `screenshot-json` lab or fixture image appeared in `dist/spa`.
+- No screenshot recognizer or iPhone performance result exists yet. Next is Plan A phase A1, image normalization, followed by A2, board and rack location.
+
 ## File pairs
 
 Files with the same leading number belong together. `N-board-rack-screenshot.jpg` is the image input; `N-board-rack-json.json` is its board-and-rack output.

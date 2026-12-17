@@ -10,6 +10,7 @@ import {
 } from "./evaluation.ts";
 import { locateBoardAndRack, pixelsFromImage, type Rectangle } from "./geometry.ts";
 import { compareOccupancy, detectOccupancy, type OccupancyCell, type OccupancyDifference } from "./occupancy.ts";
+import { extractBoardGlyph, matchBoardGlyph, type GlyphTemplate } from "./glyph.ts";
 
 function element<T extends HTMLElement>(id: string): T {
   const found = document.getElementById(id);
@@ -30,6 +31,7 @@ const geometryStatus = element<HTMLSpanElement>("geometry-status");
 const geometryBatch = element<HTMLPreElement>("geometry-batch");
 const occupancyStatus = element<HTMLSpanElement>("occupancy-status");
 const occupancyBatch = element<HTMLPreElement>("occupancy-batch");
+const letterBatch = element<HTMLPreElement>("letter-batch");
 
 type ActiveCase = { id: number; expected: Position; wildcards: string[]; image: HTMLImageElement };
 let active: ActiveCase | null = null;
@@ -226,6 +228,76 @@ async function checkAllGeometry() {
   occupancyBatch.textContent = occupancyLines.join("\n");
 }
 
+const templateSources: Record<string, [number, string]> = {
+  A: [2, "D11"], B: [2, "G6"], C: [2, "D12"], D: [2, "F8"], E: [1, "E10"],
+  F: [5, "L6"], G: [2, "H8"], H: [4, "G11"], I: [4, "C3"], K: [2, "G4"],
+  L: [2, "E9"], M: [5, "I7"], N: [1, "H9"], O: [2, "F6"], P: [1, "I10"],
+  Q: [3, "B13"], R: [2, "D10"], S: [5, "L13"], T: [4, "C7"], U: [1, "H5"],
+  V: [2, "D8"], X: [1, "F10"], Z: [2, "C9"],
+};
+
+async function checkLetters() {
+  letterBatch.textContent = "Reading development fixtures…";
+  const cases = await Promise.all([...sources].map(async ([id, source]) => {
+    const image = new Image();
+    image.src = source.image;
+    const [rawExpected] = await Promise.all([
+      fetch(source.json).then((response) => response.json() as Promise<unknown>), image.decode(),
+    ]);
+    const expected = parsePosition(rawExpected);
+    const pixels = pixelsFromImage(image);
+    const geometry = locateBoardAndRack(pixels);
+    const samples = Object.entries(expected.board).map(([coordinate, value]) => ({
+      coordinate,
+      letter: typeof value === "string" ? value : "letter" in value ? value.letter : "?",
+      mask: extractBoardGlyph(pixels, geometry, coordinate),
+    }));
+    return { id, samples };
+  }));
+  const exemplars: GlyphTemplate[] = Object.entries(templateSources).map(([letter, [id, coordinate]]) => {
+    const sample = cases.find((item) => item.id === id)?.samples.find((item) => item.coordinate === coordinate);
+    if (!sample || sample.letter !== letter) throw new Error(`Missing ${letter} template source.`);
+    return { letter, mask: sample.mask };
+  });
+  let includedCorrect = 0;
+  let includedWrong = 0;
+  let includedUnknown = 0;
+  let heldCorrect = 0;
+  let heldWrong = 0;
+  let heldUnknown = 0;
+  let gameCorrect = 0;
+  let gameWrong = 0;
+  let gameUnknown = 0;
+  const unknowns: string[] = [];
+  const errors: string[] = [];
+  for (const testCase of cases) {
+    const training = cases.filter((item) => item.id !== testCase.id)
+      .flatMap((item) => item.samples.map(({ letter, mask }) => ({ letter, mask })));
+    const gameGroup = (id: number) => id >= 2 && id <= 4 ? 2 : id;
+    const otherGames = cases.filter((item) => gameGroup(item.id) !== gameGroup(testCase.id))
+      .flatMap((item) => item.samples.map(({ letter, mask }) => ({ letter, mask })));
+    const otherGameLetters = new Set(otherGames.map((item) => item.letter));
+    for (const sample of testCase.samples) {
+      const included = matchBoardGlyph(sample.mask, exemplars);
+      if (included.letter === null) { includedUnknown++; unknowns.push(`Template set: pair ${testCase.id} ${sample.coordinate} ${sample.letter} → unknown`); }
+      else if (included.letter === sample.letter) includedCorrect++;
+      else includedWrong++;
+      const held = matchBoardGlyph(sample.mask, training);
+      if (held.letter === null) { heldUnknown++; unknowns.push(`Image holdout: pair ${testCase.id} ${sample.coordinate} ${sample.letter} → unknown`); }
+      else if (held.letter === sample.letter) heldCorrect++;
+      else { heldWrong++; errors.push(`Pair ${testCase.id} ${sample.coordinate}: ${sample.letter} → ${held.letter} (${held.distance.toFixed(3)}, margin ${held.margin.toFixed(3)})`); }
+      const game = matchBoardGlyph(sample.mask, otherGames);
+      if (game.letter === null) {
+        gameUnknown++;
+        unknowns.push(`Game holdout: pair ${testCase.id} ${sample.coordinate} ${sample.letter} → unknown${otherGameLetters.has(sample.letter) ? "" : " (letter absent from training)"}`);
+      }
+      else if (game.letter === sample.letter) gameCorrect++;
+      else { gameWrong++; errors.push(`Game holdout pair ${testCase.id} ${sample.coordinate}: ${sample.letter} → ${game.letter} (${game.distance.toFixed(3)}, margin ${game.margin.toFixed(3)})`); }
+    }
+  }
+  letterBatch.textContent = `23 exemplar letters, 125 labeled tiles\nTemplates include development tiles: ${includedCorrect} correct, ${includedWrong} wrong, ${includedUnknown} unknown\nLeave one screenshot out: ${heldCorrect} correct, ${heldWrong} wrong, ${heldUnknown} unknown\nLeave one game out (pairs 2–4 together): ${gameCorrect} correct, ${gameWrong} wrong, ${gameUnknown} unknown\n${[...unknowns, ...errors].join("\n")}`;
+}
+
 caseSelect.addEventListener("change", () => { loadCase().catch(showError); });
 coordinateInput.addEventListener("input", draw);
 for (const input of bounds) input.addEventListener("input", () => {
@@ -237,6 +309,7 @@ for (const input of bounds) input.addEventListener("input", () => {
 });
 element<HTMLButtonElement>("detect").addEventListener("click", detectGeometry);
 element<HTMLButtonElement>("detect-all").addEventListener("click", () => { checkAllGeometry().catch(showError); });
+element<HTMLButtonElement>("check-letters").addEventListener("click", () => { checkLetters().catch(showError); });
 element<HTMLButtonElement>("compare").addEventListener("click", compare);
 element<HTMLButtonElement>("reset").addEventListener("click", () => {
   if (!active) return;

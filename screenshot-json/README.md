@@ -8,12 +8,12 @@ The implementation sequence and Plan A/B/C decision gates are in [ROADMAP.md](./
 
 The shared S1–S3 foundation is isolated in this directory. It validates the fixture labels, compares predictions, and displays an inspection grid. It does **not** recognize letters or change the production analyzer.
 
-Plan A phases A1–A3 add browser image decoding, automatic board/rack geometry, and occupied-cell detection to the lab. The geometry detector uses the six red triple-word squares along the board's top and bottom rows, then finds seven tan rack slots below. It rejects a screenshot when that visual pattern is missing or inconsistent. The blue grid and green rack outlines show its measured result. Orange outlines flag occupancy errors or uncertain cells against the verified reference. The numeric board rectangle remains editable for debugging; editing it clears occupancy results until detection runs again.
+Plan A phases A1–A3 add browser image decoding, automatic board/rack geometry, and occupied-cell detection to the lab. A4 adds a **research trial** for board-letter template matching. The geometry detector uses the six red triple-word squares along the board's top and bottom rows, then finds seven tan rack slots below. It rejects a screenshot when that visual pattern is missing or inconsistent. The blue grid and green rack outlines show its measured result. Orange outlines flag occupancy errors or uncertain cells against the verified reference. The numeric board rectangle remains editable for debugging; editing it clears occupancy results until detection runs again.
 
 ```bash
 node --experimental-strip-types screenshot-json/evaluate.ts
 node --experimental-strip-types screenshot-json/evaluate.ts path/to/predictions
-pnpm exec vitest --run screenshot-json/evaluation.test.ts screenshot-json/geometry.test.ts screenshot-json/occupancy.test.ts
+pnpm exec vitest --run screenshot-json/evaluation.test.ts screenshot-json/geometry.test.ts screenshot-json/occupancy.test.ts screenshot-json/glyph.test.ts
 pnpm exec tsc --project screenshot-json/tsconfig.json
 pnpm exec vite screenshot-json --host 127.0.0.1 --port 8081
 ```
@@ -42,7 +42,14 @@ The direct reference JSON files omit blank flags, so using this directory itself
 - The detector samples the center of each of 225 geometry-derived board cells and classifies tan and near-white tile surfaces. It reports occupied, empty, or uncertain; it does not infer letters or blank status.
 - Across the five original JPEGs, it matched 125 occupied and 1,000 empty reference positions, with zero uncertain cells. The minimum occupied tile-color fraction was 0.655 and the maximum empty fraction was 0.228.
 - The lab's “Check all five” action reports occupancy counts, uncertainties, differences, and per-image processing time after decoding. In one desktop-browser run, occupancy classification took 0.9–7.2 ms per image after geometry and decoding. Synthetic tests cover tan/white tiles, a premium square, partial blue overlay, and an ambiguous cell.
-- Thresholds were tuned on these five correlated images. This is an in-sample result; independent screenshots, other themes, and iPhone timing remain untested. Next is A4 board-letter recognition.
+- Thresholds were tuned on these five correlated images. This is an in-sample result; independent screenshots, other themes, and iPhone timing remain untested.
+
+### Plan A letter trial (2026-12-17)
+
+- `glyph.ts` extracts a 20 × 20 ink mask from a geometry-derived occupied board cell and compares it with local examples. It returns the best letter, distance, second-best margin, and `unknown` when confidence is below the trial thresholds.
+- The lab's “Test letter templates” action measures three views: templates chosen from all five development images, one screenshot left out, and one game left out (pairs 2–4 held together). It uses verified labels only to create templates and score predictions. The trial does **not** generate candidate JSON or run in the production analyzer.
+- Development templates read 120/125 tiles (96%), with zero accepted errors and five unknown. The one-screenshot holdout also read 120/125, with zero accepted errors and five unknown. The stricter game holdout read 106/125 (84.8%), with zero accepted errors and 19 unknown; 16 unknown observations had no example of that letter in the other games.
+- The current board images contain only 23 of 26 letters. There is no board template for `J`, `W`, or `Y`. The development-set A4 check passes, but the game-level coverage check does not. The next useful input is independent screenshots with verified JSON that cover missing letters and different games. Keep A5 and production integration gated until that result is measured.
 
 ## File pairs
 

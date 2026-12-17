@@ -8,17 +8,17 @@ The implementation sequence and Plan A/B/C decision gates are in [ROADMAP.md](./
 
 The shared S1–S3 foundation is isolated in this directory. It validates the fixture labels, compares predictions, and displays an inspection grid. It does **not** recognize letters or change the production analyzer.
 
-Plan A phases A1–A2 now add browser image decoding and automatic board/rack geometry to the lab. The detector uses the six red triple-word squares along the board's top and bottom rows, then finds seven tan rack slots below. It rejects a screenshot when that visual pattern is missing or inconsistent. The blue grid and green rack outlines show its measured result; the numeric board rectangle remains editable for debugging.
+Plan A phases A1–A3 add browser image decoding, automatic board/rack geometry, and occupied-cell detection to the lab. The geometry detector uses the six red triple-word squares along the board's top and bottom rows, then finds seven tan rack slots below. It rejects a screenshot when that visual pattern is missing or inconsistent. The blue grid and green rack outlines show its measured result. Orange outlines flag occupancy errors or uncertain cells against the verified reference. The numeric board rectangle remains editable for debugging; editing it clears occupancy results until detection runs again.
 
 ```bash
 node --experimental-strip-types screenshot-json/evaluate.ts
 node --experimental-strip-types screenshot-json/evaluate.ts path/to/predictions
-pnpm exec vitest --run screenshot-json/evaluation.test.ts
+pnpm exec vitest --run screenshot-json/evaluation.test.ts screenshot-json/geometry.test.ts screenshot-json/occupancy.test.ts
 pnpm exec tsc --project screenshot-json/tsconfig.json
 pnpm exec vite screenshot-json --host 127.0.0.1 --port 8081
 ```
 
-Open `http://127.0.0.1:8081/` for the visual lab. The CLI expects candidate files named `1-board-rack-json.json` through `5-board-rack-json.json` in the supplied predictions directory. Candidate board cells may be plain letters or `{ "letter": "R", "blank": true }`; use the latter for assigned blanks. Node's TypeScript stripping requires a recent Node version (the development environment uses Node 24). The browser lab's rectangle is a **manual debug overlay** and is not a board detector.
+Open `http://127.0.0.1:8081/` for the visual lab. The CLI expects candidate files named `1-board-rack-json.json` through `5-board-rack-json.json` in the supplied predictions directory. Candidate board cells may be plain letters or `{ "letter": "R", "blank": true }`; use the latter for assigned blanks. Node's TypeScript stripping requires a recent Node version (the development environment uses Node 24). The lab starts with automatically measured geometry; the editable rectangle is a manual debugging override and does not count as a detector result.
 
 The direct reference JSON files omit blank flags, so using this directory itself as a candidate directory correctly reports seven `wrong-blank` observations. A candidate with those seven assigned blanks marked produces 5/5 exact comparisons.
 
@@ -35,7 +35,14 @@ The direct reference JSON files omit blank flags, so using this directory itself
 - All five original JPEGs decoded in the browser lab and produced a 15 × 15 grid plus seven rack rectangles. The detected board bounds were approximately `left 20.3, top 457.3, width 546.4, height 547.5` in each 588 × 1280 image.
 - The browser batch check measured 16–28 ms for geometry detection per image after decoding. This is not end-to-end screenshot-to-JSON time and has not been measured on an iPhone.
 - A synthetic board at another size/location and scaled copies of pair 1 at 0.75× and 1.5× were detected. Missing board markers and a missing rack were rejected in tests.
-- The five originals share one visual layout. A1–A2 need independent screenshots before their general reliability can be judged. Next is A3: occupied-cell detection.
+- The five originals share one visual layout. A1–A2 need independent screenshots before their general reliability can be judged.
+
+### Plan A occupancy check (2026-12-17)
+
+- The detector samples the center of each of 225 geometry-derived board cells and classifies tan and near-white tile surfaces. It reports occupied, empty, or uncertain; it does not infer letters or blank status.
+- Across the five original JPEGs, it matched 125 occupied and 1,000 empty reference positions, with zero uncertain cells. The minimum occupied tile-color fraction was 0.655 and the maximum empty fraction was 0.228.
+- The lab's “Check all five” action reports occupancy counts, uncertainties, differences, and per-image processing time after decoding. In one desktop-browser run, occupancy classification took 0.9–7.2 ms per image after geometry and decoding. Synthetic tests cover tan/white tiles, a premium square, partial blue overlay, and an ambiguous cell.
+- Thresholds were tuned on these five correlated images. This is an in-sample result; independent screenshots, other themes, and iPhone timing remain untested. Next is A4 board-letter recognition.
 
 ## File pairs
 

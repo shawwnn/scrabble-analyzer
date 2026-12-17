@@ -25,7 +25,7 @@
       canvas { max-width: 100%; display: block; border: 1px solid #b4c1cb; }
       #crop { width: 180px; height: 180px; image-rendering: pixelated; }
       #report { white-space: pre-wrap; background: #eef5f8; padding: .75rem; border-radius: .4rem; min-height: 3rem; }
-      #geometry-batch { white-space: pre-wrap; overflow-wrap: anywhere; }
+      #geometry-batch, #occupancy-batch { white-space: pre-wrap; overflow-wrap: anywhere; }
       #issues { max-height: 18rem; overflow: auto; padding-left: 1.2rem; }
       #issues button { background: transparent; color: #a52b2b; padding: .15rem; text-align: left; }
       @media (max-width: 850px) { main { grid-template-columns: 1fr; } }
@@ -42,6 +42,9 @@
         <p class="muted">The red-square detector fills the grid and rack outlines. You can adjust the board rectangle manually for inspection; those edits do not count as detector results.</p>
         <div class="controls"><button id="detect" type="button">Detect board and rack</button><button id="detect-all" type="button">Check all five</button><span id="geometry-status" class="muted" role="status"></span></div>
         <pre id="geometry-batch" class="muted" aria-live="polite"></pre>
+        <p class="muted">Orange outlines mark occupied-cell errors or uncertain cells against the verified JSON. This stage detects tile surfaces only; it does not read letters or rack contents.</p>
+        <p id="occupancy-status" class="muted" role="status"></p>
+        <pre id="occupancy-batch" class="muted" aria-live="polite"></pre>
         <div class="controls">
           <label>Left <input id="left" type="number" value="20" /></label>
           <label>Top <input id="top" type="number" value="459" /></label>

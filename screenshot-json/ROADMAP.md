@@ -1,6 +1,6 @@
 # Screenshot-to-JSON analyzer roadmap
 
-Status: five verified image/JSON pairs prepared; shared evaluator and Plan A phases A1–A2 implemented for the current screenshot style. Tile and rack-letter recognition performance remains unmeasured. This roadmap is a decision sequence, not a claim of general accuracy.
+Status: five verified image/JSON pairs prepared; shared evaluator and Plan A phases A1–A3 implemented for the current screenshot style. Tile and rack-letter recognition performance remains unmeasured. This roadmap is a decision sequence, not a claim of general accuracy.
 
 ## Goal and boundary
 
@@ -72,7 +72,9 @@ This plan uses the browser's image decoder and Canvas pixel data. The proposed r
 
 The 95% auto-read threshold is a **coverage gate**, not a claim of 95% accuracy. A wrong unflagged tile fails the safety gate even if aggregate accuracy is high. The review step remains required if Plan A passes.
 
-**A1–A2 measurement (2026-12-17):** the native browser detector uses six visible red triple-word squares in the top and bottom board rows to derive the 15 × 15 grid, then finds seven tan rack tiles beneath it. It found a board rectangle around `(20.3, 457.3, 546.4, 547.5)` and seven rack slots in each of the five 588 × 1280 JPEGs. The visual lab confirmed alignment on the board and rack; its batch check reported 16–28 ms of geometry work per image after image decoding. A translated synthetic board and scaled copies at 0.75× and 1.5× also passed. These five originals share one layout, so A1–A2 are **proven only for this development set**. No iPhone timing or independent holdout measurement exists yet. A3 occupancy is next.
+**A1–A2 measurement (2026-12-17):** the native browser detector uses six visible red triple-word squares in the top and bottom board rows to derive the 15 × 15 grid, then finds seven tan rack tiles beneath it. It found a board rectangle around `(20.3, 457.3, 546.4, 547.5)` and seven rack slots in each of the five 588 × 1280 JPEGs. The visual lab confirmed alignment on the board and rack; its batch check reported 16–28 ms of geometry work per image after image decoding. A translated synthetic board and scaled copies at 0.75× and 1.5× also passed. These five originals share one layout, so A1–A2 are **proven only for this development set**. No iPhone timing or independent holdout measurement exists yet.
+
+**A3 measurement (2026-12-17):** for each geometry-derived cell, the native detector measures tan or near-white tile-colored pixels inside the central 76% of the square. It returns occupied at a fraction of at least 0.55, empty at most 0.30, and uncertain between those values. On the five development JPEGs it matched all 1,125 occupied/empty labels: 125 occupied, 1,000 empty, zero uncertain or unflagged errors. The weakest occupied fraction was 0.655; the strongest empty fraction was 0.228. These thresholds were selected after inspecting this same development set, so the result is an in-sample fit, **not independent validation**. The overlay marks any occupancy error or uncertainty in orange. A4 board letters is next; A6 still requires a separate holdout and iPhone measurement.
 
 ## Plan B — selective browser CV or OCR
 

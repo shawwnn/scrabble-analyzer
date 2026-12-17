@@ -9,6 +9,7 @@ import {
   type Position,
 } from "./evaluation.ts";
 import { locateBoardAndRack, pixelsFromImage, type Rectangle } from "./geometry.ts";
+import { compareOccupancy, detectOccupancy, type OccupancyCell, type OccupancyDifference } from "./occupancy.ts";
 
 function element<T extends HTMLElement>(id: string): T {
   const found = document.getElementById(id);
@@ -27,11 +28,15 @@ const issues = element<HTMLUListElement>("issues");
 const cellLabel = element<HTMLParagraphElement>("cell-label");
 const geometryStatus = element<HTMLSpanElement>("geometry-status");
 const geometryBatch = element<HTMLPreElement>("geometry-batch");
+const occupancyStatus = element<HTMLSpanElement>("occupancy-status");
+const occupancyBatch = element<HTMLPreElement>("occupancy-batch");
 
 type ActiveCase = { id: number; expected: Position; wildcards: string[]; image: HTMLImageElement };
 let active: ActiveCase | null = null;
 let lastEvaluation: Evaluation | null = null;
 let detectedRack: Rectangle[] = [];
+let occupancyCells: OccupancyCell[] = [];
+let occupancyDifferences: OccupancyDifference[] = [];
 
 const sources = new Map([
   [1, { json: new URL("./1-board-rack-json.json", import.meta.url).href, image: new URL("./1-board-rack-screenshot.jpg", import.meta.url).href }],
@@ -82,6 +87,13 @@ function draw() {
     context.fillStyle = "rgba(235, 40, 40, .38)";
     context.fillRect(box.left + square.col * box.cellWidth, box.top + square.row * box.cellHeight, box.cellWidth, box.cellHeight);
   }
+  context.strokeStyle = "#e47716";
+  context.lineWidth = 3;
+  for (const difference of occupancyDifferences) {
+    const square = coordinateParts(difference.coordinate);
+    if (!square) continue;
+    context.strokeRect(box.left + square.col * box.cellWidth, box.top + square.row * box.cellHeight, box.cellWidth, box.cellHeight);
+  }
   const selected = coordinateParts(coordinateInput.value);
   cropContext.clearRect(0, 0, crop.width, crop.height);
   if (!selected) {
@@ -98,7 +110,8 @@ function draw() {
   const coordinate = coordinateInput.value.trim().toUpperCase();
   const rawCell = active.expected.board[coordinate];
   const expectedLetter = typeof rawCell === "string" ? rawCell : rawCell && "letter" in rawCell ? rawCell.letter : "empty";
-  cellLabel.textContent = `${coordinate}: ${expectedLetter}${active.wildcards.includes(coordinate) ? " (assigned blank, 0 points)" : ""}`;
+  const occupancy = occupancyCells.find((cell) => cell.coordinate === coordinate);
+  cellLabel.textContent = `${coordinate}: ${expectedLetter}${active.wildcards.includes(coordinate) ? " (assigned blank, 0 points)" : ""}${occupancy ? `; detected ${occupancy.state} (${(occupancy.tileFraction * 100).toFixed(1)}% tile-colored pixels)` : ""}`;
 }
 
 function displayDifferences(differences: Difference[]) {
@@ -161,6 +174,8 @@ function detectGeometry() {
     const started = performance.now();
     const pixels = pixelsFromImage(active.image);
     const geometry = locateBoardAndRack(pixels);
+    occupancyCells = detectOccupancy(pixels, geometry);
+    occupancyDifferences = compareOccupancy(occupancyCells, active.expected.board);
     const scaleX = active.image.naturalWidth / pixels.width;
     const scaleY = active.image.naturalHeight / pixels.height;
     const board = geometry.board;
@@ -173,35 +188,51 @@ function detectGeometry() {
       height: slot.height * scaleY,
     }));
     geometryStatus.textContent = `Found 15 × 15 board and 7 rack slots in ${(performance.now() - started).toFixed(1)} ms.`;
+    occupancyStatus.textContent = `${occupancyCells.filter((cell) => cell.state === "occupied").length} occupied; ${occupancyCells.filter((cell) => cell.state === "uncertain").length} uncertain; ${occupancyDifferences.length} errors against reference.`;
     draw();
   } catch (error) {
     detectedRack = [];
+    occupancyCells = [];
+    occupancyDifferences = [];
     geometryStatus.textContent = error instanceof Error ? error.message : "Geometry detection failed.";
+    occupancyStatus.textContent = "Occupancy unavailable until geometry succeeds.";
     draw();
   }
 }
 
 async function checkAllGeometry() {
   const lines: string[] = [];
+  const occupancyLines: string[] = [];
   for (const [id, source] of sources) {
     const image = new Image();
     image.src = source.image;
     try {
       await image.decode();
       const started = performance.now();
-      const result = locateBoardAndRack(pixelsFromImage(image));
+      const pixels = pixelsFromImage(image);
+      const result = locateBoardAndRack(pixels);
       lines.push(`Pair ${id}: board (${result.board.left.toFixed(1)}, ${result.board.top.toFixed(1)}) ${result.board.width.toFixed(1)} × ${result.board.height.toFixed(1)}; ${result.rackSlots.length} rack slots; ${(performance.now() - started).toFixed(1)} ms`);
+      const expected = parsePosition(await fetch(source.json).then((response) => response.json() as Promise<unknown>));
+      const occupancyStarted = performance.now();
+      const cells = detectOccupancy(pixels, result);
+      const differences = compareOccupancy(cells, expected.board);
+      occupancyLines.push(`Pair ${id}: ${cells.filter((cell) => cell.state === "occupied").length} occupied, ${cells.filter((cell) => cell.state === "uncertain").length} uncertain, ${differences.length} errors; ${(performance.now() - occupancyStarted).toFixed(1)} ms`);
     } catch (error) {
       lines.push(`Pair ${id}: ${error instanceof Error ? error.message : "detection failed"}`);
+      occupancyLines.push(`Pair ${id}: unavailable`);
     }
   }
   geometryBatch.textContent = lines.join("\n");
+  occupancyBatch.textContent = occupancyLines.join("\n");
 }
 
 caseSelect.addEventListener("change", () => { loadCase().catch(showError); });
 coordinateInput.addEventListener("input", draw);
 for (const input of bounds) input.addEventListener("input", () => {
   geometryStatus.textContent = "Board rectangle adjusted manually; press Detect to restore the measured result.";
+  occupancyStatus.textContent = "Press Detect to rerun occupancy with measured geometry.";
+  occupancyCells = [];
+  occupancyDifferences = [];
   draw();
 });
 element<HTMLButtonElement>("detect").addEventListener("click", detectGeometry);

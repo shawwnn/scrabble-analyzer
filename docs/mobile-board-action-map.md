@@ -1,7 +1,7 @@
 # Mobile Board Action Map
 
 Status: active UI source of truth  
-Last updated: 2026-12-14
+Last updated: 2026-12-18
 Scope: mobile and tablet board interactions for Manual Board and Ongoing Game, plus the related board pages.
 
 ## Why this document exists
@@ -200,6 +200,22 @@ alone does not. Desktop uses its existing sidebar and wide results sheet.
 | `refresh-app`                          | `RefreshCw`, pull from the upper half of the Manual Board viewport on mobile/tablet or use the desktop header button    | At the top of the page, pull down from anywhere in the upper half of the viewport, including the header, preview strip, or non-tile board cells. A gesture that starts on an editable rack or board tile belongs to direct manipulation and must not trigger refresh, including rack-to-board placement. A tap on the navigation button still opens navigation, and a tap on a board cell still selects it. Lift your finger when **Release to refresh** appears. An empty position shows a spinner and reloads. With board tiles, a rack, or a JSON draft, **Cancel** keeps your work and **Refresh app** reloads. If a standalone PWA keeps the same document alive after the reload request, the pull gesture re-arms automatically. The gesture is disabled while Board actions, a drawer, sheet, picker, warning, or confirmation is open. Desktop's inline Foresight panel does not disable refresh.                       |
 | `board-focus-zoom`                     | `ZoomIn` / `ZoomOut`, board viewport and its accessible **Zoom board** / **Show full board** control                    | Available on editable and read-only shared boards; fixed at `1.7×`, with no loading or disabled state. Double-tap any board point to focus there, or use the accessible control to toggle the current mode. While focused, swipe up/left/down/right to crawl across the board; clamping keeps the board inside its viewport. Empty cells and read-only placed tiles are touch surfaces. It remains active through ordinary board actions and returns to full board when the board page is left or refreshed. A second board double-tap or **Show full board** returns to the same board context; no drawer or nested confirmation is opened.                                                                                                                                                                                                                                                                             |
 | Blank tile letter                      | Letter grid, blank-tile dialog                                                                                          | Assign A–Z to the blank. Analyze reopens the dialog if an unassigned blank remains.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+
+### Exact sequence results filter
+
+`results-exact-sequence` uses the `Search` icon inside the existing Results
+filter card on Manual Board and Ongoing Game, on phone, tablet, and desktop.
+It is available whenever analyzed results are open, including read-only game
+views that already show results. It does not add a board action-bar button.
+Choose **Exact sequence**, enter rack letters in order, select zero, one, or
+two extra board letters, then **Filter**. Invalid sequences are blocked inline;
+Filter is busy while searching. The selected count limits letters already on
+the board in the main word, and results contain only legal placements. Tap a
+word to follow the existing preview flow, or expand its placements. Clear the
+filter or switch to **Letters / target** to return to unfiltered move results;
+closing Results returns to the board and preserves the filter for that source
+position. A board/rack edit or turn change invalidates the filtered results.
+Read-only views retain their existing disabled board and game actions.
 
 For Offensive Foresight, tap a current-word row or a nested predicted-word row
 to stage its supporting move. The separate chevron expands or collapses the

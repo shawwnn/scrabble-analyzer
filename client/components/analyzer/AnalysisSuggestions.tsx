@@ -26,6 +26,8 @@ type Props = {
   ) => Promise<Move[]>;
   onFilterGroups?: (
     filter: TargetedMoveFilter,
+    offset?: number,
+    isCurrent?: () => boolean,
   ) => Promise<DictionaryAnalysis[]>;
   onFilterCleared?: () => void;
 };
@@ -80,6 +82,8 @@ export default function AnalysisSuggestions({
       {hasSuggestions ? (
         <SuggestionList
           analyses={analyses}
+          rack={data.rack}
+          sourceKey={JSON.stringify([data.board, data.rack, analyses.map((item) => item.dictionary)])}
           viewKey={viewKey}
           compact={compact}
           onSelect={onSelect}

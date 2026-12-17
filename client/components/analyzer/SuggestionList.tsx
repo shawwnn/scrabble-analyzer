@@ -24,6 +24,7 @@ import {
   type SuggestionSortState,
 } from "@/lib/suggestion-sorting";
 import type { TargetedMoveFilter } from "@/lib/suggestion-filtering";
+import { rackHasExactSequence } from "@shared/exact-sequence";
 import { markAnalyzer } from "@/lib/analyzer-performance";
 import {
   cancelPendingPlacementQueries,
@@ -32,10 +33,12 @@ import {
 import ScoreThresholdFilters, {
   type ScoreThreshold,
 } from "@/components/analyzer/ScoreThresholdFilters";
-import { ArrowLeft, ChevronDown } from "lucide-react";
+import { ArrowLeft, ChevronDown, Search } from "lucide-react";
 
 type Props = {
   analyses: DictionaryAnalysis[];
+  rack: string[];
+  sourceKey: string;
   viewKey?: string;
   compact?: boolean;
   onSelect?: SuggestionSelection;
@@ -46,6 +49,8 @@ type Props = {
   ) => Promise<Move[]>;
   onFilterGroups?: (
     filter: TargetedMoveFilter,
+    offset?: number,
+    isCurrent?: () => boolean,
   ) => Promise<DictionaryAnalysis[]>;
   onFilterCleared?: () => void;
 };
@@ -58,6 +63,9 @@ type SuggestionViewState = {
   parentContainsInput: string;
   parentCoordinateInput: string;
   parentExcludeInput: boolean;
+  sequenceMode: boolean;
+  sequenceInput: string;
+  extraBoardLetters: number;
   childContainsInput: string;
   childCoordinateInput: string;
   childExcludeInput: boolean;
@@ -105,6 +113,7 @@ const COMPACT_SORT_LABELS: Record<SuggestionSortMode, string> = {
 };
 
 function describeTargetFilter(filter: TargetedMoveFilter): string {
+  if (filter.sequence) return `exact ${filter.sequence}${"*".repeat(filter.extraBoardLetters ?? 0)}`;
   const prefix = filter.exclude ? "Excluding words with any of " : "";
   if (filter.contains && filter.coordinate)
     return `${prefix}${filter.contains} at ${filter.coordinate}`;
@@ -114,6 +123,8 @@ function describeTargetFilter(filter: TargetedMoveFilter): string {
 
 export default function SuggestionList({
   analyses,
+  rack,
+  sourceKey,
   viewKey,
   compact = false,
   onSelect,
@@ -123,8 +134,8 @@ export default function SuggestionList({
   onFilterCleared,
 }: Props) {
   const sourceSignature = useMemo(
-    () => getSourceSignature(analyses),
-    [analyses],
+    () => `${sourceKey}:${getSourceSignature(analyses)}`,
+    [analyses, sourceKey],
   );
   const cacheId = viewKey ?? sourceSignature;
   const cachedView = suggestionViewCache.get(cacheId);
@@ -148,6 +159,9 @@ export default function SuggestionList({
   const [parentExcludeInput, setParentExcludeInput] = useState(
     () => restoredView?.parentExcludeInput ?? false,
   );
+  const [sequenceMode, setSequenceMode] = useState(() => restoredView?.sequenceMode ?? false);
+  const [sequenceInput, setSequenceInput] = useState(() => restoredView?.sequenceInput ?? "");
+  const [extraBoardLetters, setExtraBoardLetters] = useState(() => restoredView?.extraBoardLetters ?? 0);
   const [childContainsInput, setChildContainsInput] = useState(
     () => restoredView?.childContainsInput ?? "",
   );
@@ -195,6 +209,7 @@ export default function SuggestionList({
   );
   const activeLevel = expandedKey ? "placements" : "words";
   const viewIdentityRef = useRef(`${cacheId}:${sourceSignature}`);
+  const filterRequestRef = useRef(0);
   const listRef = useRef<HTMLDivElement>(null);
 
   function writeViewCache(updates: Partial<SuggestionViewState> = {}): void {
@@ -206,6 +221,9 @@ export default function SuggestionList({
       parentContainsInput,
       parentCoordinateInput,
       parentExcludeInput,
+      sequenceMode,
+      sequenceInput,
+      extraBoardLetters,
       childContainsInput,
       childCoordinateInput,
       childExcludeInput,
@@ -226,6 +244,7 @@ export default function SuggestionList({
     if (viewIdentityRef.current === nextIdentity)
       return cancelPendingPlacementQueries;
     viewIdentityRef.current = nextIdentity;
+    filterRequestRef.current += 1;
     const nextCachedView = suggestionViewCache.get(cacheId);
     const nextRestoredView =
       nextCachedView?.sourceSignature === sourceSignature
@@ -239,6 +258,9 @@ export default function SuggestionList({
     setParentContainsInput(nextRestoredView?.parentContainsInput ?? "");
     setParentCoordinateInput(nextRestoredView?.parentCoordinateInput ?? "");
     setParentExcludeInput(nextRestoredView?.parentExcludeInput ?? false);
+    setSequenceMode(nextRestoredView?.sequenceMode ?? false);
+    setSequenceInput(nextRestoredView?.sequenceInput ?? "");
+    setExtraBoardLetters(nextRestoredView?.extraBoardLetters ?? 0);
     setChildContainsInput(nextRestoredView?.childContainsInput ?? "");
     setChildCoordinateInput(nextRestoredView?.childCoordinateInput ?? "");
     setChildExcludeInput(nextRestoredView?.childExcludeInput ?? false);
@@ -273,6 +295,9 @@ export default function SuggestionList({
     parentContainsInput,
     parentCoordinateInput,
     parentExcludeInput,
+    sequenceMode,
+    sequenceInput,
+    extraBoardLetters,
     childContainsInput,
     childCoordinateInput,
     childExcludeInput,
@@ -352,6 +377,18 @@ export default function SuggestionList({
   }
 
   function validateFilter(): TargetedMoveFilter | null {
+    if (activeLevel === "words" && sequenceMode) {
+      const sequence = sequenceInput.trim().toUpperCase();
+      if (!/^[A-Z]+$/.test(sequence)) {
+        setFilterError("Enter an exact sequence using A–Z.");
+        return null;
+      }
+      if (!rackHasExactSequence(rack, sequence)) {
+        setFilterError("Exact sequence must use letters from the rack.");
+        return null;
+      }
+      return { sequence, extraBoardLetters };
+    }
     const contains = (
       activeLevel === "placements" ? childContainsInput : parentContainsInput
     )
@@ -401,19 +438,44 @@ export default function SuggestionList({
       return;
     }
     setFiltering(true);
+    const request = ++filterRequestRef.current;
     try {
       const nextAnalyses = onFilterGroups
-        ? await onFilterGroups(filter)
+        ? await onFilterGroups(filter, 0, () => request === filterRequestRef.current)
         : analyses;
+      if (request !== filterRequestRef.current) return;
       setVisibleAnalyses(nextAnalyses);
       setParentFilter(filter);
       setExpandedKey(null);
     } catch (reason) {
+      if (request !== filterRequestRef.current) return;
       setFilterError(
         reason instanceof Error ? reason.message : "Unable to filter results.",
       );
     } finally {
-      setFiltering(false);
+      if (request === filterRequestRef.current) setFiltering(false);
+    }
+  }
+
+  async function loadMoreGroups(): Promise<void> {
+    if (!parentFilter?.sequence || !onFilterGroups || filtering) return;
+    const offset = Math.max(...visibleAnalyses.map((item) => item.groups.length));
+    const request = ++filterRequestRef.current;
+    setFiltering(true);
+    setFilterError("");
+    try {
+      const next = await onFilterGroups(parentFilter, offset);
+      if (request !== filterRequestRef.current) return;
+      setVisibleAnalyses((current) => current.map((item) => {
+        const page = next.find((entry) => entry.dictionary === item.dictionary);
+        return page ? { ...item, groups: [...item.groups, ...page.groups] } : item;
+      }));
+    } catch (reason) {
+      if (request === filterRequestRef.current) setFilterError(
+        reason instanceof Error ? reason.message : "Unable to load more results.",
+      );
+    } finally {
+      if (request === filterRequestRef.current) setFiltering(false);
     }
   }
 
@@ -425,11 +487,14 @@ export default function SuggestionList({
       setChildExcludeInput(false);
       return;
     }
+    filterRequestRef.current += 1;
+    setFiltering(false);
     setVisibleAnalyses(analyses);
     setParentFilter(null);
     setParentContainsInput("");
     setParentCoordinateInput("");
     setParentExcludeInput(false);
+    setSequenceInput("");
     setFilterError("");
     onFilterCleared?.();
   }
@@ -587,6 +652,65 @@ export default function SuggestionList({
             }
           />
         </div>
+        {activeLevel === "words" && (
+          <div className="mt-2 flex gap-1" aria-label="Filter type">
+            {([false, true] as const).map((exact) => (
+              <button
+                key={String(exact)}
+                type="button"
+                data-action-id={exact ? "results-exact-sequence" : undefined}
+                aria-pressed={sequenceMode === exact}
+                onClick={() => {
+                  if (sequenceMode === exact) return;
+                  filterRequestRef.current += 1;
+                  setSequenceMode(exact);
+                  setVisibleAnalyses(analyses);
+                  setParentFilter(null);
+                  setExpandedKey(null);
+                  setFiltering(false);
+                  setFilterError("");
+                  onFilterCleared?.();
+                }}
+                className={`min-h-9 rounded-lg px-3 text-xs font-semibold ${sequenceMode === exact ? "bg-primary text-primary-foreground" : "bg-background text-muted-foreground"}`}
+              >
+                {exact && <Search className="mr-1 inline h-3.5 w-3.5" aria-hidden="true" />}
+                {exact ? "Exact sequence" : "Letters / target"}
+              </button>
+            ))}
+          </div>
+        )}
+        {activeLevel === "words" && sequenceMode ? (
+          <div className="mt-2 space-y-2">
+            <p className="text-xs text-muted-foreground">The sequence stays together and uses rack tiles. Each * matches a letter already on the board.</p>
+            <div className="flex flex-wrap items-end gap-2">
+              <label className="min-w-32 flex-1 text-[11px] font-semibold text-muted-foreground">
+                Exact sequence
+                <input
+                  value={sequenceInput}
+                  onChange={(event) => setSequenceInput(event.target.value.toUpperCase())}
+                  placeholder="JO"
+                  aria-label="Exact sequence"
+                  className="mt-1 h-10 w-full rounded-lg border border-input bg-background px-2 text-sm font-bold uppercase"
+                />
+              </label>
+              <label className="text-[11px] font-semibold text-muted-foreground">
+                Extra board letters
+                <select
+                  value={extraBoardLetters}
+                  onChange={(event) => setExtraBoardLetters(Number(event.target.value))}
+                  className="mt-1 h-10 rounded-lg border border-input bg-background px-2 text-sm"
+                >
+                  <option value={0}>0</option>
+                  <option value={1}>1 *</option>
+                  <option value={2}>2 **</option>
+                </select>
+              </label>
+              <button type="submit" disabled={filtering} className="h-10 rounded-lg bg-primary px-3 text-xs font-semibold text-primary-foreground">
+                {filtering ? "Filtering…" : "Filter"}
+              </button>
+            </div>
+          </div>
+        ) : (
         <div className="mt-1.5 grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto_auto] items-end gap-2 sm:mt-3">
           <label className="min-w-0 text-[11px] font-semibold text-muted-foreground">
             Contains letters
@@ -640,6 +764,7 @@ export default function SuggestionList({
             {filtering ? "Filtering…" : "Filter"}
           </button>
         </div>
+        )}
         {activeFilter && (
           <div className="mt-1 flex items-center justify-between rounded-lg bg-primary/10 px-3 py-1.5 text-xs font-semibold text-primary sm:mt-2">
             <span>
@@ -669,6 +794,7 @@ export default function SuggestionList({
         preparedAnalyses={preparedAnalyses}
         childScoreFilters={childScoreFilters}
         childFilter={childFilter}
+        parentFilter={parentFilter}
         parentSortState={parentSortState}
         childSortState={childSortState}
         expandedKey={expandedKey}
@@ -698,6 +824,16 @@ export default function SuggestionList({
         }}
         onToggleGroup={(analysis, group) => void toggleGroup(analysis, group)}
       />
+      {activeLevel === "words" && parentFilter?.sequence && visibleAnalyses.some((item) => item.groups.length < item.totalWordGroups) && (
+        <button
+          type="button"
+          disabled={filtering}
+          onClick={() => void loadMoreGroups()}
+          className="min-h-10 w-full rounded-lg border border-border bg-background px-3 text-sm font-semibold text-primary disabled:opacity-50"
+        >
+          {filtering ? "Loading…" : "Show more matching moves"}
+        </button>
+      )}
     </div>
   );
 }

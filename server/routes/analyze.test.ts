@@ -13,8 +13,8 @@ let baseUrl: string;
 
 beforeAll(async () => {
   const directory = mkdtempSync(path.join(tmpdir(), "analyze-route-"));
-  writeFileSync(path.join(directory, "CSW2024.txt"), "('RE', 2, 1.0)\n('REPAINTED', 9, 1.0)\n");
-  writeFileSync(path.join(directory, "NWL2023.txt"), "RE\nREPAINTED\n");
+  writeFileSync(path.join(directory, "CSW2024.txt"), "('RE', 2, 1.0)\n('REPAINTED', 9, 1.0)\n('JOINERSA', 8, 1.0)\n");
+  writeFileSync(path.join(directory, "NWL2023.txt"), "RE\nREPAINTED\nJOINERSA\n");
   vi.stubEnv("DICTIONARY_DIR", directory);
   server = createServer().listen(0);
   await once(server, "listening");
@@ -85,6 +85,28 @@ describe("POST /api/analyze", () => {
     expect(response.status).toBe(200);
     const body = (await response.json()) as AnalyzeResponse;
     expect(body.groups.map(({ word }) => word)).toContain("RE");
+  });
+
+  it("finds a legal eight-letter move only when one board letter is allowed", async () => {
+    const request = {
+      board: [{ row: 7, col: 7, letter: "A" }],
+      rack: [..."JOINERS"],
+      filter: { sequence: "JO", extraBoardLetters: 1 },
+    };
+    const found = (await (await post(request)).json()) as AnalyzeResponse;
+    expect(found.groups.map((group) => group.word)).toContain("JOINERSA");
+    expect(found.groups.find((group) => group.word === "JOINERSA")?.bestMove.bingo).toBe(true);
+
+    const tooShort = (await (await post({ ...request, filter: { sequence: "JO", extraBoardLetters: 0 } })).json()) as AnalyzeResponse;
+    expect(tooShort.groups).toEqual([]);
+    const noBoard = (await (await post({ ...request, board: [] })).json()) as AnalyzeResponse;
+    expect(noBoard.groups).toEqual([]);
+  });
+
+  it("requires exact sequence letters from the rack", async () => {
+    const response = await post({ board: [], rack: [..."JOINERS"], filter: { sequence: "JA", extraBoardLetters: 2 } });
+    expect(response.status).toBe(400);
+    expect((await response.json()).error).toContain("rack");
   });
 
   it("returns all placements for one selected word", async () => {

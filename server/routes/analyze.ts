@@ -7,6 +7,7 @@ import { DICTIONARY_NAMES } from "../../shared/api.js";
 import { analyzeBoard, compareMoves } from "../lib/analyze.js";
 import { DictionaryUnavailableError, loadDictionary } from "../lib/dictionary.js";
 import { RACK_SIZE } from "../lib/score.js";
+import { rackHasExactSequence } from "../../shared/exact-sequence.js";
 
 const boardLetter = z.string().regex(/^[A-Za-z]$/);
 const rackLetter = z.string().regex(/^[A-Za-z?]$/);
@@ -14,7 +15,11 @@ const analysisFilter = z.object({
   contains: z.string().regex(/^[A-Za-z?]+$/).transform((value) => value.toUpperCase()).optional(),
   coordinate: z.string().regex(/^[A-Oa-o](1[0-5]|[1-9])$/).transform((value) => value.toUpperCase()).optional(),
   exclude: z.boolean().optional(),
-}).refine((value) => Boolean(value.contains || value.coordinate), "At least one filter is required.")
+  sequence: z.string().regex(/^[A-Za-z]+$/).transform((value) => value.toUpperCase()).optional(),
+  extraBoardLetters: z.number().int().min(0).max(2).optional(),
+}).refine((value) => Boolean(value.contains || value.coordinate || value.sequence), "At least one filter is required.")
+  .refine((value) => !value.sequence || (!value.contains && !value.coordinate && !value.exclude), "Exact sequence cannot be combined with other move filters.")
+  .refine((value) => value.sequence || value.extraBoardLetters === undefined, "Extra board letters require an exact sequence.")
   .refine((value) => !value.coordinate || !value.contains || value.contains.length === 1, "A target square can only be combined with one letter.");
 
 const analyzeRequest = z.object({
@@ -32,6 +37,7 @@ const analyzeRequest = z.object({
   limitPerWordLength: z.number().int().min(1).max(1000).default(5),
   allowInvalidBoardWords: z.boolean().default(false),
   filter: analysisFilter.optional(),
+  groupOffset: z.number().int().min(0).max(100_000).optional(),
 });
 
 const imageAnalyzeRequest = z.object({
@@ -149,8 +155,13 @@ export const handleAnalyze: RequestHandler = (req, res) => {
     return;
   }
 
+  if (parsed.data.filter?.sequence && !rackHasExactSequence(parsed.data.rack, parsed.data.filter.sequence)) {
+    res.status(400).json({ error: "Exact sequence must use letters from the rack." } satisfies AnalyzeErrorResponse);
+    return;
+  }
+
   // Zod infers keys as optional when strictNullChecks is off, so the parsed shape is asserted.
-  const { board, rack, dictionary: dictionaryName, dictionaries, limitPerWordLength, allowInvalidBoardWords, filter } = parsed.data as AnalyzeRequest;
+  const { board, rack, dictionary: dictionaryName, dictionaries, limitPerWordLength, allowInvalidBoardWords, filter, groupOffset } = parsed.data as AnalyzeRequest;
   const dictionaryNames = [...new Set(dictionaries ?? [dictionaryName])];
   const analyses: DictionaryAnalysis[] = [];
   const candidatesByDictionary = new Map<
@@ -176,6 +187,7 @@ export const handleAnalyze: RequestHandler = (req, res) => {
       limitPerWordLength,
       allowInvalidBoardWords,
       filter,
+      groupOffset,
       onTiming: ({ moveGenerationMs, resultProcessingMs }) => {
         timings[`moves-${name.toLowerCase()}`] = moveGenerationMs;
         timings[`rank-${name.toLowerCase()}`] = resultProcessingMs;

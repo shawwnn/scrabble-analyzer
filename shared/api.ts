@@ -31,6 +31,7 @@ export interface AnalyzeRequest {
   limitPerWordLength?: number;
   allowInvalidBoardWords?: boolean;
   filter?: AnalysisFilter;
+  groupOffset?: number;
 }
 
 export type AnalysisMode = "summary" | "legacy";
@@ -41,6 +42,10 @@ export interface AnalysisFilter {
   coordinate?: string;
   /** When true, moves matching the supplied filter are removed instead. */
   exclude?: boolean;
+  /** Literal contiguous sequence supplied by nonblank rack tiles. */
+  sequence?: string;
+  /** Maximum existing board letters allowed in the main word. */
+  extraBoardLetters?: number;
 }
 
 /** Rows and columns are 0-based; (7, 7) is the center square. */

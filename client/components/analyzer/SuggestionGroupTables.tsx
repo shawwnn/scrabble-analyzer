@@ -25,6 +25,7 @@ type Props = {
   preparedAnalyses: PreparedAnalysis[];
   childScoreFilters: ScoreThreshold[];
   childFilter: TargetedMoveFilter | null;
+  parentFilter: TargetedMoveFilter | null;
   parentSortState: SuggestionSortState;
   childSortState: SuggestionSortState;
   expandedKey: string | null;
@@ -102,12 +103,14 @@ function groupSections(
 function childRows(
   rawPlacements: Move[],
   filter: TargetedMoveFilter | null,
+  parentFilter: TargetedMoveFilter | null,
   scoreFilters: ScoreThreshold[],
   sortState: SuggestionSortState,
 ): Move[] {
-  const filtered = filter
-    ? filterSuggestionMoves(rawPlacements, filter)
+  const matchingParent = parentFilter?.sequence
+    ? filterSuggestionMoves(rawPlacements, parentFilter)
     : rawPlacements;
+  const filtered = filter ? filterSuggestionMoves(matchingParent, filter) : matchingParent;
   const scored = scoreFilters.length
     ? filtered.filter((move) =>
         scoreFilters.some((threshold) => move.score >= threshold),
@@ -120,6 +123,7 @@ export default function SuggestionGroupTables({
   preparedAnalyses,
   childScoreFilters,
   childFilter,
+  parentFilter,
   parentSortState,
   childSortState,
   expandedKey,
@@ -201,6 +205,7 @@ export default function SuggestionGroupTables({
                           ? childRows(
                               rawPlacements,
                               childFilter,
+                              parentFilter,
                               childScoreFilters,
                               childSortState,
                             )
@@ -439,6 +444,7 @@ export function CompactSuggestionGroups({
   preparedAnalyses,
   childScoreFilters,
   childFilter,
+  parentFilter,
   parentSortState,
   childSortState,
   expandedKey,
@@ -492,6 +498,7 @@ export function CompactSuggestionGroups({
                       ? childRows(
                           placements[key] ?? [],
                           childFilter,
+                          parentFilter,
                           childScoreFilters,
                           childSortState,
                         )

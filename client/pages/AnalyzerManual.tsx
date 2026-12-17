@@ -787,7 +787,7 @@ export default function AnalyzerManual() {
           ? loadWordPlacements(data, dictionaryAnalysis, word)
           : Promise.resolve([]);
       }}
-      onFilterGroups={async (filter) => {
+      onFilterGroups={async (filter, groupOffset = 0) => {
         const stillCurrent = analysis.capture();
         const result = await requestSharedAnalysis({
           board: data.board,
@@ -796,6 +796,7 @@ export default function AnalyzerManual() {
           limitPerWordLength: 5,
           allowInvalidBoardWords: dictionaryWarnings.length > 0,
           filter,
+          groupOffset,
         });
         if (!stillCurrent())
           throw new Error("The position changed. Analyze the board again.");

@@ -1,11 +1,8 @@
-import type { Move } from "@shared/api";
+import type { AnalysisFilter, Move } from "@shared/api";
 import { parseCoordinate } from "@shared/coordinates";
+import { moveMatchesExactSequence } from "@shared/exact-sequence";
 
-export type TargetedMoveFilter = {
-  contains?: string;
-  coordinate?: string;
-  exclude?: boolean;
-};
+export type TargetedMoveFilter = AnalysisFilter;
 
 export const MINIMUM_SCORE_FILTER = 30;
 
@@ -50,6 +47,8 @@ export function filterSuggestionMoves(
   moves: Move[],
   filter: TargetedMoveFilter,
 ): Move[] {
+  if (filter.sequence) return moves.filter((move) =>
+    moveMatchesExactSequence(move, filter.sequence ?? "", filter.extraBoardLetters ?? 0));
   const coordinate = filter.coordinate?.trim().toUpperCase() ?? "";
   const target = coordinate ? parseCoordinate(coordinate) : null;
   const contains = filter.contains?.trim().toUpperCase() ?? "";

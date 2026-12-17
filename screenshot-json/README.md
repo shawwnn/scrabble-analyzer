@@ -8,6 +8,8 @@ The implementation sequence and Plan A/B/C decision gates are in [ROADMAP.md](./
 
 The shared S1–S3 foundation is isolated in this directory. It validates the fixture labels, compares predictions, and displays an inspection grid. It does **not** recognize letters or change the production analyzer.
 
+Plan A phases A1–A2 now add browser image decoding and automatic board/rack geometry to the lab. The detector uses the six red triple-word squares along the board's top and bottom rows, then finds seven tan rack slots below. It rejects a screenshot when that visual pattern is missing or inconsistent. The blue grid and green rack outlines show its measured result; the numeric board rectangle remains editable for debugging.
+
 ```bash
 node --experimental-strip-types screenshot-json/evaluate.ts
 node --experimental-strip-types screenshot-json/evaluate.ts path/to/predictions
@@ -26,7 +28,14 @@ The direct reference JSON files omit blank flags, so using this directory itself
 - Focused Vitest: three tests passed, including deliberate wrong occupancy, letter, blank, and rack values.
 - Standalone TypeScript check and Vite lab build passed. Local Vite served the page, script, image, and JSON with HTTP 200.
 - Production `pnpm build:client` passed; no `screenshot-json` lab or fixture image appeared in `dist/spa`.
-- No screenshot recognizer or iPhone performance result exists yet. Next is Plan A phase A1, image normalization, followed by A2, board and rack location.
+- No tile-letter recognizer, exact JSON scan, or iPhone performance result exists yet. The geometry detector is still separate from the production analyzer.
+
+### Plan A geometry check (2026-12-17)
+
+- All five original JPEGs decoded in the browser lab and produced a 15 × 15 grid plus seven rack rectangles. The detected board bounds were approximately `left 20.3, top 457.3, width 546.4, height 547.5` in each 588 × 1280 image.
+- The browser batch check measured 16–28 ms for geometry detection per image after decoding. This is not end-to-end screenshot-to-JSON time and has not been measured on an iPhone.
+- A synthetic board at another size/location and scaled copies of pair 1 at 0.75× and 1.5× were detected. Missing board markers and a missing rack were rejected in tests.
+- The five originals share one visual layout. A1–A2 need independent screenshots before their general reliability can be judged. Next is A3: occupied-cell detection.
 
 ## File pairs
 

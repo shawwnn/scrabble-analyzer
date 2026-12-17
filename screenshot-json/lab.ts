@@ -8,6 +8,7 @@ import {
   type Evaluation,
   type Position,
 } from "./evaluation.ts";
+import { locateBoardAndRack, pixelsFromImage, type Rectangle } from "./geometry.ts";
 
 function element<T extends HTMLElement>(id: string): T {
   const found = document.getElementById(id);
@@ -24,10 +25,13 @@ const candidateInput = element<HTMLTextAreaElement>("candidate");
 const report = element<HTMLDivElement>("report");
 const issues = element<HTMLUListElement>("issues");
 const cellLabel = element<HTMLParagraphElement>("cell-label");
+const geometryStatus = element<HTMLSpanElement>("geometry-status");
+const geometryBatch = element<HTMLPreElement>("geometry-batch");
 
 type ActiveCase = { id: number; expected: Position; wildcards: string[]; image: HTMLImageElement };
 let active: ActiveCase | null = null;
 let lastEvaluation: Evaluation | null = null;
+let detectedRack: Rectangle[] = [];
 
 const sources = new Map([
   [1, { json: new URL("./1-board-rack-json.json", import.meta.url).href, image: new URL("./1-board-rack-screenshot.jpg", import.meta.url).href }],
@@ -69,6 +73,9 @@ function draw() {
     context.lineTo(box.left + box.width, box.top + index * box.cellHeight);
     context.stroke();
   }
+  context.strokeStyle = "#0c934c";
+  context.lineWidth = 2;
+  for (const slot of detectedRack) context.strokeRect(slot.left, slot.top, slot.width, slot.height);
   for (const difference of lastEvaluation?.differences ?? []) {
     const square = coordinateParts(difference.location);
     if (!square) continue;
@@ -144,12 +151,61 @@ async function loadCase() {
   await image.decode();
   active = { id, expected, wildcards, image };
   candidateInput.value = JSON.stringify(referenceCandidate(expected, wildcards), null, 2);
+  detectGeometry();
   compare();
+}
+
+function detectGeometry() {
+  if (!active) return;
+  try {
+    const started = performance.now();
+    const pixels = pixelsFromImage(active.image);
+    const geometry = locateBoardAndRack(pixels);
+    const scaleX = active.image.naturalWidth / pixels.width;
+    const scaleY = active.image.naturalHeight / pixels.height;
+    const board = geometry.board;
+    [board.left * scaleX, board.top * scaleY, board.width * scaleX, board.height * scaleY]
+      .forEach((value, index) => { bounds[index].value = value.toFixed(2); });
+    detectedRack = geometry.rackSlots.map((slot) => ({
+      left: slot.left * scaleX,
+      top: slot.top * scaleY,
+      width: slot.width * scaleX,
+      height: slot.height * scaleY,
+    }));
+    geometryStatus.textContent = `Found 15 × 15 board and 7 rack slots in ${(performance.now() - started).toFixed(1)} ms.`;
+    draw();
+  } catch (error) {
+    detectedRack = [];
+    geometryStatus.textContent = error instanceof Error ? error.message : "Geometry detection failed.";
+    draw();
+  }
+}
+
+async function checkAllGeometry() {
+  const lines: string[] = [];
+  for (const [id, source] of sources) {
+    const image = new Image();
+    image.src = source.image;
+    try {
+      await image.decode();
+      const started = performance.now();
+      const result = locateBoardAndRack(pixelsFromImage(image));
+      lines.push(`Pair ${id}: board (${result.board.left.toFixed(1)}, ${result.board.top.toFixed(1)}) ${result.board.width.toFixed(1)} × ${result.board.height.toFixed(1)}; ${result.rackSlots.length} rack slots; ${(performance.now() - started).toFixed(1)} ms`);
+    } catch (error) {
+      lines.push(`Pair ${id}: ${error instanceof Error ? error.message : "detection failed"}`);
+    }
+  }
+  geometryBatch.textContent = lines.join("\n");
 }
 
 caseSelect.addEventListener("change", () => { loadCase().catch(showError); });
 coordinateInput.addEventListener("input", draw);
-for (const input of bounds) input.addEventListener("input", draw);
+for (const input of bounds) input.addEventListener("input", () => {
+  geometryStatus.textContent = "Board rectangle adjusted manually; press Detect to restore the measured result.";
+  draw();
+});
+element<HTMLButtonElement>("detect").addEventListener("click", detectGeometry);
+element<HTMLButtonElement>("detect-all").addEventListener("click", () => { checkAllGeometry().catch(showError); });
 element<HTMLButtonElement>("compare").addEventListener("click", compare);
 element<HTMLButtonElement>("reset").addEventListener("click", () => {
   if (!active) return;

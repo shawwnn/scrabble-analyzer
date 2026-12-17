@@ -46,7 +46,7 @@
         <p id="occupancy-status" class="muted" role="status"></p>
         <pre id="occupancy-batch" class="muted" aria-live="polite"></pre>
         <div class="controls"><button id="check-letters" type="button">Test letter templates</button></div>
-        <p class="muted">A4 research trial: compare 23 sample letter shapes against the labeled board tiles. The first result reuses development tiles as templates. The image holdout excludes one screenshot; the game holdout excludes pairs 2–4 together. This trial does not generate candidate JSON.</p>
+        <p class="muted">A4 research trial: compare 23 sample letter shapes against the labeled board tiles. Development comparisons reuse their labels; the game holdout excludes pairs 2–4 together. The new independent holdout stays outside template training. This trial does not generate candidate JSON or read the rack.</p>
         <pre id="letter-batch" class="muted" aria-live="polite"></pre>
         <div class="controls">
           <label>Left <input id="left" type="number" value="20" /></label>

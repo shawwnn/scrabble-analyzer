@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import {
@@ -27,7 +27,15 @@ function readReference(path: string): Position {
 export function loadFixtures(directory = DATASET_DIRECTORY): ScreenshotFixture[] {
   const wildcardLabels: unknown = JSON.parse(readFileSync(join(directory, "wildcards.json"), "utf8"));
   const fixtures: ScreenshotFixture[] = [];
-  for (let id = 1; id <= 5; id++) {
+  const ids = readdirSync(directory)
+    .map((name) => /^(\d+)-board-rack-json\.json$/.exec(name))
+    .filter((match): match is RegExpExecArray => match !== null)
+    .map((match) => Number(match[1]))
+    .sort((a, b) => a - b);
+  if (!ids.length || ids.some((id, index) => id !== index + 1)) {
+    throw new Error(`Expected consecutively numbered screenshot/JSON pairs in ${directory}.`);
+  }
+  for (const id of ids) {
     const prefix = `${id}-board-rack`;
     const imagePath = join(directory, `${prefix}-screenshot.jpg`);
     const signature = readFileSync(imagePath).subarray(0, 3);
@@ -43,4 +51,8 @@ export function loadFixtures(directory = DATASET_DIRECTORY): ScreenshotFixture[]
     });
   }
   return fixtures;
+}
+
+export function loadHoldoutFixtures(): ScreenshotFixture[] {
+  return loadFixtures(join(DATASET_DIRECTORY, "holdout"));
 }

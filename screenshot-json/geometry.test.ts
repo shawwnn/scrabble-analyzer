@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { GeometryError, locateBoardAndRack, type PixelImage } from "./geometry.ts";
 
-function syntheticBoard(withRack = true, withBottomRight = true): PixelImage {
+function syntheticBoard(withRack = true, withBottomRight = true, withBottomCenter = true, withTopCenter = true): PixelImage {
   const width = 720;
   const height = 1500;
   const data = new Uint8ClampedArray(width * height * 4);
@@ -19,6 +19,8 @@ function syntheticBoard(withRack = true, withBottomRight = true): PixelImage {
   for (const y of [500, 1060]) {
     for (const x of [64, 344, 624]) {
       if (!withBottomRight && y === 1060 && x === 624) continue;
+      if (!withBottomCenter && y === 1060 && x === 344) continue;
+      if (!withTopCenter && y === 500 && x === 344) continue;
       square(x, y, 32, 180, 45, 80);
     }
   }
@@ -41,5 +43,13 @@ describe("native screenshot geometry", () => {
   it("rejects an incomplete board or missing rack instead of returning shifted coordinates", () => {
     expect(() => locateBoardAndRack(syntheticBoard(true, false))).toThrow(GeometryError);
     expect(() => locateBoardAndRack(syntheticBoard(false))).toThrow(/seven evenly spaced rack tiles/);
+  });
+
+  it("locates the board when a played tile covers the bottom-center red marker", () => {
+    const result = locateBoardAndRack(syntheticBoard(true, true, false));
+    expect(result.board.left).toBeCloseTo(59.5);
+    expect(result.board.top).toBeCloseTo(495.5);
+    expect(result.evidence.redColumnBands).toHaveLength(3);
+    expect(locateBoardAndRack(syntheticBoard(true, true, false, false)).evidence.redColumnBands).toHaveLength(2);
   });
 });

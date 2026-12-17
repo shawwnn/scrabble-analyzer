@@ -48,6 +48,14 @@ const sources = new Map([
   [5, { json: new URL("./5-board-rack-json.json", import.meta.url).href, image: new URL("./5-board-rack-screenshot.jpg", import.meta.url).href }],
 ]);
 const wildcardUrl = new URL("./wildcards.json", import.meta.url).href;
+const holdoutJsonUrls = import.meta.glob<string>("./holdout/*-board-rack-json.json", { eager: true, query: "?url", import: "default" });
+const holdoutImageUrls = import.meta.glob<string>("./holdout/*-board-rack-screenshot.jpg", { eager: true, query: "?url", import: "default" });
+const holdoutSources = Object.entries(holdoutJsonUrls).map(([path, json]) => {
+  const id = Number(/\/(\d+)-board-rack-json\.json$/.exec(path)?.[1]);
+  const image = holdoutImageUrls[path.replace("-json.json", "-screenshot.jpg")];
+  if (!Number.isInteger(id) || !image) throw new Error(`Incomplete holdout pair: ${path}`);
+  return { id, json, image };
+}).sort((a, b) => a.id - b.id);
 
 function boardBounds() {
   const [left, top, width, height] = bounds.map((input) => Number(input.value));
@@ -295,7 +303,39 @@ async function checkLetters() {
       else { gameWrong++; errors.push(`Game holdout pair ${testCase.id} ${sample.coordinate}: ${sample.letter} → ${game.letter} (${game.distance.toFixed(3)}, margin ${game.margin.toFixed(3)})`); }
     }
   }
-  letterBatch.textContent = `23 exemplar letters, 125 labeled tiles\nTemplates include development tiles: ${includedCorrect} correct, ${includedWrong} wrong, ${includedUnknown} unknown\nLeave one screenshot out: ${heldCorrect} correct, ${heldWrong} wrong, ${heldUnknown} unknown\nLeave one game out (pairs 2–4 together): ${gameCorrect} correct, ${gameWrong} wrong, ${gameUnknown} unknown\n${[...unknowns, ...errors].join("\n")}`;
+  const holdoutResults: string[] = [];
+  for (const holdoutSource of holdoutSources) {
+    try {
+      const holdoutImage = new Image();
+      holdoutImage.src = holdoutSource.image;
+      const [rawHoldout] = await Promise.all([
+        fetch(holdoutSource.json).then((response) => response.json() as Promise<unknown>),
+        holdoutImage.decode(),
+      ]);
+      const holdoutExpected = parsePosition(rawHoldout);
+      const holdoutPixels = pixelsFromImage(holdoutImage);
+      const holdoutGeometry = locateBoardAndRack(holdoutPixels);
+      const holdoutCells = detectOccupancy(holdoutPixels, holdoutGeometry);
+      const holdoutOccupancyErrors = compareOccupancy(holdoutCells, holdoutExpected.board);
+      let holdoutCorrect = 0;
+      let holdoutWrong = 0;
+      let holdoutUnknown = 0;
+      const holdoutDetails: string[] = [];
+      for (const [coordinate, value] of Object.entries(holdoutExpected.board)) {
+        const expectedLetter = typeof value === "string" ? value : "letter" in value ? value.letter : "?";
+        const match = matchBoardGlyph(extractBoardGlyph(holdoutPixels, holdoutGeometry, coordinate), exemplars);
+        if (match.letter === null) { holdoutUnknown++; holdoutDetails.push(`${coordinate} ${expectedLetter} → unknown (nearest ${match.best}, distance ${match.distance.toFixed(3)}, margin ${match.margin.toFixed(3)})`); }
+        else if (match.letter === expectedLetter) holdoutCorrect++;
+        else { holdoutWrong++; holdoutDetails.push(`${coordinate} ${expectedLetter} → ${match.letter} (distance ${match.distance.toFixed(3)}, margin ${match.margin.toFixed(3)})`); }
+      }
+      holdoutResults.push(`Holdout ${holdoutSource.id}: ${holdoutCells.filter((cell) => cell.state === "occupied").length} occupied, ${holdoutOccupancyErrors.length} occupancy errors; letters ${holdoutCorrect} correct, ${holdoutWrong} wrong, ${holdoutUnknown} unknown`);
+      holdoutResults.push(...holdoutOccupancyErrors.map((item) => `  occupancy ${item.coordinate}: expected ${item.expected}, got ${item.actual}`));
+      holdoutResults.push(...holdoutDetails.map((item) => `  ${item}`));
+    } catch (error) {
+      holdoutResults.push(`Holdout ${holdoutSource.id}: ${error instanceof Error ? error.message : "scan failed"}`);
+    }
+  }
+  letterBatch.textContent = `23 exemplar letters, 125 labeled development tiles\nTemplates include development tiles: ${includedCorrect} correct, ${includedWrong} wrong, ${includedUnknown} unknown\nLeave one screenshot out: ${heldCorrect} correct, ${heldWrong} wrong, ${heldUnknown} unknown\nLeave one game out (pairs 2–4 together): ${gameCorrect} correct, ${gameWrong} wrong, ${gameUnknown} unknown\n${holdoutResults.join("\n")}\n${[...unknowns, ...errors].join("\n")}`;
 }
 
 caseSelect.addEventListener("change", () => { loadCase().catch(showError); });

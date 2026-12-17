@@ -1,6 +1,6 @@
 # Screenshot-to-JSON examples
 
-This directory holds five user-provided Scrabble board-and-rack screenshots and their paired JSON outputs. It is a research dataset for a future screenshot-to-JSON recognizer. Nothing here is loaded by the production analyzer or by the gameplay reference system.
+This directory holds five development screenshot/JSON pairs and two independent pairs under [holdout/](./holdout/). It is a research dataset for a future screenshot-to-JSON recognizer. Nothing here is loaded by the production analyzer or by the gameplay reference system.
 
 The implementation sequence and Plan A/B/C decision gates are in [ROADMAP.md](./ROADMAP.md).
 
@@ -8,7 +8,7 @@ The implementation sequence and Plan A/B/C decision gates are in [ROADMAP.md](./
 
 The shared S1–S3 foundation is isolated in this directory. It validates the fixture labels, compares predictions, and displays an inspection grid. It does **not** recognize letters or change the production analyzer.
 
-Plan A phases A1–A3 add browser image decoding, automatic board/rack geometry, and occupied-cell detection to the lab. A4 adds a **research trial** for board-letter template matching. The geometry detector uses the six red triple-word squares along the board's top and bottom rows, then finds seven tan rack slots below. It rejects a screenshot when that visual pattern is missing or inconsistent. The blue grid and green rack outlines show its measured result. Orange outlines flag occupancy errors or uncertain cells against the verified reference. The numeric board rectangle remains editable for debugging; editing it clears occupancy results until detection runs again.
+Plan A phases A1–A3 add browser image decoding, automatic board/rack geometry, and occupied-cell detection to the lab. A4 adds a **research trial** for board-letter template matching. The refined geometry detector uses the red corner squares along the board's top and bottom rows, with the center markers as optional checks, then finds seven tan rack slots below. It rejects a screenshot when that visual pattern is missing or inconsistent. The blue grid and green rack outlines show its measured result. Orange outlines flag occupancy errors or uncertain cells against the verified reference. The numeric board rectangle remains editable for debugging; editing it clears occupancy results until detection runs again.
 
 ```bash
 node --experimental-strip-types screenshot-json/evaluate.ts
@@ -49,7 +49,14 @@ The direct reference JSON files omit blank flags, so using this directory itself
 - `glyph.ts` extracts a 20 × 20 ink mask from a geometry-derived occupied board cell and compares it with local examples. It returns the best letter, distance, second-best margin, and `unknown` when confidence is below the trial thresholds.
 - The lab's “Test letter templates” action measures three views: templates chosen from all five development images, one screenshot left out, and one game left out (pairs 2–4 held together). It uses verified labels only to create templates and score predictions. The trial does **not** generate candidate JSON or run in the production analyzer.
 - Development templates read 120/125 tiles (96%), with zero accepted errors and five unknown. The one-screenshot holdout also read 120/125, with zero accepted errors and five unknown. The stricter game holdout read 106/125 (84.8%), with zero accepted errors and 19 unknown; 16 unknown observations had no example of that letter in the other games.
-- The current board images contain only 23 of 26 letters. There is no board template for `J`, `W`, or `Y`. The development-set A4 check passes, but the game-level coverage check does not. The next useful input is independent screenshots with verified JSON that cover missing letters and different games. Keep A5 and production integration gated until that result is measured.
+- The five development boards contain only 23 of 26 letters. There is no development board template for `J`, `W`, or `Y`. The development-set A4 check passes, but the game-level coverage check does not. More labeled **development** screenshots with those board letters are needed, while the current holdouts stay out of training. Keep A5 and production integration gated until an independent result is measured.
+
+### First independent holdouts (2026-12-17)
+
+- The user's two new screenshots and direct JSON files are stored in [holdout/](./holdout/). The fixture loader and browser lab read holdouts separately from the five development examples. The 23 letter-template sources and all confidence thresholds remain fixed.
+- Pair 1: the original detector found geometry, classified all 225 board positions with zero occupancy differences, and read all six board letters correctly. Its rack `SOASWYI` adds `W` and `Y` observations for future rack evaluation only.
+- Pair 2: the **first run failed geometry** because an `X` at `H15` covers the bottom-center red marker. One focused A2 refinement now derives the board from the four corner markers and accepts a missing center marker. With that change, occupancy matches all 225 cells, including 52 tiles. The unchanged letter matcher accepted 46/52 letters correctly, marked six unknown, and accepted no wrong letter.
+- Pair 2 includes board `J` and `W`, but they remain holdout-only observations and cannot be used to fill development templates. `I8` is an assigned blank displaying `N`, recorded in `holdout/wildcards.json`. No rack or blank recognition has run. The two holdouts are too few to establish a production accuracy rate.
 
 ## File pairs
 
@@ -63,7 +70,7 @@ Files with the same leading number belong together. `N-board-rack-screenshot.jpg
 | 4 | `4-board-rack-screenshot.jpg` | `4-board-rack-json.json` | Photos 7 → 8 | 36 | `LLMNJUA` | Direct JSON from user; matches transcription |
 | 5 | `5-board-rack-screenshot.jpg` | `5-board-rack-json.json` | Photos 9 → 10 | 28 | `NRXSFLA` | Direct JSON from user; matches transcription |
 
-All screenshots are the original 588 × 1280 JPEG attachments. Pairs 2–4 are successive positions from one game, so the five examples do not represent five independent game layouts. The screenshots include score bubbles, phone overlays, ads, and player names/avatars.
+All five development screenshots are the original 588 × 1280 JPEG attachments. Pairs 2–4 are successive positions from one game, so the five examples do not represent five independent game layouts. The screenshots include score bubbles, phone overlays, ads, and player names/avatars. Holdout pairs are numbered separately under `holdout/`.
 
 ## JSON format and current provenance
 
@@ -90,4 +97,4 @@ Keep the screenshot-derived wildcard annotations separate from the supplied resu
 
 ## Use in evaluation
 
-Compare a recognizer's output with the paired JSON at the cell and rack level. Evaluate assigned-wildcard detection as a separate check until the final output contract is settled. These five examples are suitable for an initial proof of concept, but are too few and too similar to establish a production accuracy rate. Review the visible player information before publishing these images outside the project.
+Compare a recognizer's output with the paired JSON at the cell and rack level. Evaluate assigned-wildcard detection as a separate check until the final output contract is settled. Keep `holdout/` out of template selection and threshold tuning. The current dataset is too small to establish a production accuracy rate. Review the visible player information before publishing these images outside the project.

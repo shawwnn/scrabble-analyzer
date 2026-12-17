@@ -67,7 +67,8 @@ function redRows(image: PixelImage): Run[] {
       }
       return count;
     });
-    if (Math.min(...counts) >= Math.max(8, Math.floor(width * 0.02))) hits.push(y);
+    const minimum = Math.max(8, Math.floor(width * 0.02));
+    if (counts[0] >= minimum && counts[2] >= minimum) hits.push(y);
   }
   return grouped(hits, 5).filter((run) => size(run) >= width * 0.025 && size(run) <= width * 0.11);
 }
@@ -95,12 +96,13 @@ function locateBoard(image: PixelImage): {
       const vertical = center(bottom) - center(top);
       if (vertical < image.width * 0.55 || vertical > image.width * 1.2) continue;
       const columns = redColumns(image, top, bottom);
-      if (columns.length !== 3) continue;
-      const [left, middle, right] = columns.map(center);
+      if (columns.length < 2 || columns.length > 3) continue;
+      const left = center(columns[0]);
+      const right = center(columns[columns.length - 1]);
       const horizontal = right - left;
       const cellWidth = horizontal / 14;
       const cellHeight = vertical / 14;
-      const middleError = Math.abs(middle - (left + right) / 2);
+      const middleError = columns.length === 3 ? Math.abs(center(columns[1]) - (left + right) / 2) : 0;
       if (cellWidth < 12 || cellHeight < 12 || Math.abs(cellWidth / cellHeight - 1) > 0.12 || middleError > cellWidth * 0.4) {
         continue;
       }

@@ -6,7 +6,7 @@ import {
   referenceCandidate,
   type Position,
 } from "./evaluation.ts";
-import { loadFixtures } from "./fixtures.ts";
+import { loadFixtures, loadHoldoutFixtures } from "./fixtures.ts";
 
 describe("screenshot-to-JSON fixture foundation", () => {
   it("loads all direct labels and keeps assigned blanks separate", () => {
@@ -17,6 +17,22 @@ describe("screenshot-to-JSON fixture foundation", () => {
     expect(fixtures.flatMap((item) => item.wildcardCoordinates)).toHaveLength(7);
     expect(fixtures[4].expected.board.L7).toBe("U");
     expect(fixtures[4].wildcardCoordinates).toEqual(["L7"]);
+  });
+
+  it("keeps the new independent pair out of development fixtures", () => {
+    expect(loadFixtures()).toHaveLength(5);
+    const holdout = loadHoldoutFixtures();
+    expect(holdout).toHaveLength(2);
+    expect(holdout[0].expected).toEqual({
+      board: { H7: "D", H8: "I", H9: "F", H10: "F", I10: "O", J10: "B" },
+      rack: "SOASWYI",
+    });
+    expect(holdout[0].wildcardCoordinates).toEqual([]);
+    expect(Object.keys(holdout[1].expected.board)).toHaveLength(52);
+    expect(holdout[1].expected.board.J6).toBe("J");
+    expect(holdout[1].expected.board.H7).toBe("W");
+    expect(holdout[1].expected.rack).toBe("CATNLOY");
+    expect(holdout[1].wildcardCoordinates).toEqual(["I8"]);
   });
 
   it("finds changed occupancy, letter, blank flag, and rack slot", () => {

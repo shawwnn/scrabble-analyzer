@@ -211,8 +211,10 @@ Choose **Exact sequence**, enter rack letters in order, select zero, one, or
 two extra board letters, then **Filter**. Invalid sequences are blocked inline;
 Filter is busy while searching. The selected count limits letters already on
 the board in the main word, and results contain only legal placements. Tap a
-word to follow the existing preview flow, or expand its placements. Clear the
-filter or switch to **Letters / target** to return to unfiltered move results;
+word to follow the existing preview flow, or expand its placements. On phones,
+the sequence input, compact `Board *` selector, and Filter button share one
+row; the explanatory clue is hidden. Tablet and desktop retain the clue.
+Clear the filter or switch to **Letters / target** to return to unfiltered move results;
 closing Results returns to the board and preserves the filter for that source
 position. A board/rack edit or turn change invalidates the filtered results.
 Read-only views retain their existing disabled board and game actions.

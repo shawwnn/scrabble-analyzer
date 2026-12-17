@@ -681,9 +681,9 @@ export default function SuggestionList({
         )}
         {activeLevel === "words" && sequenceMode ? (
           <div className="mt-2 space-y-2">
-            <p className="text-xs text-muted-foreground">The sequence stays together and uses rack tiles. Each * matches a letter already on the board.</p>
-            <div className="flex flex-wrap items-end gap-2">
-              <label className="min-w-32 flex-1 text-[11px] font-semibold text-muted-foreground">
+            <p className="hidden text-xs text-muted-foreground md:block">The sequence stays together and uses rack tiles. Each * matches a letter already on the board.</p>
+            <div className="grid grid-cols-[minmax(0,1fr)_4rem_auto] items-end gap-2 md:grid-cols-[minmax(0,1fr)_auto_auto]">
+              <label className="min-w-0 text-[11px] font-semibold text-muted-foreground">
                 Exact sequence
                 <input
                   value={sequenceInput}
@@ -694,18 +694,20 @@ export default function SuggestionList({
                 />
               </label>
               <label className="text-[11px] font-semibold text-muted-foreground">
-                Extra board letters
+                <span className="md:hidden">Board *</span>
+                <span className="hidden md:inline">Extra board letters</span>
                 <select
+                  aria-label="Extra board letters"
                   value={extraBoardLetters}
                   onChange={(event) => setExtraBoardLetters(Number(event.target.value))}
-                  className="mt-1 h-10 rounded-lg border border-input bg-background px-2 text-sm"
+                  className="mt-1 h-10 w-16 rounded-lg border border-input bg-background px-2 text-sm md:w-auto"
                 >
                   <option value={0}>0</option>
-                  <option value={1}>1 *</option>
-                  <option value={2}>2 **</option>
+                  <option value={1}>1</option>
+                  <option value={2}>2</option>
                 </select>
               </label>
-              <button type="submit" disabled={filtering} className="h-10 rounded-lg bg-primary px-3 text-xs font-semibold text-primary-foreground">
+              <button type="submit" disabled={filtering} className="h-10 whitespace-nowrap rounded-lg bg-primary px-3 text-xs font-semibold text-primary-foreground">
                 {filtering ? "Filtering…" : "Filter"}
               </button>
             </div>

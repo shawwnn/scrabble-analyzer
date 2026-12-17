@@ -1,0 +1,12 @@
+# Independent screenshot holdouts
+
+Pairs 6 and 7 follow the same root-level filename convention as pairs 1–5. `splits.json` reserves them for evaluation. Do not select templates, tune color thresholds, or tune letter confidence cutoffs with them. `wildcards.json` records assigned board blanks separately from the user's direct board/rack JSON.
+
+| Pair | Source | Board tiles | Rack | Assigned blanks | First fixed-detector result |
+| --- | --- | ---: | --- | --- | --- |
+| 6 | User-provided 588 × 1280 JPEG and direct JSON, 2026-12-17 | 6 | `SOASWYI` | None visible | Geometry found; 6/6 occupied cells and 6/6 board letters correct; 0 uncertain |
+| 7 | User-provided 588 × 1280 JPEG and direct JSON, 2026-12-17 | 52 | `CATNLOY` | `I8` displays `N` | First run: geometry failed because `H15` covers the bottom-center red marker. After the corner-marker refinement: 52/52 occupancy correct; 46/52 letters accepted correctly, 6 unknown, 0 wrong accepted. |
+
+Pair 6's rack contains `W` and `Y`, but its board does not. Pair 7 has `J` and `W` on the board and `Y` on the rack. None of these holdout tiles may be used to select or tune board templates. Rack and assigned-blank recognition have not run on either holdout. Keep both pairs frozen when evaluating future recognizer changes; report the original first-run result separately from any later result.
+
+For pair 7, the six uncertain board letters are `D4 Q`, `C5 P`, `J6 J`, `H7 W`, `E11 O`, and `I13 O`. Four had their correct letter as the nearest template but did not clear the fixed confidence margin; `J` and `W` had no development-board template. The initial geometry failure is retained as evidence of the original A2 limitation, even though a focused refinement fixed it.

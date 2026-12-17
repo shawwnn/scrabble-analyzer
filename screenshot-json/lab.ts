@@ -11,6 +11,7 @@ import {
 import { locateBoardAndRack, pixelsFromImage, type Rectangle } from "./geometry.ts";
 import { compareOccupancy, detectOccupancy, type OccupancyCell, type OccupancyDifference } from "./occupancy.ts";
 import { extractBoardGlyph, matchBoardGlyph, type GlyphTemplate } from "./glyph.ts";
+import splits from "./splits.json";
 
 function element<T extends HTMLElement>(id: string): T {
   const found = document.getElementById(id);
@@ -40,22 +41,27 @@ let detectedRack: Rectangle[] = [];
 let occupancyCells: OccupancyCell[] = [];
 let occupancyDifferences: OccupancyDifference[] = [];
 
-const sources = new Map([
-  [1, { json: new URL("./1-board-rack-json.json", import.meta.url).href, image: new URL("./1-board-rack-screenshot.jpg", import.meta.url).href }],
-  [2, { json: new URL("./2-board-rack-json.json", import.meta.url).href, image: new URL("./2-board-rack-screenshot.jpg", import.meta.url).href }],
-  [3, { json: new URL("./3-board-rack-json.json", import.meta.url).href, image: new URL("./3-board-rack-screenshot.jpg", import.meta.url).href }],
-  [4, { json: new URL("./4-board-rack-json.json", import.meta.url).href, image: new URL("./4-board-rack-screenshot.jpg", import.meta.url).href }],
-  [5, { json: new URL("./5-board-rack-json.json", import.meta.url).href, image: new URL("./5-board-rack-screenshot.jpg", import.meta.url).href }],
-]);
+const developmentIds = new Set(splits.development);
+const holdoutIds = new Set(splits.holdout);
+const jsonUrls = import.meta.glob<string>("./*-board-rack-json.json", { eager: true, query: "?url", import: "default" });
+const imageUrls = import.meta.glob<string>("./*-board-rack-screenshot.jpg", { eager: true, query: "?url", import: "default" });
+const sources = new Map(Object.entries(jsonUrls).map(([path, json]) => {
+  const id = Number(/^\.\/(\d+)-board-rack-json\.json$/.exec(path)?.[1]);
+  const image = imageUrls[path.replace("-json.json", "-screenshot.jpg")];
+  if (!Number.isInteger(id) || !image || (!developmentIds.has(id) && !holdoutIds.has(id))) {
+    throw new Error(`Incomplete or unsplit screenshot pair: ${path}`);
+  }
+  return [id, { json, image }] as const;
+}).sort((a, b) => a[0] - b[0]));
 const wildcardUrl = new URL("./wildcards.json", import.meta.url).href;
-const holdoutJsonUrls = import.meta.glob<string>("./holdout/*-board-rack-json.json", { eager: true, query: "?url", import: "default" });
-const holdoutImageUrls = import.meta.glob<string>("./holdout/*-board-rack-screenshot.jpg", { eager: true, query: "?url", import: "default" });
-const holdoutSources = Object.entries(holdoutJsonUrls).map(([path, json]) => {
-  const id = Number(/\/(\d+)-board-rack-json\.json$/.exec(path)?.[1]);
-  const image = holdoutImageUrls[path.replace("-json.json", "-screenshot.jpg")];
-  if (!Number.isInteger(id) || !image) throw new Error(`Incomplete holdout pair: ${path}`);
-  return { id, json, image };
-}).sort((a, b) => a.id - b.id);
+const holdoutSources = [...sources].filter(([id]) => holdoutIds.has(id)).map(([id, source]) => ({ id, ...source }));
+
+caseSelect.replaceChildren(...[...sources.keys()].map((id) => {
+  const option = document.createElement("option");
+  option.value = String(id);
+  option.textContent = `${holdoutIds.has(id) ? "Holdout" : "Pair"} ${id}`;
+  return option;
+}));
 
 function boardBounds() {
   const [left, top, width, height] = bounds.map((input) => Number(input.value));
@@ -246,7 +252,7 @@ const templateSources: Record<string, [number, string]> = {
 
 async function checkLetters() {
   letterBatch.textContent = "Reading development fixtures…";
-  const cases = await Promise.all([...sources].map(async ([id, source]) => {
+  const cases = await Promise.all([...sources].filter(([id]) => developmentIds.has(id)).map(async ([id, source]) => {
     const image = new Image();
     image.src = source.image;
     const [rawExpected] = await Promise.all([

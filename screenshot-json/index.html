@@ -36,11 +36,11 @@
     <main>
       <section>
         <div class="controls">
-          <label>Fixture <select id="case"><option value="1">Pair 1</option><option value="2">Pair 2</option><option value="3">Pair 3</option><option value="4">Pair 4</option><option value="5">Pair 5</option></select></label>
+          <label>Fixture <select id="case"></select></label>
           <label>Cell crop <input id="coordinate" value="H8" maxlength="3" /></label>
         </div>
         <p class="muted">The red-square detector fills the grid and rack outlines. You can adjust the board rectangle manually for inspection; those edits do not count as detector results.</p>
-        <div class="controls"><button id="detect" type="button">Detect board and rack</button><button id="detect-all" type="button">Check all five</button><span id="geometry-status" class="muted" role="status"></span></div>
+        <div class="controls"><button id="detect" type="button">Detect board and rack</button><button id="detect-all" type="button">Check all pairs</button><span id="geometry-status" class="muted" role="status"></span></div>
         <pre id="geometry-batch" class="muted" aria-live="polite"></pre>
         <p class="muted">Orange outlines mark occupied-cell errors or uncertain cells against the verified JSON. This stage detects tile surfaces only; it does not read letters or rack contents.</p>
         <p id="occupancy-status" class="muted" role="status"></p>

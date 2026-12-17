@@ -24,17 +24,31 @@ function readReference(path: string): Position {
   return parsePosition(JSON.parse(source));
 }
 
-export function loadFixtures(directory = DATASET_DIRECTORY): ScreenshotFixture[] {
-  const wildcardLabels: unknown = JSON.parse(readFileSync(join(directory, "wildcards.json"), "utf8"));
-  const fixtures: ScreenshotFixture[] = [];
-  const ids = readdirSync(directory)
+function splitIds(directory: string, split: "development" | "holdout"): number[] {
+  const raw: unknown = JSON.parse(readFileSync(join(directory, "splits.json"), "utf8"));
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw new Error("Invalid fixture split manifest.");
+  const development = (raw as Record<string, unknown>).development;
+  const holdout = (raw as Record<string, unknown>).holdout;
+  if (!Array.isArray(development) || !Array.isArray(holdout)) throw new Error("Fixture splits must be arrays.");
+  const all = [...development, ...holdout];
+  if (!all.length || all.some((id) => !Number.isInteger(id) || id < 1) || new Set(all).size !== all.length) {
+    throw new Error("Fixture split IDs must be unique positive integers.");
+  }
+  const fileIds = readdirSync(directory)
     .map((name) => /^(\d+)-board-rack-json\.json$/.exec(name))
     .filter((match): match is RegExpExecArray => match !== null)
     .map((match) => Number(match[1]))
     .sort((a, b) => a - b);
-  if (!ids.length || ids.some((id, index) => id !== index + 1)) {
-    throw new Error(`Expected consecutively numbered screenshot/JSON pairs in ${directory}.`);
+  if (fileIds.length !== all.length || fileIds.some((id, index) => id !== index + 1 || !all.includes(id))) {
+    throw new Error(`Expected all numbered screenshot/JSON pairs to appear once in splits.json in ${directory}.`);
   }
+  return (split === "development" ? development : holdout) as number[];
+}
+
+function loadSplitFixtures(directory: string, split: "development" | "holdout"): ScreenshotFixture[] {
+  const wildcardLabels: unknown = JSON.parse(readFileSync(join(directory, "wildcards.json"), "utf8"));
+  const fixtures: ScreenshotFixture[] = [];
+  const ids = splitIds(directory, split);
   for (const id of ids) {
     const prefix = `${id}-board-rack`;
     const imagePath = join(directory, `${prefix}-screenshot.jpg`);
@@ -53,6 +67,10 @@ export function loadFixtures(directory = DATASET_DIRECTORY): ScreenshotFixture[]
   return fixtures;
 }
 
-export function loadHoldoutFixtures(): ScreenshotFixture[] {
-  return loadFixtures(join(DATASET_DIRECTORY, "holdout"));
+export function loadFixtures(directory = DATASET_DIRECTORY): ScreenshotFixture[] {
+  return loadSplitFixtures(directory, "development");
+}
+
+export function loadHoldoutFixtures(directory = DATASET_DIRECTORY): ScreenshotFixture[] {
+  return loadSplitFixtures(directory, "holdout");
 }

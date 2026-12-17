@@ -1,6 +1,6 @@
 # Screenshot-to-JSON examples
 
-This directory holds five development screenshot/JSON pairs and two independent pairs under [holdout/](./holdout/). It is a research dataset for a future screenshot-to-JSON recognizer. Nothing here is loaded by the production analyzer or by the gameplay reference system.
+This directory holds seven user-provided screenshot/JSON pairs in one numbered sequence. [splits.json](./splits.json) marks pairs 1–5 as development data and pairs 6–7 as evaluation holdouts. Nothing here is loaded by the production analyzer or by the gameplay reference system.
 
 The implementation sequence and Plan A/B/C decision gates are in [ROADMAP.md](./ROADMAP.md).
 
@@ -51,26 +51,28 @@ The direct reference JSON files omit blank flags, so using this directory itself
 - Development templates read 120/125 tiles (96%), with zero accepted errors and five unknown. The one-screenshot holdout also read 120/125, with zero accepted errors and five unknown. The stricter game holdout read 106/125 (84.8%), with zero accepted errors and 19 unknown; 16 unknown observations had no example of that letter in the other games.
 - The five development boards contain only 23 of 26 letters. There is no development board template for `J`, `W`, or `Y`. The development-set A4 check passes, but the game-level coverage check does not. More labeled **development** screenshots with those board letters are needed, while the current holdouts stay out of training. Keep A5 and production integration gated until an independent result is measured.
 
-### First independent holdouts (2026-12-17)
+### Independent holdout pairs 6–7 (2026-12-17)
 
-- The user's two new screenshots and direct JSON files are stored in [holdout/](./holdout/). The fixture loader and browser lab read holdouts separately from the five development examples. The 23 letter-template sources and all confidence thresholds remain fixed.
-- Pair 1: the original detector found geometry, classified all 225 board positions with zero occupancy differences, and read all six board letters correctly. Its rack `SOASWYI` adds `W` and `Y` observations for future rack evaluation only.
-- Pair 2: the **first run failed geometry** because an `X` at `H15` covers the bottom-center red marker. One focused A2 refinement now derives the board from the four corner markers and accepts a missing center marker. With that change, occupancy matches all 225 cells, including 52 tiles. The unchanged letter matcher accepted 46/52 letters correctly, marked six unknown, and accepted no wrong letter.
-- Pair 2 includes board `J` and `W`, but they remain holdout-only observations and cannot be used to fill development templates. `I8` is an assigned blank displaying `N`, recorded in `holdout/wildcards.json`. No rack or blank recognition has run. The two holdouts are too few to establish a production accuracy rate.
+- The user's two new screenshots and direct JSON files follow the same root-level naming convention as the first five. [HOLDOUT.md](./HOLDOUT.md) records their first-run results; `splits.json` keeps them out of development template selection. The 23 letter-template sources and all confidence thresholds remain fixed.
+- Pair 6: the original detector found geometry, classified all 225 board positions with zero occupancy differences, and read all six board letters correctly. Its rack `SOASWYI` adds `W` and `Y` observations for future rack evaluation only.
+- Pair 7: the **first run failed geometry** because an `X` at `H15` covers the bottom-center red marker. One focused A2 refinement now derives the board from the four corner markers and accepts a missing center marker. With that change, occupancy matches all 225 cells, including 52 tiles. The unchanged letter matcher accepted 46/52 letters correctly, marked six unknown, and accepted no wrong letter.
+- Pair 7 includes board `J` and `W`, but they remain holdout-only observations and cannot be used to fill development templates. `I8` is an assigned blank displaying `N`, recorded in the root `wildcards.json`. No rack or blank recognition has run. The two holdouts are too few to establish a production accuracy rate.
 
 ## File pairs
 
 Files with the same leading number belong together. `N-board-rack-screenshot.jpg` is the image input; `N-board-rack-json.json` is its board-and-rack output.
 
-| Pair | Screenshot | JSON | Original attachments | Board tiles | Rack | JSON source |
-| --- | --- | --- | --- | ---: | --- | --- |
-| 1 | `1-board-rack-screenshot.jpg` | `1-board-rack-json.json` | Photos 1 → 2 | 12 | `GTOYZAS` | Direct JSON from user; matches transcription |
-| 2 | `2-board-rack-screenshot.jpg` | `2-board-rack-json.json` | Photos 3 → 4 | 22 | `LAMLBCQ` | Direct JSON from user; matches transcription |
-| 3 | `3-board-rack-screenshot.jpg` | `3-board-rack-json.json` | Photos 5 → 6 | 27 | `LLMBCHT` | Direct JSON from user; matches transcription |
-| 4 | `4-board-rack-screenshot.jpg` | `4-board-rack-json.json` | Photos 7 → 8 | 36 | `LLMNJUA` | Direct JSON from user; matches transcription |
-| 5 | `5-board-rack-screenshot.jpg` | `5-board-rack-json.json` | Photos 9 → 10 | 28 | `NRXSFLA` | Direct JSON from user; matches transcription |
+| Pair | Split | Screenshot | JSON | Original attachments | Board tiles | Rack | JSON source |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| 1 | Development | `1-board-rack-screenshot.jpg` | `1-board-rack-json.json` | Photos 1 → 2 | 12 | `GTOYZAS` | Direct JSON from user; matches transcription |
+| 2 | Development | `2-board-rack-screenshot.jpg` | `2-board-rack-json.json` | Photos 3 → 4 | 22 | `LAMLBCQ` | Direct JSON from user; matches transcription |
+| 3 | Development | `3-board-rack-screenshot.jpg` | `3-board-rack-json.json` | Photos 5 → 6 | 27 | `LLMBCHT` | Direct JSON from user; matches transcription |
+| 4 | Development | `4-board-rack-screenshot.jpg` | `4-board-rack-json.json` | Photos 7 → 8 | 36 | `LLMNJUA` | Direct JSON from user; matches transcription |
+| 5 | Development | `5-board-rack-screenshot.jpg` | `5-board-rack-json.json` | Photos 9 → 10 | 28 | `NRXSFLA` | Direct JSON from user; matches transcription |
+| 6 | Holdout | `6-board-rack-screenshot.jpg` | `6-board-rack-json.json` | New user upload | 6 | `SOASWYI` | Direct JSON from user |
+| 7 | Holdout | `7-board-rack-screenshot.jpg` | `7-board-rack-json.json` | New user upload | 52 | `CATNLOY` | Direct JSON from user |
 
-All five development screenshots are the original 588 × 1280 JPEG attachments. Pairs 2–4 are successive positions from one game, so the five examples do not represent five independent game layouts. The screenshots include score bubbles, phone overlays, ads, and player names/avatars. Holdout pairs are numbered separately under `holdout/`.
+All seven screenshots are the original 588 × 1280 JPEG attachments. Pairs 2–4 are successive positions from one game, so the five development examples do not represent five independent game layouts. The screenshots include score bubbles, phone overlays, ads, and player names/avatars.
 
 ## JSON format and current provenance
 
@@ -97,4 +99,4 @@ Keep the screenshot-derived wildcard annotations separate from the supplied resu
 
 ## Use in evaluation
 
-Compare a recognizer's output with the paired JSON at the cell and rack level. Evaluate assigned-wildcard detection as a separate check until the final output contract is settled. Keep `holdout/` out of template selection and threshold tuning. The current dataset is too small to establish a production accuracy rate. Review the visible player information before publishing these images outside the project.
+Compare a recognizer's output with the paired JSON at the cell and rack level. Evaluate assigned-wildcard detection as a separate check until the final output contract is settled. Keep IDs in the `holdout` array of `splits.json` out of template selection and threshold tuning. The current dataset is too small to establish a production accuracy rate. Review the visible player information before publishing these images outside the project.

@@ -13,8 +13,8 @@ let baseUrl: string;
 
 beforeAll(async () => {
   const directory = mkdtempSync(path.join(tmpdir(), "analyze-route-"));
-  writeFileSync(path.join(directory, "CSW2024.txt"), "('RE', 2, 1.0)\n('REPAINTED', 9, 1.0)\n('JOINERSA', 8, 1.0)\n");
-  writeFileSync(path.join(directory, "NWL2023.txt"), "RE\nREPAINTED\nJOINERSA\n");
+  writeFileSync(path.join(directory, "CSW2024.txt"), "('RE', 2, 1.0)\n('JO', 2, 1.0)\n('ZO', 2, 1.0)\n('REPAINTED', 9, 1.0)\n('JOINERSA', 8, 1.0)\n");
+  writeFileSync(path.join(directory, "NWL2023.txt"), "RE\nJO\nREPAINTED\nJOINERSA\n");
   vi.stubEnv("DICTIONARY_DIR", directory);
   server = createServer().listen(0);
   await once(server, "listening");
@@ -43,6 +43,17 @@ function postPlacements(body: unknown) {
 }
 
 describe("POST /api/analyze", () => {
+  it("suggests a valid two-letter example from the current rack", async () => {
+    const jo = await post({ board: [], rack: [..."JRERNIO"] });
+    expect(((await jo.json()) as AnalyzeResponse).sequenceExample).toBe("JO");
+
+    const zo = await post({ board: [], rack: [..."ZYGOTES"] });
+    expect(((await zo.json()) as AnalyzeResponse).sequenceExample).toBe("ZO");
+
+    const unavailable = await post({ board: [], rack: [..."ZYGOTES"], dictionary: "NWL2023" });
+    expect(((await unavailable.json()) as AnalyzeResponse).sequenceExample).not.toBe("ZO");
+  });
+
   it("returns the bingo recommendation for a valid board and rack", async () => {
     const response = await post({
       board: [
@@ -98,9 +109,9 @@ describe("POST /api/analyze", () => {
     expect(found.groups.find((group) => group.word === "JOINERSA")?.bestMove.bingo).toBe(true);
 
     const tooShort = (await (await post({ ...request, filter: { sequence: "JO", extraBoardLetters: 0 } })).json()) as AnalyzeResponse;
-    expect(tooShort.groups).toEqual([]);
+    expect(tooShort.groups.map((group) => group.word)).not.toContain("JOINERSA");
     const noBoard = (await (await post({ ...request, board: [] })).json()) as AnalyzeResponse;
-    expect(noBoard.groups).toEqual([]);
+    expect(noBoard.groups.map((group) => group.word)).not.toContain("JOINERSA");
   });
 
   it("requires exact sequence letters from the rack", async () => {

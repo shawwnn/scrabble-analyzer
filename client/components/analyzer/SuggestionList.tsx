@@ -40,6 +40,7 @@ type Props = {
   analyses: DictionaryAnalysis[];
   rack: string[];
   futureBag: string[];
+  sequenceExample?: string;
   emptyAction?: ReactNode;
   hasSuggestions: boolean;
   sourceKey: string;
@@ -128,6 +129,7 @@ export default function SuggestionList({
   analyses,
   rack,
   futureBag,
+  sequenceExample,
   emptyAction,
   hasSuggestions,
   sourceKey,
@@ -809,6 +811,7 @@ export default function SuggestionList({
         bag={futureBag}
         dictionaries={analyses.map((analysis) => analysis.dictionary)}
         sequence={sequenceInput}
+        example={sequenceExample}
         maxBagTiles={extraBoardLetters}
         onSequenceChange={setSequenceInput}
         onMaxBagTilesChange={setExtraBoardLetters}

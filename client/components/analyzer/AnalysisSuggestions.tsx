@@ -88,6 +88,7 @@ export default function AnalysisSuggestions({
         analyses={analyses}
         rack={rack}
         futureBag={futureBag ?? deriveFutureWordBag(data.board, rack)}
+        sequenceExample={data.sequenceExample}
         hasSuggestions={hasSuggestions}
         emptyAction={emptyAction}
         sourceKey={JSON.stringify([data.board, rack, analyses.map((item) => item.dictionary)])}

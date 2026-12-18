@@ -7,12 +7,13 @@ type Props = {
   bag: string[];
   dictionaries: DictionaryName[];
   sequence: string;
+  example?: string;
   maxBagTiles: number;
   onSequenceChange: (value: string) => void;
   onMaxBagTilesChange: (value: number) => void;
 };
 
-export default function FutureWordsPanel({ rack, bag, dictionaries, sequence, maxBagTiles, onSequenceChange, onMaxBagTilesChange }: Props) {
+export default function FutureWordsPanel({ rack, bag, dictionaries, sequence, example, maxBagTiles, onSequenceChange, onMaxBagTilesChange }: Props) {
   const [results, setResults] = useState<FutureWordsResponse | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -66,7 +67,7 @@ export default function FutureWordsPanel({ rack, bag, dictionaries, sequence, ma
       <p className="hidden text-xs text-muted-foreground md:block">The sequence stays together and uses rack tiles. Add up to five tiles available in the bag; the other rack tiles may be used too.</p>
       <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_3.5rem_4.5rem] items-end gap-2 md:mt-2 md:grid-cols-[minmax(0,1fr)_4rem_5rem]">
         <label className="min-w-0 text-[11px] font-semibold text-muted-foreground">Exact sequence
-          <input value={sequence} onChange={(event) => { requestRef.current += 1; setLoading(false); onSequenceChange(event.target.value.toUpperCase()); setResults(null); }} maxLength={7} placeholder="BIDE" aria-label="Exact sequence" className="mt-1 h-10 w-full rounded-lg border border-input bg-background px-2 text-sm font-bold uppercase" />
+          <input value={sequence} onChange={(event) => { requestRef.current += 1; setLoading(false); onSequenceChange(event.target.value.toUpperCase()); setResults(null); }} maxLength={7} placeholder={example ? `e.g. ${example}` : "Two rack letters"} aria-label="Exact sequence" className="mt-1 h-10 w-full rounded-lg border border-input bg-background px-2 text-sm font-bold uppercase" />
         </label>
         <label className="text-[11px] font-semibold text-muted-foreground">Bag tiles
           <select aria-label="Maximum bag tiles" value={maxBagTiles} onChange={(event) => { requestRef.current += 1; setLoading(false); onMaxBagTilesChange(Number(event.target.value)); setResults(null); }} className="mt-1 h-10 w-full min-w-0 rounded-lg border border-input bg-background px-1 text-sm">

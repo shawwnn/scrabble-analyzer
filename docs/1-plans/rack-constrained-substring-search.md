@@ -9,6 +9,9 @@ available for callers that used it, but the Results UI uses the future search.
 The typed sequence is literal, contiguous, and in order. It must be reserved
 from exact nonblank letters on the current rack. Remaining rack tiles may be
 used in any order or left unused. Rack blanks can supply other letters.
+The input hint shows a valid two-letter example from the current rack and
+selected dictionaries (for example, `JO` or `ZO`). It updates with analysis
+of a new rack and does not enter or search that example automatically.
 
 The Bag tiles selector means **up to** zero through five additional physical
 tiles from the available bag inventory. The search checks the entire selected

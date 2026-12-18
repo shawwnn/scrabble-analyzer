@@ -8,6 +8,24 @@ import { analyzeBoard, compareMoves } from "../lib/analyze.js";
 import { DictionaryUnavailableError, loadDictionary } from "../lib/dictionary.js";
 import { RACK_SIZE } from "../lib/score.js";
 import { rackHasExactSequence } from "../../shared/exact-sequence.js";
+import { tilePoints } from "../../shared/tiles.js";
+import type { Dictionary } from "../lib/dictionary.js";
+
+function rackSequenceExample(rack: string[], dictionaries: Dictionary[]): string | undefined {
+  const letters = rack.map((letter) => letter.toUpperCase()).filter((letter) => /^[A-Z]$/.test(letter));
+  let best = "";
+  for (let first = 0; first < letters.length; first++) {
+    for (let second = 0; second < letters.length; second++) {
+      if (first === second) continue;
+      const word = letters[first] + letters[second];
+      if (!dictionaries.some((dictionary) => dictionary.isWord(word))) continue;
+      const score = tilePoints[word[0]] + tilePoints[word[1]];
+      if (!best || score > tilePoints[best[0]] + tilePoints[best[1]] ||
+          (score === tilePoints[best[0]] + tilePoints[best[1]] && word < best)) best = word;
+    }
+  }
+  return best || undefined;
+}
 
 const boardLetter = z.string().regex(/^[A-Za-z]$/);
 const rackLetter = z.string().regex(/^[A-Za-z?]$/);
@@ -168,6 +186,7 @@ export const handleAnalyze: RequestHandler = (req, res) => {
   const { board, rack, dictionary: dictionaryName, dictionaries, limitPerWordLength, allowInvalidBoardWords, filter, groupOffset, groupSort } = parsed.data as AnalyzeRequest;
   const dictionaryNames = [...new Set(dictionaries ?? [dictionaryName])];
   const analyses: DictionaryAnalysis[] = [];
+  const loadedDictionaries: Dictionary[] = [];
   const candidatesByDictionary = new Map<
     DictionaryAnalysis["dictionary"],
     NonNullable<AnalyzeResponse["foresightCandidates"]>
@@ -186,6 +205,7 @@ export const handleAnalyze: RequestHandler = (req, res) => {
       throw error;
     }
     timings[`dictionary-${name.toLowerCase()}`] = performance.now() - dictionaryStarted;
+    loadedDictionaries.push(dictionary);
     const result = analyzeBoard(board, rack, dictionary, {
       mode: "summary",
       limitPerWordLength,
@@ -211,7 +231,7 @@ export const handleAnalyze: RequestHandler = (req, res) => {
     res.status(400).json({ error: "At least one dictionary is required." });
     return;
   }
-  const body: AnalyzeResponse = { ...primary, mode: "summary", board, rack, foresightCandidates: candidatesByDictionary.get(primary.dictionary) ?? [], comparisons: analyses };
+  const body: AnalyzeResponse = { ...primary, mode: "summary", board, rack, sequenceExample: rackSequenceExample(rack, loadedDictionaries), foresightCandidates: candidatesByDictionary.get(primary.dictionary) ?? [], comparisons: analyses };
   sendTimedJson(res, body, startedAt, timings);
 };
 
@@ -300,7 +320,7 @@ export const handleImageAnalyze: RequestHandler = async (req, res) => {
       return;
     }
     const comparison: DictionaryAnalysis = { dictionary: dictionaryName, recommendation: result.recommendation, suggestions: result.suggestions, groups: result.groups, totalWordGroups: result.totalWordGroups, totalPlacements: result.totalPlacements, suggestionCountsByLength: result.suggestionCountsByLength, suggestionCountsByLengthAtLeast30: result.suggestionCountsByLengthAtLeast30, ...(result.warnings.length ? { warnings: result.warnings } : {}) };
-    const body: AnalyzeResponse = { ...comparison, mode: "summary", board, rack, foresightCandidates: result.foresightCandidates, comparisons: [comparison] };
+    const body: AnalyzeResponse = { ...comparison, mode: "summary", board, rack, sequenceExample: rackSequenceExample(rack, [dictionary]), foresightCandidates: result.foresightCandidates, comparisons: [comparison] };
     sendTimedJson(res, body, startedAt, timings);
   } catch (error) {
     const failure = error instanceof ImageAnalyzeFailure

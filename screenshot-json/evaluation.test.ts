@@ -31,8 +31,8 @@ describe("screenshot-to-JSON fixture foundation", () => {
   it("keeps holdouts out of development fixtures", () => {
     expect(loadFixtures()).toHaveLength(7);
     const holdout = loadHoldoutFixtures();
-    expect(holdout).toHaveLength(3);
-    expect(holdout.map((item) => item.id)).toEqual([6, 7, 10]);
+    expect(holdout).toHaveLength(4);
+    expect(holdout.map((item) => item.id)).toEqual([6, 7, 10, 11]);
     expect(holdout[0].expected).toEqual({
       board: { H7: "D", H8: "I", H9: "F", H10: "F", I10: "O", J10: "B" },
       rack: "SOASWYI",
@@ -48,6 +48,8 @@ describe("screenshot-to-JSON fixture foundation", () => {
     expect(holdout[2].expected.board.G10).toBe("M");
     expect(holdout[2].expected.rack).toBe("GIRFECO");
     expect(holdout[2].wildcardCoordinates).toEqual(["I8", "G10"]);
+    expect(holdout[3].expected.rack).toBe("ESEOIYD");
+    expect(holdout[3].wildcardCoordinates).toEqual(["E11", "H12"]);
   });
 
   it("finds changed occupancy, letter, blank flag, and rack slot", () => {

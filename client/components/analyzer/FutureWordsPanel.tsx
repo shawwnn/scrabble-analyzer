@@ -64,16 +64,16 @@ export default function FutureWordsPanel({ rack, bag, dictionaries, sequence, ma
   return <div className="space-y-3">
     <form onSubmit={submit} className="rounded-lg border border-border bg-muted/30 p-2 sm:rounded-xl sm:p-3">
       <p className="hidden text-xs text-muted-foreground md:block">The sequence stays together and uses rack tiles. Add up to two tiles available in the bag; the other rack tiles may be used too.</p>
-      <div className="grid grid-cols-[minmax(0,1fr)_4rem_auto] items-end gap-2 md:mt-2 md:grid-cols-[minmax(0,1fr)_auto_auto]">
+      <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_3.5rem_4.5rem] items-end gap-2 md:mt-2 md:grid-cols-[minmax(0,1fr)_4rem_5rem]">
         <label className="min-w-0 text-[11px] font-semibold text-muted-foreground">Exact sequence
           <input value={sequence} onChange={(event) => { requestRef.current += 1; setLoading(false); onSequenceChange(event.target.value.toUpperCase()); setResults(null); }} maxLength={7} placeholder="BIDE" aria-label="Exact sequence" className="mt-1 h-10 w-full rounded-lg border border-input bg-background px-2 text-sm font-bold uppercase" />
         </label>
         <label className="text-[11px] font-semibold text-muted-foreground">Bag tiles
-          <select aria-label="Maximum bag tiles" value={maxBagTiles} onChange={(event) => { requestRef.current += 1; setLoading(false); onMaxBagTilesChange(Number(event.target.value)); setResults(null); }} className="mt-1 h-10 w-16 rounded-lg border border-input bg-background px-2 text-sm md:w-auto">
+          <select aria-label="Maximum bag tiles" value={maxBagTiles} onChange={(event) => { requestRef.current += 1; setLoading(false); onMaxBagTilesChange(Number(event.target.value)); setResults(null); }} className="mt-1 h-10 w-full min-w-0 rounded-lg border border-input bg-background px-1 text-sm">
             <option value={0}>0</option><option value={1}>1</option><option value={2}>2</option>
           </select>
         </label>
-        <button type="submit" disabled={loading} className="h-10 whitespace-nowrap rounded-lg bg-primary px-3 text-xs font-semibold text-primary-foreground disabled:opacity-50">{loading ? "Searching…" : "Search"}</button>
+        <button type="submit" disabled={loading} className="h-10 w-full min-w-0 truncate rounded-lg bg-primary px-1 text-xs font-semibold text-primary-foreground disabled:opacity-50">{loading ? "Searching…" : "Search"}</button>
       </div>
       {error && <p role="alert" className="mt-2 text-xs font-semibold text-destructive">{error}</p>}
     </form>

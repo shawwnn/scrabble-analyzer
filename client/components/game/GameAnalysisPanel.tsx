@@ -361,6 +361,7 @@ export default function GameAnalysisPanel({
         <div className="rounded-lg border border-border bg-card p-0 sm:rounded-xl sm:p-3">
           <AnalysisSuggestions
             data={data}
+            futureRack={[...normalizeRack(rack)]}
             futureBag={futureBag}
             viewKey={cacheKey}
             compact={compactResults}

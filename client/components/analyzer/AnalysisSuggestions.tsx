@@ -31,6 +31,7 @@ type Props = {
   ) => Promise<DictionaryAnalysis[]>;
   onFilterCleared?: () => void;
   futureBag?: string[];
+  futureRack?: string[];
 };
 
 export function getAnalysisComparisons(
@@ -54,7 +55,9 @@ export default function AnalysisSuggestions({
   onFilterGroups,
   onFilterCleared,
   futureBag,
+  futureRack,
 }: Props) {
+  const rack = futureRack ?? data.rack;
   const analyses = useMemo(() => getAnalysisComparisons(data), [data]);
   const warnings = useMemo(() => getAnalysisWarnings(analyses), [analyses]);
   const hasSuggestions = analyses.some(
@@ -83,11 +86,11 @@ export default function AnalysisSuggestions({
       )}
       <SuggestionList
         analyses={analyses}
-        rack={data.rack}
-        futureBag={futureBag ?? deriveFutureWordBag(data.board, data.rack)}
+        rack={rack}
+        futureBag={futureBag ?? deriveFutureWordBag(data.board, rack)}
         hasSuggestions={hasSuggestions}
         emptyAction={emptyAction}
-        sourceKey={JSON.stringify([data.board, data.rack, analyses.map((item) => item.dictionary)])}
+        sourceKey={JSON.stringify([data.board, rack, analyses.map((item) => item.dictionary)])}
         viewKey={viewKey}
         compact={compact}
         onSelect={onSelect}

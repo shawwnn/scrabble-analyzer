@@ -43,4 +43,15 @@ describe("POST /api/analyze/future-words", () => {
     const body = await (await search(1)).json();
     expect(body.results[0].words.some((item: { word: string }) => item.word === "ABIDER")).toBe(false);
   });
+
+  it("accepts BIDE from a seven-tile BIDEDEE rack with no bag tiles", async () => {
+    const response = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ rack: [..."BIDEDEE"], sequence: "BIDE", bag: [], dictionaries: ["CSW2024"], maxBagTiles: 0 }),
+    });
+    expect(response.status).toBe(200);
+    const body = await response.json();
+    expect(body.results[0].words.map((item: { word: string }) => item.word)).toContain("BIDE");
+  });
 });

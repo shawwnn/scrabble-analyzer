@@ -211,7 +211,7 @@ Choose **Exact sequence**, enter exact rack letters in order, select up to
 zero, one, or two **Bag tiles**, then **Search**. Invalid sequences are blocked
 inline; Search is busy while searching. The sequence stays together. Other
 rack tiles may be used, and selected bag tiles can appear anywhere around it.
-The result is a separate dictionary-only Future words list with required bag
+Search uses the current editor rack. The result is a separate dictionary-only Future words list with required bag
 tiles, not a legal move preview or score. Phones keep the sequence input, Bag
 tiles selector, and Search button in one row and hide the explanatory clue.
 Tablet and desktop show the clue. Sort by Length or A–Z and page results.

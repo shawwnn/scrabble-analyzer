@@ -32,7 +32,8 @@ paged. The current board move list, score filters, target filters, preview,
 and game actions retain their existing behavior.
 
 Manual Board and Analysis Results derive available tiles by subtracting the
-visible board and rack from the standard tile distribution. Ongoing Game uses
+visible board and rack from the standard tile distribution. Manual Board uses
+the current editor rack for validation and search. Ongoing Game uses
 its persisted unseen tile inventory, which can include tiles hidden on an
 opponent's rack; a result is therefore a possibility, not a guaranteed draw.
 When the game confirms the bag is empty, no extra tiles are available.

@@ -762,6 +762,7 @@ export default function AnalyzerManual() {
   const resultsPanel = data && (
     <AnalysisSuggestions
       data={data}
+      futureRack={[...normalizeRack(editor.rack)]}
       viewKey="manual-board"
       compact={isCompact}
       emptyAction={

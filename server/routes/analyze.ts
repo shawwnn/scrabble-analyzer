@@ -20,8 +20,7 @@ function rackSequenceExample(rack: string[], dictionaries: Dictionary[]): string
       const word = letters[first] + letters[second];
       if (!dictionaries.some((dictionary) => dictionary.isWord(word))) continue;
       const score = tilePoints[word[0]] + tilePoints[word[1]];
-      if (!best || score > tilePoints[best[0]] + tilePoints[best[1]] ||
-          (score === tilePoints[best[0]] + tilePoints[best[1]] && word < best)) best = word;
+      if (!best || score > tilePoints[best[0]] + tilePoints[best[1]]) best = word;
     }
   }
   return best || undefined;

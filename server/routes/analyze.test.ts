@@ -13,7 +13,7 @@ let baseUrl: string;
 
 beforeAll(async () => {
   const directory = mkdtempSync(path.join(tmpdir(), "analyze-route-"));
-  writeFileSync(path.join(directory, "CSW2024.txt"), "('RE', 2, 1.0)\n('JO', 2, 1.0)\n('ZO', 2, 1.0)\n('REPAINTED', 9, 1.0)\n('JOINERSA', 8, 1.0)\n");
+  writeFileSync(path.join(directory, "CSW2024.txt"), "('RE', 2, 1.0)\n('JO', 2, 1.0)\n('ZE', 2, 1.0)\n('ZO', 2, 1.0)\n('REPAINTED', 9, 1.0)\n('JOINERSA', 8, 1.0)\n");
   writeFileSync(path.join(directory, "NWL2023.txt"), "RE\nJO\nREPAINTED\nJOINERSA\n");
   vi.stubEnv("DICTIONARY_DIR", directory);
   server = createServer().listen(0);

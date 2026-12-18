@@ -11,7 +11,8 @@ from exact nonblank letters on the current rack. Remaining rack tiles may be
 used in any order or left unused. Rack blanks can supply other letters.
 The input hint shows a valid two-letter example from the current rack and
 selected dictionaries (for example, `JO` or `ZO`). It updates with analysis
-of a new rack and does not enter or search that example automatically.
+of a new rack and does not enter or search that example automatically. Equal
+scoring examples keep the rack's letter order.
 
 The Bag tiles selector means **up to** zero through five additional physical
 tiles from the available bag inventory. The search checks the entire selected

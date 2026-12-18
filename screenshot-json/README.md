@@ -1,6 +1,6 @@
 # Screenshot-to-JSON examples
 
-This directory holds seven user-provided screenshot/JSON pairs in one numbered sequence. [splits.json](./splits.json) marks pairs 1–5 as development data and pairs 6–7 as evaluation holdouts. Nothing here is loaded by the production analyzer or by the gameplay reference system.
+This directory holds eight user-provided screenshot/JSON pairs in one numbered sequence. [splits.json](./splits.json) marks pairs 1–5 and 8 as development data and pairs 6–7 as evaluation holdouts. Nothing here is loaded by the production analyzer or by the gameplay reference system.
 
 The implementation sequence and Plan A/B/C decision gates are in [ROADMAP.md](./ROADMAP.md).
 
@@ -20,7 +20,7 @@ pnpm exec vite screenshot-json --host 127.0.0.1 --port 8081
 
 Open `http://127.0.0.1:8081/` for the visual lab. The CLI expects candidate files named `1-board-rack-json.json` through `5-board-rack-json.json` in the supplied predictions directory. Candidate board cells may be plain letters or `{ "letter": "R", "blank": true }`; use the latter for assigned blanks. Node's TypeScript stripping requires a recent Node version (the development environment uses Node 24). The lab starts with automatically measured geometry; the editable rectangle is a manual debugging override and does not count as a detector result.
 
-The direct reference JSON files omit blank flags, so using this directory itself as a candidate directory correctly reports seven `wrong-blank` observations. A candidate with those seven assigned blanks marked produces 5/5 exact comparisons.
+The direct reference JSON files omit blank flags, so using this directory itself as a candidate directory reports eight `wrong-blank` observations across the development pairs. A candidate with those eight assigned blanks marked produces 6/6 exact comparisons.
 
 ### Foundation verification (2026-12-17)
 
@@ -49,14 +49,20 @@ The direct reference JSON files omit blank flags, so using this directory itself
 - `glyph.ts` extracts a 20 × 20 ink mask from a geometry-derived occupied board cell and compares it with local examples. It returns the best letter, distance, second-best margin, and `unknown` when confidence is below the trial thresholds.
 - The lab's “Test letter templates” action measures three views: templates chosen from all five development images, one screenshot left out, and one game left out (pairs 2–4 held together). It uses verified labels only to create templates and score predictions. The trial does **not** generate candidate JSON or run in the production analyzer.
 - Development templates read 120/125 tiles (96%), with zero accepted errors and five unknown. The one-screenshot holdout also read 120/125, with zero accepted errors and five unknown. The stricter game holdout read 106/125 (84.8%), with zero accepted errors and 19 unknown; 16 unknown observations had no example of that letter in the other games.
-- The five development boards contain only 23 of 26 letters. There is no development board template for `J`, `W`, or `Y`. The development-set A4 check passes, but the game-level coverage check does not. More labeled **development** screenshots with those board letters are needed, while the current holdouts stay out of training. Keep A5 and production integration gated until an independent result is measured.
+- The five development boards contain only 23 of 26 letters. At that point there were no development board templates for `J`, `W`, or `Y`. The development-set A4 check passes, but the game-level coverage check does not. Pair 8 later supplied `J`. More labeled **development** screenshots with `W` and `Y` on the board are needed, while the current holdouts stay out of training. Keep A5 and production integration gated until an independent result is measured.
 
 ### Independent holdout pairs 6–7 (2026-12-17)
 
-- The user's two new screenshots and direct JSON files follow the same root-level naming convention as the first five. [HOLDOUT.md](./HOLDOUT.md) records their first-run results; `splits.json` keeps them out of development template selection. The 23 letter-template sources and all confidence thresholds remain fixed.
+- Pairs 6 and 7 follow the same root-level naming convention as the development pairs. [HOLDOUT.md](./HOLDOUT.md) records their first-run results, and `splits.json` keeps them out of template selection. The first runs used 23 letter templates and the original confidence thresholds.
 - Pair 6: the original detector found geometry, classified all 225 board positions with zero occupancy differences, and read all six board letters correctly. Its rack `SOASWYI` adds `W` and `Y` observations for future rack evaluation only.
 - Pair 7: the **first run failed geometry** because an `X` at `H15` covers the bottom-center red marker. One focused A2 refinement now derives the board from the four corner markers and accepts a missing center marker. With that change, occupancy matches all 225 cells, including 52 tiles. The unchanged letter matcher accepted 46/52 letters correctly, marked six unknown, and accepted no wrong letter.
-- Pair 7 includes board `J` and `W`, but they remain holdout-only observations and cannot be used to fill development templates. `I8` is an assigned blank displaying `N`, recorded in the root `wildcards.json`. No rack or blank recognition has run. The two holdouts are too few to establish a production accuracy rate.
+- Pair 7 includes board `J` and `W`, which remain excluded from template selection. `I8` is an assigned blank displaying `N`, recorded in the root `wildcards.json`. No rack or blank recognition has run. The two holdouts are too few to establish a production accuracy rate.
+
+### Development pair 8
+
+- Pair 8 adds 40 board tiles and rack `NCIFZVB`. The assigned blank at `L11` displays `S` and is recorded in `wildcards.json`.
+- The lab found all 40 occupied cells with zero occupancy errors. Its `H5` supplies the new `J` template. The trial now has 24 letter templates. With this template added, holdout 7 reads 47/52 letters correctly, with five unknown and zero wrong accepted. The original 46/52 result remains in [HOLDOUT.md](./HOLDOUT.md).
+- Development board templates for `W` and `Y` are still missing. The updated development set contains 165 board labels and 42 rack labels. The lab has yet to read the rack or detect assigned blanks.
 
 ## File pairs
 
@@ -71,8 +77,9 @@ Files with the same leading number belong together. `N-board-rack-screenshot.jpg
 | 5 | Development | `5-board-rack-screenshot.jpg` | `5-board-rack-json.json` | Photos 9 → 10 | 28 | `NRXSFLA` | Direct JSON from user; matches transcription |
 | 6 | Holdout | `6-board-rack-screenshot.jpg` | `6-board-rack-json.json` | New user upload | 6 | `SOASWYI` | Direct JSON from user |
 | 7 | Holdout | `7-board-rack-screenshot.jpg` | `7-board-rack-json.json` | New user upload | 52 | `CATNLOY` | Direct JSON from user |
+| 8 | Development | `8-board-rack-screenshot.jpg` | `8-board-rack-json.json` | New user upload | 40 | `NCIFZVB` | Direct JSON from user |
 
-All seven screenshots are the original 588 × 1280 JPEG attachments. Pairs 2–4 are successive positions from one game, so the five development examples do not represent five independent game layouts. The screenshots include score bubbles, phone overlays, ads, and player names/avatars.
+All eight screenshots are the original 588 × 1280 JPEG attachments. Pairs 2–4 are successive positions from one game, so the development examples do not all represent independent games. The screenshots include score bubbles, phone overlays, ads, and player names/avatars.
 
 ## JSON format and current provenance
 

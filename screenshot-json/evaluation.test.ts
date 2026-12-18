@@ -11,16 +11,21 @@ import { loadFixtures, loadHoldoutFixtures } from "./fixtures.ts";
 describe("screenshot-to-JSON fixture foundation", () => {
   it("loads all direct labels and keeps assigned blanks separate", () => {
     const fixtures = loadFixtures();
-    expect(fixtures).toHaveLength(5);
-    expect(fixtures.reduce((total, item) => total + Object.keys(item.expected.board).length, 0)).toBe(125);
-    expect(fixtures.reduce((total, item) => total + item.expected.rack.length, 0)).toBe(35);
-    expect(fixtures.flatMap((item) => item.wildcardCoordinates)).toHaveLength(7);
+    expect(fixtures).toHaveLength(6);
+    expect(fixtures.map((item) => item.id)).toEqual([1, 2, 3, 4, 5, 8]);
+    expect(fixtures.reduce((total, item) => total + Object.keys(item.expected.board).length, 0)).toBe(165);
+    expect(fixtures.reduce((total, item) => total + item.expected.rack.length, 0)).toBe(42);
+    expect(fixtures.flatMap((item) => item.wildcardCoordinates)).toHaveLength(8);
     expect(fixtures[4].expected.board.L7).toBe("U");
     expect(fixtures[4].wildcardCoordinates).toEqual(["L7"]);
+    expect(fixtures[5].expected.board.H5).toBe("J");
+    expect(fixtures[5].expected.board.L11).toBe("S");
+    expect(fixtures[5].expected.rack).toBe("NCIFZVB");
+    expect(fixtures[5].wildcardCoordinates).toEqual(["L11"]);
   });
 
   it("keeps the new independent pair out of development fixtures", () => {
-    expect(loadFixtures()).toHaveLength(5);
+    expect(loadFixtures()).toHaveLength(6);
     const holdout = loadHoldoutFixtures();
     expect(holdout).toHaveLength(2);
     expect(holdout.map((item) => item.id)).toEqual([6, 7]);

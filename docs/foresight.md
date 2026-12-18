@@ -365,6 +365,8 @@ Current reference cases:
 - [2012 North American Championship, Round 3 — HIERODULE at F8](../server/gameplay-references/single-turn/foresight-hierodule-f8-board.json)
 - [2024 Word Cup, Round 19 — NEOLITH at M2 (defensive research candidate)](../server/gameplay-references/single-turn/foresight-neolith-m2-board.json)
 - [User-provided position — DOT with a Z-fishing line through J6](../server/gameplay-references/single-turn/foresight-z-j6-board.json)
+- [User-provided position — CITOL at J2 forming CITOLA (defensive research candidate)]
+  (../server/gameplay-references/single-turn/foresight-defensive-citola-j2-board.json)
 
 ## Current phase: defensive MVP plus data collection
 

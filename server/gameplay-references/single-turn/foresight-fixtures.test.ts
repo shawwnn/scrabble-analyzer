@@ -10,7 +10,10 @@ const offensiveFixtures = [
   "foresight-rzo-h6-board.json",
   "foresight-hierodule-f8-board.json",
 ];
-const defensiveFixtures = ["foresight-neolith-m2-board.json"];
+const defensiveFixtures = [
+  "foresight-neolith-m2-board.json",
+  "foresight-defensive-citola-j2-board.json",
+];
 
 describe("offensive Foresight fixture contract", () => {
   it.each(offensiveFixtures)("preserves the training fields in %s", (file) => {

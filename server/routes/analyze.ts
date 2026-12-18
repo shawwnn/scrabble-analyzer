@@ -7,6 +7,25 @@ import { DICTIONARY_NAMES } from "../../shared/api.js";
 import { analyzeBoard, compareMoves } from "../lib/analyze.js";
 import { DictionaryUnavailableError, loadDictionary } from "../lib/dictionary.js";
 import { RACK_SIZE } from "../lib/score.js";
+import { rackHasExactSequence } from "../../shared/exact-sequence.js";
+import { BOARD_SIZE } from "../../shared/coordinates.js";
+import { tilePoints } from "../../shared/tiles.js";
+import type { Dictionary } from "../lib/dictionary.js";
+
+function rackSequenceExample(rack: string[], dictionaries: Dictionary[]): string | undefined {
+  const letters = rack.map((letter) => letter.toUpperCase()).filter((letter) => /^[A-Z]$/.test(letter));
+  let best = "";
+  for (let first = 0; first < letters.length; first++) {
+    for (let second = 0; second < letters.length; second++) {
+      if (first === second) continue;
+      const word = letters[first] + letters[second];
+      if (!dictionaries.some((dictionary) => dictionary.isWord(word))) continue;
+      const score = tilePoints[word[0]] + tilePoints[word[1]];
+      if (!best || score > tilePoints[best[0]] + tilePoints[best[1]]) best = word;
+    }
+  }
+  return best || undefined;
+}
 
 const boardLetter = z.string().regex(/^[A-Za-z]$/);
 const rackLetter = z.string().regex(/^[A-Za-z?]$/);
@@ -14,7 +33,11 @@ const analysisFilter = z.object({
   contains: z.string().regex(/^[A-Za-z?]+$/).transform((value) => value.toUpperCase()).optional(),
   coordinate: z.string().regex(/^[A-Oa-o](1[0-5]|[1-9])$/).transform((value) => value.toUpperCase()).optional(),
   exclude: z.boolean().optional(),
-}).refine((value) => Boolean(value.contains || value.coordinate), "At least one filter is required.")
+  sequence: z.string().regex(/^[A-Za-z]+$/).transform((value) => value.toUpperCase()).optional(),
+  extraBoardLetters: z.number().int().min(0).max(BOARD_SIZE - 1).optional(),
+}).refine((value) => Boolean(value.contains || value.coordinate || value.sequence), "At least one filter is required.")
+  .refine((value) => !value.sequence || (!value.contains && !value.coordinate && !value.exclude), "Exact sequence cannot be combined with other move filters.")
+  .refine((value) => value.sequence || value.extraBoardLetters === undefined, "Extra board letters require an exact sequence.")
   .refine((value) => !value.coordinate || !value.contains || value.contains.length === 1, "A target square can only be combined with one letter.");
 
 const analyzeRequest = z.object({
@@ -32,6 +55,11 @@ const analyzeRequest = z.object({
   limitPerWordLength: z.number().int().min(1).max(1000).default(5),
   allowInvalidBoardWords: z.boolean().default(false),
   filter: analysisFilter.optional(),
+  groupOffset: z.number().int().min(0).max(100_000).optional(),
+  groupSort: z.object({
+    mode: z.enum(["letters", "points", "alphabetical"]),
+    direction: z.enum(["ascending", "descending"]),
+  }).optional(),
 });
 
 const imageAnalyzeRequest = z.object({
@@ -149,10 +177,16 @@ export const handleAnalyze: RequestHandler = (req, res) => {
     return;
   }
 
+  if (parsed.data.filter?.sequence && !rackHasExactSequence(parsed.data.rack, parsed.data.filter.sequence)) {
+    res.status(400).json({ error: "Exact sequence must use letters from the rack." } satisfies AnalyzeErrorResponse);
+    return;
+  }
+
   // Zod infers keys as optional when strictNullChecks is off, so the parsed shape is asserted.
-  const { board, rack, dictionary: dictionaryName, dictionaries, limitPerWordLength, allowInvalidBoardWords, filter } = parsed.data as AnalyzeRequest;
+  const { board, rack, dictionary: dictionaryName, dictionaries, limitPerWordLength, allowInvalidBoardWords, filter, groupOffset, groupSort } = parsed.data as AnalyzeRequest;
   const dictionaryNames = [...new Set(dictionaries ?? [dictionaryName])];
   const analyses: DictionaryAnalysis[] = [];
+  const loadedDictionaries: Dictionary[] = [];
   const candidatesByDictionary = new Map<
     DictionaryAnalysis["dictionary"],
     NonNullable<AnalyzeResponse["foresightCandidates"]>
@@ -171,11 +205,14 @@ export const handleAnalyze: RequestHandler = (req, res) => {
       throw error;
     }
     timings[`dictionary-${name.toLowerCase()}`] = performance.now() - dictionaryStarted;
+    loadedDictionaries.push(dictionary);
     const result = analyzeBoard(board, rack, dictionary, {
       mode: "summary",
       limitPerWordLength,
       allowInvalidBoardWords,
       filter,
+      groupOffset,
+      groupSort,
       onTiming: ({ moveGenerationMs, resultProcessingMs }) => {
         timings[`moves-${name.toLowerCase()}`] = moveGenerationMs;
         timings[`rank-${name.toLowerCase()}`] = resultProcessingMs;
@@ -194,7 +231,7 @@ export const handleAnalyze: RequestHandler = (req, res) => {
     res.status(400).json({ error: "At least one dictionary is required." });
     return;
   }
-  const body: AnalyzeResponse = { ...primary, mode: "summary", board, rack, foresightCandidates: candidatesByDictionary.get(primary.dictionary) ?? [], comparisons: analyses };
+  const body: AnalyzeResponse = { ...primary, mode: "summary", board, rack, sequenceExample: rackSequenceExample(rack, loadedDictionaries), foresightCandidates: candidatesByDictionary.get(primary.dictionary) ?? [], comparisons: analyses };
   sendTimedJson(res, body, startedAt, timings);
 };
 
@@ -283,7 +320,7 @@ export const handleImageAnalyze: RequestHandler = async (req, res) => {
       return;
     }
     const comparison: DictionaryAnalysis = { dictionary: dictionaryName, recommendation: result.recommendation, suggestions: result.suggestions, groups: result.groups, totalWordGroups: result.totalWordGroups, totalPlacements: result.totalPlacements, suggestionCountsByLength: result.suggestionCountsByLength, suggestionCountsByLengthAtLeast30: result.suggestionCountsByLengthAtLeast30, ...(result.warnings.length ? { warnings: result.warnings } : {}) };
-    const body: AnalyzeResponse = { ...comparison, mode: "summary", board, rack, foresightCandidates: result.foresightCandidates, comparisons: [comparison] };
+    const body: AnalyzeResponse = { ...comparison, mode: "summary", board, rack, sequenceExample: rackSequenceExample(rack, [dictionary]), foresightCandidates: result.foresightCandidates, comparisons: [comparison] };
     sendTimedJson(res, body, startedAt, timings);
   } catch (error) {
     const failure = error instanceof ImageAnalyzeFailure

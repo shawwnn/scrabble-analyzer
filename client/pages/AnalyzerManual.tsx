@@ -762,6 +762,7 @@ export default function AnalyzerManual() {
   const resultsPanel = data && (
     <AnalysisSuggestions
       data={data}
+      futureRack={[...normalizeRack(editor.rack)]}
       viewKey="manual-board"
       compact={isCompact}
       emptyAction={
@@ -787,7 +788,7 @@ export default function AnalyzerManual() {
           ? loadWordPlacements(data, dictionaryAnalysis, word)
           : Promise.resolve([]);
       }}
-      onFilterGroups={async (filter) => {
+      onFilterGroups={async (filter, { offset = 0, sort } = {}) => {
         const stillCurrent = analysis.capture();
         const result = await requestSharedAnalysis({
           board: data.board,
@@ -796,6 +797,8 @@ export default function AnalyzerManual() {
           limitPerWordLength: 5,
           allowInvalidBoardWords: dictionaryWarnings.length > 0,
           filter,
+          groupOffset: offset,
+          groupSort: sort,
         });
         if (!stillCurrent())
           throw new Error("The position changed. Analyze the board again.");
@@ -1472,7 +1475,7 @@ export default function AnalyzerManual() {
           <DrawerContent
             standard
             onCloseAutoFocus={focusPreview}
-            className="gap-3 overflow-hidden px-4"
+            className="h-[80dvh] max-h-[80dvh] gap-3 overflow-hidden px-4"
           >
             <DrawerHeader className="shrink-0 px-0 pb-0 text-left">
               <DrawerTitle>Manual board results</DrawerTitle>

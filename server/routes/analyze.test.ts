@@ -13,8 +13,8 @@ let baseUrl: string;
 
 beforeAll(async () => {
   const directory = mkdtempSync(path.join(tmpdir(), "analyze-route-"));
-  writeFileSync(path.join(directory, "CSW2024.txt"), "('RE', 2, 1.0)\n('REPAINTED', 9, 1.0)\n");
-  writeFileSync(path.join(directory, "NWL2023.txt"), "RE\nREPAINTED\n");
+  writeFileSync(path.join(directory, "CSW2024.txt"), "('RE', 2, 1.0)\n('REP', 3, 1.0)\n('JO', 2, 1.0)\n('ZE', 2, 1.0)\n('ZO', 2, 1.0)\n('REPAINTED', 9, 1.0)\n('JOINERSA', 8, 1.0)\n");
+  writeFileSync(path.join(directory, "NWL2023.txt"), "RE\nREP\nJO\nREPAINTED\nJOINERSA\n");
   vi.stubEnv("DICTIONARY_DIR", directory);
   server = createServer().listen(0);
   await once(server, "listening");
@@ -43,6 +43,17 @@ function postPlacements(body: unknown) {
 }
 
 describe("POST /api/analyze", () => {
+  it("suggests a valid two-letter example from the current rack", async () => {
+    const jo = await post({ board: [], rack: [..."JRERNIO"] });
+    expect(((await jo.json()) as AnalyzeResponse).sequenceExample).toBe("JO");
+
+    const zo = await post({ board: [], rack: [..."ZYGOTES"] });
+    expect(((await zo.json()) as AnalyzeResponse).sequenceExample).toBe("ZO");
+
+    const unavailable = await post({ board: [], rack: [..."ZYGOTES"], dictionary: "NWL2023" });
+    expect(((await unavailable.json()) as AnalyzeResponse).sequenceExample).not.toBe("ZO");
+  });
+
   it("returns the bingo recommendation for a valid board and rack", async () => {
     const response = await post({
       board: [
@@ -85,6 +96,45 @@ describe("POST /api/analyze", () => {
     expect(response.status).toBe(200);
     const body = (await response.json()) as AnalyzeResponse;
     expect(body.groups.map(({ word }) => word)).toContain("RE");
+  });
+
+  it("finds a legal eight-letter move only when one board letter is allowed", async () => {
+    const request = {
+      board: [{ row: 7, col: 7, letter: "A" }],
+      rack: [..."JOINERS"],
+      filter: { sequence: "JO", extraBoardLetters: 1 },
+    };
+    const found = (await (await post(request)).json()) as AnalyzeResponse;
+    expect(found.groups.map((group) => group.word)).toContain("JOINERSA");
+    expect(found.groups.find((group) => group.word === "JOINERSA")?.bestMove.bingo).toBe(true);
+
+    const tooShort = (await (await post({ ...request, filter: { sequence: "JO", extraBoardLetters: 0 } })).json()) as AnalyzeResponse;
+    expect(tooShort.groups.map((group) => group.word)).not.toContain("JOINERSA");
+    const noBoard = (await (await post({ ...request, board: [] })).json()) as AnalyzeResponse;
+    expect(noBoard.groups.map((group) => group.word)).not.toContain("JOINERSA");
+  });
+
+  it("requires exact sequence letters from the rack", async () => {
+    const response = await post({ board: [], rack: [..."JOINERS"], filter: { sequence: "JA", extraBoardLetters: 2 } });
+    expect(response.status).toBe(400);
+    expect((await response.json()).error).toContain("rack");
+  });
+
+  it("returns scored sequence moves using existing board letters outside the sequence", async () => {
+    const response = await post({
+      board: [
+        { row: 7, col: 5, letter: "R" }, { row: 7, col: 6, letter: "E" },
+        { row: 7, col: 7, letter: "P" },
+      ],
+      rack: [..."AINTED"],
+      filter: { sequence: "AI", extraBoardLetters: 14 },
+      groupSort: { mode: "points", direction: "descending" },
+    });
+    expect(response.status).toBe(200);
+    const body = await response.json() as AnalyzeResponse;
+    expect(body.groups.find((group) => group.word === "REPAINTED")?.bestMove).toMatchObject({
+      word: "REPAINTED", rackTilesUsed: 6, row: 7, col: 5,
+    });
   });
 
   it("returns all placements for one selected word", async () => {

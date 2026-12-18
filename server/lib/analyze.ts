@@ -1,5 +1,6 @@
 import type {
   AnalysisFilter,
+  AnalysisGroupSort,
   AnalysisMode,
   BoardTileInput,
   Move,
@@ -12,11 +13,13 @@ import type { Dictionary } from "./dictionary";
 import { generateMoves } from "./movegen.js";
 import { BINGO_BONUS, RACK_SIZE } from "./score.js";
 import { performance } from "node:perf_hooks";
+import { moveMatchesExactSequence } from "../../shared/exact-sequence.js";
 
 const SUGGESTION_COUNT = 5;
 const SUMMARY_GROUP_COUNT = 10;
 const MAX_HOOK_COVERAGE_EXTRA = 20;
 const MAX_SUGGESTIONS_PER_LENGTH = 100;
+const SEQUENCE_GROUP_PAGE_SIZE = 50;
 
 function containsAllLetters(word: string, letters: string): boolean {
   const remaining = new Map<string, number>();
@@ -52,6 +55,8 @@ export interface AnalysisOptions {
   allowInvalidBoardWords?: boolean;
   includeAllMoves?: boolean;
   filter?: AnalysisFilter;
+  groupOffset?: number;
+  groupSort?: AnalysisGroupSort;
   onTiming?: (timing: { moveGenerationMs: number; resultProcessingMs: number }) => void;
 }
 
@@ -105,11 +110,25 @@ export function analyzeBoard(
   const allGroups = groupMovesByWord(candidateMoves);
   const canonicalGroups = rankWordGroups(groupMovesByWord(moves), Number.MAX_SAFE_INTEGER);
   const canonicalRanks = new Map(canonicalGroups.map((group) => [group.word, group.rank ?? 0]));
+  const groupOrder = (a: WordGroupSummary, b: WordGroupSummary) => {
+    const rankOrder = (canonicalRanks.get(a.word) ?? 0) - (canonicalRanks.get(b.word) ?? 0);
+    const sort = options.filter?.sequence ? options.groupSort : undefined;
+    if (!sort) return rankOrder;
+    const value = sort.mode === "letters"
+      ? a.word.length - b.word.length
+      : sort.mode === "points"
+        ? a.bestMove.score - b.bestMove.score
+        : a.word.localeCompare(b.word);
+    return value * (sort.direction === "ascending" ? 1 : -1) || rankOrder;
+  };
   const groups = options.filter
     ? [...allGroups]
-      .sort((a, b) => (canonicalRanks.get(a.word) ?? Number.MAX_SAFE_INTEGER)
-        - (canonicalRanks.get(b.word) ?? Number.MAX_SAFE_INTEGER))
-      .slice(0, SUMMARY_GROUP_COUNT)
+      .sort(groupOrder)
+      .slice(
+        options.filter.sequence ? options.groupOffset ?? 0 : 0,
+        (options.filter.sequence ? options.groupOffset ?? 0 : 0)
+          + (options.filter.sequence ? SEQUENCE_GROUP_PAGE_SIZE : SUMMARY_GROUP_COUNT),
+      )
       .map((group) => ({ ...group, rank: canonicalRanks.get(group.word) ?? 0 }))
     : canonicalGroups.slice(0, SUMMARY_GROUP_COUNT);
   const suggestions = mode === "summary"
@@ -199,6 +218,13 @@ export function rankWordGroups(groups: WordGroupSummary[], limit = SUMMARY_GROUP
 }
 
 export function filterMoves(moves: Move[], filter: AnalysisFilter): Move[] {
+  if (filter.sequence) {
+    return moves.filter((move) => moveMatchesExactSequence(
+      move,
+      filter.sequence ?? "",
+      filter.extraBoardLetters ?? 0,
+    ));
+  }
   const contains = filter.contains?.trim().toUpperCase() ?? "";
   const coordinate = filter.coordinate?.trim().toUpperCase() ?? "";
   const target = coordinate ? parseCoordinate(coordinate) : null;

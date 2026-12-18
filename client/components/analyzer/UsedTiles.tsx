@@ -1,13 +1,15 @@
 import type { PlacedTile } from "@shared/api";
 import { tilePoints } from "@shared/tiles";
 
+type TileFace = Pick<PlacedTile, "letter" | "blank">;
+
 type Props = {
-  tiles: PlacedTile[];
+  tiles: TileFace[];
   compact?: boolean;
   singleLine?: boolean;
 };
 
-function tileToneClass(tile: PlacedTile): string {
+function tileToneClass(tile: TileFace): string {
   return tile.blank
     ? "border-sky-300 bg-sky-50 text-sky-700 dark:border-sky-700 dark:bg-sky-950/40 dark:text-sky-300"
     : "border-[#d6b477] bg-tile text-[#2e2d38]";
@@ -34,7 +36,7 @@ export default function UsedTiles({
     >
       {tiles.map((tile, index) => (
         <span
-          key={`${tile.row}-${tile.col}-${tile.letter}-${index}`}
+          key={`${tile.letter}-${index}`}
           className={[
             "relative grid shrink-0 place-items-center border p-0",
             "font-extrabold leading-none shadow-sm",

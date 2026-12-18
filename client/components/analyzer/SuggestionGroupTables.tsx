@@ -1,6 +1,6 @@
 import type { SuggestionSelection } from "@/lib/suggestion-groups";
 import { Fragment, type ReactNode } from "react";
-import type { DictionaryAnalysis, Move, WordGroupSummary } from "@shared/api";
+import type { DictionaryAnalysis, FutureWordsResponse, Move, WordGroupSummary } from "@shared/api";
 import { formatCoordinate } from "@shared/coordinates";
 import UsedTiles from "@/components/analyzer/UsedTiles";
 import {
@@ -25,6 +25,7 @@ type Props = {
   preparedAnalyses: PreparedAnalysis[];
   childScoreFilters: ScoreThreshold[];
   childFilter: TargetedMoveFilter | null;
+  parentFilter: TargetedMoveFilter | null;
   parentSortState: SuggestionSortState;
   childSortState: SuggestionSortState;
   expandedKey: string | null;
@@ -102,12 +103,14 @@ function groupSections(
 function childRows(
   rawPlacements: Move[],
   filter: TargetedMoveFilter | null,
+  parentFilter: TargetedMoveFilter | null,
   scoreFilters: ScoreThreshold[],
   sortState: SuggestionSortState,
 ): Move[] {
-  const filtered = filter
-    ? filterSuggestionMoves(rawPlacements, filter)
+  const matchingParent = parentFilter?.sequence
+    ? filterSuggestionMoves(rawPlacements, parentFilter)
     : rawPlacements;
+  const filtered = filter ? filterSuggestionMoves(matchingParent, filter) : matchingParent;
   const scored = scoreFilters.length
     ? filtered.filter((move) =>
         scoreFilters.some((threshold) => move.score >= threshold),
@@ -116,10 +119,164 @@ function childRows(
   return sortPlacementMoves(scored, sortState);
 }
 
+function MoveResultsTable({ children }: { children: ReactNode }) {
+  return (
+    <div
+      className="w-full min-w-0 overflow-x-auto overscroll-x-contain"
+      aria-label="Move results; scroll horizontally for placement details"
+    >
+      <table className="w-full min-w-[620px] text-left text-[13px] sm:min-w-[700px] sm:text-sm">
+        <thead className="text-xs text-muted-foreground">
+          <tr>
+            <th className="w-9 min-w-9 whitespace-nowrap border-r border-border bg-card px-1 py-2 sm:w-14 sm:min-w-14 sm:px-3">
+              <span className="sr-only">Expand</span>
+            </th>
+            <th className="w-11 min-w-11 whitespace-nowrap px-1.5 py-2 sm:w-16 sm:min-w-16 sm:px-3">Rank</th>
+            <th className="w-32 min-w-32 whitespace-nowrap px-1.5 py-2 sm:w-36 sm:min-w-36 sm:px-3">Word</th>
+            <th className="w-16 min-w-16 whitespace-nowrap px-1.5 py-2 sm:w-20 sm:min-w-20 sm:px-3">Points</th>
+            <th className="w-28 min-w-28 whitespace-nowrap px-1.5 py-2 sm:w-32 sm:min-w-32 sm:px-3">
+              <span className="sm:hidden">Used</span><span className="hidden sm:inline">Used tiles</span>
+            </th>
+            <th className="w-36 min-w-36 whitespace-nowrap px-1.5 py-2 sm:w-40 sm:min-w-40 sm:px-3">Best placement</th>
+            <th className="w-24 min-w-24 whitespace-nowrap px-1.5 py-2 sm:w-28 sm:min-w-28 sm:px-3">Placements</th>
+          </tr>
+        </thead>
+        <tbody>{children}</tbody>
+      </table>
+    </div>
+  );
+}
+
+function CompactResultHeader() {
+  return (
+    <div className="grid grid-cols-[2.75rem_minmax(0,1fr)_2.75rem] items-center border-b border-border px-2 py-1 text-[11px] font-semibold text-muted-foreground">
+      <span>Rank</span>
+      <span className="sr-only">Move</span>
+      <span className="sr-only">Placements</span>
+    </div>
+  );
+}
+
+function CompactResultLine({ rank, selected = false, children }: {
+  rank: number;
+  selected?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <div data-analysis-selected={selected ? "true" : undefined} className={`grid grid-cols-[2.75rem_minmax(0,1fr)_2.75rem] items-center ${selected ? "ring-2 ring-inset ring-primary" : ""}`}>
+      <div className="flex min-h-11 items-center justify-center border-r border-border/60 px-1 font-semibold" aria-label={`Rank ${rank}`}>
+        <RankIndicator rank={rank} />
+      </div>
+      {children}
+    </div>
+  );
+}
+
+function ResultSection({ title, compact = false, children }: {
+  title: string;
+  compact?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <section
+      aria-label={compact ? title : undefined}
+      className={compact ? "min-w-0 rounded-lg border border-border" : "overflow-hidden rounded-lg border border-border sm:rounded-xl"}
+    >
+      {compact ? (
+        <h3 className="rounded-t-lg border-b border-border bg-muted/40 px-2 py-1.5 text-sm font-bold">{title}</h3>
+      ) : (
+        <div className="border-b border-border bg-muted/40 px-2 py-1.5 text-sm font-bold sm:px-3 sm:py-2">{title}</div>
+      )}
+      {children}
+    </section>
+  );
+}
+
+export function FutureSuggestionGroups({ results, compact, sort }: {
+  results: FutureWordsResponse["results"];
+  compact: boolean;
+  sort: "length" | "alphabetical";
+}) {
+  return (
+    <div className={compact ? "space-y-2" : "space-y-2 sm:space-y-4"}>
+      {results.map(({ dictionary, words, total }) => {
+        const ranks = new Map(words.map(({ word }, index) => [word, index + 1]));
+        const sections = new Map<number, typeof words>();
+        for (const entry of words) {
+          const length = sort === "length" ? entry.word.length : 0;
+          const section = sections.get(length) ?? [];
+          section.push(entry);
+          sections.set(length, section);
+        }
+        return (
+          <ResultSection key={dictionary} title={`${dictionary} · ${total} words`} compact={compact}>
+            {!words.length && <p className="px-3 py-4 text-sm text-muted-foreground">No matching future words with these bag tiles.</p>}
+            {[...sections.entries()].map(([length, entries]) => (
+              <div key={length} className="min-w-0 border-b border-border last:border-b-0">
+                {compact ? (
+                  <h4 className="bg-muted/30 px-2 py-1.5 text-xs font-semibold text-muted-foreground">
+                    {length ? `${length} letters` : "Words · alphabetical"}
+                  </h4>
+                ) : (
+                  <h3 className="px-2 py-1.5 text-xs font-bold uppercase tracking-wider text-muted-foreground sm:px-3 sm:py-2">
+                    {length ? `${length} letters` : "Words · alphabetical"}
+                  </h3>
+                )}
+                {compact ? <>
+                  <CompactResultHeader />
+                  <ul className="divide-y divide-border">
+                    {entries.map(({ word, bagTiles }) => {
+                      const rank = ranks.get(word) ?? 0;
+                      return (
+                        <li key={word} className={rankRowClass(rank)}>
+                          <CompactResultLine rank={rank}>
+                            <div className="min-w-0 px-2 py-2">
+                              <span className="block text-sm font-bold leading-tight">{word}</span>
+                              <div className="mt-1 flex items-center gap-1">
+                                <span className="text-[11px] font-semibold text-muted-foreground">Used</span>
+                                {bagTiles.length ? <UsedTiles compact tiles={bagTiles.map((letter) => ({ letter, blank: letter === "?" }))} /> : <span className="text-xs text-muted-foreground">Rack only</span>}
+                              </div>
+                            </div>
+                            <span aria-hidden="true" />
+                          </CompactResultLine>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </> : (
+                  <MoveResultsTable>
+                    {entries.map(({ word, bagTiles }) => {
+                      const rank = ranks.get(word) ?? 0;
+                      return (
+                        <tr key={word} className={`border-t border-border ${rankRowClass(rank)}`}>
+                          <td className="border-r border-border bg-inherit px-1 py-2 sm:px-3" />
+                          <td className="px-1.5 py-2 font-semibold sm:px-3"><RankIndicator rank={rank} /></td>
+                          <td className="px-1.5 py-2 font-bold sm:px-3">{word}</td>
+                          <td className="px-1.5 py-2 text-muted-foreground sm:px-3">—</td>
+                          <td className="px-1.5 py-2 align-top sm:px-3">
+                            {bagTiles.length ? <UsedTiles compact tiles={bagTiles.map((letter) => ({ letter, blank: letter === "?" }))} /> : <span className="text-xs text-muted-foreground">Rack only</span>}
+                          </td>
+                          <td className="px-1.5 py-2 text-muted-foreground sm:px-3">—</td>
+                          <td className="px-1.5 py-2 text-muted-foreground sm:px-3">—</td>
+                        </tr>
+                      );
+                    })}
+                  </MoveResultsTable>
+                )}
+              </div>
+            ))}
+          </ResultSection>
+        );
+      })}
+    </div>
+  );
+}
+
 export default function SuggestionGroupTables({
   preparedAnalyses,
   childScoreFilters,
   childFilter,
+  parentFilter,
   parentSortState,
   childSortState,
   expandedKey,
@@ -135,13 +292,7 @@ export default function SuggestionGroupTables({
   return (
     <div className="space-y-2 sm:space-y-4">
       {preparedAnalyses.map(({ analysis, groups, ranks }) => (
-        <section
-          key={analysis.dictionary}
-          className="overflow-hidden rounded-lg border border-border sm:rounded-xl"
-        >
-          <div className="border-b border-border bg-muted/40 px-2 py-1.5 text-sm font-bold sm:px-3 sm:py-2">
-            {analysis.dictionary}
-          </div>
+        <ResultSection key={analysis.dictionary} title={analysis.dictionary}>
           {!groups.length && (
             <p className="px-3 py-4 text-sm text-muted-foreground">
               No words match the current filters.
@@ -160,37 +311,7 @@ export default function SuggestionGroupTables({
                       ? "Words · alphabetical"
                       : `${length} letters`}
                 </h3>
-                <div
-                  className="w-full min-w-0 overflow-x-auto overscroll-x-contain"
-                  aria-label="Move results; scroll horizontally for placement details"
-                >
-                  <table className="w-full min-w-[620px] text-left text-[13px] sm:min-w-[700px] sm:text-sm">
-                    <thead className="text-xs text-muted-foreground">
-                      <tr>
-                        <th className="w-9 min-w-9 whitespace-nowrap border-r border-border bg-card px-1 py-2 sm:w-14 sm:min-w-14 sm:px-3">
-                          <span className="sr-only">Expand</span>
-                        </th>
-                        <th className="w-11 min-w-11 whitespace-nowrap px-1.5 py-2 sm:w-16 sm:min-w-16 sm:px-3">
-                          Rank
-                        </th>
-                        <th className="w-32 min-w-32 whitespace-nowrap px-1.5 py-2 sm:w-36 sm:min-w-36 sm:px-3">
-                          Word
-                        </th>
-                        <th className="w-16 min-w-16 whitespace-nowrap px-1.5 py-2 sm:w-20 sm:min-w-20 sm:px-3">
-                          Points
-                        </th>
-                        <th className="w-28 min-w-28 whitespace-nowrap px-1.5 py-2 sm:w-32 sm:min-w-32 sm:px-3">
-                          Used tiles
-                        </th>
-                        <th className="w-36 min-w-36 whitespace-nowrap px-1.5 py-2 sm:w-40 sm:min-w-40 sm:px-3">
-                          Best placement
-                        </th>
-                        <th className="w-24 min-w-24 whitespace-nowrap px-1.5 py-2 sm:w-28 sm:min-w-28 sm:px-3">
-                          Placements
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody>
+                <MoveResultsTable>
                       {sectionGroups.map((group) => {
                         const key = `${analysis.dictionary}:${group.id}`;
                         const rank = ranks.get(group.id) ?? 0;
@@ -201,6 +322,7 @@ export default function SuggestionGroupTables({
                           ? childRows(
                               rawPlacements,
                               childFilter,
+                              parentFilter,
                               childScoreFilters,
                               childSortState,
                             )
@@ -386,13 +508,11 @@ export default function SuggestionGroupTables({
                           </Fragment>
                         );
                       })}
-                    </tbody>
-                  </table>
-                </div>
+                </MoveResultsTable>
               </div>
             ),
           )}
-        </section>
+        </ResultSection>
       ))}
     </div>
   );
@@ -439,6 +559,7 @@ export function CompactSuggestionGroups({
   preparedAnalyses,
   childScoreFilters,
   childFilter,
+  parentFilter,
   parentSortState,
   childSortState,
   expandedKey,
@@ -454,14 +575,7 @@ export function CompactSuggestionGroups({
   return (
     <div className="space-y-2">
       {preparedAnalyses.map(({ analysis, groups, ranks }) => (
-        <section
-          key={analysis.dictionary}
-          aria-label={analysis.dictionary}
-          className="min-w-0 rounded-lg border border-border"
-        >
-          <h3 className="rounded-t-lg border-b border-border bg-muted/40 px-2 py-1.5 text-sm font-bold">
-            {analysis.dictionary}
-          </h3>
+        <ResultSection key={analysis.dictionary} title={analysis.dictionary} compact>
           {!groups.length && (
             <p className="px-3 py-4 text-sm text-muted-foreground">
               No words match the current filters.
@@ -475,11 +589,7 @@ export function CompactSuggestionGroups({
                     {length} letters
                   </h4>
                 )}
-                <div className="grid grid-cols-[2.75rem_minmax(0,1fr)_2.75rem] items-center border-b border-border px-2 py-1 text-[11px] font-semibold text-muted-foreground">
-                  <span>Rank</span>
-                  <span className="sr-only">Move</span>
-                  <span className="sr-only">Placements</span>
-                </div>
+                <CompactResultHeader />
                 <ul className="divide-y divide-border">
                   {sectionGroups.map((group) => {
                     const key = groupKey(analysis.dictionary, group);
@@ -492,6 +602,7 @@ export function CompactSuggestionGroups({
                       ? childRows(
                           placements[key] ?? [],
                           childFilter,
+                          parentFilter,
                           childScoreFilters,
                           childSortState,
                         )
@@ -499,18 +610,7 @@ export function CompactSuggestionGroups({
 
                     return (
                       <li key={key} className={rankRowClass(rank)}>
-                        <div
-                          data-analysis-selected={
-                            selectedRowKey === key ? "true" : undefined
-                          }
-                          className={`grid grid-cols-[2.75rem_minmax(0,1fr)_2.75rem] items-center ${selectedRowKey === key ? "ring-2 ring-inset ring-primary" : ""}`}
-                        >
-                          <div
-                            className="flex min-h-11 items-center justify-center border-r border-border/60 px-1 font-semibold"
-                            aria-label={`Rank ${rank}`}
-                          >
-                            <RankIndicator rank={rank} />
-                          </div>
+                        <CompactResultLine rank={rank} selected={selectedRowKey === key}>
                           <MovePreviewButton
                             label={`Preview ${group.word}, ${move.score} points, ${position}`}
                             score={move.score}
@@ -565,7 +665,7 @@ export function CompactSuggestionGroups({
                               />
                             </button>
                           )}
-                        </div>
+                        </CompactResultLine>
                         {isExpanded && (
                           <div className="border-t border-border bg-muted/30 px-2 py-2">
                             <p className="px-2 pb-1 text-xs font-semibold">
@@ -654,7 +754,7 @@ export function CompactSuggestionGroups({
               </div>
             ),
           )}
-        </section>
+        </ResultSection>
       ))}
     </div>
   );

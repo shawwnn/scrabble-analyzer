@@ -613,7 +613,7 @@ function PersistedActionGameShell({
     [game?.board],
   );
   const foresightBag =
-    foresightTileState?.remainingTiles.map((tile) => tile.letter) ?? [];
+    foresightTileState?.remainingTiles.map((tile) => tile.wildcard ? "?" : tile.letter) ?? [];
   const foresightPositionKey = JSON.stringify({
     turn: liveTurnKey,
     board: gameAnalysisBoard,
@@ -2152,6 +2152,7 @@ function PersistedActionGameShell({
   const analysisOverlayPanel = !isCompleted && !navigation.isHistorical && (
     <GameAnalysisPanel
       board={game.board}
+      futureBag={foresightBag}
       rack={analysisRack}
       turnKey={analysisTurnKey}
       autoAnalyze
@@ -2338,6 +2339,7 @@ function PersistedActionGameShell({
           !userNeedsRackTiles && (
             <GameAnalysisPanel
               board={game.board}
+              futureBag={foresightBag}
               rack={analysisRack}
               turnKey={analysisTurnKey}
               onMoveSelected={applyAnalysisRecommendation}

@@ -35,6 +35,37 @@ function move(overrides: Partial<Move>): Move {
 }
 
 describe("ordinary move detection", () => {
+  it("pages every matching exact-sequence word after generating legal moves", () => {
+    const letters = [..."INERS"];
+    const words = letters.flatMap((a) => letters.flatMap((b) =>
+      letters.filter((c) => c !== a && c !== b && a !== b).map((c) => `JO${a}${b}${c}`),
+    ));
+    const dictionary = createDictionary(words);
+    const options = { mode: "summary" as const, filter: { sequence: "JO", extraBoardLetters: 0 } };
+    const first = analyzeBoard([], [..."JOINERS"], dictionary, options);
+    const second = analyzeBoard([], [..."JOINERS"], dictionary, { ...options, groupOffset: 50 });
+    expect(first.totalWordGroups).toBe(60);
+    expect(first.groups).toHaveLength(50);
+    expect(second.groups).toHaveLength(10);
+    expect(new Set([...first.groups, ...second.groups].map((group) => group.word)).size).toBe(60);
+
+    const alphabetical = { ...options, groupSort: { mode: "alphabetical" as const, direction: "ascending" as const } };
+    const aToZ = [
+      ...analyzeBoard([], [..."JOINERS"], dictionary, alphabetical).groups,
+      ...analyzeBoard([], [..."JOINERS"], dictionary, { ...alphabetical, groupOffset: 50 }).groups,
+    ].map((group) => group.word);
+    expect(aToZ).toEqual([...aToZ].sort());
+  });
+
+  it("sorts exact-sequence lengths across all matching words", () => {
+    const result = analyzeBoard([], [..."JOINERS"], createDictionary(["JO", "JOINS", "JOINERS"]), {
+      mode: "summary",
+      filter: { sequence: "JO", extraBoardLetters: 0 },
+      groupSort: { mode: "letters", direction: "descending" },
+    });
+    expect(result.groups.map((group) => group.word)).toEqual(["JOINERS", "JOINS", "JO"]);
+  });
+
   it("uses every existing board letter as a fixed hook without overwriting the board", () => {
     const board = place("IRONE", 7, 3, true);
     const dictionary = createDictionary(["IRONE", "FIB", "RIB", "OBI", "NIB", "DICE"]);

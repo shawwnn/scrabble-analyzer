@@ -3,6 +3,7 @@ import "dotenv/config";
 import express from "express";
 import cors from "cors";
 import { handleDemo } from "./routes/demo.js";
+import { handleFutureWords } from "./routes/future-words.js";
 import { handleAnalyze, handleAnalyzePlacements, handleImageAnalyze } from "./routes/analyze.js";
 import { handleForesight } from "./routes/foresight.js";
 import { handleDefensiveForesight } from "./routes/foresight-defensive.js";
@@ -36,6 +37,7 @@ export function createServer() {
 
   app.get("/api/demo", handleDemo);
   app.post("/api/analyze", handleAnalyze);
+  app.post("/api/analyze/future-words", handleFutureWords);
   app.post("/api/foresight", handleForesight);
   app.post("/api/foresight/defensive", handleDefensiveForesight);
   app.post("/api/analyze/placements", handleAnalyzePlacements);

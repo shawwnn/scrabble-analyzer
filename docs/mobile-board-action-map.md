@@ -1,7 +1,7 @@
 # Mobile Board Action Map
 
 Status: active UI source of truth  
-Last updated: 2026-12-14
+Last updated: 2026-12-18
 Scope: mobile and tablet board interactions for Manual Board and Ongoing Game, plus the related board pages.
 
 ## Why this document exists
@@ -200,6 +200,49 @@ alone does not. Desktop uses its existing sidebar and wide results sheet.
 | `refresh-app`                          | `RefreshCw`, pull from the upper half of the Manual Board viewport on mobile/tablet or use the desktop header button    | At the top of the page, pull down from anywhere in the upper half of the viewport, including the header, preview strip, or non-tile board cells. A gesture that starts on an editable rack or board tile belongs to direct manipulation and must not trigger refresh, including rack-to-board placement. A tap on the navigation button still opens navigation, and a tap on a board cell still selects it. Lift your finger when **Release to refresh** appears. An empty position shows a spinner and reloads. With board tiles, a rack, or a JSON draft, **Cancel** keeps your work and **Refresh app** reloads. If a standalone PWA keeps the same document alive after the reload request, the pull gesture re-arms automatically. The gesture is disabled while Board actions, a drawer, sheet, picker, warning, or confirmation is open. Desktop's inline Foresight panel does not disable refresh.                       |
 | `board-focus-zoom`                     | `ZoomIn` / `ZoomOut`, board viewport and its accessible **Zoom board** / **Show full board** control                    | Available on editable and read-only shared boards; fixed at `1.7×`, with no loading or disabled state. Double-tap any board point to focus there, or use the accessible control to toggle the current mode. While focused, swipe up/left/down/right to crawl across the board; clamping keeps the board inside its viewport. Empty cells and read-only placed tiles are touch surfaces. It remains active through ordinary board actions and returns to full board when the board page is left or refreshed. A second board double-tap or **Show full board** returns to the same board context; no drawer or nested confirmation is opened.                                                                                                                                                                                                                                                                             |
 | Blank tile letter                      | Letter grid, blank-tile dialog                                                                                          | Assign A–Z to the blank. Analyze reopens the dialog if an unassigned blank remains.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+
+### Exact sequence results filter
+
+`results-exact-sequence` uses the `Search` icon inside the existing Results
+filter card on Manual Board and Ongoing Game, on phone, tablet, and desktop.
+It is available whenever analyzed results are open, including read-only game
+views that already show results. It does not add a board action-bar button.
+Choose **Exact sequence**, enter exact rack letters in order, select **0–5 Bag
+tiles**, then **Filter**. The three controls share one row on mobile.
+Invalid sequences are blocked inline; the button is busy while filtering.
+The sequence must be placed together using nonblank rack tiles. Other rack
+tiles and existing board letters may appear elsewhere in the word.
+The input hint shows a valid two-letter example from the analyzed rack and
+selected dictionaries; it changes when the rack is analyzed again.
+Filtering uses the analyzed position and displays the same scored move tables,
+sort and score controls, placement expansion, and selection as **Letters /
+target**. Matching words are paged with **Show more matching moves**. Each tab
+keeps its own applied filter, results, and sorting. Switching tabs restores that
+tab's results. Exact sequence shows a prompt until a filter is applied. Clearing
+the active filter resets only that tab's results. Switching tabs cancels the
+display of any pending filter response from the previous tab. Future-word results,
+sorting, and loaded pages stay available when switching tabs or opening a
+placement. Repeated searches reuse cached results for the same rack, bag,
+dictionaries, sequence, tile limit, sort, and page. Changes to those inputs use
+a separate search.
+The Manual Board Results drawer opens at 80% of the viewport in both modes.
+Closing Results returns to the board and preserves input for that source position. A board or
+rack edit or turn change invalidates the results. Read-only views retain their
+existing disabled board and game actions.
+
+**Filter** searches the remaining inventory for words needing up to the
+selected number of additional tiles, respecting physical tile counts. Zero
+allows rack-only words. Future word results appear above the playable moves
+with the same result table and compact row components as **Letters / target**.
+The **Used tiles** column shows the required bag tiles using the existing tile visuals.
+The column heading reads **Used** in compact views and **Used tiles** on desktop.
+The existing Length and A–Z sort buttons also sort future words in either
+direction. Points is disabled in the Exact sequence word view and remains
+available in Letters / target. Exact sequence defaults to Length.
+Future words support paging and have no preview or board score. The real rack
+and bag remain unchanged.
+The Ongoing Game inventory can include hidden opponent tiles, so its results
+represent possibilities.
 
 For Offensive Foresight, tap a current-word row or a nested predicted-word row
 to stage its supporting move. The separate chevron expands or collapses the

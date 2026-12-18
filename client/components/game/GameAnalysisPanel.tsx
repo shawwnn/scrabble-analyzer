@@ -36,6 +36,7 @@ type Props = {
   autoAnalyze?: boolean;
   compactResults?: boolean;
   onResultsChange?: (hasResults: boolean, rackSignature?: string) => void;
+  futureBag?: string[];
 };
 
 type CachedAnalysisState = {
@@ -72,6 +73,7 @@ export default function GameAnalysisPanel({
   onMoveChosen,
   activePlacement,
   onResultsChange,
+  futureBag,
 }: Props) {
   const currentRackLetters = normalizeRack(rack);
   const currentRackSignature = rackSignature(currentRackLetters);
@@ -359,6 +361,8 @@ export default function GameAnalysisPanel({
         <div className="rounded-lg border border-border bg-card p-0 sm:rounded-xl sm:p-3">
           <AnalysisSuggestions
             data={data}
+            futureRack={[...normalizeRack(rack)]}
+            futureBag={futureBag}
             viewKey={cacheKey}
             compact={compactResults}
             onSelect={selectMove}
@@ -371,7 +375,7 @@ export default function GameAnalysisPanel({
                 ? loadWordPlacements(data, analysis, word)
                 : Promise.resolve([]);
             }}
-            onFilterGroups={(filter: TargetedMoveFilter) =>
+            onFilterGroups={(filter: TargetedMoveFilter, { offset = 0, sort, isCurrent = () => true, preserveSelection = false } = {}) =>
               requestSharedAnalysis({
                 board: boardToAnalysisInput(board),
                 rack: data.rack,
@@ -381,7 +385,10 @@ export default function GameAnalysisPanel({
                   (analysis) => (analysis.warnings?.length ?? 0) > 0,
                 ),
                 filter,
+                groupOffset: offset,
+                groupSort: sort,
               }).then((result) => {
+                if (offset > 0 || preserveSelection || !isCurrent()) return getAnalysisComparisons(result);
                 setFilteredRecommendation(result.recommendation);
                 const nextRecommendation = result.recommendation ?? null;
                 setSelected(nextRecommendation);
@@ -401,6 +408,12 @@ export default function GameAnalysisPanel({
                 filteredRecommendation: undefined,
                 selected: next,
               });
+              onMoveSelectedRef.current?.(next);
+            }}
+            onFilterRestored={(next) => {
+              setFilteredRecommendation(next);
+              setSelected(next);
+              updateCache({ filteredRecommendation: next, selected: next });
               onMoveSelectedRef.current?.(next);
             }}
           />

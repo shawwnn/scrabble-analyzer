@@ -31,8 +31,8 @@ describe("screenshot-to-JSON fixture foundation", () => {
   it("keeps holdouts out of development fixtures", () => {
     expect(loadFixtures()).toHaveLength(7);
     const holdout = loadHoldoutFixtures();
-    expect(holdout).toHaveLength(4);
-    expect(holdout.map((item) => item.id)).toEqual([6, 7, 10, 11]);
+    expect(holdout).toHaveLength(7);
+    expect(holdout.map((item) => item.id)).toEqual([6, 7, 10, 11, 12, 13, 14]);
     expect(holdout[0].expected).toEqual({
       board: { H7: "D", H8: "I", H9: "F", H10: "F", I10: "O", J10: "B" },
       rack: "SOASWYI",

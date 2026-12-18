@@ -13,8 +13,8 @@ let baseUrl: string;
 
 beforeAll(async () => {
   const directory = mkdtempSync(path.join(tmpdir(), "analyze-route-"));
-  writeFileSync(path.join(directory, "CSW2024.txt"), "('RE', 2, 1.0)\n('JO', 2, 1.0)\n('ZE', 2, 1.0)\n('ZO', 2, 1.0)\n('REPAINTED', 9, 1.0)\n('JOINERSA', 8, 1.0)\n");
-  writeFileSync(path.join(directory, "NWL2023.txt"), "RE\nJO\nREPAINTED\nJOINERSA\n");
+  writeFileSync(path.join(directory, "CSW2024.txt"), "('RE', 2, 1.0)\n('REP', 3, 1.0)\n('JO', 2, 1.0)\n('ZE', 2, 1.0)\n('ZO', 2, 1.0)\n('REPAINTED', 9, 1.0)\n('JOINERSA', 8, 1.0)\n");
+  writeFileSync(path.join(directory, "NWL2023.txt"), "RE\nREP\nJO\nREPAINTED\nJOINERSA\n");
   vi.stubEnv("DICTIONARY_DIR", directory);
   server = createServer().listen(0);
   await once(server, "listening");
@@ -118,6 +118,23 @@ describe("POST /api/analyze", () => {
     const response = await post({ board: [], rack: [..."JOINERS"], filter: { sequence: "JA", extraBoardLetters: 2 } });
     expect(response.status).toBe(400);
     expect((await response.json()).error).toContain("rack");
+  });
+
+  it("returns scored sequence moves using existing board letters outside the sequence", async () => {
+    const response = await post({
+      board: [
+        { row: 7, col: 5, letter: "R" }, { row: 7, col: 6, letter: "E" },
+        { row: 7, col: 7, letter: "P" },
+      ],
+      rack: [..."AINTED"],
+      filter: { sequence: "AI", extraBoardLetters: 14 },
+      groupSort: { mode: "points", direction: "descending" },
+    });
+    expect(response.status).toBe(200);
+    const body = await response.json() as AnalyzeResponse;
+    expect(body.groups.find((group) => group.word === "REPAINTED")?.bestMove).toMatchObject({
+      word: "REPAINTED", rackTilesUsed: 6, row: 7, col: 5,
+    });
   });
 
   it("returns all placements for one selected word", async () => {

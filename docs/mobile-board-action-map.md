@@ -207,22 +207,42 @@ alone does not. Desktop uses its existing sidebar and wide results sheet.
 filter card on Manual Board and Ongoing Game, on phone, tablet, and desktop.
 It is available whenever analyzed results are open, including read-only game
 views that already show results. It does not add a board action-bar button.
-Choose **Exact sequence**, enter exact rack letters in order, select up to
-zero through five **Bag tiles**, then **Search**. Invalid sequences are blocked
-inline; Search is busy while searching. The sequence stays together. Other
-rack tiles may be used, and selected bag tiles can appear anywhere around it.
+Choose **Exact sequence**, enter exact rack letters in order, select **0–5 Bag
+tiles**, then **Filter**. The three controls share one row on mobile.
+Invalid sequences are blocked inline; the button is busy while filtering.
+The sequence must be placed together using nonblank rack tiles. Other rack
+tiles and existing board letters may appear elsewhere in the word.
 The input hint shows a valid two-letter example from the analyzed rack and
 selected dictionaries; it changes when the rack is analyzed again.
-Search uses the current editor rack. The result is a separate dictionary-only Future words list with required bag
-tiles, not a legal move preview or score. Phones keep the sequence input, Bag
-tiles selector, and Search button in one row and hide the explanatory clue.
+Filtering uses the analyzed position and displays the same scored move tables,
+sort and score controls, placement expansion, and selection as **Letters /
+target**. Matching words are paged with **Show more matching moves**. Each tab
+keeps its own applied filter, results, and sorting. Switching tabs restores that
+tab's results. Exact sequence shows a prompt until a filter is applied. Clearing
+the active filter resets only that tab's results. Switching tabs cancels the
+display of any pending filter response from the previous tab. Future-word results,
+sorting, and loaded pages stay available when switching tabs or opening a
+placement. Repeated searches reuse cached results for the same rack, bag,
+dictionaries, sequence, tile limit, sort, and page. Changes to those inputs use
+a separate search.
 The Manual Board Results drawer opens at 80% of the viewport in both modes.
-Tablet and desktop show the clue. Sort by Length or A–Z and page results.
-Switch to **Letters / target** to return to playable moves. Closing Results
-returns to the board and preserves input for that source position. A board or
+Closing Results returns to the board and preserves input for that source position. A board or
 rack edit or turn change invalidates the results. Read-only views retain their
-existing disabled board and game actions. The Ongoing Game bag is an unseen
-inventory, so future words are possible draws, not guaranteed draws.
+existing disabled board and game actions.
+
+**Filter** searches the remaining inventory for words needing up to the
+selected number of additional tiles, respecting physical tile counts. Zero
+allows rack-only words. Future word results appear above the playable moves
+with the same result table and compact row components as **Letters / target**.
+The **Used tiles** column shows the required bag tiles using the existing tile visuals.
+The column heading reads **Used** in compact views and **Used tiles** on desktop.
+The existing Length and A–Z sort buttons also sort future words in either
+direction. Points is disabled in the Exact sequence word view and remains
+available in Letters / target. Exact sequence defaults to Length.
+Future words support paging and have no preview or board score. The real rack
+and bag remain unchanged.
+The Ongoing Game inventory can include hidden opponent tiles, so its results
+represent possibilities.
 
 For Offensive Foresight, tap a current-word row or a nested predicted-word row
 to stage its supporting move. The separate chevron expands or collapses the

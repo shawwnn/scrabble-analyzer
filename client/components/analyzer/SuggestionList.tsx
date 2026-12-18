@@ -3,6 +3,7 @@ import type {
   DictionaryAnalysis,
   DictionaryName,
   Move,
+  MoveRecommendation,
   WordGroupSummary,
 } from "@shared/api";
 import SuggestionGroupTables, {
@@ -19,12 +20,15 @@ import {
   type SuggestionSelection,
 } from "@/lib/suggestion-groups";
 import {
+  futureWordSort,
   nextSuggestionSortState,
+  suggestionSortForTab,
   type SuggestionSortMode,
   type SuggestionSortState,
 } from "@/lib/suggestion-sorting";
 import type { FilterGroupsOptions, TargetedMoveFilter } from "@/lib/suggestion-filtering";
 import { rackHasExactSequence } from "@shared/exact-sequence";
+import { BOARD_SIZE } from "@shared/coordinates";
 import { markAnalyzer } from "@/lib/analyzer-performance";
 import {
   cancelPendingPlacementQueries,
@@ -34,11 +38,17 @@ import ScoreThresholdFilters, {
   type ScoreThreshold,
 } from "@/components/analyzer/ScoreThresholdFilters";
 import FutureWordsPanel from "@/components/analyzer/FutureWordsPanel";
-import { ArrowLeft, ChevronDown, Search } from "lucide-react";
+import { ArrowLeft, Search } from "lucide-react";
+import {
+  showSuggestionMoves,
+  switchSuggestionTab,
+  type SuggestionTabViews,
+} from "@/lib/suggestion-tabs";
 
 type Props = {
   analyses: DictionaryAnalysis[];
   rack: string[];
+  futureRack: string[];
   futureBag: string[];
   sequenceExample?: string;
   emptyAction?: ReactNode;
@@ -57,6 +67,16 @@ type Props = {
     options?: FilterGroupsOptions,
   ) => Promise<DictionaryAnalysis[]>;
   onFilterCleared?: () => void;
+  onFilterRestored?: (recommendation: MoveRecommendation | null) => void;
+};
+
+type FutureSearch = { id: number; sequence: string; rack: string[]; bag: string[]; maxBagTiles: number };
+type TabResultView = {
+  visibleAnalyses: DictionaryAnalysis[];
+  parentFilter: TargetedMoveFilter | null;
+  futureSearch: FutureSearch | null;
+  parentScoreFilters: ScoreThreshold[];
+  parentSortState: SuggestionSortState;
 };
 
 type SuggestionViewState = {
@@ -69,7 +89,9 @@ type SuggestionViewState = {
   parentExcludeInput: boolean;
   sequenceMode: boolean;
   sequenceInput: string;
-  extraBoardLetters: number;
+  maxBagTiles: number;
+  futureSearch: FutureSearch | null;
+  tabViews: SuggestionTabViews<TabResultView>;
   childContainsInput: string;
   childCoordinateInput: string;
   childExcludeInput: boolean;
@@ -117,7 +139,7 @@ const COMPACT_SORT_LABELS: Record<SuggestionSortMode, string> = {
 };
 
 function describeTargetFilter(filter: TargetedMoveFilter): string {
-  if (filter.sequence) return `exact ${filter.sequence}${"*".repeat(filter.extraBoardLetters ?? 0)}`;
+  if (filter.sequence) return `exact sequence ${filter.sequence}`;
   const prefix = filter.exclude ? "Excluding words with any of " : "";
   if (filter.contains && filter.coordinate)
     return `${prefix}${filter.contains} at ${filter.coordinate}`;
@@ -128,6 +150,7 @@ function describeTargetFilter(filter: TargetedMoveFilter): string {
 export default function SuggestionList({
   analyses,
   rack,
+  futureRack,
   futureBag,
   sequenceExample,
   emptyAction,
@@ -140,6 +163,7 @@ export default function SuggestionList({
   onLoadPlacements,
   onFilterGroups,
   onFilterCleared,
+  onFilterRestored,
 }: Props) {
   const sourceSignature = useMemo(
     () => `${sourceKey}:${getSourceSignature(analyses)}`,
@@ -169,7 +193,8 @@ export default function SuggestionList({
   );
   const [sequenceMode, setSequenceMode] = useState(() => restoredView?.sequenceMode ?? false);
   const [sequenceInput, setSequenceInput] = useState(() => restoredView?.sequenceInput ?? "");
-  const [extraBoardLetters, setExtraBoardLetters] = useState(() => restoredView?.extraBoardLetters ?? 0);
+  const [maxBagTiles, setMaxBagTiles] = useState(() => restoredView?.maxBagTiles ?? 0);
+  const [futureSearch, setFutureSearch] = useState(() => restoredView?.futureSearch ?? null);
   const [childContainsInput, setChildContainsInput] = useState(
     () => restoredView?.childContainsInput ?? "",
   );
@@ -190,10 +215,10 @@ export default function SuggestionList({
   const defaultSortMode = "points";
   const [parentSortState, setParentSortState] = useState<SuggestionSortState>(
     () =>
-      restoredView?.parentSortState ?? {
+      suggestionSortForTab(restoredView?.parentSortState ?? {
         mode: defaultSortMode,
         direction: "descending",
-      },
+      }, restoredView?.sequenceMode ?? false),
   );
   const [childSortState, setChildSortState] = useState<SuggestionSortState>(
     () =>
@@ -218,6 +243,7 @@ export default function SuggestionList({
   const activeLevel = expandedKey ? "placements" : "words";
   const viewIdentityRef = useRef(`${cacheId}:${sourceSignature}`);
   const filterRequestRef = useRef(0);
+  const tabViewsRef = useRef<SuggestionTabViews<TabResultView>>(restoredView?.tabViews ?? {});
   const listRef = useRef<HTMLDivElement>(null);
 
   function writeViewCache(updates: Partial<SuggestionViewState> = {}): void {
@@ -231,7 +257,9 @@ export default function SuggestionList({
       parentExcludeInput,
       sequenceMode,
       sequenceInput,
-      extraBoardLetters,
+      maxBagTiles,
+      futureSearch,
+      tabViews: tabViewsRef.current,
       childContainsInput,
       childCoordinateInput,
       childExcludeInput,
@@ -258,6 +286,8 @@ export default function SuggestionList({
       nextCachedView?.sourceSignature === sourceSignature
         ? nextCachedView
         : null;
+    tabViewsRef.current = nextRestoredView?.tabViews ?? {};
+    setFiltering(false);
     setVisibleAnalyses(nextRestoredView?.visibleAnalyses ?? analyses);
     setParentFilter(nextRestoredView?.parentFilter ?? null);
     setChildFilter(nextRestoredView?.childFilter ?? null);
@@ -268,15 +298,16 @@ export default function SuggestionList({
     setParentExcludeInput(nextRestoredView?.parentExcludeInput ?? false);
     setSequenceMode(nextRestoredView?.sequenceMode ?? false);
     setSequenceInput(nextRestoredView?.sequenceInput ?? "");
-    setExtraBoardLetters(nextRestoredView?.extraBoardLetters ?? 0);
+    setMaxBagTiles(nextRestoredView?.maxBagTiles ?? 0);
+    setFutureSearch(nextRestoredView?.futureSearch ?? null);
     setChildContainsInput(nextRestoredView?.childContainsInput ?? "");
     setChildCoordinateInput(nextRestoredView?.childCoordinateInput ?? "");
     setChildExcludeInput(nextRestoredView?.childExcludeInput ?? false);
     setParentSortState(
-      nextRestoredView?.parentSortState ?? {
+      suggestionSortForTab(nextRestoredView?.parentSortState ?? {
         mode: defaultSortMode,
         direction: "descending",
-      },
+      }, nextRestoredView?.sequenceMode ?? false),
     );
     setChildSortState(
       nextRestoredView?.childSortState ?? {
@@ -305,7 +336,8 @@ export default function SuggestionList({
     parentExcludeInput,
     sequenceMode,
     sequenceInput,
-    extraBoardLetters,
+    maxBagTiles,
+    futureSearch,
     childContainsInput,
     childCoordinateInput,
     childExcludeInput,
@@ -378,6 +410,7 @@ export default function SuggestionList({
   }
 
   function updateSort(mode: SuggestionSortMode): void {
+    if (activeLevel === "words" && sequenceMode && mode === "points") return;
     markAnalyzer("sort-click");
     if (activeLevel === "placements") {
       setChildSortState((current) => nextSuggestionSortState(current, mode));
@@ -425,7 +458,8 @@ export default function SuggestionList({
         setFilterError("Exact sequence must use letters from the rack.");
         return null;
       }
-      return { sequence, extraBoardLetters };
+      // Matching moves may use any existing board letters outside the sequence.
+      return { sequence, extraBoardLetters: BOARD_SIZE - 1 };
     }
     const contains = (
       activeLevel === "placements" ? childContainsInput : parentContainsInput
@@ -487,6 +521,15 @@ export default function SuggestionList({
       if (request !== filterRequestRef.current) return;
       setVisibleAnalyses(nextAnalyses);
       setParentFilter(filter);
+      if (filter.sequence) {
+        setFutureSearch((current) => ({
+          id: (current?.id ?? 0) + 1,
+          sequence: filter.sequence!,
+          rack: [...futureRack],
+          bag: [...futureBag],
+          maxBagTiles,
+        }));
+      }
       setExpandedKey(null);
     } catch (reason) {
       if (request !== filterRequestRef.current) return;
@@ -537,10 +580,14 @@ export default function SuggestionList({
     setFiltering(false);
     setVisibleAnalyses(analyses);
     setParentFilter(null);
-    setParentContainsInput("");
-    setParentCoordinateInput("");
-    setParentExcludeInput(false);
-    setSequenceInput("");
+    if (sequenceMode) {
+      setSequenceInput("");
+    } else {
+      setParentContainsInput("");
+      setParentCoordinateInput("");
+      setParentExcludeInput(false);
+    }
+    setFutureSearch(null);
     setFilterError("");
     onFilterCleared?.();
   }
@@ -637,6 +684,46 @@ export default function SuggestionList({
   const SuggestionGroups = compact
     ? CompactSuggestionGroups
     : SuggestionGroupTables;
+  const showMoves = showSuggestionMoves(sequenceMode ? "sequence" : "letters", parentFilter);
+  const sequenceSearch = viewIdentityRef.current === `${cacheId}:${sourceSignature}`
+    ? sequenceMode ? futureSearch : tabViewsRef.current.sequence?.futureSearch ?? null
+    : null;
+  const sequenceSort = futureWordSort(sequenceMode
+    ? parentSortState
+    : tabViewsRef.current.sequence?.parentSortState ?? { mode: "letters", direction: "descending" });
+
+  function changeTab(exact: boolean): void {
+    if (sequenceMode === exact) return;
+    filterRequestRef.current += 1;
+    const { views, restored } = switchSuggestionTab(
+      tabViewsRef.current,
+      sequenceMode ? "sequence" : "letters",
+      exact ? "sequence" : "letters",
+      { visibleAnalyses, parentFilter, futureSearch, parentScoreFilters, parentSortState },
+    );
+    tabViewsRef.current = views;
+    setSequenceMode(exact);
+    setVisibleAnalyses(restored?.visibleAnalyses ?? analyses);
+    setParentFilter(restored?.parentFilter ?? null);
+    setFutureSearch(restored?.futureSearch ?? null);
+    setParentScoreFilters(restored?.parentScoreFilters ?? []);
+    setParentSortState(suggestionSortForTab(restored?.parentSortState ?? {
+      mode: exact ? "letters" : defaultSortMode,
+      direction: "descending",
+    }, exact));
+    setExpandedKey(null);
+    setSelectedRowKey(null);
+    setChildFilter(null);
+    setChildScoreFilters([]);
+    setDetailError("");
+    setFiltering(false);
+    setFilterError("");
+    if (restored?.parentFilter) {
+      onFilterRestored?.(restored.visibleAnalyses[0]?.recommendation ?? null);
+    } else {
+      onFilterCleared?.();
+    }
+  }
 
   return (
     <div ref={listRef} className="min-w-0 space-y-2 sm:space-y-5">
@@ -659,10 +746,10 @@ export default function SuggestionList({
               </button>
             )}
             <p className="text-sm font-semibold">
-              {activeLevel === "placements" ? "Placements" : sequenceMode ? "Future words" : "Moves"}
+              {activeLevel === "placements" ? "Placements" : "Moves"}
             </p>
           </div>
-          {!sequenceMode && <div
+          <div
             className="flex shrink-0 items-center gap-0.5 rounded-lg border border-border bg-muted/40 p-0.5"
             aria-label={`Sort ${activeLevel}`}
           >
@@ -670,9 +757,10 @@ export default function SuggestionList({
               <button
                 key={mode}
                 type="button"
+                disabled={activeLevel === "words" && sequenceMode && mode === "points"}
                 aria-pressed={sortState.mode === mode}
                 onClick={() => updateSort(mode)}
-                className={`rounded-md px-1.5 py-1 text-[11px] font-semibold sm:px-2 sm:text-xs ${sortState.mode === mode ? "bg-background text-foreground shadow-sm" : "text-muted-foreground"}`}
+                className={`rounded-md px-1.5 py-1 text-[11px] font-semibold disabled:cursor-not-allowed disabled:opacity-40 sm:px-2 sm:text-xs ${sortState.mode === mode ? "bg-background text-foreground shadow-sm" : "text-muted-foreground"}`}
               >
                 <span className="sm:hidden">{COMPACT_SORT_LABELS[mode]}</span>
                 <span className="hidden sm:inline">{label}</span>
@@ -683,8 +771,8 @@ export default function SuggestionList({
                   : ""}
               </button>
             ))}
-          </div>}
-          {!sequenceMode && <ScoreThresholdFilters
+          </div>
+          <ScoreThresholdFilters
             activeThresholds={
               activeLevel === "placements"
                 ? childScoreFilters
@@ -696,7 +784,7 @@ export default function SuggestionList({
                 threshold,
               )
             }
-          />}
+          />
         </div>
         {activeLevel === "words" && (
           <div className="mt-2 flex gap-1" aria-label="Filter type">
@@ -706,17 +794,7 @@ export default function SuggestionList({
                 type="button"
                 data-action-id={exact ? "results-exact-sequence" : undefined}
                 aria-pressed={sequenceMode === exact}
-                onClick={() => {
-                  if (sequenceMode === exact) return;
-                  filterRequestRef.current += 1;
-                  setSequenceMode(exact);
-                  setVisibleAnalyses(analyses);
-                  setParentFilter(null);
-                  setExpandedKey(null);
-                  setFiltering(false);
-                  setFilterError("");
-                  onFilterCleared?.();
-                }}
+                onClick={() => changeTab(exact)}
                 className={`min-h-9 rounded-lg px-3 text-xs font-semibold ${sequenceMode === exact ? "bg-primary text-primary-foreground" : "bg-background text-muted-foreground"}`}
               >
                 {exact && <Search className="mr-1 inline h-3.5 w-3.5" aria-hidden="true" />}
@@ -725,8 +803,33 @@ export default function SuggestionList({
             ))}
           </div>
         )}
-        {!(activeLevel === "words" && sequenceMode) && (
-        <div className="mt-1.5 grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto_auto] items-end gap-2 sm:mt-3">
+        <div className={`mt-1.5 grid items-end gap-2 sm:mt-3 ${activeLevel === "words" && sequenceMode ? "grid-cols-[minmax(0,1fr)_3.25rem_4.5rem] sm:grid-cols-[minmax(0,1fr)_4rem_5rem]" : "grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto_auto]"}`}>
+          {activeLevel === "words" && sequenceMode ? (
+            <>
+            <label className="min-w-0 text-[11px] font-semibold text-muted-foreground">
+              Exact sequence
+              <input
+                value={sequenceInput}
+                onChange={(event) => setSequenceInput(event.target.value.toUpperCase())}
+                maxLength={7}
+                placeholder={sequenceExample ? `e.g. ${sequenceExample}` : "JO"}
+                aria-label="Exact sequence"
+                className="mt-1 h-9 w-full rounded-lg border border-input bg-background px-2 text-sm font-bold uppercase"
+              />
+            </label>
+            <label className="min-w-0 text-[11px] font-semibold text-muted-foreground">
+              Bag tiles
+              <select
+                aria-label="Maximum bag tiles"
+                value={maxBagTiles}
+                onChange={(event) => setMaxBagTiles(Number(event.target.value))}
+                className="mt-1 h-9 w-full min-w-0 rounded-lg border border-input bg-background px-1 text-sm"
+              >
+                {Array.from({ length: 6 }, (_, count) => <option key={count} value={count}>{count}</option>)}
+              </select>
+            </label>
+            </>
+          ) : <>
           <label className="min-w-0 text-[11px] font-semibold text-muted-foreground">
             Contains letters
             <input
@@ -771,20 +874,25 @@ export default function SuggestionList({
             />
             Exclude
           </label>
+          </>}
           <button
             type="submit"
             disabled={filtering}
-            className="h-9 rounded-lg bg-primary px-3 text-xs font-semibold text-primary-foreground"
+            className={`h-9 min-w-0 rounded-lg bg-primary text-xs font-semibold text-primary-foreground ${activeLevel === "words" && sequenceMode ? "px-1 sm:px-3" : "px-3"}`}
           >
             {filtering ? "Filtering…" : "Filter"}
           </button>
         </div>
-        )}
         {activeFilter && (
           <div className="mt-1 flex items-center justify-between rounded-lg bg-primary/10 px-3 py-1.5 text-xs font-semibold text-primary sm:mt-2">
             <span>
               {activeLevel === "placements" ? "Placements · " : "Words · "}
               {describeTargetFilter(activeFilter)}
+              {activeLevel === "words" && activeFilter.sequence && futureSearch && (
+                <span className="ml-2 text-muted-foreground">
+                  Up to {futureSearch.maxBagTiles} bag tiles
+                </span>
+              )}
             </span>
             <button
               type="button"
@@ -805,17 +913,28 @@ export default function SuggestionList({
           </p>
         )}
       </form>
-      {sequenceMode && activeLevel === "words" ? <FutureWordsPanel
-        key={`${sourceKey}:${futureBag.join("")}`}
-        rack={rack}
-        bag={futureBag}
-        dictionaries={analyses.map((analysis) => analysis.dictionary)}
-        sequence={sequenceInput}
-        example={sequenceExample}
-        maxBagTiles={extraBoardLetters}
-        onSequenceChange={setSequenceInput}
-        onMaxBagTilesChange={setExtraBoardLetters}
-      /> : <SuggestionGroups
+      {sequenceSearch && (
+        <div hidden={!sequenceMode || activeLevel !== "words"}>
+          <FutureWordsPanel
+            key={`${sourceKey}:${sequenceSearch.id}`}
+            rack={sequenceSearch.rack}
+            bag={sequenceSearch.bag}
+            maxBagTiles={sequenceSearch.maxBagTiles}
+            compact={compact}
+            dictionaries={analyses.map((analysis) => analysis.dictionary)}
+            sequence={sequenceSearch.sequence}
+            sort={sequenceSort.sort}
+            direction={sequenceSort.direction}
+          />
+        </div>
+      )}
+      {sequenceMode && activeLevel === "words" && parentFilter?.sequence && futureSearch && (
+        <p className="text-sm font-semibold text-muted-foreground">Playable moves on the current board</p>
+      )}
+      {sequenceMode && !showMoves && activeLevel === "words" && (
+        <p className="text-sm text-muted-foreground">Enter an exact sequence and select Filter to see results.</p>
+      )}
+      {showMoves && <SuggestionGroups
         preparedAnalyses={preparedAnalyses}
         childScoreFilters={childScoreFilters}
         childFilter={childFilter}
@@ -855,7 +974,7 @@ export default function SuggestionList({
           {emptyAction}
         </div>
       )}
-      {activeLevel === "words" && parentFilter?.sequence && visibleAnalyses.some((item) => item.groups.length < item.totalWordGroups) && (
+      {sequenceMode && activeLevel === "words" && parentFilter?.sequence && visibleAnalyses.some((item) => item.groups.length < item.totalWordGroups) && (
         <button
           type="button"
           disabled={filtering}

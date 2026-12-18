@@ -13,6 +13,7 @@ const requestSchema = z.object({
   maxBagTiles: z.number().int().min(0).max(5),
   offset: z.number().int().min(0).max(500_000).optional(),
   sort: z.enum(["length", "alphabetical"]).optional(),
+  direction: z.enum(["ascending", "descending"]).optional(),
 });
 
 const PAGE_SIZE = 100;
@@ -34,9 +35,12 @@ export const handleFutureWords: RequestHandler = (req, res) => {
   try {
     const results = [...new Set(input.dictionaries)].map((name) => {
       const words = findFutureWords(loadDictionary(name), rack, sequence, bag, input.maxBagTiles);
-      words.sort(input.sort === "alphabetical"
-        ? (a, b) => a.word.localeCompare(b.word)
-        : (a, b) => b.word.length - a.word.length || a.word.localeCompare(b.word));
+      const alphabetical = input.sort === "alphabetical";
+      const direction = input.direction ?? (alphabetical ? "ascending" : "descending");
+      const factor = direction === "ascending" ? 1 : -1;
+      words.sort(alphabetical
+        ? (a, b) => factor * a.word.localeCompare(b.word)
+        : (a, b) => factor * (a.word.length - b.word.length) || a.word.localeCompare(b.word));
       return { dictionary: name, total: words.length, words: words.slice(input.offset ?? 0, (input.offset ?? 0) + PAGE_SIZE) };
     });
     res.json({ results, pageSize: PAGE_SIZE } satisfies FutureWordsResponse);

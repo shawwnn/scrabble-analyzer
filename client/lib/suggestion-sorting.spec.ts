@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Move } from "@shared/api";
-import { nextSuggestionSortState, sortSuggestionMoves, type SuggestionSortState } from "@/lib/suggestion-sorting";
+import { futureWordSort, nextSuggestionSortState, suggestionSortForTab, sortSuggestionMoves, type SuggestionSortState } from "@/lib/suggestion-sorting";
 
 const move = (word: string, score: number, row = 0): Move => ({
   word, wordLength: word.length, row, col: 0, direction: "horizontal", firstTile: null,
@@ -9,6 +9,19 @@ const move = (word: string, score: number, row = 0): Move => ({
 });
 
 describe("suggestion sorting", () => {
+  it("keeps Points available only in Letters / target", () => {
+    const points: SuggestionSortState = { mode: "points", direction: "ascending" };
+    expect(suggestionSortForTab(points, false)).toEqual(points);
+    expect(suggestionSortForTab(points, true)).toEqual({ mode: "letters", direction: "descending" });
+    const alphabetical: SuggestionSortState = { mode: "alphabetical", direction: "descending" };
+    expect(suggestionSortForTab(alphabetical, true)).toEqual(alphabetical);
+  });
+
+  it("uses the shared length and alphabetical controls for future words", () => {
+    expect(futureWordSort({ mode: "letters", direction: "ascending" })).toEqual({ sort: "length", direction: "ascending" });
+    expect(futureWordSort({ mode: "alphabetical", direction: "descending" })).toEqual({ sort: "alphabetical", direction: "descending" });
+    expect(futureWordSort({ mode: "points", direction: "ascending" })).toEqual({ sort: "length", direction: "descending" });
+  });
   it("toggles the active mode and resets a newly selected mode", () => {
     const points: SuggestionSortState = { mode: "points", direction: "descending" };
     expect(nextSuggestionSortState(points, "points").direction).toBe("ascending");

@@ -410,6 +410,12 @@ export default function GameAnalysisPanel({
               });
               onMoveSelectedRef.current?.(next);
             }}
+            onFilterRestored={(next) => {
+              setFilteredRecommendation(next);
+              setSelected(next);
+              updateCache({ filteredRecommendation: next, selected: next });
+              onMoveSelectedRef.current?.(next);
+            }}
           />
         </div>
       ) : (

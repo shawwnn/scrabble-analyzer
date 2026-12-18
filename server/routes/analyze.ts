@@ -8,6 +8,7 @@ import { analyzeBoard, compareMoves } from "../lib/analyze.js";
 import { DictionaryUnavailableError, loadDictionary } from "../lib/dictionary.js";
 import { RACK_SIZE } from "../lib/score.js";
 import { rackHasExactSequence } from "../../shared/exact-sequence.js";
+import { BOARD_SIZE } from "../../shared/coordinates.js";
 import { tilePoints } from "../../shared/tiles.js";
 import type { Dictionary } from "../lib/dictionary.js";
 
@@ -33,7 +34,7 @@ const analysisFilter = z.object({
   coordinate: z.string().regex(/^[A-Oa-o](1[0-5]|[1-9])$/).transform((value) => value.toUpperCase()).optional(),
   exclude: z.boolean().optional(),
   sequence: z.string().regex(/^[A-Za-z]+$/).transform((value) => value.toUpperCase()).optional(),
-  extraBoardLetters: z.number().int().min(0).max(2).optional(),
+  extraBoardLetters: z.number().int().min(0).max(BOARD_SIZE - 1).optional(),
 }).refine((value) => Boolean(value.contains || value.coordinate || value.sequence), "At least one filter is required.")
   .refine((value) => !value.sequence || (!value.contains && !value.coordinate && !value.exclude), "Exact sequence cannot be combined with other move filters.")
   .refine((value) => value.sequence || value.extraBoardLetters === undefined, "Extra board letters require an exact sequence.")

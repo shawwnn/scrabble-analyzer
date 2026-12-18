@@ -4,6 +4,7 @@ import type {
   DictionaryAnalysis,
   DictionaryName,
   Move,
+  MoveRecommendation,
 } from "@shared/api";
 import SuggestionList from "@/components/analyzer/SuggestionList";
 import { deriveFutureWordBag } from "@/lib/future-word-bag";
@@ -30,6 +31,7 @@ type Props = {
     options?: FilterGroupsOptions,
   ) => Promise<DictionaryAnalysis[]>;
   onFilterCleared?: () => void;
+  onFilterRestored?: (recommendation: MoveRecommendation | null) => void;
   futureBag?: string[];
   futureRack?: string[];
 };
@@ -54,6 +56,7 @@ export default function AnalysisSuggestions({
   onLoadPlacements,
   onFilterGroups,
   onFilterCleared,
+  onFilterRestored,
   futureBag,
   futureRack,
 }: Props) {
@@ -86,12 +89,13 @@ export default function AnalysisSuggestions({
       )}
       <SuggestionList
         analyses={analyses}
-        rack={rack}
+        rack={data.rack}
+        futureRack={rack}
         futureBag={futureBag ?? deriveFutureWordBag(data.board, rack)}
         sequenceExample={data.sequenceExample}
         hasSuggestions={hasSuggestions}
         emptyAction={emptyAction}
-        sourceKey={JSON.stringify([data.board, rack, analyses.map((item) => item.dictionary)])}
+        sourceKey={JSON.stringify([data.board, data.rack, analyses.map((item) => item.dictionary)])}
         viewKey={viewKey}
         compact={compact}
         onSelect={onSelect}
@@ -99,6 +103,7 @@ export default function AnalysisSuggestions({
         onLoadPlacements={onLoadPlacements}
         onFilterGroups={onFilterGroups}
         onFilterCleared={onFilterCleared}
+        onFilterRestored={onFilterRestored}
       />
     </div>
   );

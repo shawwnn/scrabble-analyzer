@@ -4,6 +4,20 @@ export type SuggestionSortMode = AnalysisGroupSort["mode"];
 export type SuggestionSortDirection = AnalysisGroupSort["direction"];
 export type SuggestionSortState = AnalysisGroupSort;
 
+export function suggestionSortForTab(state: SuggestionSortState, exact: boolean): SuggestionSortState {
+  return exact && state.mode === "points" ? { mode: "letters", direction: "descending" } : state;
+}
+
+export function futureWordSort(state: SuggestionSortState): {
+  sort: "length" | "alphabetical";
+  direction: SuggestionSortDirection;
+} {
+  if (state.mode === "alphabetical") return { sort: "alphabetical", direction: state.direction };
+  if (state.mode === "letters") return { sort: "length", direction: state.direction };
+  // Future words have no board score, so use longest first for Points.
+  return { sort: "length", direction: "descending" };
+}
+
 export function nextSuggestionSortState(current: SuggestionSortState, mode: SuggestionSortMode): SuggestionSortState {
   if (current.mode === mode) {
     return { mode, direction: current.direction === "ascending" ? "descending" : "ascending" };

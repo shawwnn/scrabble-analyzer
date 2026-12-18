@@ -276,6 +276,7 @@ export default function AnalyzerResults() {
                     })
                   }
                   onFilterCleared={() => setSelected(data.recommendation ?? null)}
+                  onFilterRestored={setSelected}
                 />
               )}
             </div>

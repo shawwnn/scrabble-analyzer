@@ -157,6 +157,7 @@ export interface FutureWordsRequest {
   maxBagTiles: number;
   offset?: number;
   sort?: "length" | "alphabetical";
+  direction?: "ascending" | "descending";
 }
 
 export interface FutureWord {

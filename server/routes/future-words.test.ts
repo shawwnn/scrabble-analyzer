@@ -11,7 +11,7 @@ let url: string;
 
 beforeAll(async () => {
   const directory = mkdtempSync(path.join(tmpdir(), "future-words-"));
-  writeFileSync(path.join(directory, "CSW2024.txt"), "BIDE\nABIDE\nABIDER\nBRIDE\n");
+  writeFileSync(path.join(directory, "CSW2024.txt"), "BIDE\nABIDE\nABIDER\nBRIDE\nBIDEDEEARSTO\n");
   writeFileSync(path.join(directory, "NWL2023.txt"), "BIDE\nABIDE\nABIDER\n");
   vi.stubEnv("DICTIONARY_DIR", directory);
   server = createServer().listen(0);
@@ -53,5 +53,12 @@ describe("POST /api/analyze/future-words", () => {
     expect(response.status).toBe(200);
     const body = await response.json();
     expect(body.results[0].words.map((item: { word: string }) => item.word)).toContain("BIDE");
+  });
+
+  it("accepts five bag tiles and rejects six", async () => {
+    const body = { rack: [..."BIDEDEE"], sequence: "BIDE", bag: [..."ARSTO"], dictionaries: ["CSW2024"], maxBagTiles: 5 };
+    const post = (maxBagTiles: number) => fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...body, maxBagTiles }) });
+    expect(((await (await post(5)).json()).results[0].words as Array<{ word: string }>).some((item) => item.word === "BIDEDEEARSTO")).toBe(true);
+    expect((await post(6)).status).toBe(400);
   });
 });

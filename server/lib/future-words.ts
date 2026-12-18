@@ -16,20 +16,28 @@ function requiredBagTiles(word: string, sequence: string, rack: string[], bag: s
   if (missing.length > blanks + limit) return null;
   const bagCounts = new Map<string, number>();
   for (const tile of bag) bagCounts.set(tile, (bagCounts.get(tile) ?? 0) + 1);
-  let best: string[] | null = null;
-  const assign = (index: number, rackBlanks: number, tiles: string[]) => {
-    if (tiles.length > limit || (best && tiles.length >= best.length)) return;
-    if (index === missing.length) { best = tiles; return; }
-    if (rackBlanks > 0) assign(index + 1, rackBlanks - 1, tiles);
-    for (const tile of [missing[index], "?"]) {
-      if ((bagCounts.get(tile) ?? 0) === 0) continue;
-      bagCounts.set(tile, bagCounts.get(tile)! - 1);
-      assign(index + 1, rackBlanks, [...tiles, tile]);
-      bagCounts.set(tile, bagCounts.get(tile)! + 1);
-    }
-  };
-  assign(0, blanks, []);
-  return best;
+  const missingCounts = new Map<string, number>();
+  for (const letter of missing) missingCounts.set(letter, (missingCounts.get(letter) ?? 0) + 1);
+  let rackBlanks = blanks;
+  let bagBlanks = bagCounts.get("?") ?? 0;
+  const exactNeeds: Array<[string, number]> = [];
+  for (const [letter, count] of missingCounts) {
+    const exact = Math.min(count, bagCounts.get(letter) ?? 0);
+    const unavailable = count - exact;
+    const rackUsed = Math.min(unavailable, rackBlanks);
+    rackBlanks -= rackUsed;
+    bagBlanks -= unavailable - rackUsed;
+    if (bagBlanks < 0) return null;
+    exactNeeds.push([letter, exact]);
+  }
+  const tiles: string[] = [];
+  for (const [letter, count] of exactNeeds) {
+    const needed = count - Math.min(count, rackBlanks);
+    rackBlanks -= count - needed;
+    tiles.push(...Array(needed).fill(letter));
+  }
+  tiles.push(...Array((bagCounts.get("?") ?? 0) - bagBlanks).fill("?"));
+  return tiles.length <= limit ? tiles : null;
 }
 
 export function findFutureWords(
@@ -40,7 +48,7 @@ export function findFutureWords(
   maxBagTiles: number,
 ): FutureWord[] {
   if (!rackHasExactSequence(rack, sequence)) return [];
-  const maxLength = Math.min(9, rack.length + maxBagTiles);
+  const maxLength = Math.min(12, rack.length + maxBagTiles);
   const results: FutureWord[] = [];
   const visit = (node: TrieNode, word: string) => {
     if (node.terminal && word.includes(sequence)) {

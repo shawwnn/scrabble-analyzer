@@ -208,7 +208,7 @@ filter card on Manual Board and Ongoing Game, on phone, tablet, and desktop.
 It is available whenever analyzed results are open, including read-only game
 views that already show results. It does not add a board action-bar button.
 Choose **Exact sequence**, enter exact rack letters in order, select up to
-zero, one, or two **Bag tiles**, then **Search**. Invalid sequences are blocked
+zero through five **Bag tiles**, then **Search**. Invalid sequences are blocked
 inline; Search is busy while searching. The sequence stays together. Other
 rack tiles may be used, and selected bag tiles can appear anywhere around it.
 Search uses the current editor rack. The result is a separate dictionary-only Future words list with required bag

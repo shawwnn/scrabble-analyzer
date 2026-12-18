@@ -10,8 +10,8 @@ const requestSchema = z.object({
   sequence: z.string().regex(/^[A-Za-z]+$/),
   bag: z.array(z.string().regex(/^[A-Za-z?]$/)).max(100),
   dictionaries: z.array(z.enum(DICTIONARY_NAMES)).min(1).max(2),
-  maxBagTiles: z.number().int().min(0).max(2),
-  offset: z.number().int().min(0).max(100_000).optional(),
+  maxBagTiles: z.number().int().min(0).max(5),
+  offset: z.number().int().min(0).max(500_000).optional(),
   sort: z.enum(["length", "alphabetical"]).optional(),
 });
 

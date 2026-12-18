@@ -26,4 +26,13 @@ describe("future exact-sequence words", () => {
   it("assigns a rack blank to the letter the bag cannot supply", () => {
     expect(findFutureWords(dictionary, [..."BIDE?"], "BIDE", ["A"], 1).find((item) => item.word === "ABIDER")?.bagTiles).toEqual(["A"]);
   });
+
+  it("finds a twelve-letter word with five distinct bag tiles", () => {
+    const longWord = "BIDEDEEARSTO";
+    const longDictionary = createDictionary([longWord]);
+    const bag = [..."ARSTO"];
+    expect(findFutureWords(longDictionary, [..."BIDEDEE"], "BIDE", bag, 5)).toEqual([{ word: longWord, bagTiles: bag }]);
+    expect(findFutureWords(longDictionary, [..."BIDEDEE"], "BIDE", bag, 4)).toEqual([]);
+    expect(findFutureWords(longDictionary, [..."BIDEDEE"], "BIDE", [..."ARST"], 5)).toEqual([]);
+  });
 });

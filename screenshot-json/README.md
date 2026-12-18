@@ -1,6 +1,6 @@
 # Screenshot-to-JSON examples
 
-This directory holds nine user-provided screenshot/JSON pairs in one numbered sequence. [splits.json](./splits.json) marks pairs 1–5, 8 and 9 as development data and pairs 6–7 as evaluation holdouts. Nothing here is loaded by the production analyzer or by the gameplay reference system.
+This directory holds ten screenshot/JSON pairs in one numbered sequence. [splits.json](./splits.json) marks pairs 1–5, 8 and 9 as development data and pairs 6–7 and 10 as evaluation holdouts. Nothing here is loaded by the production analyzer or by the gameplay reference system.
 
 The implementation sequence and Plan A/B/C decision gates are in [ROADMAP.md](./ROADMAP.md).
 
@@ -70,6 +70,12 @@ The direct reference JSON files omit blank flags, so using this directory itself
 - The bottom-center and bottom-right red markers are covered. The focused geometry refinement permits a row with one visible outer marker. All nine images then located the board and seven rack slots, with zero occupancy differences.
 - Pair 9 supplies the missing `W` at `E12` and `Y` at `L4`. With 26 templates, the development trial read 217/233 tiles correctly with 16 unknown and zero wrong accepted. Leaving one screenshot out read 228/233 with five unknown; leaving one game out read 225/233 with eight unknown. Holdouts 6 and 7 read 6/6 and 47/52 respectively, with zero wrong accepted and five unknown on pair 7. These are letter-trial results, not complete JSON recognition. Rack and wildcard recognition remain unimplemented.
 
+### Verified holdout pair 10
+
+- The user's direct answer matches the transcription of all 38 board tiles and rack `GIRFECO`. The lowercase `d` at `I8` and `m` at `G10` identify blue assigned blanks. The stored JSON uses uppercase letters and records those coordinates in `wildcards.json`.
+- The frozen geometry and occupancy checks found seven rack slots and 38 occupied cells with no differences against the verified labels. The unchanged 26-template trial read 36/38 correctly, two unknown (`I3 O`, `E15 G`), and zero wrong accepted.
+- Pair 10 stays outside template selection and threshold tuning.
+
 ## File pairs
 
 Files with the same leading number belong together. `N-board-rack-screenshot.jpg` is the image input; `N-board-rack-json.json` is its board-and-rack output.
@@ -85,8 +91,9 @@ Files with the same leading number belong together. `N-board-rack-screenshot.jpg
 | 7 | Holdout | `7-board-rack-screenshot.jpg` | `7-board-rack-json.json` | New user upload | 52 | `CATNLOY` | Direct JSON from user |
 | 8 | Development | `8-board-rack-screenshot.jpg` | `8-board-rack-json.json` | New user upload | 40 | `NCIFZVB` | Direct JSON from user |
 | 9 | Development | `9-board-rack-screenshot.jpg` | `9-board-rack-json.json` | New user upload | 68 | `ELIIISN` | Direct JSON from user; matches extraction |
+| 10 | Holdout | `10-board-rack-screenshot.jpg` | `10-board-rack-json.json` | New user upload | 38 | `GIRFECO` | Direct JSON from user; matches transcription |
 
-All nine screenshots are the original 588 × 1280 JPEG attachments. Pairs 2–4 are successive positions from one game, so the development examples do not all represent independent games. The screenshots include score bubbles, phone overlays, ads, and player names/avatars.
+All ten screenshots are the original 588 × 1280 JPEG attachments. Pairs 2–4 are successive positions from one game, so the development examples do not all represent independent games. The screenshots include score bubbles, phone overlays, ads, and player names/avatars.
 
 ## JSON format and current provenance
 
@@ -103,7 +110,7 @@ Each JSON file has a `board` map and a `rack` string:
 
 Board keys use Scrabble coordinates: columns `A`–`O`, rows `1`–`15`, with `H8` at the center. A letter value is the letter shown on that square. The rack string preserves the left-to-right order in the screenshot; `?` denotes an unassigned wildcard on the rack.
 
-The user supplied the JSON outputs directly and manually verified the board and rack labels. The direct versions are the reference labels for coordinate, letter, and rack recognition in this dataset.
+The user supplied and manually verified the JSON for all ten pairs. For pair 10, the user's lowercase letters identify assigned blanks. They are normalized to uppercase in the reference file and preserved as blank labels in `wildcards.json`. The verified versions are the reference labels for coordinate, letter, and rack recognition.
 
 ## Assigned wildcards
 

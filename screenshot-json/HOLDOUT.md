@@ -1,14 +1,19 @@
 # Independent screenshot holdouts
 
-Pairs 6 and 7 follow the same root-level filename convention as the development pairs. `splits.json` reserves them for evaluation. Do not select templates, tune color thresholds, or tune letter confidence cutoffs with them. `wildcards.json` records assigned board blanks separately from the user's direct board/rack JSON.
+Pairs 6, 7 and 10 follow the same root-level filename convention as the development pairs. `splits.json` reserves them for evaluation. Do not select templates, tune color thresholds, or tune letter confidence cutoffs with them. `wildcards.json` records assigned board blanks separately from the user's direct board/rack JSON.
 
 | Pair | Source | Board tiles | Rack | Assigned blanks | First fixed-detector result |
 | --- | --- | ---: | --- | --- | --- |
 | 6 | User-provided 588 × 1280 JPEG and direct JSON, 2026-12-17 | 6 | `SOASWYI` | None visible | Geometry found; 6/6 occupied cells and 6/6 board letters correct; 0 uncertain |
 | 7 | User-provided 588 × 1280 JPEG and direct JSON, 2026-12-17 | 52 | `CATNLOY` | `I8` displays `N` | First run: geometry failed because `H15` covers the bottom-center red marker. After the corner-marker refinement: 52/52 occupancy correct; 46/52 letters accepted correctly, 6 unknown, 0 wrong accepted. |
+| 10 | User-provided JPEG and verified direct JSON | 38 | `GIRFECO` | `I8` displays `D`, `G10` displays `M` | Geometry found seven rack slots; occupancy matched all 225 cells. The 26-template trial read 36/38 letters correctly, 2 unknown and 0 wrong accepted. |
 
 Pair 6's rack contains `W` and `Y`, but its board does not. Pair 7 has `J` and `W` on the board and `Y` on the rack. None of these holdout tiles may be used to select or tune board templates. Rack and assigned-blank recognition have not run on either holdout. Keep both pairs frozen when evaluating future recognizer changes; report the original first-run result separately from any later result.
 
 For pair 7, the six uncertain board letters are `D4 Q`, `C5 P`, `J6 J`, `H7 W`, `E11 O`, and `I13 O`. Four had their correct letter as the nearest template but did not clear the fixed confidence margin; `J` and `W` had no development-board template. The initial geometry failure is retained as evidence of the original A2 limitation, even though a focused refinement fixed it.
 
 Development pair 8 later supplied a `J` template at `H5`. With the same confidence thresholds, pair 7 then read 47/52 correctly, five unknown, and zero wrong accepted. Pair 9 subsequently supplied `W` at `E12` and `Y` at `L4` from development data. The 26-template trial still reads pair 6 at 6/6 and pair 7 at 47/52, with five unknown on pair 7 and zero wrong accepted. Neither pair 8 nor pair 9 counts toward the ten planned holdouts. Rack and blank recognition remain unmeasured.
+
+## Verified pair 10
+
+The user's direct answer matched the transcription after normalizing lowercase `d` and `m` to uppercase letters and recording their coordinates as assigned blanks. Pair 10 remains excluded from template selection and threshold tuning. The unknowns in the unchanged trial were `I3 O` and `E15 G`. Rack and blank recognition remain unmeasured.

@@ -1,6 +1,6 @@
 # Screenshot-to-JSON examples
 
-This directory holds eight user-provided screenshot/JSON pairs in one numbered sequence. [splits.json](./splits.json) marks pairs 1–5 and 8 as development data and pairs 6–7 as evaluation holdouts. Nothing here is loaded by the production analyzer or by the gameplay reference system.
+This directory holds nine user-provided screenshot/JSON pairs in one numbered sequence. [splits.json](./splits.json) marks pairs 1–5, 8 and 9 as development data and pairs 6–7 as evaluation holdouts. Nothing here is loaded by the production analyzer or by the gameplay reference system.
 
 The implementation sequence and Plan A/B/C decision gates are in [ROADMAP.md](./ROADMAP.md).
 
@@ -18,9 +18,9 @@ pnpm exec tsc --project screenshot-json/tsconfig.json
 pnpm exec vite screenshot-json --host 127.0.0.1 --port 8081
 ```
 
-Open `http://127.0.0.1:8081/` for the visual lab. The CLI expects candidate files named `1-board-rack-json.json` through `5-board-rack-json.json` in the supplied predictions directory. Candidate board cells may be plain letters or `{ "letter": "R", "blank": true }`; use the latter for assigned blanks. Node's TypeScript stripping requires a recent Node version (the development environment uses Node 24). The lab starts with automatically measured geometry; the editable rectangle is a manual debugging override and does not count as a detector result.
+Open `http://127.0.0.1:8081/` for the visual lab. The CLI expects candidate files named `N-board-rack-json.json` for development pairs 1–5, 8 and 9 in the supplied predictions directory. Candidate board cells may be plain letters or `{ "letter": "R", "blank": true }`; use the latter for assigned blanks. Node's TypeScript stripping requires a recent Node version (the development environment uses Node 24). The lab starts with automatically measured geometry; the editable rectangle is a manual debugging override and does not count as a detector result.
 
-The direct reference JSON files omit blank flags, so using this directory itself as a candidate directory reports eight `wrong-blank` observations across the development pairs. A candidate with those eight assigned blanks marked produces 6/6 exact comparisons.
+The direct reference JSON files omit blank flags, so using this directory itself as a candidate directory reports ten `wrong-blank` observations across the development pairs. A candidate with those ten assigned blanks marked produces 7/7 exact comparisons.
 
 ### Foundation verification (2026-12-17)
 
@@ -41,7 +41,7 @@ The direct reference JSON files omit blank flags, so using this directory itself
 
 - The detector samples the center of each of 225 geometry-derived board cells and classifies tan and near-white tile surfaces. It reports occupied, empty, or uncertain; it does not infer letters or blank status.
 - Across the five original JPEGs, it matched 125 occupied and 1,000 empty reference positions, with zero uncertain cells. The minimum occupied tile-color fraction was 0.655 and the maximum empty fraction was 0.228.
-- The lab's “Check all five” action reports occupancy counts, uncertainties, differences, and per-image processing time after decoding. In one desktop-browser run, occupancy classification took 0.9–7.2 ms per image after geometry and decoding. Synthetic tests cover tan/white tiles, a premium square, partial blue overlay, and an ambiguous cell.
+- The lab's “Check all pairs” action reports occupancy counts, uncertainties, differences, and per-image processing time after decoding. In one desktop-browser run, occupancy classification took 0.9–7.2 ms per image after geometry and decoding. Synthetic tests cover tan/white tiles, a premium square, partial blue overlay, and an ambiguous cell.
 - Thresholds were tuned on these five correlated images. This is an in-sample result; independent screenshots, other themes, and iPhone timing remain untested.
 
 ### Plan A letter trial (2026-12-17)
@@ -49,7 +49,7 @@ The direct reference JSON files omit blank flags, so using this directory itself
 - `glyph.ts` extracts a 20 × 20 ink mask from a geometry-derived occupied board cell and compares it with local examples. It returns the best letter, distance, second-best margin, and `unknown` when confidence is below the trial thresholds.
 - The lab's “Test letter templates” action measures three views: templates chosen from all five development images, one screenshot left out, and one game left out (pairs 2–4 held together). It uses verified labels only to create templates and score predictions. The trial does **not** generate candidate JSON or run in the production analyzer.
 - Development templates read 120/125 tiles (96%), with zero accepted errors and five unknown. The one-screenshot holdout also read 120/125, with zero accepted errors and five unknown. The stricter game holdout read 106/125 (84.8%), with zero accepted errors and 19 unknown; 16 unknown observations had no example of that letter in the other games.
-- The five development boards contain only 23 of 26 letters. At that point there were no development board templates for `J`, `W`, or `Y`. The development-set A4 check passes, but the game-level coverage check does not. Pair 8 later supplied `J`. More labeled **development** screenshots with `W` and `Y` on the board are needed, while the current holdouts stay out of training. Keep A5 and production integration gated until an independent result is measured.
+- The original five development boards contained only 23 of 26 letters. At that point there were no development board templates for `J`, `W`, or `Y`. Pair 8 later supplied `J` and pair 9 supplied `W` and `Y`. The original development-set A4 check passed, but the game-level coverage check did not. Keep A5 and production integration gated until an independent result is measured.
 
 ### Independent holdout pairs 6–7 (2026-12-17)
 
@@ -61,8 +61,14 @@ The direct reference JSON files omit blank flags, so using this directory itself
 ### Development pair 8
 
 - Pair 8 adds 40 board tiles and rack `NCIFZVB`. The assigned blank at `L11` displays `S` and is recorded in `wildcards.json`.
-- The lab found all 40 occupied cells with zero occupancy errors. Its `H5` supplies the new `J` template. The trial now has 24 letter templates. With this template added, holdout 7 reads 47/52 letters correctly, with five unknown and zero wrong accepted. The original 46/52 result remains in [HOLDOUT.md](./HOLDOUT.md).
-- Development board templates for `W` and `Y` are still missing. The updated development set contains 165 board labels and 42 rack labels. The lab has yet to read the rack or detect assigned blanks.
+- The lab found all 40 occupied cells with zero occupancy errors. Its `H5` supplies the new `J` template. At that stage the trial had 24 letter templates. With this template added, holdout 7 reads 47/52 letters correctly, with five unknown and zero wrong accepted. The original 46/52 result remains in [HOLDOUT.md](./HOLDOUT.md).
+- At this stage, development board templates for `W` and `Y` were still missing. The updated development set contained 165 board labels and 42 rack labels. The lab has yet to read the rack or detect assigned blanks.
+
+### Development pair 9
+
+- The user supplied the screenshot and direct JSON. The extracted board and rack match all 68 board labels and the rack `ELIIISN`. Blue `E7 M` and `J7 E` are assigned zero-point wildcards, recorded in `wildcards.json`.
+- The bottom-center and bottom-right red markers are covered. The focused geometry refinement permits a row with one visible outer marker. All nine images then located the board and seven rack slots, with zero occupancy differences.
+- Pair 9 supplies the missing `W` at `E12` and `Y` at `L4`. With 26 templates, the development trial read 217/233 tiles correctly with 16 unknown and zero wrong accepted. Leaving one screenshot out read 228/233 with five unknown; leaving one game out read 225/233 with eight unknown. Holdouts 6 and 7 read 6/6 and 47/52 respectively, with zero wrong accepted and five unknown on pair 7. These are letter-trial results, not complete JSON recognition. Rack and wildcard recognition remain unimplemented.
 
 ## File pairs
 
@@ -78,8 +84,9 @@ Files with the same leading number belong together. `N-board-rack-screenshot.jpg
 | 6 | Holdout | `6-board-rack-screenshot.jpg` | `6-board-rack-json.json` | New user upload | 6 | `SOASWYI` | Direct JSON from user |
 | 7 | Holdout | `7-board-rack-screenshot.jpg` | `7-board-rack-json.json` | New user upload | 52 | `CATNLOY` | Direct JSON from user |
 | 8 | Development | `8-board-rack-screenshot.jpg` | `8-board-rack-json.json` | New user upload | 40 | `NCIFZVB` | Direct JSON from user |
+| 9 | Development | `9-board-rack-screenshot.jpg` | `9-board-rack-json.json` | New user upload | 68 | `ELIIISN` | Direct JSON from user; matches extraction |
 
-All eight screenshots are the original 588 × 1280 JPEG attachments. Pairs 2–4 are successive positions from one game, so the development examples do not all represent independent games. The screenshots include score bubbles, phone overlays, ads, and player names/avatars.
+All nine screenshots are the original 588 × 1280 JPEG attachments. Pairs 2–4 are successive positions from one game, so the development examples do not all represent independent games. The screenshots include score bubbles, phone overlays, ads, and player names/avatars.
 
 ## JSON format and current provenance
 
@@ -96,7 +103,7 @@ Each JSON file has a `board` map and a `rack` string:
 
 Board keys use Scrabble coordinates: columns `A`–`O`, rows `1`–`15`, with `H8` at the center. A letter value is the letter shown on that square. The rack string preserves the left-to-right order in the screenshot; `?` denotes an unassigned wildcard on the rack.
 
-All five JSON outputs were supplied directly by the user after initial transcription from the paired result screenshots. Each direct version matches its stored transcription. The user manually verified the board and rack outputs. These direct JSON values are the reference labels for coordinate, letter, and rack recognition in this dataset.
+The user supplied the JSON outputs directly and manually verified the board and rack labels. The direct versions are the reference labels for coordinate, letter, and rack recognition in this dataset.
 
 ## Assigned wildcards
 

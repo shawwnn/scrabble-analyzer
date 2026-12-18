@@ -68,7 +68,7 @@ function redRows(image: PixelImage): Run[] {
       return count;
     });
     const minimum = Math.max(8, Math.floor(width * 0.02));
-    if (counts[0] >= minimum && counts[2] >= minimum) hits.push(y);
+    if (counts[0] >= minimum || counts[2] >= minimum) hits.push(y);
   }
   return grouped(hits, 5).filter((run) => size(run) >= width * 0.025 && size(run) <= width * 0.11);
 }

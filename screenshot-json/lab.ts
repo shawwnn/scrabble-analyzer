@@ -247,7 +247,7 @@ const templateSources: Record<string, [number, string]> = {
   F: [5, "L6"], G: [2, "H8"], H: [4, "G11"], I: [4, "C3"], J: [8, "H5"], K: [2, "G4"],
   L: [2, "E9"], M: [5, "I7"], N: [1, "H9"], O: [2, "F6"], P: [1, "I10"],
   Q: [3, "B13"], R: [2, "D10"], S: [5, "L13"], T: [4, "C7"], U: [1, "H5"],
-  V: [2, "D8"], X: [1, "F10"], Z: [2, "C9"],
+  V: [2, "D8"], W: [9, "E12"], X: [1, "F10"], Y: [9, "L4"], Z: [2, "C9"],
 };
 
 async function checkLetters() {

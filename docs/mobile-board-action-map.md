@@ -214,6 +214,7 @@ rack tiles may be used, and selected bag tiles can appear anywhere around it.
 Search uses the current editor rack. The result is a separate dictionary-only Future words list with required bag
 tiles, not a legal move preview or score. Phones keep the sequence input, Bag
 tiles selector, and Search button in one row and hide the explanatory clue.
+The Manual Board Results drawer opens at 80% of the viewport in both modes.
 Tablet and desktop show the clue. Sort by Length or A–Z and page results.
 Switch to **Letters / target** to return to playable moves. Closing Results
 returns to the board and preserves input for that source position. A board or

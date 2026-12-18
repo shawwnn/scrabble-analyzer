@@ -1475,7 +1475,7 @@ export default function AnalyzerManual() {
           <DrawerContent
             standard
             onCloseAutoFocus={focusPreview}
-            className="gap-3 overflow-hidden px-4"
+            className="h-[80dvh] max-h-[80dvh] gap-3 overflow-hidden px-4"
           >
             <DrawerHeader className="shrink-0 px-0 pb-0 text-left">
               <DrawerTitle>Manual board results</DrawerTitle>

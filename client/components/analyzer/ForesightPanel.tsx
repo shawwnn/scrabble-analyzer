@@ -1,4 +1,5 @@
 import { ChevronDown, LoaderCircle, Telescope } from "lucide-react";
+import { useForesightPaint } from "@/hooks/useForesightPaint";
 import { useEffect, useState } from "react";
 import type { Move } from "@shared/api";
 import {
@@ -46,6 +47,7 @@ export default function ForesightPanel({
   const groups =
     result?.candidateGroups ??
     (result ? groupForesightScenarios(result.scenarios) : []);
+  useForesightPaint("offensive", open && (groups.length > 0 || result?.status === "unavailable"));
   const [openCandidateId, setOpenCandidateId] = useState<
     string | null | undefined
   >(undefined);

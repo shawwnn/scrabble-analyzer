@@ -78,6 +78,7 @@ export class SequentialForesightQueue {
 
   request(job: ForesightQueueJob): void {
     if (this.disposed) return;
+    performance.mark(`foresight-${job.mode}-tap`);
     this.setPositionKey(job.positionKey);
     const revision = this.revision;
     const cached = this.cache.get(this.cacheKey(job));

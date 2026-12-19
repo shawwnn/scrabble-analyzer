@@ -29,6 +29,7 @@ export async function requestForesight(
   onProgress?: (response: ForesightResponse) => void,
   options: { signal?: AbortSignal } = {},
 ): Promise<ForesightResponse> {
+  performance.mark("foresight-offensive-request");
   const response = await fetch("/api/foresight", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -71,6 +72,7 @@ export async function requestDefensiveForesight(
   request: DefensiveForesightRequest,
   options: { signal?: AbortSignal } = {},
 ): Promise<DefensiveForesightResponse> {
+  performance.mark("foresight-defensive-request");
   const response = await fetch("/api/foresight/defensive", {
     method: "POST",
     headers: { "Content-Type": "application/json" },

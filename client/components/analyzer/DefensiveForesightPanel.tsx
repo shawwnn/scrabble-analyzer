@@ -1,4 +1,5 @@
 import { LoaderCircle } from "lucide-react";
+import { useForesightPaint } from "@/hooks/useForesightPaint";
 import { useEffect, useState } from "react";
 import type { DefensiveForesightResponse } from "@shared/foresight-defensive-contract";
 import {
@@ -46,6 +47,7 @@ export default function DefensiveForesightPanel({
           },
         ]
       : []);
+  useForesightPaint("defensive", open && !!result && result.status !== "unavailable");
   const [openCandidateId, setOpenCandidateId] = useState<
     string | null | undefined
   >(undefined);

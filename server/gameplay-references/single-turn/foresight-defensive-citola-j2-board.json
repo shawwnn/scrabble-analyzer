@@ -150,17 +150,16 @@
     },
     "rack_before": ["L", "S", "E", "C", "T", "I", "O"],
     "rack_after": ["S", "E"],
-    "reason": "CITOL at J2:N2 forms CITOLA with A at O2. Check row-one TW access and the unverified *C hook.",
+    "reason": "CITOL at J2:N2 forms CITOLA with A at O2. Check whether it reduces row-one TW access.",
     "favorable_tile_draws": [],
     "favorable_tile_draws_note": "No draw or follow-up was supplied; this is a defensive board-control hypothesis.",
     "defensive_observation": {
-      "observed_threat": "A possible *C hook and access toward the row-one horizontal triple-word lane.",
+      "observed_threat": "Potential access toward the row-one horizontal triple-word lane.",
       "blocked_access_after": {
         "coordinates": ["J2", "K2", "L2", "M2", "N2", "O2"],
         "description": "CITOL fills J2:N2 and uses A at O2. Premium access is not yet verified."
       },
       "remaining_access_after": [
-        "Any legal *C hook that survives the new cross-checks",
         "Other row-one horizontal triple-word routes not covered by this hypothesis"
       ],
       "confidence": "user-proposed; requires legal-word and premium-route verification"

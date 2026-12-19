@@ -11,11 +11,11 @@ import { loadFixtures, loadHoldoutFixtures } from "./fixtures.ts";
 describe("screenshot-to-JSON fixture foundation", () => {
   it("loads all direct labels and keeps assigned blanks separate", () => {
     const fixtures = loadFixtures();
-    expect(fixtures).toHaveLength(8);
-    expect(fixtures.map((item) => item.id)).toEqual([1, 2, 3, 4, 5, 8, 9, 17]);
-    expect(fixtures.reduce((total, item) => total + Object.keys(item.expected.board).length, 0)).toBe(273);
-    expect(fixtures.reduce((total, item) => total + item.expected.rack.length, 0)).toBe(56);
-    expect(fixtures.flatMap((item) => item.wildcardCoordinates)).toHaveLength(12);
+    expect(fixtures).toHaveLength(9);
+    expect(fixtures.map((item) => item.id)).toEqual([1, 2, 3, 4, 5, 8, 9, 17, 18]);
+    expect(fixtures.reduce((total, item) => total + Object.keys(item.expected.board).length, 0)).toBe(307);
+    expect(fixtures.reduce((total, item) => total + item.expected.rack.length, 0)).toBe(63);
+    expect(fixtures.flatMap((item) => item.wildcardCoordinates)).toHaveLength(13);
     expect(fixtures[4].expected.board.L7).toBe("U");
     expect(fixtures[4].wildcardCoordinates).toEqual(["L7"]);
     expect(fixtures[5].expected.board.H5).toBe("J");
@@ -29,7 +29,7 @@ describe("screenshot-to-JSON fixture foundation", () => {
   });
 
   it("keeps holdouts out of development fixtures", () => {
-    expect(loadFixtures()).toHaveLength(8);
+    expect(loadFixtures()).toHaveLength(9);
     const holdout = loadHoldoutFixtures();
     expect(holdout).toHaveLength(9);
     expect(holdout.map((item) => item.id)).toEqual([6, 7, 10, 11, 12, 13, 14, 15, 16]);

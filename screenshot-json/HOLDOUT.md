@@ -17,3 +17,7 @@ Development pair 8 later supplied a `J` template at `H5`. With the same confiden
 ## Verified pair 10
 
 The user's direct answer matched the transcription after normalizing lowercase `d` and `m` to uppercase letters and recording their coordinates as assigned blanks. Pair 10 remains excluded from template selection and threshold tuning. The unknowns in the unchanged trial were `I3 O` and `E15 G`. Rack and blank recognition remain unmeasured.
+
+## Pairs 20 and 21
+
+These screenshots show successive positions against Jen213ess. Keep both in the holdout set and count them as one game when measuring independence.

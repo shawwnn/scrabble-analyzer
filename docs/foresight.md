@@ -2,6 +2,10 @@
 
 Status: active Offensive and Defensive prototypes; fixture review continues
 
+Use the [mobile-first Foresight revamp](1-plans/foresight-revamp.md) for both modes and their delivery checks.
+See the [Foresight audit and recovery plan](foresight-audit.md) for measured
+delays, reproduced warning errors and the proposed one-second quick check.
+
 ## Working definition
 
 **Foresight** is a two-turn planning analysis. It evaluates candidate moves for

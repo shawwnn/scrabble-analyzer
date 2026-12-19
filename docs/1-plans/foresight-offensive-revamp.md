@@ -1,6 +1,7 @@
 # Offensive Foresight Implementation Revamp
 
-Status: active phase plan; Manual Board Phase 1 implemented
+The [mobile-first revamp](foresight-revamp.md) sets delivery order and limits for both modes.
+This earlier plan records the Offensive prototype through Manual Board Phase 1.
 
 This revamp reorganizes the current prototype around the deterministic result
 catalog. Each phase should be committed separately. Keep production code

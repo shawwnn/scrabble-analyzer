@@ -111,7 +111,7 @@ function searchCurrentMove(
     dictionary,
     currentMove,
     input.interveningResponse ?? null,
-    input.scope === "quick" ? 0 : input.scope === "expanded" ? 1 : drawCount,
+    input.scope === "quick" ? 0 : input.scope === "expanded" ? 1 : input.scope === "selected" ? 2 : drawCount,
     Boolean(input.allowInvalidBoardWords && !input.interveningResponse),
   );
   const scenarios = branches.slice(0, MAX_BRANCHES_PER_CANDIDATE);
@@ -209,7 +209,14 @@ export async function searchForesightScenariosProgressively(
   const generationStart = performance.now();
   const legal = generateForesightCurrentMoves(input, dictionary);
   const quick = input.scope === "quick";
-  const currentMoves = quick ? quickPlacements(input, legal) : legal;
+  const focused = input.scope === "selected";
+  const selected = (focused || input.scope === "expanded") && input.candidates?.length
+    ? quickPlacements({ ...input, candidates: input.candidates.slice(0, 1) }, legal)[0]
+    : undefined;
+  const currentMoves = quick ? quickPlacements(input, legal)
+    : focused ? (selected ? [selected] : [])
+    : selected ? [selected, ...legal.filter((move) => move !== selected)] : legal;
+  let selectedGroup: ForesightCandidateGroup | undefined;
   const byWord = new Map<string, ForesightCandidateGroup>();
   let incomplete = false;
   const placementsMs = performance.now() - generationStart;
@@ -241,6 +248,9 @@ export async function searchForesightScenariosProgressively(
       continue;
     }
     const group = result.candidateGroups?.[0];
+    if (currentMove === selected) {
+      selectedGroup = group ?? { id: foresightCurrentPlayKey(currentMove), currentMove, branches: [] };
+    }
     if (input.scope === "expanded" && group) byWord.set(group.id, group);
     else updateBestWordGroup(byWord, group);
     const progress = {
@@ -249,9 +259,10 @@ export async function searchForesightScenariosProgressively(
     };
     const leaders = topWordGroups(byWord);
     const changed = leaders.some((group, i) => group !== lastGroups[i]);
-    if (changed) {
+    if (changed || currentMove === selected) {
       lastGroups = leaders;
       onProgress({
+        selectedGroup,
         timings: { dictionaryMs, placementsMs, continuationsMs },
         ...responseForGroups(leaders, "partial", progress, undefined, Date.now() - startedAt),
       });
@@ -277,7 +288,7 @@ export async function searchForesightScenariosProgressively(
     Date.now() - startedAt,
   );
   return {
-    ...final, scope: input.scope, bestImmediateScore: legal[0]?.score,
+    ...final, selectedGroup, scope: input.scope, bestImmediateScore: legal[0]?.score,
     timings: { dictionaryMs, placementsMs, continuationsMs },
   };
 }

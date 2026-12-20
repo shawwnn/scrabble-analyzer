@@ -68,7 +68,7 @@ const requestSchema = z.object({
     .max(7),
   dictionary: z.enum(DICTIONARY_NAMES),
   allowInvalidBoardWords: z.boolean().default(false),
-  scope: z.enum(["quick", "expanded"]).optional(),
+  scope: z.enum(["quick", "expanded", "selected"]).optional(),
   candidates: z.array(move).max(100).default([]),
   bag: z.array(z.string().regex(/^[A-Za-z?]$/)).max(100),
   maxDrawTiles: z.number().int().min(1).max(7).default(7),
@@ -90,7 +90,7 @@ export const handleForesight: RequestHandler = async (req, res) => {
     const key = JSON.stringify({
       scope: input.scope,
       allowInvalidBoardWords: input.allowInvalidBoardWords,
-      shortlist: input.scope === "quick" ? input.candidates : undefined,
+      shortlist: input.scope === "quick" ? input.candidates : input.candidates?.slice(0, 1),
       board: [...input.board].sort(
         (left, right) => left.row - right.row || left.col - right.col,
       ),

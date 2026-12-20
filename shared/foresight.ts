@@ -124,7 +124,7 @@ export type ForesightRequest = {
   rack: string[];
   dictionary: DictionaryName;
   allowInvalidBoardWords?: boolean;
-  scope?: "quick" | "expanded";
+  scope?: "quick" | "expanded" | "selected";
   /** Quick checks preserve shortlist order. Expanded search enumerates independently. */
   candidates?: Move[];
   bag: string[];
@@ -136,6 +136,7 @@ export type ForesightResponse = {
   status: ForesightScenarioStatus;
   scenarios: ForesightScenario[];
   candidateGroups?: ForesightCandidateGroup[];
+  selectedGroup?: ForesightCandidateGroup;
   progress?: ForesightProgress;
   message?: string;
   durationMs?: number;

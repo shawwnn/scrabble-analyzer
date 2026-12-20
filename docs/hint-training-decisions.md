@@ -27,6 +27,8 @@ Q1 through Q3 are settled. Resume with Q3a, then Q4 and Q6.
 | D14 | Help the player find any of the top three moves. | All three are valid hint targets. Clues need not lead to the highest-scoring move. D11 still governs which attempts count as successful. |
 | D15 | Offer at most four hints per position. | Stop earlier when useful, distinct clues run out. After the last clue, every Hint tap shows all unlocked clues again. Only Analyze reveals the answer. |
 | D16 | Q5 resolved. Keep unlocked hints for the same challenge, including after refresh. | Preserve progress across rack shuffles, Analyze, previews, Tile Bag, Menu, draft placements and undoing attempts. Reset when the original board, actual rack letters or Analyze dictionary selection changes, or a game turn is submitted. |
+| D17 | Show the exact point gap when checking an attempt. | For a legal move below the cutoff, subtract the actual score from the qualifying score. With 35 against 43, show “8 points short of the top 3.” At or above the cutoff, confirm success. Keep the answers hidden. |
+| D18 | Reuse the status strip above the board for five seconds. | Temporarily show attempt feedback in Game’s LastMoveIndicator or Manual Board’s PlacementCycler. Then restore the previous label or preview. If the underlying state changed, show the current status instead of stale text. |
 
 ## How Hint should follow future Analyze changes
 
@@ -57,7 +59,7 @@ not prove a word is invalid in another dictionary.
 ## Proposals awaiting approval
 
 - Begin with an unaided attempt. Offer optional clues about strategy, board area, rack tiles and word length. Skip obvious or revealing clues. Keep every clue consistent with at least one remaining candidate.
-- Let the player check a tentative move repeatedly without submitting it. Give broad feedback before showing exact ranks or score gaps. Never automatically reveal the solution.
+- Let the player check a tentative move repeatedly without submitting it. Never automatically reveal the solution.
 - Keep training preferences, statistics and desktop layout on the backlog. The earlier suggestion to replace Analyze with Hint by default has no approval.
 
 ## Open decisions
@@ -68,7 +70,7 @@ Record each answer here, promote confirmed choices to the decision table, and ap
 | --- | --- | --- | --- |
 | Q3a | Computation | What counts as success with only one or two distinct words? | Accept legal scores at or above the last qualifying score. Avoid unsupported rank claims. |
 | Q4 | Computation | How should Hint choose clues among the three eligible moves? | Start with shared clues and narrow consistently. |
-| Q6 | Computation | Is checking attempts part of the first release? How should Manual distinguish an attempt from editing the board? | Keep the challenge position separate from draft tiles. Decide feedback detail before implementing checks. |
+| Q6 | Computation | What triggers a check? How should Manual distinguish an attempt from editing the board? | Use an explicit Check my move action. Keep draft tiles separate from the original position. |
 | Q7 | Mobile review | Does the first tap show a clue or start an unaided challenge? Does reopening midway advance it? | Reopen at the current level with an explicit Next hint action. |
 | Q8 | Mobile review | Where do both buttons go? What happens when hints compete with last move, placement arrows or a warning? | Inspect narrow screens together before choosing priority, expansion and dismissal. |
 | Q9 | Mobile review | Should Hint appear on opponent, historical, completed or read-only turns? | Start with playable user turns and Manual Board. Keep existing Analyze access. |
@@ -96,6 +98,7 @@ Record each answer here, promote confirmed choices to the decision table, and ap
 
 - [ ] In both modes, unlock hints, shuffle, try and undo a placement, open Tile Bag and Menu, then refresh the unchanged position. Verify the same clues and progress return.
 - [ ] Change the source board, rack letters or dictionaries separately. Verify each resets hints, including after refresh. Verify submitting a game turn resets hints even if the next position looks identical.
+- [ ] In both modes, verify a 35-point attempt against 43 shows an 8-point gap for five seconds, then restores the prior strip content. Check rapid retries and turn changes so an old timer cannot overwrite new feedback or restore a stale label.
 - [ ] Verify Hint → partial clues → Analyze → Hint preserves progress in both modes. Verify all clues → other controls → Hint repeatedly restores every clue.
 - [ ] Verify hidden results do not leak through previews, selected moves or announcements. Checking an attempt must never submit a turn.
 - [ ] Update the [mobile board action map](mobile-board-action-map.md) in the same change as the board actions, including IDs, icons, states, nested flows and return paths.
@@ -117,3 +120,4 @@ Record each answer here, promote confirmed choices to the decision table, and ap
 | 2026-12-20 | Confirmed any of the top three moves as a hint target in D14. The clue selection method and hint limit remain open. |
 | 2026-12-20 | Confirmed a maximum of four useful hints in D15. Q4 now covers only how to choose clues. |
 | 2026-12-20 | Resolved Q5 in D16. Refresh restores progress for the same challenge. |
+| 2026-12-20 | Recorded exact score feedback (D17) and five-second status strip reuse (D18). Q6 still covers the trigger and draft handling. |

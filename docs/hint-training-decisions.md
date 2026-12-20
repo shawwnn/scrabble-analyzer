@@ -3,7 +3,7 @@
 Started 2026-12-20 on `feature/hint-training` from `main` at `6c5ba2d`.
 
 **Current stage** — Planning only. No feature code or board actions have changed.
-Q1 through Q3 are settled. Resume with Q6 (Manual Board attempts), then Q3a and Q4.
+Q1 through Q3 are settled. Q6 is settled. Resume with Q6a (editing during an attempt), then Q3a and Q4.
 
 **Goal** — Let a player try to find a competitive move independently before seeing the answers. Measure success by how little help the player needs.
 
@@ -32,6 +32,7 @@ Q1 through Q3 are settled. Resume with Q6 (Manual Board attempts), then Q3a and 
 | D19 | Check a tentative move on demand, even before the first hint. | Checking never consumes, reveals or resets a clue, opens results or submits a move. Use the same Analyze computation and D17–D18 feedback at every hint level. Idle time alone never triggers a check. |
 | D20 | Mobile and tablet only — hold Hint for two seconds. | Keep the gesture hidden on the visible button. A completed hold checks once. Releasing it must not also trigger a tap. A normal tap requests a hint. |
 | D21 | Desktop follow-up — provide a separate Check button. | Use the same check action as the compact layouts. Desktop Hint has no hold gesture. Defer layout and implementation until after mobile. |
+| D22 | Q6 resolved. Detect Manual Board attempts automatically by tile source. | Rack tiles form a tentative move. Alphabet editor tiles are permanent board edits. Check uses the board and full rack from before the first tentative tile, even if the player never pressed Hint. No training toggle is required. |
 
 ## How Hint should follow future Analyze changes
 
@@ -59,10 +60,17 @@ dictionary sections. Use the compact label wording from [Analyze’s results](..
 The label describes the returned results. Absence from a limited list does
 not prove a word is invalid in another dictionary.
 
+### Manual Board attempt tracking
+
+The [board editor](../client/hooks/useBoardEditor.ts) changes the board and rack
+immediately. Capture the position before the first successful rack placement.
+Keep track of which tiles came from the rack when they move or a blank is
+assigned. Moving a board tile clears placement history, so undo history alone
+cannot identify the attempt. Checking must leave the draft intact.
+
 ## Proposals awaiting approval
 
 - Begin with an unaided attempt. Offer optional clues about strategy, board area, rack tiles and word length. Skip obvious or revealing clues. Keep every clue consistent with at least one remaining candidate.
-- On Manual Board, capture the original board and full rack before the first rack tile is placed. The [board editor](../client/hooks/useBoardEditor.ts) currently changes both immediately. Decide how to distinguish a draft from a permanent edit before implementing Check.
 - Keep training preferences, statistics and desktop layout on the backlog. The earlier suggestion to replace Analyze with Hint by default has no approval.
 
 ## Open decisions
@@ -73,7 +81,7 @@ Record each answer here, promote confirmed choices to the decision table, and ap
 | --- | --- | --- | --- |
 | Q3a | Computation | What counts as success with only one or two distinct words? | Accept legal scores at or above the last qualifying score. Avoid unsupported rank claims. |
 | Q4 | Computation | How should Hint choose clues among the three eligible moves? | Start with shared clues and narrow consistently. |
-| Q6 | Computation | How should Manual distinguish an attempt from editing the board before Hint has ever been pressed? | Treat tiles played from the rack as a draft and direct board edits as setup. Keep a way to make a draft permanent. |
+| Q6a | Computation | What happens if the player edits the original board while rack tiles are still on it? | Return tentative tiles to the rack before applying the edit. Preserve blank tiles and avoid silently making a draft permanent. |
 | Q7 | Mobile review | After another panel closes, should tapping Hint recap the previous clues or advance? | Resume at the next clue until the recap limit in D15. |
 | Q8 | Mobile review | Where do both buttons go? What happens when hints compete with last move, placement arrows or a warning? | Inspect narrow screens together before choosing priority, expansion and dismissal. |
 | Q9 | Mobile review | Should Hint appear on opponent, historical, completed or read-only turns? | Start with playable user turns and Manual Board. Keep existing Analyze access. |
@@ -84,7 +92,8 @@ Record each answer here, promote confirmed choices to the decision table, and ap
 
 ### 1. Shared computation
 
-- [ ] Trace the initial response in both modes. Resolve Q3a, Q4 and Q6.
+- [ ] Trace the initial response in both modes. Resolve Q3a, Q4 and Q6a.
+- [ ] From TRAINER, place TRAIN by tap or drag before requesting a hint. Check against the original board and TRAINER, leaving TRAIN and the remaining ER intact. Repeat with a moved tile, assigned blank, undo and a full rack play. Verify alphabet placements change the source position.
 - [ ] Change Analyze’s dictionary configuration in a test. Verify Hint follows it in both modes and both button orders without changes to Hint.
 - [ ] Verify a shared word with different scores occupies one slot without a label. Check exclusive labels in both directions, a renamed dictionary and a single-dictionary search.
 - [ ] Count analysis calls for Check first with the original rack and board, Hint first, Analyze first, rapid alternating taps and cached results. Expect one initial search per uncached matching request and zero additional searches for clues.
@@ -128,3 +137,4 @@ Record each answer here, promote confirmed choices to the decision table, and ap
 | 2026-12-20 | Resolved Q5 in D16. Refresh restores progress for the same challenge. |
 | 2026-12-20 | Recorded exact score feedback (D17) and five-second status strip reuse (D18). Q6 still covers the trigger and draft handling. |
 | 2026-12-20 | Recorded unaided checks (D19), mobile and tablet hold (D20), and the separate desktop button (D21). Q6 now covers Manual draft handling. |
+| 2026-12-20 | Confirmed automatic Manual Board detection in D22. Q6a covers a setup edit during a tentative move. |

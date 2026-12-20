@@ -1,0 +1,33 @@
+import { readFileSync } from "node:fs";
+import { expect, it } from "vitest";
+import { standardTileDistribution } from "../../shared/tiles";
+import { loadDictionary } from "./dictionary";
+import { generateForesightCurrentMoves, searchForesightScenariosProgressively } from "./foresight-search";
+
+const dictionary = loadDictionary("CSW2024");
+
+function reference(file: string) {
+  const url = new URL(`../gameplay-references/single-turn/foresight-${file}-board.json`, import.meta.url);
+  const fixture = JSON.parse(readFileSync(url, "utf8"));
+  const board = Object.entries(fixture.occupied_tiles).map(([square, letter]) => ({
+    row: Number(square.slice(1)) - 1, col: square.charCodeAt(0) - 65, letter: String(letter),
+  }));
+  const rack: string[] = fixture.rack;
+  const bag = Object.entries(standardTileDistribution).flatMap(([letter, n]) => Array(n).fill(letter));
+  for (const letter of [...rack, ...board.map((tile) => tile.letter)]) bag.splice(bag.indexOf(letter), 1);
+  const input = { board, rack, bag, dictionary: "CSW2024" as const, allowInvalidBoardWords: file === "um-i8" };
+  const play = fixture.foresight.submitted_play;
+  const candidate = generateForesightCurrentMoves(input, dictionary).find((move) =>
+    move.word === play.word && String.fromCharCode(65 + move.col) + (move.row + 1) === play.start_coord
+  );
+  expect(candidate).toBeDefined();
+  return { ...input, candidates: [candidate!] };
+}
+
+it("keeps UM at I8 and legal next plays after accepting YOG for this board", async () => {
+  const input = reference("um-i8");
+  const result = await searchForesightScenariosProgressively({ ...input, scope: "quick" }, dictionary, () => {});
+  expect(result.candidateGroups?.[0].currentMove).toMatchObject({ word: "UM", score: 15 });
+  expect(result.scenarios.length).toBeGreaterThan(0);
+  expect(generateForesightCurrentMoves({ ...input, allowInvalidBoardWords: false }, dictionary)).toEqual([]);
+});

@@ -14,7 +14,7 @@ export function foresightStreamFailureResult(
   reason: unknown,
 ): ForesightResponse {
   const detail = reason instanceof Error ? reason.message : "Foresight failed.";
-  if (previous?.scenarios.length) {
+  if (previous?.scenarios.length || previous?.candidateGroups?.length) {
     return {
       ...previous,
       status: "error",

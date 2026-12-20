@@ -222,6 +222,7 @@ export async function searchForesightScenariosProgressively(
   );
   await new Promise<void>((resolve) => setImmediate(resolve));
 
+  let lastGroups: ForesightCandidateGroup[] = [];
   for (const [index, currentMove] of currentMoves.entries()) {
     signal?.throwIfAborted();
     const start = performance.now();
@@ -240,16 +241,21 @@ export async function searchForesightScenariosProgressively(
       completedCurrentPlays: index + 1,
       totalCurrentPlays: currentMoves.length,
     };
-    onProgress({
+    const leaders = topWordGroups(byWord);
+    const changed = leaders.some((group, i) => group !== lastGroups[i]);
+    if (changed) {
+      lastGroups = leaders;
+      onProgress({
       timings: { dictionaryMs, placementsMs, continuationsMs },
       ...responseForGroups(
-        topWordGroups(byWord),
+        leaders,
         "partial",
         progress,
         undefined,
         Date.now() - startedAt,
       ),
-    });
+      });
+    }
     await new Promise<void>((resolve) => setImmediate(resolve));
   }
 

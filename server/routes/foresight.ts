@@ -41,7 +41,11 @@ function sendEvent(
   res: Parameters<RequestHandler>[1],
   event: ForesightStreamEvent,
 ): void {
-  res.write(`${JSON.stringify(event)}\n`);
+  if (event.type === "progress" && res.writableNeedDrain) return;
+  const compact = event.type === "progress" && event.response.candidateGroups?.length
+    ? { ...event, response: { ...event.response, scenarios: [] } }
+    : event;
+  res.write(`${JSON.stringify(compact)}\n`);
 }
 
 const tile = z.object({

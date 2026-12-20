@@ -190,7 +190,7 @@ function isOccupied(grid: Grid, row: number, col: number): boolean {
   return inBounds(row, col) && grid[row][col] !== null;
 }
 
-function computeCrossMasks(grid: Grid, dictionary: Dictionary, pr: number, pc: number): number[][] {
+export function computeCrossMasks(grid: Grid, dictionary: Dictionary, pr: number, pc: number): number[][] {
   return grid.map((cells, row) =>
     cells.map((cell, col) => (cell ? 0 : crossMaskAt(grid, dictionary, row, col, pr, pc))),
   );

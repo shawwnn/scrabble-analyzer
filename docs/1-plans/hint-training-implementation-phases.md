@@ -27,7 +27,7 @@ Leave that document unchanged. Record future phase results here or in the corres
 Start from the current unfiltered summary. Deliver a tested selector independent of UI and network calls.
 
 - [x] A1 (30) Read dictionary groups once. Test primary duplication and a single dictionary response.
-- [ ] A2 (40) Keep each word’s best placement and dictionary names. Test duplicates and differing scores.
+- [x] A2 (40) Keep each word’s best placement and dictionary names. Test duplicates and differing scores.
 - [ ] A3 (40) Rank by points with stable ties. Test three unique words, tied third and unchanged input.
 - [ ] A4 (35) Derive the cutoff and empty state. Test zero, one and two words and returned dictionary labels.
 

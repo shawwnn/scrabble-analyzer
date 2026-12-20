@@ -1,6 +1,6 @@
 import type { AnalyzeResponse, DictionaryAnalysis } from "@shared/api";
 import { expect, it } from "vitest";
-import { scoreDraft, validateHintAttempt } from "./hint-attempt";
+import { compareHintScore, scoreDraft, validateHintAttempt } from "./hint-attempt";
 
 const tile = (letter: string, col: number, blank = false) => ({ letter, row: 7, col, blank });
 const at = { board: [tile("A", 7), tile("T", 8)], rack: ["C", "?"] };
@@ -47,4 +47,18 @@ it("distinguishes missing dictionary evidence from illegal and empty plays", () 
   expect(validateHintAttempt(position, across).status).toBe("unverified");
   expect(validateHintAttempt(position, []).status).toBe("empty");
   expect(validateHintAttempt(position, [tile("Z", 6)]).status).toBe("invalid");
+});
+
+it("reports only the exact shortfall without revealing a word or a rank", () => {
+  expect(compareHintScore(35, 43)).toEqual({
+    status: "short", score: 35, gap: 8, message: "8 points short of the top 3.",
+  });
+  expect(compareHintScore(42, 43, 2).message).toBe("1 point short of the target.");
+});
+
+it("accepts a tie or higher score and keeps an absent cutoff distinct from zero", () => {
+  expect(compareHintScore(43, 43)).toMatchObject({ status: "success", gap: 0 });
+  expect(compareHintScore(48, 43)).toMatchObject({ status: "success", gap: 0 });
+  expect(compareHintScore(0, 0).status).toBe("success");
+  expect(compareHintScore(0, null)).toEqual({ status: "no-plays", message: "No playable words found." });
 });

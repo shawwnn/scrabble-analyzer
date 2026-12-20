@@ -31,3 +31,13 @@ export function validateHintAttempt(data: AnalyzeResponse, tiles: PlacedTile[]) 
   }
   return { status: "valid", score: draft.score } as const;
 }
+
+/** Use the original cutoff, even after the clues have narrowed to one placement. */
+export function compareHintScore(score: number, cutoff: number | null, count = 3) {
+  if (cutoff === null) return { status: "no-plays", message: "No playable words found." } as const;
+  const gap = cutoff - score;
+  if (gap <= 0) return { status: "success", score, gap: 0, message: "You reached the target!" } as const;
+  const target = count === 3 ? "top 3" : "target";
+  const message = `${gap} ${gap === 1 ? "point" : "points"} short of the ${target}.`;
+  return { status: "short", score, gap, message } as const;
+}

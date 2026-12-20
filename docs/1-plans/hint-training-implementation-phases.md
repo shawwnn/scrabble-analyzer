@@ -428,9 +428,16 @@ its arrival. Physical phone memory, deployed compression and latency remain unve
   With matched tiles, follow Analyze eligibility and show Submit with its existing validation rules.
   Keep Type tiles in Menu for corrections. Count pending tiles so placing the last tile keeps Submit visible.
 
+### E2.13 — Q7 resolved, option A
+
+- Closing Tile Bag, Menu or Analyze leaves progress unchanged for the same challenge. The next Hint tap
+  advances to the next available clue. After the last clue, every tap reopens the full recap per E2.6.
+- In Group F, verify on both boards that leaving after clue 2 and returning shows clue 3 on the next tap
+  when available. Repeat at the limit and confirm the recap opens. Preserve the D16 reset rules.
+
 ### E2 — Still open
 
-- Resolve Q7 and Q11, including returning from a panel and accessible Check. Confirm the tablet breakpoint.
+- Resolve Q11, including who can use Check and an accessible alternative. Confirm the tablet breakpoint.
 
 ## F — Integrate phone and tablet
 

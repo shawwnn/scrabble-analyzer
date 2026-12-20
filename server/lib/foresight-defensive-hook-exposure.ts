@@ -16,7 +16,7 @@ export function detectHookExposure(
     ...defensiveWarning(
       "HOOK_EXPOSURE",
       "warning",
-      "likely",
+      "possible",
       [
         {
           source: "dictionary",

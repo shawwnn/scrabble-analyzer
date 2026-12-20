@@ -38,7 +38,7 @@ export function detectExistingBoardHooks(
           ...defensiveWarning(
             "HOOK_EXPOSURE",
             premium === "tw" || premium === "tl" ? "high" : "warning",
-            "likely",
+            "possible",
             [{
               source: "dictionary",
               detail: `Board word ${line.word} can extend to ${word}.`,

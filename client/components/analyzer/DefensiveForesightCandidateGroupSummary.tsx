@@ -110,12 +110,7 @@ export default function DefensiveForesightCandidateGroupSummary({
         </div>
         {selectedThreatGroup ? (
           <div className="border-t border-amber-500/30 pt-2">
-            {first && (
-          <p className="break-words text-sm">
-            Watch for <strong>{first.possibleReplies?.[0]}</strong> at {first.affectedCoordinates?.[0]}.
-          </p>
-        )}
-        <p className="px-1 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+            <p className="px-1 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
               Selected threat · {warningLabel(selectedThreatGroup.code)}
             </p>
             <div className="space-y-1">

@@ -15,6 +15,7 @@ const warning = (
   evidence: [],
   reason: `Possible reply ${word}`,
   possibleReplies: [word],
+  affectedCoordinates: ["M1"],
   probability,
 });
 
@@ -36,6 +37,7 @@ describe("DefensiveForesightCandidateGroupSummary", () => {
         onOpenChange: () => undefined,
       }),
     );
+    expect(markup.match(/Watch for/g)).toHaveLength(1);
     expect(markup).toContain("Show 2 more routes");
     expect(markup).toContain(">EIVY</strong>");
   });

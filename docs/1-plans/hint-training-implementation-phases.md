@@ -1,6 +1,6 @@
 # Hint training implementation phases
 
-Branch `feature/hint-training` · Planning baseline `bb637c0` · Group C complete. Awaiting approval for D.
+Branch `feature/hint-training` · Planning baseline `bb637c0` · Group D in progress.
 Use [the decision log](../hint-training-decisions.md) for D1–D26. D26 settles the older Q4 row.
 Leave that document unchanged. Record future phase results here or in the corresponding local commit.
 
@@ -226,14 +226,24 @@ pnpm typecheck
 
 Depends on A–C. Deliver shared request and state logic without changing visible controls.
 
-- [ ] D1 (40) Centralize Analyze options. Verify dictionary changes and overrides propagate to all actions.
-- [ ] D2 (40) Separate fetching from revealing results. Test all first actions and concurrent cache reuse.
-- [ ] D3 (35) Reject stale results and permit retries. Test failure, override and position changes in flight.
-- [ ] D4 (40) Track original position and turn. Verify shuffle, previews and drafts preserve clues.
-- [ ] D5 (40) Restore progress after refresh. Test isolation across boards, racks, dictionaries and turns.
-- [ ] D6 (40) Track Manual rack drafts before the first tile. Test moving, undoing and assigning blanks.
-- [ ] D7 (40) Preserve drafts through nonconflicting edits. Test TRAIN from TRAINER and existing square behavior.
-- [ ] D8 (35) Adapt Game pending tiles. Verify the original full rack and committed board survive Check.
+- D1 — Shared initial options
+  - [x] D1.1 (25) Create the initial request builder. Verify dictionaries and overrides.
+  - [ ] D1.2 (30) Use it for Manual Board and Game. Verify matching request options.
+- [ ] D2 (45) Separate lookup from result display. Test concurrent requests and cache hits.
+- [ ] D3 (40) Guard cache invalidation, failed requests and override isolation.
+- D4 — Challenge identity and lifecycle
+  - [ ] D4.1 (40) Scope progress by canonical request and turn. Reject stale completions.
+  - [ ] D4.2 (45) Connect Hint and Check without opening Analyze. Verify tap order, retries and draft changes.
+- D5 — Restore progress
+  - [ ] D5.1 (40) Bound and validate session storage. Test corruption, isolation and denied access.
+  - [ ] D5.2 (40) Connect progress to the session. Verify refresh, changes and reset.
+- D6 — Manual rack origin
+  - [ ] D6.1 (45) Track rack origin through editor operations without altering placement behavior.
+  - [ ] D6.2 (45) Derive the source board, physical rack and pending tiles. Verify blank identity and undo.
+- [ ] D7 (40) Verify nonconflicting edits retain drafts and update the challenge.
+- D8 — Game and parity
+  - [ ] D8.1 (40) Adapt Game pending tiles and committed board with the existing rack helper.
+  - [ ] D8.2 (45) Check both modes with the same lifecycle tests and verify one initial search.
 
 Exit when both modes pass the same lifecycle tests and a matching position requires one initial Analyze search.
 

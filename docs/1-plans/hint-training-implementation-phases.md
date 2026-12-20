@@ -1,6 +1,6 @@
 # Hint training implementation phases
 
-Branch `feature/hint-training` · Planning baseline `bb637c0` · Group D complete. Awaiting approval for E.
+Branch `feature/hint-training` · Planning baseline `bb637c0` · E1 complete. E2 awaits layout decisions.
 Use [the decision log](../hint-training-decisions.md) for D1–D26. D26 settles the older Q4 row.
 Leave that document unchanged. Record future phase results here or in the corresponding local commit.
 
@@ -303,11 +303,59 @@ pnpm typecheck
 
 Depends on D. Deliver a documented layout decision before UI changes. Stop for user input on conflicts.
 
-- [ ] E1 (0) Inspect both phone boards, status strips, action bars and preview arrows at narrow widths.
+- [x] E1 (0) Inspect both phone boards, status strips, action bars and preview arrows at narrow widths.
 - [ ] E2 (0) Show overlap risks and settle Q7–Q11, including access, cancellation and accessible alternatives.
 - [ ] E3 (0) Record approved layouts, status priority, error messages and tablet checks in the phase record.
 
 Exit when the user has resolved layout conflicts. Leave desktop unchanged.
+
+### E1 — Existing mobile layout audit
+
+Inspected the local Vite build at 0409d6a in headless Chrome with touch emulation and an isolated guest profile.
+Loaded TRAINER in Manual Board and a practice game. Opened Analyze, selected the 66-point TRAINER and cycled
+to placement 2 of 14. No UI or user game was edited. These are CSS pixels in the existing layout.
+
+| Width | Manual action row | Game action row | Manual strip | Game strip before preview |
+| ---: | ---: | ---: | ---: | ---: |
+| 320 | 296 | 280 | 304 × 28 | 304 × 44 |
+| 360 | 336 | 320 | 344 × 28 | 344 × 44 |
+| 375 | 343 | 335 | 359 × 28 | 359 × 44 |
+| 390 | 358 | 350 | 374 × 28 | 374 × 44 |
+| 430 | 398 | 390 | 414 × 28 | 414 × 44 |
+| 768 | 576 | 576 | 640 × 28 | 696 × 44 |
+| 1024 | Sidebar | 576 | 312 × 28 | 696 × 44 |
+
+- No page-level horizontal overflow in 14 ready and 12 preview samples. This does not test a sixth button.
+- With TRAINER at 360 px, Manual uses 40/40/120/80/40 plus four 4 px gaps. Game uses 40/40/144/40/40.
+  At 375 px the Game icons grow to 48 px and gaps to 8 px. A sixth equal icon would leave 55 px for Submit
+  or Draw. At 361 px the same calculation leaves 41 px. Submit text alone measured 47 px there.
+- Both preview strips use 124 px for the arrows and count. At 360 px the strip is 344 px before padding.
+  “Try forming multiple words in one play.” measured 223 px at preview weight. Four sample clues measured
+  717 px together. The existing single-line text would truncate. Preserve navigation and allow a recap to wrap.
+- At 320 × 568 and 375 × 667 the Game action row starts below the viewport. Scrolling it into the center
+  placed the top strip at y = −179 and −143 respectively. A five-second result there can be missed entirely.
+  Manual's sticky action row was visible in both samples. Game has an existing turn caption below its buttons.
+- Manual switches to a sidebar at 1024 px. Game keeps its compact controls through 1279 px. Decide tablet
+  behavior by control layout or explicit breakpoint before implementing. Retain desktop's dedicated Check.
+
+### E1 — Local transfer observation
+
+Chrome reported no content encoding for the local Vite responses. Two warmed TRAINER requests transferred
+53,479 bytes each and took 114 and 102 ms through body read. TRAIN?? transferred 128,881 bytes in 8,433 ms.
+JSON parsing took 0.4 and 1.6 ms respectively. These are loopback observations, not phone timings. They do
+not isolate move generation from network or serialization. Show loading immediately and time feedback from
+its arrival. Physical phone memory, deployed compression and latency remain unverified.
+
+### E2 — Proposals for review only
+
+1. Try a bulb beside Analyze in the existing row. Reserve compact icon widths and gaps on narrow screens.
+   Keep Submit and Draw legible. Alternative: move an existing secondary action to the menu with approval.
+2. Use the normal strip for one clue. During previews keep arrows and wrap the clue beneath them inside the
+   same strip. Expand for a full recap in normal flow. Do not cover the board or permanently hide a warning.
+3. If the Game strip is offscreen, temporarily reuse the visible turn caption for feedback or scroll to the
+   original strip. Restore the current label after five seconds. Decide this with the player.
+4. Resolve Q7 and Q9–Q11 before signing off. Cover interruption, accessibility, missing or illegal attempts,
+   unavailable evidence, no safe clues, eligible turns and how to resume after opening another panel.
 
 ## F — Integrate phone and tablet
 

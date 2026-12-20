@@ -232,7 +232,7 @@ Depends on A–C. Deliver shared request and state logic without changing visibl
 - [x] D2 (45) Separate lookup from result display. Test concurrent requests and cache hits.
 - [x] D3 (40) Guard cache invalidation, failed requests and override isolation.
 - D4 — Challenge identity and lifecycle
-  - [ ] D4.1 (40) Scope progress by canonical request and turn. Reject stale completions.
+  - [x] D4.1 (40) Scope progress by canonical request and turn. Reject stale completions.
   - [ ] D4.2 (45) Connect Hint and Check without opening Analyze. Verify tap order, retries and draft changes.
 - D5 — Restore progress
   - [ ] D5.1 (40) Bound and validate session storage. Test corruption, isolation and denied access.

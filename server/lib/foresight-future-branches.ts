@@ -1,3 +1,5 @@
+import type { ForesightDrawPlay } from "../../shared/foresight.js";
+import type { Grid } from "./board.js";
 import type { BoardTileInput, Move } from "@shared/api";
 import type {
   ForesightBingoMonitoring,
@@ -90,7 +92,7 @@ function scoreWithDraw(
   move: Move,
   leave: ReadonlyArray<string>,
   draw: ReadonlyArray<string>,
-  board: ReadonlyArray<BoardTileInput>,
+  grid: Grid,
 ): Move | null {
   const leaveCounts = count(leave);
   const drawCounts = count(draw);
@@ -112,8 +114,6 @@ function scoreWithDraw(
     } else return null;
   }
 
-  const { grid, issues } = buildGrid(board as BoardTileInput[]);
-  if (issues.length) return null;
   for (const tile of tiles) {
     grid[tile.row][tile.col] = {
       letter: tile.letter,
@@ -305,6 +305,7 @@ export function findForesightFutureBranches(
   interveningResponse: Move | null,
   maxMissing = drawCount,
   allowExistingMismatch = false,
+  drawPlays?: ForesightDrawPlay[],
 ): ForesightScenario[] {
   const actualDrawCount = Math.min(drawCount, bag.length);
   const { grid, issues } = buildGrid(board as BoardTileInput[]);
@@ -359,6 +360,18 @@ export function findForesightFutureBranches(
   }
 
   const uniqueCandidates = uniqueRouteDrawCandidates(possible);
+  if (drawPlays) {
+    const seen = new Set<string>();
+    for (const { move, draw, pathProbability } of uniqueCandidates) {
+      if (!move.bingo || !draw.length || seen.has(routeKey(move))) continue;
+      const scored = scoreWithDraw(move, leave, draw, grid);
+      if (!scored) continue;
+      seen.add(routeKey(move));
+      const { word, row, col, direction, score, bingo } = scored;
+      drawPlays.push({ word, row, col, direction, score, bingo, draw, probability: pathProbability });
+    }
+    drawPlays.sort((a, b) => b.score - a.score || b.probability - a.probability);
+  }
   const candidates = selectRoutesToScore(uniqueCandidates);
   const bingoMonitoring = makeBingoMonitor(uniqueCandidates);
   const branches: ForesightScenario[] = [];
@@ -367,7 +380,7 @@ export function findForesightFutureBranches(
       candidate.move,
       leave,
       candidate.draw,
-      board,
+      grid,
     );
     if (!futureMove) continue;
     const expectedFutureScore = futureMove.score * candidate.pathProbability;

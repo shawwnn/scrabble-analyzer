@@ -64,7 +64,13 @@ export function compareForesightScenarios(
   );
 }
 
+export type ForesightDrawPlay = Pick<Move, "word" | "score" | "row" | "col" | "direction" | "bingo"> & {
+  draw: string[];
+  probability: number;
+};
+
 export type ForesightCandidateGroup = {
+  drawPlays?: ForesightDrawPlay[];
   id: string;
   currentMove: Move;
   branches: ForesightScenario[];

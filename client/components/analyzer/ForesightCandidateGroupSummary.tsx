@@ -11,6 +11,7 @@ import ForesightScenarioSummary, {
 
 type Props = {
   group: ForesightCandidateGroup;
+  bestImmediateScore?: number;
   index: number;
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -48,6 +49,7 @@ function branchActionLabel(
 
 export default function ForesightCandidateGroupSummary({
   group,
+  bestImmediateScore,
   index,
   open,
   onOpenChange,
@@ -75,17 +77,23 @@ export default function ForesightCandidateGroupSummary({
     branchSelection.moveIdentity === moveIdentity ? branchSelection.index : 0;
   const selectedBranch = group.branches[selectedBranchIndex];
   const location = coordinate(move.row, move.col);
+  const cost = (bestImmediateScore ?? move.score) - move.score;
   const moveLabel = (
     <>
       <span>
-        {index + 1}. {move.word}
+        {index + 1}. Play {move.word}
       </span>
       <span className="ml-2 text-primary">{move.score} points</span>
       <span className="ml-2 text-muted-foreground">
         {location} {move.direction}
       </span>
-      <span className="ml-2 text-xs font-normal text-muted-foreground">
-        Leave {move.leftoverRack.join("") || "empty"} ·{" "}
+      {cost > 0 && (
+        <span className="block text-xs font-medium">
+          {cost} {cost === 1 ? "point" : "points"} below Analyze’s best ({bestImmediateScore})
+        </span>
+      )}
+      <span className="block text-xs font-normal text-muted-foreground">
+        Keep {move.leftoverRack.map((tile) => tile === "?" ? "blank" : tile).join(" ") || "no tiles"} ·{" "}
         {group.branches.length
           ? `${group.branches.length} distinct future word${group.branches.length === 1 ? "" : "s"}`
           : group.status === "searching"

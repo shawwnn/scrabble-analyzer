@@ -134,7 +134,8 @@ export default function ForesightPanel({
           )}
           {groups.length ? (
             <div className="space-y-2">
-              {result.durationMs !== undefined && (
+              {result.scope === "quick" && <p className="text-xs">{result.message}</p>}
+              {result.scope !== "quick" && result.durationMs !== undefined && (
                 <p className="text-xs text-muted-foreground">
                   {busy ? "Elapsed" : "Calculated in"}{" "}
                   {(result.durationMs / 1000).toFixed(1)}s{busy ? "" : "."}
@@ -144,6 +145,7 @@ export default function ForesightPanel({
                 <ForesightCandidateGroupSummary
                   key={group.id}
                   group={group}
+                  bestImmediateScore={result.bestImmediateScore}
                   index={index}
                   open={
                     openCandidateId === undefined
@@ -166,7 +168,7 @@ export default function ForesightPanel({
                   previewDisabled={previewDisabled}
                 />
               ))}
-              {result.message && (
+              {result.scope !== "quick" && result.message && (
                 <p className="text-xs text-muted-foreground">
                   {result.message}
                 </p>

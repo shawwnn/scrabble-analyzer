@@ -45,12 +45,15 @@ describe("ForesightCandidateGroupSummary", () => {
       createElement(ForesightCandidateGroupSummary, {
         group: { id: "IVY", currentMove: move, branches: [branch] },
         index: 0,
+        bestImmediateScore: 34,
         open: true,
         onOpenChange: () => undefined,
         onPreviewMove: () => undefined,
       }),
     );
 
+    expect(markup).toContain("2 points below Analyze’s best (34)");
+    expect(markup).toContain("Keep L B T R");
     expect(markup).toContain('aria-label="Collapse IVY foresight options"');
     expect(markup).toContain('aria-label="Preview supporting move IVY at M2"');
     expect(markup).toContain(

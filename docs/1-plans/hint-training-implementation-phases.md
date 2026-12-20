@@ -1,0 +1,116 @@
+# Hint training implementation phases
+
+Branch `feature/hint-training` · Planning baseline `bb637c0` · Awaiting approval for A.
+Use [the decision log](../hint-training-decisions.md) for D1–D26. D26 settles the older Q4 row.
+Leave that document unchanged. Record future phase results here or in the corresponding local commit.
+
+## Execution rules
+
+- Each group delivers one independently verifiable outcome. Approve one group at a time, starting with A.
+- Within the approved group, verify and commit each phase locally, then continue automatically.
+- Stop at every group boundary, even if all checks pass. Report IDs, local hashes, changes, tests and open issues.
+- Wait for explicit approval before the next group. Pause earlier for unresolved blockers or major decisions.
+- Never push, merge or deploy as part of this plan. Preserve unrelated edits and existing board behavior.
+- Budgets below estimate added plus deleted source and test lines together. Aim below 50, never exceed 50.
+- Limit each changed line to 120 characters, including docs. A zero budget means inspection or documentation only.
+- Before coding, split oversized work into numbered children such as B3.1 and B3.2. Give each its own check.
+  The parent only summarizes. Keep behavior with its tests. Avoid compressed code or unrelated formatting.
+- Reuse existing helpers. Keep selection, scoring and presentation independently testable. Avoid duplicate searches.
+- Stage only intended files, including new tests. Check staged line widths, `git diff --cached --numstat`
+  and `git diff --cached --check`. Run focused Vitest tests on each code change and typecheck shared contracts.
+- Record each phase ID, outcome, actual checks and limitations in its commit. Fix failures before moving on.
+- Update the [board action map](../mobile-board-action-map.md) with each control change in the same commit.
+  Include stable IDs, icon, surface, states, nested actions and return path. Preserve the board and rack order.
+
+## A — Rank the initial Analyze results
+
+Start from the current unfiltered summary. Deliver a tested selector independent of UI and network calls.
+
+- [ ] A1 (30) Read dictionary groups once. Test primary duplication and a single dictionary response.
+- [ ] A2 (40) Keep each word’s best placement and dictionary names. Test duplicates and differing scores.
+- [ ] A3 (40) Rank by points with stable ties. Test three unique words, tied third and unchanged input.
+- [ ] A4 (35) Derive the cutoff and empty state. Test zero, one and two words and returned dictionary labels.
+
+Exit when both modes can consume the same selector without hardcoded dictionaries or another lookup.
+A label describes returned results. A partial summary cannot prove dictionary exclusion.
+
+## B — Generate adaptive clues
+
+Depends on A. Deliver a deterministic sequence using D26 and the original board. Test a near miss per category.
+
+- [ ] B1 (40) Derive board region and direction. Exclude ambiguous single tiles and obvious opening clues.
+- [ ] B2 (40) Identify newly covered premiums. Test reused squares and blanks on letter bonuses.
+- [ ] B3 (40) Detect multiple words and parallel plays. Verify geometry before claiming adjacency.
+- [ ] B4 (40) Detect hooks. Distinguish extending a word from merely crossing it.
+- [ ] B5 (40) Derive word length, rack letters and bingo. Test existing letters, blanks and a short rack.
+- [ ] B6 (40) Prefer broad shared clues. Test that every clue retains a common qualifying placement.
+- [ ] B7 (35) Cap at four distinct useful clues. Test early exhaustion, recap and absence of answer spoilers.
+
+Exit when clues stay consistent, reveal no coordinates or answer and leave the original cutoff unchanged.
+
+## C — Evaluate an unaided attempt
+
+Depends on A. Deliver a standalone check against the original position, independent of hint progress.
+
+- [ ] C1 (0) Trace game-data validateMove and dictionary evidence. Document what proves a legal attempt.
+- [ ] C2 (40) Reuse scoring and legality checks. Cover invalid crosswords, blanks and moves outside the summary.
+- [ ] C3 (35) Compare the actual score to the cutoff. Test 35 vs 43, tied third, success and no results.
+- [ ] C4 (30) Verify checking before clue one and after recap never advances hints or submits a move.
+
+Exit only with evidence of legality. Board geometry and a score alone cannot establish dictionary validity.
+If existing data cannot verify an attempt, pause at C1 for a decision before adding any query or claiming success.
+
+## D — Share Analyze work and preserve progress
+
+Depends on A–C. Deliver shared request and state logic without changing visible controls.
+
+- [ ] D1 (40) Centralize Analyze options. Verify dictionary changes and overrides propagate to all actions.
+- [ ] D2 (40) Separate fetching from revealing results. Test all first actions and concurrent cache reuse.
+- [ ] D3 (35) Reject stale results and permit retries. Test failure, override and position changes in flight.
+- [ ] D4 (40) Track original position and turn. Verify shuffle, previews and drafts preserve clues.
+- [ ] D5 (40) Restore progress after refresh. Test isolation across boards, racks, dictionaries and turns.
+- [ ] D6 (40) Track Manual rack drafts before the first tile. Test moving, undoing and assigning blanks.
+- [ ] D7 (40) Preserve drafts through nonconflicting edits. Test TRAIN from TRAINER and existing square behavior.
+- [ ] D8 (35) Adapt Game pending tiles. Verify the original full rack and committed board survive Check.
+
+Exit when both modes pass the same lifecycle tests and a matching position requires one initial Analyze search.
+
+## E — Inspect mobile and agree on controls
+
+Depends on D. Deliver a documented layout decision before UI changes. Stop for user input on conflicts.
+
+- [ ] E1 (0) Inspect both phone boards, status strips, action bars and preview arrows at narrow widths.
+- [ ] E2 (0) Show overlap risks and settle Q7–Q11, including access, cancellation and accessible alternatives.
+- [ ] E3 (0) Record approved layouts, status priority, error messages and tablet checks in the phase record.
+
+Exit when the user has resolved layout conflicts. Leave desktop unchanged.
+
+## F — Integrate phone and tablet
+
+Depends on E. Deliver mobile controls first and verify tablet parity before desktop work.
+
+- [ ] F1 (40) Wire tap and two-second hold separately. Test cancellation, idle time and release after a hold.
+- [ ] F2 (40) Restore strip content after five seconds. Test rapid retries, previews and stale timers.
+- [ ] F3 (40) Connect Manual Board. Verify unaided Check, Hint, Analyze and recap without editing the draft.
+- [ ] F4 (40) Connect Game. Verify the same flow plus turn changes and existing submission behavior.
+- [ ] F5 (0) Inspect narrow phones and tablets in both orientations. Record clipping, control reach and focus.
+
+Exit when both boards preserve rack placement, navigation, feedback and hidden answers. Pause for mobile review.
+
+## G — Add desktop Check
+
+Depends on F and mobile acceptance. Deliver separate desktop Hint and Check controls.
+
+- [ ] G1 (40) Add the dedicated Check action in Manual Board. Verify keyboard use and no hold activation.
+- [ ] G2 (40) Reuse it in Game. Verify feedback, progress and unchanged compact controls across breakpoints.
+
+Exit when desktop Check works before clue one and mobile and tablet still use the hold gesture.
+
+## H — Verify the whole feature
+
+Depends on G. Deliver a local regression report. Give any fixes their own numbered, tested commits.
+
+- [ ] H1 (0) Run pnpm vitest --run, pnpm typecheck and pnpm build. Record commands and outcomes.
+- [ ] H2 (0) Verify both modes across screen sizes, network reuse, refresh, errors and action map coverage.
+
+Exit with a local commit inventory, unresolved risks and verification evidence. Stop for review.

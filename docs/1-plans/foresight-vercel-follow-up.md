@@ -44,3 +44,44 @@ from unknown opponent behavior. A legal example does not establish the best stra
 A · The unchanged dev server reproduced both P0 failures. UM scored 15 with the override, then
 Foresight reported zero placements. QI finished 350 placements in 24.62 s and returned ENE, EEN,
 ENE, YE and YEN. Separate placement requests confirmed the four referenced QI bingos.
+
+### E2 · Local results against the original audit
+
+Used the Manual Board on Vite, isolated guest Chrome and the real local endpoints. Restore each fixture's
+occupied tiles and rack. Analyze, filter by the first letter and start square, then preview the exact move.
+Use Analyze anyway only after inspecting a mismatch. Open Foresight and choose Check draws or Defensive.
+These are single local runs at emulated widths. Cache state and automation affect elapsed times.
+
+| Phase and local commits | Comparison with the audit |
+| --- | --- |
+| B1–B2 · c3ab660, de139fd | UM at I8 scores 15 after approval. Without approval YOG still fails. |
+| C1 · a8455fe | QI at K7 stays separate from the five leaders, even when QIN ranks higher in Analyze. |
+| C2.1–3 · 42e56c0, d19a6cd, b70be1c | QI preserves CAYENNE 76, TENANCY 93, CANNERY 85 and LYNCEAN 82. |
+| C3.1 · 61d9772 | UM with IS gives DAISIES 96. GOR gives TRAINER 83, DRAGNET 91 and TANAGER 87. |
+| C3.2 · 2ec18c3 | DOT gives AIZLE 34 at J4. AVA and ORZO retain the referenced one-tile words. |
+| C4.1–3 · 10297f4, e5bdd9a, 27fb2b7 | Filtered CANNERY includes B1 down for 85 at 360, 820 and 1440 px. |
+| D1 · a7e4c0c | IVY shows one prompt, possible TIVY and JIVY at M1 and no MOUTHS at M4. |
+| D2.1–2 · b7cc393, 993bb92 | Count each direction, start and end once. Check crosswords, blanks and supply. |
+| D2.3–4 · 5bd5e32, d290220 | CITOLA closes row 1 access. NEOLITH closes column M. Both cards verified at 360 px. |
+| E1 · 7bb2361 | A regression test verifies the selected placement through changing streamed results. |
+
+CITOL at J2 uses the existing A to form CITOLA. Horizontal row 1 triple-word spans fell from 1 to 0.
+Seven-tile spans anywhere fell from 21 to 13. NEOLITH reduced vertical seven-tile spans in M from 5 to 0
+and total spans from 55 to 47. Counts use the same unseen pool on both boards. They cannot establish
+opponent possession, the best block or win probability. The source fixtures remain unreviewed.
+
+### Remaining timing and scope limits
+
+- QI streamed all four examples after 1 of 350 placements at 88 ms. Completion took 8.21 s with the
+  same five leaders as baseline. The full scan remains slow. Selected results survive both updates.
+- At 360 px, from the Foresight click returning through opening Check draws and filling the filter,
+  QI took 0.95 s and UM took 1.79 s. Two-tile checks cover bingos only. One-tile non-bingos show one play per word.
+- From the Defensive click returning to visible evidence, IVY took 189 ms, NEOLITH 328 ms and CITOLA 292 ms.
+  Including drawer interaction after the initial Foresight click, these took 1.12, 1.25 and 1.22 s.
+  The full flow misses the one-second goal. These observations cannot isolate animation or network cost.
+- Next measure tap, drawer readiness, request start and first paint on a physical phone before changing transitions.
+  Recheck cold UM and wider search separately. Production and the Ongoing Game UI still need post-change replay.
+
+All 456 tests across 90 files passed, along with typecheck, production build and whitespace checks.
+Vite warned about chunks over 500 kB. Each implementation commit changed 13–48 code and test lines.
+The [reference tests](../../server/lib/foresight-reference.test.ts) pin the comparison to the saved boards.

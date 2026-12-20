@@ -381,12 +381,27 @@ its arrival. Physical phone memory, deployed compression and latency remain unve
   separate Check button. Check works before the first clue and after the last without consuming a hint.
 - E2.8 — A quick tap requests a hint. Once a hold begins, releasing before two seconds cancels it.
   Do not reveal a clue, open the recap or run Check. Keep the current indicator and hint progress intact.
+- E2.9 — Q10 resolved. Use the sticky indicator for five seconds, then restore the current label.
+  Use subtle amber for warnings, green for success and the theme accent for hints. Keep the message
+  legible in both themes without relying on color alone. These messages never advance hint progress.
+
+| Situation | Indicator text |
+| --- | --- |
+| No tiles placed | Place a move first. |
+| Invalid placement | Check your tile placement. |
+| Invalid word | One or more words are invalid. |
+| Unassigned blank | Assign your blank tile first. |
+| Dictionary evidence unavailable | Unable to verify this move. |
+| No playable moves | No playable words found. |
+| Playable moves but no safe clues to show | No further hints available. |
+
+- If clues were unlocked, E2.6 takes priority after the last clue. Reopen the full recap.
 - Planning only. In Group F update the mobile action map alongside the control and menu changes.
 
 ### E2 — Still open
 
-- Resolve Q7 and remaining parts of Q9–Q11, including returning from a panel, eligible turns, accessible Check,
-  missing or illegal attempts, unavailable evidence and no safe clues. Confirm the tablet breakpoint.
+- Resolve Q7, Q9 and Q11, including returning from a panel, eligible turns and accessible Check.
+  Confirm the tablet breakpoint.
 
 ## F — Integrate phone and tablet
 
@@ -399,6 +414,8 @@ Depends on E. Deliver mobile controls first and verify tablet parity before desk
 - [ ] F2b (40) Restore strip content after five seconds. Test rapid retries, previews and stale timers.
 - [ ] F2c (40) Verify the hint tint, elevation, fades and restoration in light, dark and reduced-motion modes.
 - [ ] F2d (35) Verify recap stays open past five seconds, dismisses manually and reopens on the next tap.
+- [ ] F2e (45) Distinguish blank, placement and dictionary failures in the existing validation path.
+  Test the E2.9 messages and unchanged progress. The current invalid status combines these failures.
 - [ ] F3 (40) Connect Manual Board. Verify unaided Check, Hint, Analyze and recap without editing the draft.
 - [ ] F4 (40) Connect Game. Verify the same flow plus turn changes and existing submission behavior.
 - [ ] F5 (0) Inspect narrow phones and tablets in both orientations. Record clipping, control reach and focus.

@@ -38,7 +38,8 @@ it("considers an unseen blank for either prefix even without natural tiles", () 
   expect(hooks.flatMap((w) => w.possibleReplies)).toEqual(expect.arrayContaining(["TIVY", "JIVY"]));
 });
 
-import { quickPlacements } from "./foresight-search";
+import { quickPlacements, searchForesightScenariosProgressively } from "./foresight-search";
+import { standardTileDistribution } from "../../shared/tiles";
 
 it("uses legal scores, deduplicates the selection and rejects a stale placement", () => {
   const selected = { ...candidates[5], score: 999 };
@@ -47,4 +48,21 @@ it("uses legal scores, deduplicates the selection and rejects a stale placement"
   expect(checked).toHaveLength(5);
   expect(checked[0]).toBe(candidates[5]);
   expect(quickPlacements(request, candidates.slice(0, 5))).toEqual([]);
+});
+
+it("checks TRY first using kept tiles while preserving the real refill", async () => {
+  const bag = Object.entries(standardTileDistribution).flatMap(([key, n]) => Array(n).fill(key));
+  for (const letter of [...rack, ...board.map((t) => t.letter)]) bag.splice(bag.indexOf(letter), 1);
+  const result = await searchForesightScenariosProgressively({
+    board, rack, bag, dictionary: "CSW2024", scope: "quick", candidates: [candidates[5], ...candidates],
+  }, dictionary, () => {});
+  expect(result.candidateGroups?.[0].currentMove.word).toBe("TRY");
+  expect(result.bestImmediateScore).toBe(34);
+  expect(result.progress?.completedCurrentPlays).toBe(5);
+  expect(result.scenarios.length).toBeGreaterThan(0);
+  for (const scenario of result.scenarios) {
+    expect(scenario.requiredDrawCount).toBe(0);
+    expect(scenario.refillCount).toBe(scenario.currentMove.tiles.length);
+  }
+  expect(bag).toHaveLength(84);
 });

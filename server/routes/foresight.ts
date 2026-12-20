@@ -63,6 +63,7 @@ const requestSchema = z.object({
     .min(1)
     .max(7),
   dictionary: z.enum(DICTIONARY_NAMES),
+  scope: z.enum(["quick", "expanded"]).optional(),
   candidates: z.array(move).max(100).default([]),
   bag: z.array(z.string().regex(/^[A-Za-z?]$/)).max(100),
   maxDrawTiles: z.number().int().min(1).max(7).default(7),
@@ -80,6 +81,8 @@ export const handleForesight: RequestHandler = async (req, res) => {
     const input = parsed.data as unknown as ForesightRequest;
     const startedAt = Date.now();
     const key = JSON.stringify({
+      scope: input.scope,
+      shortlist: input.scope === "quick" ? input.candidates : undefined,
       board: [...input.board].sort(
         (left, right) => left.row - right.row || left.col - right.col,
       ),
@@ -110,7 +113,7 @@ export const handleForesight: RequestHandler = async (req, res) => {
         candidateGroups: [],
         durationMs: 0,
         message:
-          "Loading the dictionary and enumerating all legal supporting plays.",
+          input.scope === "quick" ? "Checking tiles you keep…" : "Checking legal placements…",
       },
     });
     await new Promise<void>((resolve) => setImmediate(resolve));

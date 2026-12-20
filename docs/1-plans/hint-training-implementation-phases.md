@@ -407,12 +407,20 @@ its arrival. Physical phone memory, deployed compression and latency remain unve
 | Success | Circle check | `#DCF8E2 #6BCC8E #135D32` | `#103524 #348E62 #83EDB1` |
 
 - For the temporary emphasis, use a soft shadow with 3 px vertical offset, 10 px blur and 23% border color.
+- E2.11 — Q9 resolved. Include Hint and Check on Manual Board, your live turn and the opponent’s live turn.
+  Follow existing Analyze eligibility and dictionary rules. Hide training controls on historical turns and
+  completed games until Group I. Preserve existing read-only restrictions.
+- On the opponent’s turn use only the matched letters entered for that turn, including pending tiles.
+  Never assume hidden letters or borrow the user's rack. For example, entering JOIN means the challenge
+  uses those four tiles. Preserve Type tiles and the normal observed-play confirmation and inventory rules.
+  See [ongoing game rack rules](../ongoing-game-analysis-rack-source-of-truth.md).
 - Planning only. In Group F update the mobile action map alongside the control and menu changes.
 
 ### E2 — Still open
 
-- Resolve Q7, Q9 and Q11, including returning from a panel, eligible turns and accessible Check.
-  Confirm the tablet breakpoint.
+- Resolve Q7 and Q11, including returning from a panel and accessible Check. Confirm the tablet breakpoint.
+- Inspect the opponent row separately. Type tiles already occupies the usual Foresight slot, so moving
+  Foresight into Menu frees no space on this turn. Resolve any conflict before moving existing actions.
 
 ## F — Integrate phone and tablet
 
@@ -428,7 +436,9 @@ Depends on E. Deliver mobile controls first and verify tablet parity before desk
 - [ ] F2e (45) Distinguish blank, placement and dictionary failures in the existing validation path.
   Test the E2.9 messages and unchanged progress. The current invalid status combines these failures.
 - [ ] F3 (40) Connect Manual Board. Verify unaided Check, Hint, Analyze and recap without editing the draft.
-- [ ] F4 (40) Connect Game. Verify the same flow plus turn changes and existing submission behavior.
+- [ ] F4a (40) Connect your live turn. Verify turn changes and unchanged submission behavior.
+- [ ] F4b (40) Connect the opponent’s live turn. Test a partial rack, pending tiles and one shared search.
+  Check must leave the bag and observed play intact. Verify progress resets when the active player changes.
 - [ ] F5 (0) Inspect narrow phones and tablets in both orientations. Record clipping, control reach and focus.
 
 At 320 × 568 and 375 × 667, verify the final board row and all rack tiles can scroll clear of the sticky
@@ -442,7 +452,7 @@ Exit when both boards preserve rack placement, navigation, feedback and hidden a
 Depends on F and mobile acceptance. Deliver separate desktop Hint and Check controls.
 
 - [ ] G1 (40) Add the dedicated Check action in Manual Board. Verify keyboard use and no hold activation.
-- [ ] G2 (40) Reuse it in Game. Verify feedback, progress and unchanged compact controls across breakpoints.
+- [ ] G2 (40) Reuse it on both live turns. Verify feedback, progress and unchanged compact controls.
 
 Exit when desktop Check works before clue one and mobile and tablet still use the hold gesture.
 
@@ -451,6 +461,24 @@ Exit when desktop Check works before clue one and mobile and tablet still use th
 Depends on G. Deliver a local regression report. Give any fixes their own numbered, tested commits.
 
 - [ ] H1 (0) Run pnpm vitest --run, pnpm typecheck and pnpm build. Record commands and outcomes.
-- [ ] H2 (0) Verify both modes across screen sizes, network reuse, refresh, errors and action map coverage.
+- [ ] H2 (0) Verify Manual Board and both live turns across sizes, network reuse, refresh and errors.
+  Check action map coverage and confirm that past turns and completed games have no training controls.
 
 Exit with a local commit inventory, unresolved risks and verification evidence. Stop for review.
+
+## I — Historical turns and completed games (next pipeline)
+
+Start after Groups A–H are implemented, verified and accepted. Keep these questions deferred until then.
+
+- [ ] I1 (0) Inspect pre-move board and rack availability in saved games, guest games and older records.
+- [ ] I2 (0) Ask the player the questions below and record their decisions before designing replay.
+- [ ] I3 (0) Break implementation into tested phases for historical turns and completed games based on I2.
+  Keep replay attempts separate from live turns. Preserve saved moves, scores, rack, bag and game history.
+
+### Questions for I2 only
+
+- Should replay cover both players or only your own past turns?
+- When the original rack is missing, should replay use only observed tiles, accept a typed rack or skip the turn?
+- Should the original move and score stay hidden until the player checks an attempt or requests a reveal?
+- Should a completed game open at a selected turn or offer a sequence of challenges?
+- Should replay progress resume per game and turn or restart each time?

@@ -370,7 +370,7 @@ its arrival. Physical phone memory, deployed compression and latency remain unve
   background tint and slight elevation, then fade them out. Restore the normal appearance and current
   status or preview, including its arrows, by the five-second mark. Keep the text legible in both light
   and dark modes. Do not move the board or buttons. Dismissing the message preserves unlocked clues.
-- Proposed timing for Group F: start when the clue arrives. Fade in over 400 ms, hold for 4,100 ms and
+- Approved timing for Group F. Start when the clue arrives. Fade in over 400 ms, hold for 4,100 ms and
   fade out over 500 ms. Restart for a newer clue and cancel stale timers. Use theme-aware foreground
   and accent colors. With reduced motion, skip the fades but keep the tint and five-second duration.
 - E2.6 — After the last available clue, tapping Hint again opens the full recap. Keep the list open until
@@ -396,6 +396,17 @@ its arrival. Physical phone memory, deployed compression and latency remain unve
 | Playable moves but no safe clues to show | No further hints available. |
 
 - If clues were unlocked, E2.6 takes priority after the last clue. Reopen the full recap.
+- E2.10 — Approved the light and dark indicator preview. Each triple below lists fill, border and text/icon
+  in that order. Match the Hint button to the hint colors. Keep the normal turn instruction unchanged.
+
+| State | Icon | Light mode | Dark mode |
+| --- | --- | --- | --- |
+| Normal | Clock | `#F1F6F5 #DDE5EE #141A29` | `#232323 #343434 #F5F5F5` |
+| Hint | Lightbulb | `#D7F7EF #59BBA9 #075F53` | `#263311 #789C29 #D3FC77` |
+| Warning | Triangle alert | `#FFF3D3 #E6B351 #82420A` | `#36290E #A77924 #FFDA82` |
+| Success | Circle check | `#DCF8E2 #6BCC8E #135D32` | `#103524 #348E62 #83EDB1` |
+
+- For the temporary emphasis, use a soft shadow with 3 px vertical offset, 10 px blur and 23% border color.
 - Planning only. In Group F update the mobile action map alongside the control and menu changes.
 
 ### E2 — Still open

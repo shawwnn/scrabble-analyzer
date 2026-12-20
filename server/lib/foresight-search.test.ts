@@ -283,3 +283,13 @@ it("keeps natural and blank refill points separate", () => {
     alternateDraws: [{ tiles: ["?"], probability: 0.5, futureScore: 1 }],
   });
 });
+
+it("keeps different directions for the same continuation separate", () => {
+  const result = searchForesightScenarios(
+    { board: [], rack: ["R"], dictionary: "CSW2024", bag: ["E"] },
+    createDictionary(["RE"]),
+    [candidate],
+  );
+  const directions = result.scenarios.map((s) => s.futureMove?.direction);
+  expect(new Set(directions)).toEqual(new Set(["horizontal", "vertical"]));
+});

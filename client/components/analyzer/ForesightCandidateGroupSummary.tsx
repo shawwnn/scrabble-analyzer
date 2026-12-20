@@ -95,7 +95,7 @@ export default function ForesightCandidateGroupSummary({
       <span className="block text-xs font-normal text-muted-foreground">
         Keep {move.leftoverRack.map((tile) => tile === "?" ? "blank" : tile).join(" ") || "no tiles"} ·{" "}
         {group.branches.length
-          ? `${group.branches.length} distinct future word${group.branches.length === 1 ? "" : "s"}`
+          ? `${group.branches.length} next play${group.branches.length === 1 ? "" : "s"}`
           : group.status === "searching"
             ? "searching continuations…"
             : "no continuation found"}

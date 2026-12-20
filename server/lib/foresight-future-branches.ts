@@ -133,11 +133,12 @@ function scoreWithDraw(
   };
 }
 
-function extendsCurrentWord(futureWord: string, currentWord: string): boolean {
-  return (
-    futureWord.length === currentWord.length + 1 &&
-    futureWord.includes(currentWord)
-  );
+function extendsCurrentWord(future: Move, current: Move): boolean {
+  if (future.direction !== current.direction || future.word.length !== current.word.length + 1) return false;
+  const vertical = current.direction === "vertical";
+  const offset = vertical ? current.row - future.row : current.col - future.col;
+  const aligned = vertical ? current.col === future.col : current.row === future.row;
+  return aligned && (offset === 0 || offset === 1) && future.word.startsWith(current.word, offset);
 }
 
 function makeBingoMonitor(moves: RouteCandidate[]): ForesightBingoMonitoring {
@@ -217,12 +218,12 @@ function preferScenario(
   return compareForesightScenarios(left, right) < 0;
 }
 
-function groupDrawOptionsByFutureWord(
+function groupDrawOptionsByPlacement(
   branches: ForesightScenario[],
 ): ForesightScenario[] {
   const byWord = new Map<string, ForesightScenario[]>();
   for (const branch of branches) {
-    const word = branch.futureMove?.word;
+    const word = branch.futureMove && routeKey(branch.futureMove);
     if (!word) continue;
     const group = byWord.get(word) ?? [];
     group.push(branch);
@@ -257,12 +258,12 @@ function groupDrawOptionsByFutureWord(
 
 function selectVisibleBranches(
   branches: ForesightScenario[],
-  currentWord: string,
+  current: Move,
 ): ForesightScenario[] {
   const selected = new Map<string, ForesightScenario>();
   const directExtensions = branches.filter(
     ({ futureMove }) =>
-      futureMove && extendsCurrentWord(futureMove.word, currentWord),
+      futureMove && extendsCurrentWord(futureMove, current),
   );
   const guaranteedExtensions = directExtensions.filter(
     (branch) => branch.requiredDrawCount === 0,
@@ -280,7 +281,7 @@ function selectVisibleBranches(
     let added = 0;
     for (const branch of items) {
       if (added >= limit) break;
-      const key = branch.futureMove?.word ?? branch.reason;
+      const key = branch.futureMove ? routeKey(branch.futureMove) : branch.reason;
       if (selected.has(key)) continue;
       selected.set(key, branch);
       added += 1;
@@ -351,7 +352,7 @@ export function findForesightFutureBranches(
         probability,
         pathProbability,
         estimate: expectedEstimate(move, draw, pathProbability),
-        directExtension: extendsCurrentWord(move.word, currentMove.word),
+        directExtension: extendsCurrentWord(move, currentMove),
       });
     }
   }
@@ -392,7 +393,7 @@ export function findForesightFutureBranches(
     });
   }
   return selectVisibleBranches(
-    groupDrawOptionsByFutureWord(branches),
-    currentMove.word,
+    groupDrawOptionsByPlacement(branches),
+    currentMove,
   );
 }

@@ -6,7 +6,7 @@ function coordinate(row: number, col: number): string {
 
 type Props = { scenario: ForesightScenario };
 
-function percentageLabel(probability: number): string {
+export function percentageLabel(probability: number): string {
   const percent = probability * 100;
   if (percent === 0) return "0%";
   if (percent < 0.01) return "<0.01%";

@@ -683,7 +683,7 @@ function PersistedActionGameShell({
           selected: activePlacementPreview?.move,
           bag: [...foresightBag].sort(),
         }),
-        execute: async (signal, onProgress) => {
+        execute: async (signal, onProgress, expanded) => {
           const position =
             getSharedAnalysis(gameAnalysisRequest) ??
             (await requestSharedAnalysis(gameAnalysisRequest));
@@ -692,7 +692,7 @@ function PersistedActionGameShell({
           try {
             return await requestForesight(
               {
-                scope: "quick",
+                scope: expanded ? "expanded" : "quick",
                 candidates: [
                   ...(activePlacementPreview ? [activePlacementPreview.move] : []),
                   ...position.suggestions.slice(0, 5),

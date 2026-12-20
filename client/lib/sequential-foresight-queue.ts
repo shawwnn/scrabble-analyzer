@@ -27,6 +27,7 @@ export type ForesightQueueJob = {
   execute: (
     signal: AbortSignal,
     onProgress: (result: unknown) => void,
+    expanded?: boolean,
   ) => Promise<unknown>;
 };
 

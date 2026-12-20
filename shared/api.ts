@@ -112,6 +112,8 @@ export interface DictionaryAnalysis {
 }
 
 export interface AnalyzeResponse extends DictionaryAnalysis {
+  /** Main and cross words from the full unfiltered search, before ranking limits. */
+  playableWords?: Partial<Record<DictionaryName, string[]>>;
   mode: "summary";
   board: BoardTileInput[];
   rack: string[];

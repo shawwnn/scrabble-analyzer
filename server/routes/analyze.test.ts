@@ -221,3 +221,14 @@ it("isolates quick and expanded Foresight cache entries and preserves the select
   expect(expanded.cacheHit).toBe(false);
   expect(expanded.progress.totalCurrentPlays).toBeGreaterThan(quick.progress.totalCurrentPlays);
 });
+
+it("returns one deduplicated word list per requested dictionary only for unfiltered analysis", async () => {
+  const request = { board: [], rack: [..."ZORE"], dictionaries: ["CSW2024", "NWL2023"] };
+  const body: AnalyzeResponse = await (await post(request)).json();
+  expect(body.playableWords).toEqual({ CSW2024: ["RE", "ZE", "ZO"], NWL2023: ["RE"] });
+  expect(body).not.toHaveProperty("allMoves");
+  expect(body.comparisons[0]).not.toHaveProperty("playableWords");
+  const filtered = await post({ ...request, filter: { contains: "Z" } });
+  expect(filtered.status).toBe(200);
+  expect(await filtered.json()).not.toHaveProperty("playableWords");
+});

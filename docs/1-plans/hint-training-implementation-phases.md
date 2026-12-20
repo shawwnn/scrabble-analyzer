@@ -1,6 +1,6 @@
 # Hint training implementation phases
 
-Branch `feature/hint-training` · Planning baseline `bb637c0` · Group C paused after C1 for a validation decision.
+Branch `feature/hint-training` · Planning baseline `bb637c0` · Group C in progress.
 Use [the decision log](../hint-training-decisions.md) for D1–D26. D26 settles the older Q4 row.
 Leave that document unchanged. Record future phase results here or in the corresponding local commit.
 
@@ -118,16 +118,20 @@ moves. No attempt validation, storage, gestures or visible controls were added i
 Depends on A. Deliver a standalone check against the original position, independent of hint progress.
 
 - [x] C1 (0) Trace game-data validateMove and dictionary evidence. Document what proves a legal attempt.
-- [ ] C2 (40) Reuse scoring and legality checks. Cover invalid crosswords, blanks and moves outside the summary.
+- C2 — Filter existing Analyze evidence and reuse the board scorer.
+  - [x] C2.1 (45) Project playable words once per dictionary from the original search. Exclude filtered searches.
+  - [ ] C2.2 (45) Validate draft squares and rack inventory. Verify geometry, blanks and points.
+  - [ ] C2.3 (45) Require a single active dictionary to cover every formed word. Handle missing evidence.
+  - [ ] C2.4 (40) Verify real generated words outside the shortlist and invalid alternatives. Measure payload.
 - [ ] C3 (35) Compare the actual score to the cutoff. Test 35 vs 43, tied third, success and no results.
 - [ ] C4 (30) Verify checking before clue one and after recap never advances hints or submits a move.
 
 Exit only with evidence of legality. Board geometry and a score alone cannot establish dictionary validity.
 If existing data cannot verify an attempt, pause at C1 for a decision before adding any query or claiming success.
 
-### C1 — Legality evidence and decision needed
+### C1 — Legality evidence and decision
 
-**Finding** — The current summary cannot verify every attempt. Pause before C2. No request or runtime changes.
+**Finding** — The current summary cannot verify every attempt. C1 paused for approval.
 
 - [Client validateMove](../../client/lib/game-data.ts) checks shape, connection and formed words, then scores them.
   Its valid status does not establish dictionary membership or prove that the tiles came from the original rack.
@@ -149,7 +153,7 @@ at the center. Compare client validateMove with each bundled dictionary's isWord
 
 CSW returned 10 of 136 unique words and NWL returned 10 of 109. Neither omission proves invalidity.
 
-**Proposed decision** — Include a compact set of playable words per active dictionary in the original unfiltered
+**Approved decision** — Include a compact set of playable words per active dictionary in the original unfiltered
 Analyze response. Collect main words and crosswords from the existing generated moves before truncation.
 Do not regenerate moves, download a full dictionary, expose the list in the UI or issue another request.
 Verify the draft uses the original rack, including blanks, and only empty squares. Validate geometry and score.
@@ -165,7 +169,7 @@ These are standalone samples on an empty board, not production response sizes or
 | TRAINER | 1,691 | 375 |
 | TRAIN?? | 69,490 | 21,303 |
 
-If approved, split C2 into smaller tested steps before coding. Measure mobile cost and keep the added data
+Measure the transfer cost and keep the added data
 out of saved hint progress. The smaller alternative keeps the response unchanged and reports “Cannot verify”
 for unsupported attempts. That alternative would leave some legal attempts without the agreed feedback.
 

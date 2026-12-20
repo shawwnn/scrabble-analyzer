@@ -186,6 +186,7 @@ export const handleAnalyze: RequestHandler = (req, res) => {
   const { board, rack, dictionary: dictionaryName, dictionaries, limitPerWordLength, allowInvalidBoardWords, filter, groupOffset, groupSort } = parsed.data as AnalyzeRequest;
   const dictionaryNames = [...new Set(dictionaries ?? [dictionaryName])];
   const analyses: DictionaryAnalysis[] = [];
+  const playableWords: AnalyzeResponse["playableWords"] = {};
   const loadedDictionaries: Dictionary[] = [];
   const candidatesByDictionary = new Map<
     DictionaryAnalysis["dictionary"],
@@ -208,6 +209,7 @@ export const handleAnalyze: RequestHandler = (req, res) => {
     loadedDictionaries.push(dictionary);
     const result = analyzeBoard(board, rack, dictionary, {
       mode: "summary",
+      includeAllMoves: !filter,
       limitPerWordLength,
       allowInvalidBoardWords,
       filter,
@@ -224,6 +226,14 @@ export const handleAnalyze: RequestHandler = (req, res) => {
       return;
     }
     analyses.push({ dictionary: name, recommendation: result.recommendation, suggestions: result.suggestions, groups: result.groups, totalWordGroups: result.totalWordGroups, totalPlacements: result.totalPlacements, suggestionCountsByLength: result.suggestionCountsByLength, suggestionCountsByLengthAtLeast30: result.suggestionCountsByLengthAtLeast30, ...(result.warnings.length ? { warnings: result.warnings } : {}) });
+    if (result.allMoves) {
+      const words = new Set<string>();
+      for (const move of result.allMoves) {
+        words.add(move.word);
+        for (const word of move.crosswords) words.add(word);
+      }
+      playableWords[name] = [...words].sort();
+    }
     candidatesByDictionary.set(name, result.foresightCandidates);
   }
   const primary = analyses.find((analysis) => analysis.dictionary === dictionaryName) ?? analyses[0];
@@ -231,7 +241,12 @@ export const handleAnalyze: RequestHandler = (req, res) => {
     res.status(400).json({ error: "At least one dictionary is required." });
     return;
   }
-  const body: AnalyzeResponse = { ...primary, mode: "summary", board, rack, sequenceExample: rackSequenceExample(rack, loadedDictionaries), foresightCandidates: candidatesByDictionary.get(primary.dictionary) ?? [], comparisons: analyses };
+  const body: AnalyzeResponse = {
+    ...primary, mode: "summary", board, rack, comparisons: analyses,
+    sequenceExample: rackSequenceExample(rack, loadedDictionaries),
+    foresightCandidates: candidatesByDictionary.get(primary.dictionary) ?? [],
+    ...(!filter && { playableWords }),
+  };
   sendTimedJson(res, body, startedAt, timings);
 };
 

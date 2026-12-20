@@ -3,7 +3,7 @@ import { BOARD_SIZE } from "@shared/coordinates";
 import { getPremium } from "@shared/premiums";
 import { tilePoints } from "@shared/tiles";
 
-const maxHints = 4;
+export const maxHints = 4;
 const center = Math.floor(BOARD_SIZE / 2);
 
 export function locationClues(move: Move, board: BoardTileInput[]): string[] {

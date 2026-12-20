@@ -352,18 +352,24 @@ its arrival. Physical phone memory, deployed compression and latency remain unve
   telescope icon, action ID, selected mode, eligibility, busy state and return path. Keep five direct actions.
   Manual order is Menu, Load JSON, Hint, Analyze or Results, Tile Bag. Game order on a ready user turn is
   Menu, Hint, Analyze or Results, Submit or Draw, Tile Bag. Preserve existing setup and turn restrictions.
-- E2.2 — Use the existing top label for hints. While showing a clue, hide placement arrows and the placement
+- E2.2 — Reuse the relocated indicator for hints. While showing a clue, hide placement arrows and the placement
   counter. Keep the selected placement and navigation state available when returning to the preview.
   Check feedback still lasts five seconds and restores the applicable label under D18.
 - E2.3 — Keep clue text concise. Allow horizontal swiping to read long text if it overflows. Do not require
   a swipe to understand a typical clue. Check text sizing at 320 px and with larger accessibility text.
+- E2.4 — Permanently place Manual Board’s PlacementCycler and Game’s LastMoveIndicator immediately above
+  their respective horizontal button rows in the compact layout, even when Hint is inactive. Each board
+  gets one indicator in the same bottom-sticky container as the buttons. Remove its former above-board
+  copy in that layout. Keep the board first and the rack directly below the board.
+- Preserve the Game instruction below the buttons. Never replace it with hints or Check feedback.
+  Keep the indicator in place during scrolling, including normal status, preview, Hint and Check.
+  This supersedes the original above-board location in D5 and D18 for compact layouts only.
+- Implementation note: Manual already opts into sticky positioning. Game currently uses the nonsticky
+  default. Enable the shared sticky container for Game and check its effect on instruction wrapping.
 - Planning only. In Group F update the mobile action map alongside the control and menu changes.
 
 ### E2 — Still open
 
-- Swipe handles text width only. When the Game strip is offscreen, should its message appear temporarily
-  in the existing caption below the controls, or should the board scroll to the top label? Prefer the caption
-  to keep the draft in view. Restore the current turn message afterwards. Never obscure a warning.
 - Proposed recap: tap the label to expand the unlocked clues as a short list. After the final clue, tapping
   Hint should show the full recap directly. Avoid a single long scrolling sentence.
 - Resolve Q7 and Q9–Q11, including returning from a panel, eligible turns, canceled holds, accessible Check,
@@ -374,10 +380,15 @@ its arrival. Physical phone memory, deployed compression and latency remain unve
 Depends on E. Deliver mobile controls first and verify tablet parity before desktop work.
 
 - [ ] F1 (40) Wire tap and two-second hold separately. Test cancellation, idle time and release after a hold.
-- [ ] F2 (40) Restore strip content after five seconds. Test rapid retries, previews and stale timers.
+- [ ] F2a (40) Place the indicator above the buttons in one sticky container. Preserve the lower caption.
+- [ ] F2b (40) Restore strip content after five seconds. Test rapid retries, previews and stale timers.
 - [ ] F3 (40) Connect Manual Board. Verify unaided Check, Hint, Analyze and recap without editing the draft.
 - [ ] F4 (40) Connect Game. Verify the same flow plus turn changes and existing submission behavior.
 - [ ] F5 (0) Inspect narrow phones and tablets in both orientations. Record clipping, control reach and focus.
+
+At 320 × 568 and 375 × 667, verify the final board row and all rack tiles can scroll clear of the sticky
+area. Check safe-area insets, text enlargement, long clues, preview arrows and a wrapping Game instruction.
+Verify the compact indicator appears once and the desktop layout stays unchanged.
 
 Exit when both boards preserve rack placement, navigation, feedback and hidden answers. Pause for mobile review.
 

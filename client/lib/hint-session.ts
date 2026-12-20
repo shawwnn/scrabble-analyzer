@@ -1,7 +1,7 @@
 import type { AnalyzeRequest, PlacedTile } from "@shared/api";
 import { loadInitialAnalysis } from "./initial-analysis";
 import { analysisRequestKey } from "./shared-analysis-cache";
-
+import { restoreHintProgress, saveHintProgress } from "./hint-progress";
 import { advanceHint, buildHintClues } from "./hint-clues";
 import { selectHintCandidates } from "./hint-candidates";
 import { checkHintAttempt } from "./hint-attempt";
@@ -14,13 +14,19 @@ export class HintSession {
   private version = 0;
   private unlocked = 0;
 
+  constructor(private readonly scope?: string) {}
+
+  get unlockedCount() {
+    return this.unlocked;
+  }
+
   update(position: HintPosition | null) {
     this.position = position;
     const key = position ? JSON.stringify([position.turn, analysisRequestKey(position.request)]) : "";
     if (this.key === key) return;
     this.key = key;
     this.version++;
-    this.unlocked = 0;
+    this.unlocked = key && this.scope ? restoreHintProgress(this.scope, key) : 0;
   }
 
   async analyze() {
@@ -43,6 +49,7 @@ export class HintSession {
     const clues = buildHintClues(data.board, candidates);
     const next = advanceHint(clues, unlocked);
     this.unlocked = next.unlocked;
+    if (this.scope) saveHintProgress(this.scope, this.key, this.unlocked);
     return { ...next, hasPlays: candidates.length > 0 };
   }
 

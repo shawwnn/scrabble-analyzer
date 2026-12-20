@@ -237,7 +237,7 @@ Depends on A–C. Deliver shared request and state logic without changing visibl
   - [x] D4.2b (45) Connect Hint and Check. Verify simultaneous actions and stale drafts.
 - D5 — Restore progress
   - [x] D5.1 (40) Bound and validate session storage. Test corruption, isolation and denied access.
-  - [ ] D5.2 (40) Connect progress to the session. Verify refresh, changes and reset.
+  - [x] D5.2 (40) Connect progress to the session. Verify refresh, changes and reset.
 - D6 — Manual rack origin
   - [ ] D6.1 (45) Track rack origin through editor operations without altering placement behavior.
   - [ ] D6.2 (45) Derive the source board, physical rack and pending tiles. Verify blank identity and undo.

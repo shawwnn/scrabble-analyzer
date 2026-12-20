@@ -60,3 +60,33 @@ it("shares a search without consuming an extra hint or exposing results", async 
   session.update(position);
   expect(await old).toBeNull();
 });
+
+it("restores after refresh and shuffle but resets on board, rack, turn or dictionary changes", async () => {
+  const storage = new Map<string, string>();
+  vi.stubGlobal("sessionStorage", {
+    getItem: storage.get.bind(storage), setItem: storage.set.bind(storage), removeItem: storage.delete.bind(storage),
+  });
+  try {
+    const original = new HintSession("manual");
+    original.update(position);
+    await original.hint();
+    expect([...storage.values()][0]).not.toContain("playableWords");
+    for (const changed of [
+      { ...position, turn: "two" },
+      { ...position, request: initialAnalysis([], ["B"]) },
+      { ...position, request: initialAnalysis([{ row: 7, col: 7, letter: "B" }], rack) },
+      { ...position, request: { ...request, dictionaries: request.dictionaries.slice(0, 1) } },
+    ]) {
+      const refreshed = new HintSession("manual");
+      refreshed.update({ ...position, request: initialAnalysis([], [...rack].reverse()) });
+      await refreshed.check();
+      await refreshed.analyze();
+      expect(refreshed.unlockedCount).toBe(1);
+      refreshed.update(changed);
+      expect(refreshed.unlockedCount).toBe(0);
+      await original.hint();
+    }
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});

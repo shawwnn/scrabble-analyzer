@@ -4,6 +4,9 @@
 Foresight on Manual Board and Ongoing Game. Tablet and desktop adaptations follow mobile acceptance.
 Preserve existing behavior on those screens while mobile work proceeds.
 
+See the [live Vercel audit](../3-inspections/foresight-vercel-audit.md) for production results,
+the corrected guest inventory and outstanding QI and UM failures.
+
 The [original intent](../foresight.md) is to decide whether a setup justifies sacrificing points now
 and identify the danger it opens. The [audit](../foresight-audit.md) records the 38.3 s first result,
 the skipped TRY selection and the impossible M4 warning. Those are local engine observations.

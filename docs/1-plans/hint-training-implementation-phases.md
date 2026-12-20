@@ -373,12 +373,16 @@ its arrival. Physical phone memory, deployed compression and latency remain unve
 - Proposed timing for Group F: start when the clue arrives. Fade in over 400 ms, hold for 4,100 ms and
   fade out over 500 ms. Restart for a newer clue and cancel stale timers. Use theme-aware foreground
   and accent colors. With reduced motion, skip the fades but keep the tint and five-second duration.
+- E2.6 — After the last available clue, tapping Hint again opens the full recap. Keep the list open until
+  the player dismisses it. The five-second timer applies only to individual clues and Check feedback.
+  Dismissing the recap preserves progress. The next tap reopens the same list for the same challenge.
+- E2.7 — Reconfirmed D19–D21 for both boards. On mobile and tablet, hold Hint for two seconds to Check.
+  A completed hold checks once. Release must never advance a clue or open the recap. On desktop use a
+  separate Check button. Check works before the first clue and after the last without consuming a hint.
 - Planning only. In Group F update the mobile action map alongside the control and menu changes.
 
 ### E2 — Still open
 
-- Recap duration remains open. After the final clue, tapping Hint shows all unlocked clues. Should this
-  list close after five seconds too, or stay open until dismissed so the player can read at their pace?
 - Resolve Q7 and Q9–Q11, including returning from a panel, eligible turns, canceled holds, accessible Check,
   missing or illegal attempts, unavailable evidence and no safe clues. Confirm the tablet breakpoint.
 
@@ -390,6 +394,7 @@ Depends on E. Deliver mobile controls first and verify tablet parity before desk
 - [ ] F2a (40) Place the indicator above the buttons in one sticky container. Preserve the lower caption.
 - [ ] F2b (40) Restore strip content after five seconds. Test rapid retries, previews and stale timers.
 - [ ] F2c (40) Verify the hint tint, elevation, fades and restoration in light, dark and reduced-motion modes.
+- [ ] F2d (35) Verify recap stays open past five seconds, dismisses manually and reopens on the next tap.
 - [ ] F3 (40) Connect Manual Board. Verify unaided Check, Hint, Analyze and recap without editing the draft.
 - [ ] F4 (40) Connect Game. Verify the same flow plus turn changes and existing submission behavior.
 - [ ] F5 (0) Inspect narrow phones and tablets in both orientations. Record clipping, control reach and focus.

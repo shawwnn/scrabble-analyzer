@@ -113,6 +113,14 @@ Ongoing Game user-turn action bars open results in a drawer. The mode selector k
 Offensive and Defensive results separate. Offensive starts with up to five
 Analyze placements, selected placement first, using only tiles kept after each play.
 The quick result never assumes that a predicted draw is already on the rack.
+Inside Offensive results, `foresight-draws` is a text button for the first listed
+placement, the staged move when present. Check one-tile plays and two-tile
+bingos without starting a board-wide scan. While loading it reads “Checking draws…”.
+It is hidden for read-only previews or missing placements and disabled after
+success or during a request. Retry on failure. Filter by next word or show more
+rows inside the disclosure. Collapse to return to quick results. Draw evidence
+is informational and never places future tiles. Wider search also pins one-tile
+bingos for that placement while its separate list of leaders changes.
 Inside Offensive results, the text button `foresight-expand` checks all legal
 placements with at most one newly drawn tile. It is unavailable in read-only
 views and disabled during a search or after it completes, including an empty result. Expand the wider results

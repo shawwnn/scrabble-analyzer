@@ -1,3 +1,4 @@
+import ForesightDrawPlays from "./ForesightDrawPlays";
 import { ChevronDown, LoaderCircle, Telescope } from "lucide-react";
 import type { useExpandedForesight } from "@/hooks/useExpandedForesight";
 import { useForesightPaint } from "@/hooks/useForesightPaint";
@@ -46,6 +47,8 @@ export default function ForesightPanel({
   onPreviewMove,
   previewDisabled = false,
 }: Props) {
+  const selected = expanded?.selected;
+  const evidence = selected?.result?.selectedGroup ?? expanded?.result?.selectedGroup;
   const busy = isForesightBusy(stage);
   const groups =
     result?.candidateGroups ??
@@ -134,6 +137,27 @@ export default function ForesightPanel({
           )}
           {expanded && !previewDisabled && result?.scope === "quick" && (
             <>
+              {groups[0] && (
+                <button
+                  type="button" data-action-id="foresight-draws"
+                  className="min-h-11 w-full rounded-lg bg-primary px-3 text-sm font-bold text-primary-foreground"
+                  disabled={disabled || selected.busy || Boolean(selected.result?.selectedGroup)}
+                  onClick={selected.run}
+                >
+                  {selected.busy ? "Checking draws…" : `Check draws for ${groups[0].currentMove.word}`}
+                </button>
+              )}
+              {selected.error && <p role="alert">{selected.error}</p>}
+              {evidence && (
+                <details open key={evidence.id} className="rounded-lg border px-2">
+                  <summary className="cursor-pointer py-3 text-sm font-semibold">
+                    {evidence.currentMove.word} · {selected.result?.selectedGroup
+                      ? "One-tile plays and two-tile bingos"
+                      : "One-tile bingos"}
+                  </summary>
+                  <ForesightDrawPlays plays={evidence.drawPlays ?? []} />
+                </details>
+              )}
               <button
                 type="button"
                 data-action-id="foresight-expand"

@@ -6,6 +6,7 @@ import type {
   Move,
   MoveRecommendation,
 } from "@shared/api";
+import { getAnalysisComparisons } from "@/lib/analysis-comparisons";
 import SuggestionList from "@/components/analyzer/SuggestionList";
 import { deriveFutureWordBag } from "@/lib/future-word-bag";
 import type { FilterGroupsOptions, TargetedMoveFilter } from "@/lib/suggestion-filtering";
@@ -36,11 +37,7 @@ type Props = {
   futureRack?: string[];
 };
 
-export function getAnalysisComparisons(
-  data: AnalyzeResponse,
-): DictionaryAnalysis[] {
-  return data.comparisons.length ? data.comparisons : [data];
-}
+export { getAnalysisComparisons };
 
 export function getAnalysisWarnings(analyses: DictionaryAnalysis[]): string[] {
   return [...new Set(analyses.flatMap((analysis) => analysis.warnings ?? []))];

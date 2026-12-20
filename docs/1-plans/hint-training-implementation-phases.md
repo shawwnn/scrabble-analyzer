@@ -1,6 +1,6 @@
 # Hint training implementation phases
 
-Branch `feature/hint-training` · Planning baseline `bb637c0` · Awaiting approval for A.
+Branch `feature/hint-training` · Planning baseline `bb637c0` · Group A in progress.
 Use [the decision log](../hint-training-decisions.md) for D1–D26. D26 settles the older Q4 row.
 Leave that document unchanged. Record future phase results here or in the corresponding local commit.
 
@@ -26,7 +26,7 @@ Leave that document unchanged. Record future phase results here or in the corres
 
 Start from the current unfiltered summary. Deliver a tested selector independent of UI and network calls.
 
-- [ ] A1 (30) Read dictionary groups once. Test primary duplication and a single dictionary response.
+- [x] A1 (30) Read dictionary groups once. Test primary duplication and a single dictionary response.
 - [ ] A2 (40) Keep each word’s best placement and dictionary names. Test duplicates and differing scores.
 - [ ] A3 (40) Rank by points with stable ties. Test three unique words, tied third and unchanged input.
 - [ ] A4 (35) Derive the cutoff and empty state. Test zero, one and two words and returned dictionary labels.

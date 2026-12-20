@@ -82,6 +82,8 @@ it("lets Defense finish while expanded search is running", async () => {
   done = true;
   expect(concurrent).toBe(true);
   expect(result.progress?.completedCurrentPlays).toBeGreaterThan(5);
+  expect(result.candidateGroups?.length).toBeGreaterThan(0);
+  expect(result.candidateGroups?.every((group) => group.id.includes("|"))).toBe(true);
   expect(result.scenarios.every((s) => s.requiredDrawCount <= 1)).toBe(true);
 }, 20000);
 

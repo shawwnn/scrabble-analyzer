@@ -236,7 +236,9 @@ export async function searchForesightScenariosProgressively(
       await new Promise<void>((resolve) => setImmediate(resolve));
       continue;
     }
-    updateBestWordGroup(byWord, result.candidateGroups?.[0]);
+    const group = result.candidateGroups?.[0];
+    if (input.scope === "expanded" && group) byWord.set(group.id, group);
+    else updateBestWordGroup(byWord, group);
     const progress = {
       completedCurrentPlays: index + 1,
       totalCurrentPlays: currentMoves.length,
@@ -246,14 +248,8 @@ export async function searchForesightScenariosProgressively(
     if (changed) {
       lastGroups = leaders;
       onProgress({
-      timings: { dictionaryMs, placementsMs, continuationsMs },
-      ...responseForGroups(
-        leaders,
-        "partial",
-        progress,
-        undefined,
-        Date.now() - startedAt,
-      ),
+        timings: { dictionaryMs, placementsMs, continuationsMs },
+        ...responseForGroups(leaders, "partial", progress, undefined, Date.now() - startedAt),
       });
     }
     await new Promise<void>((resolve) => setImmediate(resolve));
@@ -265,7 +261,7 @@ export async function searchForesightScenariosProgressively(
     ? groups.length
       ? "Quick check uses only tiles you keep. The opponent could block your next play."
       : "No matching placements. Run Analyze again."
-    : `Checked ${currentMoves.length} placements. Showing up to five words.`;
+    : `Checked ${currentMoves.length} placements. Showing up to five plays.`;
   const final = responseForGroups(
     groups,
     groups.length ? (incomplete ? "partial" : "ready") : "unavailable",

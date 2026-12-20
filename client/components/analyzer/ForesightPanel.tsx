@@ -140,9 +140,14 @@ export default function ForesightPanel({
                 {expanded.busy ? "Checking more plays…" : "Check all placements with up to one new tile"}
               </button>
               {expanded.error && <p role="alert">{expanded.error}</p>}
+              {expanded.result?.status === "unavailable" && (
+                <p>No additional play found with up to one new tile.</p>
+              )}
               {Boolean(expanded.result?.candidateGroups?.length) && (
                 <details>
-                  <summary className="min-h-11 cursor-pointer py-3">Wider search · best so far</summary>
+                  <summary className="min-h-11 cursor-pointer py-3">
+                    Wider search · {expanded.result.status === "ready" ? "results" : "best so far"}
+                  </summary>
                   {expanded.result.candidateGroups.map((group, i) => (
                     <ForesightCandidateGroupSummary
                       key={group.id} group={group} index={i}

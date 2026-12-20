@@ -15,6 +15,10 @@ export function analysisRequestKey(request: AnalyzeRequest): string {
   });
 }
 
+export function analysisPositionKey(turn: string, request: AnalyzeRequest): string {
+  return JSON.stringify([turn, analysisRequestKey(request)]);
+}
+
 export function getSharedAnalysis(request: AnalyzeRequest): AnalyzeResponse | null {
   return completed.get(analysisRequestKey(request)) ?? null;
 }

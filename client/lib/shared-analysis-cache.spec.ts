@@ -6,6 +6,7 @@ const { requestAnalysis } = vi.hoisted(() => ({ requestAnalysis: vi.fn() }));
 vi.mock("@/lib/analyze-api", () => ({ requestAnalysis }));
 
 import {
+  analysisPositionKey,
   clearSharedAnalysisCache,
   requestSharedAnalysis,
 } from "./shared-analysis-cache";
@@ -58,10 +59,9 @@ it("prevents a cleared request from replacing a newer request", async () => {
   clearSharedAnalysisCache();
   const newer = { ...response, rack: ["B"] };
   requestAnalysis.mockResolvedValue(newer);
+  expect(await requestSharedAnalysis(request)).toBe(newer);
   resolveOld(response);
-  const current = requestSharedAnalysis(request);
   await old;
-  expect(await current).toBe(newer);
   expect(await requestSharedAnalysis(request)).toBe(newer);
   expect(requestAnalysis).toHaveBeenCalledTimes(2);
 });
@@ -73,4 +73,14 @@ it("allows retry after failure and keeps a dictionary override separate", async 
   await requestSharedAnalysis(request);
   await requestSharedAnalysis({ ...request, allowInvalidBoardWords: true });
   expect(requestAnalysis).toHaveBeenCalledTimes(3);
+});
+
+it("matches shuffled racks but separates revised boards and dictionary choices within a turn", () => {
+  const key = analysisPositionKey("game:1", initialAnalysis([], ["A", "T"]));
+  const shuffled = initialAnalysis([], ["T", "A"]);
+  expect(analysisPositionKey("game:1", shuffled)).toBe(key);
+  expect(analysisPositionKey("game:2", shuffled)).not.toBe(key);
+  expect(analysisPositionKey("game:1", { ...shuffled, dictionaries: ["NWL2023"] })).not.toBe(key);
+  const board = [{ row: 7, col: 7, letter: "A" }];
+  expect(analysisPositionKey("game:1", { ...shuffled, board })).not.toBe(key);
 });

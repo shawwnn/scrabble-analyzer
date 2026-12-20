@@ -12,7 +12,7 @@ import DictionaryWarningDialog from "@/components/DictionaryWarningDialog";
 import { Button } from "@/components/ui/button";
 import { AnalysisRequestError } from "@/lib/analyze-api";
 import { loadWordPlacements } from "@/lib/analyzer-analysis";
-import { requestSharedAnalysis } from "@/lib/shared-analysis-cache";
+import { analysisPositionKey, requestSharedAnalysis } from "@/lib/shared-analysis-cache";
 import { boardToAnalysisInput } from "@/lib/analysis-input";
 import { normalizeRack } from "@/lib/rack";
 import {
@@ -77,7 +77,10 @@ export default function GameAnalysisPanel({
 }: Props) {
   const currentRackLetters = normalizeRack(rack);
   const currentRackSignature = rackSignature(currentRackLetters);
-  const cacheKey = `${turnKey}:${currentRackSignature}`;
+  const cacheKey = useMemo(
+    () => analysisPositionKey(turnKey, initialAnalysis(boardToAnalysisInput(board), [...currentRackSignature])),
+    [turnKey, board, currentRackSignature],
+  );
   const cachedState = cachedAnalysis?.key === cacheKey ? cachedAnalysis : null;
   const [data, setData] = useState<AnalyzeResponse | null>(
     () => cachedState?.data ?? null,

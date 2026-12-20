@@ -244,7 +244,9 @@ Depends on A–C. Deliver shared request and state logic without changing visibl
 - [x] D7 (40) Verify nonconflicting edits retain drafts and update the challenge.
 - D8 — Game and parity
   - [x] D8.1 (40) Adapt Game pending tiles and committed board with the existing rack helper.
-  - [ ] D8.2 (45) Check both modes with the same lifecycle tests and verify one initial search.
+  - D8.2 — Match visible Analyze and hidden sessions.
+  - [x] D8.2a (35) Share a turn and position key with the Game results cache. Verify late cache completion.
+  - [ ] D8.2b (45) Check both modes with the same lifecycle tests and verify one initial search.
 
 Exit when both modes pass the same lifecycle tests and a matching position requires one initial Analyze search.
 

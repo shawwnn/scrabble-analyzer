@@ -1,6 +1,6 @@
 import type { AnalyzeRequest, PlacedTile } from "@shared/api";
 import { loadInitialAnalysis } from "./initial-analysis";
-import { analysisRequestKey } from "./shared-analysis-cache";
+import { analysisPositionKey } from "./shared-analysis-cache";
 import { restoreHintProgress, saveHintProgress } from "./hint-progress";
 import { advanceHint, buildHintClues } from "./hint-clues";
 import { selectHintCandidates } from "./hint-candidates";
@@ -22,7 +22,7 @@ export class HintSession {
 
   update(position: HintPosition | null) {
     this.position = position;
-    const key = position ? JSON.stringify([position.turn, analysisRequestKey(position.request)]) : "";
+    const key = position ? analysisPositionKey(position.turn, position.request) : "";
     if (this.key === key) return;
     this.key = key;
     this.version++;

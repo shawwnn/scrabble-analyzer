@@ -187,3 +187,32 @@ describe("POST /api/analyze", () => {
     expect(response.status).toBe(503);
   });
 });
+
+it("isolates quick and expanded Foresight cache entries and preserves the selected placement", async () => {
+  const position = { board: [], rack: [..."REP"], dictionary: "CSW2024" };
+  const analysis = (await (await post(position)).json()) as AnalyzeResponse;
+  const selected = analysis.suggestions.find((move) => move.word === "RE")!;
+  expect(selected).toBeDefined();
+
+  async function run(scope: string, candidates = [selected]) {
+    const response = await fetch(`${baseUrl}/api/foresight`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ ...position, candidates, scope, bag: ["P"] }),
+    });
+    expect(response.ok).toBe(true);
+    const events = (await response.text()).trim().split("\n").map((line) => JSON.parse(line));
+    const final = events.pop();
+    expect(final.type).toBe("complete");
+    return final.response;
+  }
+
+  const quick = await run("quick");
+  expect(quick.cacheHit).toBe(false);
+  expect(quick.candidateGroups[0].currentMove).toMatchObject({ word: "RE", leftoverRack: ["P"] });
+  expect((await run("quick")).cacheHit).toBe(true);
+  expect((await run("quick", analysis.suggestions)).cacheHit).toBe(false);
+  const expanded = await run("expanded");
+  expect(expanded.cacheHit).toBe(false);
+  expect(expanded.progress.totalCurrentPlays).toBeGreaterThan(quick.progress.totalCurrentPlays);
+});

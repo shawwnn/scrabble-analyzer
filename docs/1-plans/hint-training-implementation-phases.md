@@ -416,21 +416,21 @@ its arrival. Physical phone memory, deployed compression and latency remain unve
   See [ongoing game rack rules](../ongoing-game-analysis-rack-source-of-truth.md).
 - Planning only. In Group F update the mobile action map alongside the control and menu changes.
 
-### E2.12 — Opponent row inspection
+### E2.12 — Approved opponent row
 
 - Checked a guest practice game in Chrome at 320, 360, 361, 375, 390, 430 and 768 px. The current five
   buttons fit without page overflow. At 361 px, entering JOIN enabled Analyze and kept Type tiles visible.
   Submit stayed disabled until placement. The row measured 321 px before and after entry.
 - Adding another 48 px button and 8 px gap would shrink Submit from 97 to 41 px. Its text measured 47 px.
   This is a projection using current spacing. No controls changed.
-- Proposed for approval. Keep Menu, Hint, Analyze, primary action and Tile Bag in fixed positions.
-  Use Type tiles as the primary action until there are matched tiles, then show Submit. Keep Type tiles
-  in Menu for corrections. Count pending tiles so placing the last tile keeps Submit available.
+- Keep Menu, Hint, Analyze or Results, primary action and Tile Bag in fixed positions.
+  With no matched tiles, disable Hint and Analyze and show Type tiles as the primary action.
+  With matched tiles, follow Analyze eligibility and show Submit with its existing validation rules.
+  Keep Type tiles in Menu for corrections. Count pending tiles so placing the last tile keeps Submit visible.
 
 ### E2 — Still open
 
 - Resolve Q7 and Q11, including returning from a panel and accessible Check. Confirm the tablet breakpoint.
-- Confirm the E2.12 opponent layout before moving any controls.
 
 ## F — Integrate phone and tablet
 
@@ -447,7 +447,8 @@ Depends on E. Deliver mobile controls first and verify tablet parity before desk
   Test the E2.9 messages and unchanged progress. The current invalid status combines these failures.
 - [ ] F3 (40) Connect Manual Board. Verify unaided Check, Hint, Analyze and recap without editing the draft.
 - [ ] F4a (40) Connect your live turn. Verify turn changes and unchanged submission behavior.
-- [ ] F4b (40) Connect the opponent’s live turn. Test a partial rack, pending tiles and one shared search.
+- [ ] F4b.1 (45) Apply E2.12. Verify both primary actions, Menu corrections and placing the last tile.
+- [ ] F4b.2 (40) Connect the opponent’s live turn. Test a partial rack, pending tiles and one shared search.
   Check must leave the bag and observed play intact. Verify progress resets when the active player changes.
 - [ ] F5 (0) Inspect narrow phones and tablets in both orientations. Record clipping, control reach and focus.
 

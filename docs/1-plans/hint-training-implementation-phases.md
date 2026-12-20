@@ -1,6 +1,6 @@
 # Hint training implementation phases
 
-Branch `feature/hint-training` · Planning baseline `bb637c0` · E1 complete. E2 awaits layout decisions.
+Branch `feature/hint-training` · Planning baseline `bb637c0` · E2 in review. Option B confirmed.
 Use [the decision log](../hint-training-decisions.md) for D1–D26. D26 settles the older Q4 row.
 Leave that document unchanged. Record future phase results here or in the corresponding local commit.
 
@@ -346,16 +346,28 @@ JSON parsing took 0.4 and 1.6 ms respectively. These are loopback observations, 
 not isolate move generation from network or serialization. Show loading immediately and time feedback from
 its arrival. Physical phone memory, deployed compression and latency remain unverified.
 
-### E2 — Proposals for review only
+### E2 — Confirmed mobile layout decisions
 
-1. Try a bulb beside Analyze in the existing row. Reserve compact icon widths and gaps on narrow screens.
-   Keep Submit and Draw legible. Alternative: move an existing secondary action to the menu with approval.
-2. Use the normal strip for one clue. During previews keep arrows and wrap the clue beneath them inside the
-   same strip. Expand for a full recap in normal flow. Do not cover the board or permanently hide a warning.
-3. If the Game strip is offscreen, temporarily reuse the visible turn caption for feedback or scroll to the
-   original strip. Restore the current label after five seconds. Decide this with the player.
-4. Resolve Q7 and Q9–Q11 before signing off. Cover interruption, accessibility, missing or illegal attempts,
-   unavailable evidence, no safe clues, eligible turns and how to resume after opening another panel.
+- E2.1 — Option B. Move Foresight into the board actions menu in both compact action bars. Preserve its
+  telescope icon, action ID, selected mode, eligibility, busy state and return path. Keep five direct actions.
+  Manual order is Menu, Load JSON, Hint, Analyze or Results, Tile Bag. Game order on a ready user turn is
+  Menu, Hint, Analyze or Results, Submit or Draw, Tile Bag. Preserve existing setup and turn restrictions.
+- E2.2 — Use the existing top label for hints. While showing a clue, hide placement arrows and the placement
+  counter. Keep the selected placement and navigation state available when returning to the preview.
+  Check feedback still lasts five seconds and restores the applicable label under D18.
+- E2.3 — Keep clue text concise. Allow horizontal swiping to read long text if it overflows. Do not require
+  a swipe to understand a typical clue. Check text sizing at 320 px and with larger accessibility text.
+- Planning only. In Group F update the mobile action map alongside the control and menu changes.
+
+### E2 — Still open
+
+- Swipe handles text width only. When the Game strip is offscreen, should its message appear temporarily
+  in the existing caption below the controls, or should the board scroll to the top label? Prefer the caption
+  to keep the draft in view. Restore the current turn message afterwards. Never obscure a warning.
+- Proposed recap: tap the label to expand the unlocked clues as a short list. After the final clue, tapping
+  Hint should show the full recap directly. Avoid a single long scrolling sentence.
+- Resolve Q7 and Q9–Q11, including returning from a panel, eligible turns, canceled holds, accessible Check,
+  missing or illegal attempts, unavailable evidence and no safe clues. Confirm the tablet breakpoint.
 
 ## F — Integrate phone and tablet
 

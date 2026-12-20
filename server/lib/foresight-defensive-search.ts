@@ -73,6 +73,6 @@ export function searchDefensiveForesight(
         candidateGroups,
         coverage,
         warnings: [],
-        message: "No actionable defensive threat was found.",
+        message: "No threat found in these checks. Other replies may exist.",
       };
 }

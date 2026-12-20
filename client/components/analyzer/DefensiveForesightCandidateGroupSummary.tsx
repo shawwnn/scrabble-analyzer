@@ -59,7 +59,7 @@ export default function DefensiveForesightCandidateGroupSummary({
                 {coordinate(move.row, move.col)} {move.direction}
               </span>
               <span className="ml-2 text-xs font-normal text-muted-foreground">
-                Leave {move.leftoverRack.join("") || "empty"}
+                {move.leftoverRack.length > 0 && `Tiles kept · ${move.leftoverRack.join(" ")}`}
               </span>
             </>
           ) : null}
@@ -71,7 +71,7 @@ export default function DefensiveForesightCandidateGroupSummary({
       </summary>
       <div className="space-y-2 border-t border-amber-500/30 p-2">
         <p className="px-1 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-          Threat groups
+          {threatGroups.length ? "Threats" : "No threat found in these checks. Other replies may exist."}
         </p>
         <div className="space-y-1">
           {threatGroups.map((threatGroup, threatGroupIndex) => (

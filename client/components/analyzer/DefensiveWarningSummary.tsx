@@ -17,9 +17,9 @@ export default function DefensiveWarningSummary({
       <details className="rounded-lg border border-amber-500/40 bg-background text-xs">
         <summary
           className="flex min-h-9 cursor-pointer items-center gap-3 px-3 py-2"
-          aria-label={`${reply} at ${coordinates}; tile availability ${availability}`}
+          aria-label={`${reply} at ${coordinates}; unseen share ${availability}`}
         >
-          <strong className="min-w-0 flex-1 truncate">{reply}</strong>
+          <strong className="min-w-0 flex-1 break-words">{reply}</strong>
           <span className="shrink-0 text-muted-foreground">{coordinates}</span>
           <span className="shrink-0 font-semibold text-amber-200">
             {availability}
@@ -54,7 +54,7 @@ export default function DefensiveWarningSummary({
       ) : null}
       {warning.probability !== undefined ? (
         <p>
-          Tile availability:{" "}
+          Share of unseen tiles:{" "}
           {warning.probability === null
             ? "unavailable"
             : `${(warning.probability * 100).toFixed(1)}%`}

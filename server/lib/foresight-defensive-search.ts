@@ -39,16 +39,20 @@ export function searchDefensiveForesight(
     ? "known-opponent-rack"
     : "pending-play-only";
   const comparisons = compareDefensiveCandidates(context, dictionary);
+  const pending = context.pendingMove;
+  const alternatives = context.candidates.filter(
+    (move) => !pending || foresightCurrentPlayKey(move) !== foresightCurrentPlayKey(pending),
+  );
   const candidateMoves = context.opponentMove
     ? [context.opponentMove]
-    : context.candidates.length
-      ? context.candidates.slice(0, 5)
-      : [context.pendingMove].filter(Boolean);
+    : (pending ? [pending, ...alternatives] : alternatives).slice(0, 5);
   const candidateGroups = candidateMoves.map((move) => {
     const candidateContext = context.opponentMove
       ? context
       : { ...context, pendingMove: move };
-    const comparison = comparisons.find((item) => item.move === move);
+    const comparison = comparisons.find(
+      (item) => foresightCurrentPlayKey(item.move) === foresightCurrentPlayKey(move),
+    );
     const warnings = [
       ...collectDefensiveWarnings(candidateContext, dictionary),
       ...(comparison ? [createThreatReductionWarning(comparison)] : []),
@@ -66,6 +70,7 @@ export function searchDefensiveForesight(
     ? { status: "ready", coverage, warnings, recommendedMove, candidateGroups }
     : {
         status: "no-warning",
+        candidateGroups,
         coverage,
         warnings: [],
         message: "No actionable defensive threat was found.",

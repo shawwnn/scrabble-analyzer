@@ -13,7 +13,7 @@ export function createDefensiveForesightRequest(
     board: position.board,
     rack: position.rack,
     dictionary: position.dictionary,
-    candidates: position.suggestions,
+    candidates: position.suggestions.slice(0, 10),
     bag,
     ...(evidence === "opponent"
       ? { opponentMove: move }

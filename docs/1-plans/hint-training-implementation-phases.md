@@ -1,6 +1,6 @@
 # Hint training implementation phases
 
-Branch `feature/hint-training` · Planning baseline `bb637c0` · Group C in progress.
+Branch `feature/hint-training` · Planning baseline `bb637c0` · Group C complete. Awaiting approval for D.
 Use [the decision log](../hint-training-decisions.md) for D1–D26. D26 settles the older Q4 row.
 Leave that document unchanged. Record future phase results here or in the corresponding local commit.
 
@@ -124,7 +124,7 @@ Depends on A. Deliver a standalone check against the original position, independ
   - [x] C2.3 (45) Require a single active dictionary to cover every formed word. Handle missing evidence.
   - [x] C2.4 (40) Verify real generated words outside the shortlist and invalid alternatives. Measure payload.
 - [x] C3 (35) Compare the actual score to the cutoff. Test 35 vs 43, tied third, success and no results.
-- [ ] C4 (30) Verify checking before clue one and after recap never advances hints or submits a move.
+- [x] C4 (30) Verify checking before clue one and after recap never advances hints or submits a move.
 
 Exit only with evidence of legality. Board geometry and a score alone cannot establish dictionary validity.
 If existing data cannot verify an attempt, pause at C1 for a decision before adding any query or claiming success.
@@ -188,6 +188,39 @@ playableWords and compare JSON byte lengths before and after, then repeat using 
 
 The two-blank sample more than doubles raw bytes. These are local size comparisons. Confirm actual compression,
 latency and memory use on a phone in Group E. No mobile performance claim follows from these samples.
+
+### Group C verification record
+
+[checkHintAttempt](../../client/lib/hint-attempt.ts) takes the current original unfiltered Analyze response
+and tentative PlacedTile entries. Each assigned blank needs its chosen letter and blank flag. This pure check
+has no clue counter, turn submission or fetch dependency. Group D must supply the matching position and discard
+stale responses. Group F will display the result in the existing strip. No player controls changed in Group C.
+
+| Result | Meaning |
+| --- | --- |
+| empty / invalid | No tiles, an invalid placement, unavailable tiles or words that fail the active dictionaries. |
+| unverified | Evidence is missing. Do not infer that the word is invalid. |
+| no-plays | All active dictionaries returned empty evidence and no ranked word. |
+| short | Exact point gap to the last qualifying score. Use “target” for fewer than three candidates. |
+| success | The actual placement score meets or beats the cutoff. This makes no claim about exact rank. |
+
+| Phase | Code and test lines | Tests passed | Evidence |
+| --- | ---: | ---: | --- |
+| C1 | 0 | Local probe | Same score, different dictionary validity. See reproduction above. |
+| C2.1 | 30 | 36 | Actual route, deduplication, active dictionaries and filtered query exclusion. |
+| C2.2 | 41 | 4 | Inventory, occupied squares, bounds, geometry, blank scoring and unchanged rack. |
+| C2.3 | 44 | 6 | Main and cross words must pass together. Missing evidence is distinct from invalidity. |
+| C2.4 | 20 | 5 | One real Analyze response for both RAIN and RIAN. Size measurements above. |
+| C3 | 26 | 12 | Exact gap, singular wording, tied cutoff, higher score, zero and no results. |
+| C4 | 45 | 75 | Unaided attempt, recap, preserved inputs, qualifying score and incomplete empty evidence. |
+
+Counts are per run. Final verification covered nine files, typechecking and the staged change limits.
+
+```sh
+pnpm vitest --run client/lib/hint- client/lib/game-data.spec.ts client/lib/analyzer-results.spec.ts \
+  server/routes/hint-attempt.test.ts server/routes/analyze.test.ts server/lib/moves.test.ts
+pnpm typecheck
+```
 
 ## D — Share Analyze work and preserve progress
 

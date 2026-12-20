@@ -1,7 +1,9 @@
 import type { Request, Response } from "express";
 import { expect, it, vi } from "vitest";
 import type { AnalyzeResponse } from "@shared/api";
-import { validateHintAttempt } from "../../client/lib/hint-attempt";
+import { checkHintAttempt, validateHintAttempt } from "../../client/lib/hint-attempt";
+import { selectHintCandidates } from "../../client/lib/hint-candidates";
+import { advanceHint, buildHintClues } from "../../client/lib/hint-clues";
 import { handleAnalyze } from "./analyze";
 
 it("checks RAIN and RIAN against the same unfiltered TRAINER summary", () => {
@@ -17,4 +19,21 @@ it("checks RAIN and RIAN against the same unfiltered TRAINER summary", () => {
   expect(data.foresightCandidates?.some(move => move.word === "RAIN")).toBe(false);
   expect(validateHintAttempt(data, attempt("RAIN"))).toEqual({ status: "valid", score: 8 });
   expect(validateHintAttempt(data, attempt("RIAN"))).toEqual({ status: "invalid" });
+
+  const draft = attempt("RAIN");
+  const original = structuredClone({ data, draft });
+  const { candidates, cutoff } = selectHintCandidates(data);
+  const before = checkHintAttempt(data, draft);
+  expect(before).toMatchObject({ status: "short", gap: cutoff - 8 });
+  expect(checkHintAttempt(data, attempt("RIAN"))).toEqual({ status: "invalid" });
+
+  const clues = buildHintClues(data.board, candidates);
+  expect(clues.length).toBeGreaterThan(0);
+  expect(advanceHint(clues, 0).unlocked).toBe(1);
+  const recap = advanceHint(clues, clues.length);
+  expect(checkHintAttempt(data, draft)).toEqual(before);
+  expect(advanceHint(clues, recap.unlocked)).toEqual(recap);
+  expect(checkHintAttempt(data, candidates[2].move.tiles).status).toBe("success");
+  expect({ data, draft }).toEqual(original);
+  expect(send).toHaveBeenCalledOnce();
 });

@@ -1,6 +1,6 @@
 import type { AnalyzeResponse, DictionaryAnalysis } from "@shared/api";
 import { expect, it } from "vitest";
-import { compareHintScore, scoreDraft, validateHintAttempt } from "./hint-attempt";
+import { checkHintAttempt, compareHintScore, scoreDraft, validateHintAttempt } from "./hint-attempt";
 
 const tile = (letter: string, col: number, blank = false) => ({ letter, row: 7, col, blank });
 const at = { board: [tile("A", 7), tile("T", 8)], rack: ["C", "?"] };
@@ -61,4 +61,11 @@ it("accepts a tie or higher score and keeps an absent cutoff distinct from zero"
   expect(compareHintScore(48, 43)).toMatchObject({ status: "success", gap: 0 });
   expect(compareHintScore(0, 0).status).toBe("success");
   expect(compareHintScore(0, null)).toEqual({ status: "no-plays", message: "No playable words found." });
+});
+
+it("only declares no plays when every active dictionary returned an empty list", () => {
+  expect(checkHintAttempt(position, across).status).toBe("unverified");
+  expect(checkHintAttempt({ ...position, playableWords: { CSW2024: [] } }, across).status).toBe("unverified");
+  const playableWords = { CSW2024: [], NWL2023: [] };
+  expect(checkHintAttempt({ ...position, playableWords }, across).status).toBe("no-plays");
 });

@@ -3,6 +3,7 @@ import { getAnalysisComparisons } from "./analysis-comparisons";
 import { isValidCoordinate } from "@shared/coordinates";
 import { buildAnalyzerResultsBoard } from "./analyzer-results";
 import { validateMove } from "./game-data";
+import { selectHintCandidates } from "./hint-candidates";
 
 /** Check inventory and geometry only. Dictionary validation still needs every formed word. */
 export function scoreDraft(position: Pick<AnalyzeResponse, "board" | "rack">, tiles: PlacedTile[]) {
@@ -40,4 +41,18 @@ export function compareHintScore(score: number, cutoff: number | null, count = 3
   const target = count === 3 ? "top 3" : "target";
   const message = `${gap} ${gap === 1 ? "point" : "points"} short of the ${target}.`;
   return { status: "short", score, gap, message } as const;
+}
+
+/** Pass only the original unfiltered response for the current challenge and the tentative tiles. */
+export function checkHintAttempt(data: AnalyzeResponse, tiles: PlacedTile[]) {
+  const { candidates, cutoff } = selectHintCandidates(data);
+  if (cutoff === null) {
+    const empty = getAnalysisComparisons(data).every(({ dictionary }) =>
+      data.playableWords?.[dictionary]?.length === 0,
+    );
+    return empty ? compareHintScore(0, null) : { status: "unverified" } as const;
+  }
+  const attempt = validateHintAttempt(data, tiles);
+  if (attempt.status !== "valid") return attempt;
+  return compareHintScore(attempt.score, cutoff, candidates.length);
 }

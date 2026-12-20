@@ -63,7 +63,7 @@ No controls or requests changed. Group C still needs to establish legality for a
 Depends on A. Deliver a deterministic sequence using D26 and the original board. Test a near miss per category.
 
 - [x] B1 (40) Derive board region and direction. Exclude ambiguous single tiles and obvious opening clues.
-- [ ] B2 (40) Identify newly covered premiums. Test reused squares and blanks on letter bonuses.
+- [x] B2 (40) Identify newly covered premiums. Test reused squares and blanks on letter bonuses.
 - [ ] B3 (40) Detect multiple words and parallel plays. Verify geometry before claiming adjacency.
 - [ ] B4 (40) Detect hooks. Distinguish extending a word from merely crossing it.
 - [ ] B5 (40) Derive word length, rack letters and bingo. Test existing letters, blanks and a short rack.

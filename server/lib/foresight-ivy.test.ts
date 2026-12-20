@@ -66,3 +66,21 @@ it("checks TRY first using kept tiles while preserving the real refill", async (
   }
   expect(bag).toHaveLength(84);
 });
+
+it("lets Defense finish while expanded search is running", async () => {
+  let concurrent = false;
+  let done = false;
+  const result = await searchForesightScenariosProgressively({
+    board, rack, bag: ["J", "T"], dictionary: "CSW2024", scope: "expanded",
+  }, dictionary, (progress) => {
+    if (progress.progress?.completedCurrentPlays === 1) {
+      setImmediate(() => {
+        concurrent = !done && check("TRY")[0].currentMove.word === "TRY";
+      });
+    }
+  });
+  done = true;
+  expect(concurrent).toBe(true);
+  expect(result.progress?.completedCurrentPlays).toBeGreaterThan(5);
+  expect(result.scenarios.every((s) => s.requiredDrawCount <= 1)).toBe(true);
+}, 20000);

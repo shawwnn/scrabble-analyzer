@@ -319,6 +319,7 @@ export function findForesightFutureBranches(
     drawCount: slots,
   });
   const possible: RouteCandidate[] = [];
+  const pathCache = new Map<string, number>();
   const probabilityCache = new Map<string, number | null>();
   const bagCounts = count(bag);
   for (const move of futureMoves) {
@@ -338,8 +339,11 @@ export function findForesightFutureBranches(
       }
       const probability = probabilityCache.get(probabilityKey) ?? null;
       if (probability === null || probability <= 0) continue;
-      const pathProbability =
-        draw.length ? favorableDrawProbability(bag, draw, actualDrawCount) ?? 0 : 1;
+      const path = [...draw].sort().join("");
+      if (!pathCache.has(path)) {
+        pathCache.set(path, draw.length ? favorableDrawProbability(bag, draw, actualDrawCount) ?? 0 : 1);
+      }
+      const pathProbability = pathCache.get(path)!;
       possible.push({
         move,
         draw,

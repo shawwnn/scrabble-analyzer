@@ -229,6 +229,7 @@ export async function searchForesightScenariosProgressively(
       const id = foresightCurrentPlayKey(currentMove);
       const branches = result.scenarios.filter((branch) => branch.futureMove).slice(0, 3);
       byWord.set(id, { id, currentMove, branches });
+      await new Promise<void>((resolve) => setImmediate(resolve));
       continue;
     }
     updateBestWordGroup(byWord, result.candidateGroups?.[0]);

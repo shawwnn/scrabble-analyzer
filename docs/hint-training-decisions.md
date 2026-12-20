@@ -3,7 +3,7 @@
 Started 2026-12-20 on `feature/hint-training` from `main` at `6c5ba2d`.
 
 **Current stage** — Planning only. No feature code or board actions have changed.
-Resume with Q4.
+Computation decisions are recorded. Next, build and test candidate selection from the shared Analyze response before wiring up any controls. Q7–Q11 belong to the later mobile review.
 
 **Goal** — Let a player try to find a competitive move independently before seeing the answers. Measure success by how little help the player needs.
 
@@ -36,6 +36,36 @@ Resume with Q4.
 | D23 | Q6a resolved. Keep tentative tiles in place during nonconflicting permanent edits. | Apply the edit to the underlying board, reset hints and refresh the challenge through shared Analyze. Evaluate the draft against the revised board and full rack, excluding tentative tiles from the underlying board. |
 | D24 | Q6b closed. Preserve existing occupied-square behavior. | Leave unrelated board editing behavior unchanged. Hint adds no replacement gesture, automatic swap or confirmation prompt. |
 | D25 | Q3a resolved. Use all available words up to three. | With two distinct words, use both. With one, use that word alone. Apply the score cutoff to the last available qualifying word. If Analyze succeeds with no playable words, show “No playable words found.” Skip clues and score comparisons. |
+| D26 | Q4 resolved for the first version. Use the eight adaptive clue categories below. | Prefer useful shared clues, progress from broad to specific and keep at least one move consistent with every clue. Skip spoilers and repetition. Use only existing Analyze data and local board rules. |
+
+## Adaptive clue guide
+
+These examples illustrate possible messages. The row order does not prescribe
+the order of hints. Choose only clues supported by the actual position.
+
+| Category | Example shown to the player | When it helps and what to avoid |
+| --- | --- | --- |
+| Board vision | Explore the lower half of the board. | Use a broad region containing the new tiles. Skip a region that splits the placement or merely points to the opening square. |
+| Scoring strategy | Look for a way to multiply a tile’s score. | Check newly covered premium squares. Distinguish letter from word bonuses. A blank on a letter premium earns no extra points. |
+| Parallel play | Try forming multiple words in one play. | Use actual crosswords. Only suggest playing alongside another word if the board geometry supports it. |
+| Hook | Try extending an existing word. | Verify that a new tile extends an existing word at one end. A simple crossing is insufficient. |
+| Vocabulary | Think of a six-letter word. | Count the full main word, including existing letters. Avoid spelling fragments or clues that give away a short answer. |
+| Rack utilization | Consider using your Z. | Check the tiles played from the rack. An existing Z or a blank assigned Z does not establish that the player has a Z tile. |
+| Bingo | Can you use all seven tiles? | Use Analyze’s bingo flag. Emptying a rack of fewer than seven tiles does not qualify. |
+| Direction | Explore vertical placements. | Use the main word direction. Skip it if a single tile forms words in both directions and the clue would be misleading. |
+
+### Choosing the next clue
+
+1. Start with the best placement for each of up to three distinct words. Keep the entire candidate set for scoring, even after the clues narrow the search.
+2. For each possible clue, identify the remaining placements that actually satisfy it. Discard unsupported, obvious or repetitive clues. Never display the answer, exact coordinates or an answer preview.
+3. Prefer a broad clue that fits several placements. If none share a useful clue, choose one supported by a remaining move. Keep only matching placements for the next clue. Never switch to a move that contradicts an earlier clue.
+4. Increase specificity only when the player asks. Stop at four or when no useful clue remains. Further taps recap the unlocked clues. Check uses the original qualifying score and never advances the sequence.
+
+**Example** — Suppose two moves form crosswords and a third does not.
+“Try forming multiple words in one play” keeps the first two in play.
+If only the second is vertical, “Explore vertical placements” narrows the
+clues to that move. A later clue must still fit the second move. The third
+move still counts as a successful attempt.
 
 ## How Hint should follow future Analyze changes
 
@@ -55,8 +85,13 @@ Proposed implementation contract for D3
 
 [Analyze groups](../client/lib/suggestion-groups.ts) expose the best placement
 for each word. For example, BREAK at 48 and 46, BRAKE at 44 and BAKER at 42
-yield BREAK (48), BRAKE (44) and BAKER (42). Verify that the initial response
-covers the ranking without fetching more placements.
+yield BREAK (48), BRAKE (44) and BAKER (42). The [server ranking](../server/lib/analyze.ts) groups by word and sorts by
+best score before taking up to ten groups per dictionary in an unfiltered
+summary. This covers the top three without a placement lookup. The
+[response builder](../server/routes/analyze.ts) includes the primary dictionary
+in `comparisons`. Avoid counting its top-level copy twice. Use the returned
+[move fields](../shared/api.ts) and original board for clues. Keep the current
+summary size and dictionary names out of Hint logic.
 
 Both modes currently request CSW2024 and NWL2023. Analyze can display separate
 dictionary sections. Use the compact label wording from [Analyze’s results](../client/components/analyzer/SuggestionGroupTables.tsx).
@@ -73,7 +108,6 @@ cannot identify the attempt. Checking must leave the draft intact.
 
 ## Proposals awaiting approval
 
-- Begin with an unaided attempt. Offer optional clues about strategy, board area, rack tiles and word length. Skip obvious or revealing clues. Keep every clue consistent with at least one remaining candidate.
 - Keep training preferences, statistics and desktop layout on the backlog. The earlier suggestion to replace Analyze with Hint by default has no approval.
 
 ## Open decisions
@@ -93,7 +127,9 @@ Record each answer here, promote confirmed choices to the decision table, and ap
 
 ### 1. Shared computation
 
-- [ ] Trace the initial response in both modes. Resolve Q4.
+- [x] Trace the unfiltered summary ranking and dictionary comparisons. Record Q4 in D26.
+- [ ] Build a pure candidate selector first. Test duplicate words, the repeated primary dictionary, score ties and zero to three available words. Verify the original Analyze response stays unchanged.
+- [ ] Test each category with a matching position and a misleading near miss from the guide. Verify a move excluded by a clue can still pass Check.
 - [ ] From TRAINER, place TRAIN by tap or drag before requesting a hint. Check against the original board and TRAINER, leaving TRAIN and the remaining ER intact. Repeat with a moved tile, assigned blank, undo and a full rack play. Verify alphabet placements change the source position.
 - [ ] With TRAIN still tentative, add a permanent tile on another square. Verify TRAIN stays put, ER remains visible, old clues clear and Check uses the edited board without TRAIN plus the full TRAINER rack. Ignore stale results from before the edit.
 - [ ] Change Analyze’s dictionary configuration in a test. Verify Hint follows it in both modes and both button orders without changes to Hint.
@@ -143,3 +179,4 @@ Record each answer here, promote confirmed choices to the decision table, and ap
 | 2026-12-20 | Confirmed option B for nonconflicting edits in D23. Q6b covers an occupied square. |
 | 2026-12-20 | Closed Q6b as out of scope for Hint. D24 preserves the existing editor behavior. |
 | 2026-12-20 | Confirmed D25 for fewer than three distinct words. Q4 remains open for clue selection. |
+| 2026-12-20 | Recorded the initial eight clue categories and adaptive selection rules in D26. Next is shared computation, followed by mobile review. |

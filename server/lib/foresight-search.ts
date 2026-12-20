@@ -1,5 +1,6 @@
 import type {
   ForesightCandidateGroup,
+  ForesightDrawPlay,
   ForesightRequest,
   ForesightResponse,
   ForesightScenario,
@@ -56,6 +57,7 @@ function searchCurrentMove(
   input: ForesightRequest,
   dictionary: Dictionary,
   currentMove: Move,
+  drawPlays?: ForesightDrawPlay[],
 ): ForesightResponse {
   const drawCount = currentMove.tiles.length;
   if (drawCount === 0 || (currentMove.bingo && input.bag.length === 0)) {
@@ -113,6 +115,7 @@ function searchCurrentMove(
     input.interveningResponse ?? null,
     input.scope === "quick" ? 0 : input.scope === "expanded" ? 1 : input.scope === "selected" ? 2 : drawCount,
     Boolean(input.allowInvalidBoardWords && !input.interveningResponse),
+    drawPlays,
   );
   const scenarios = branches.slice(0, MAX_BRANCHES_PER_CANDIDATE);
   return {
@@ -234,7 +237,8 @@ export async function searchForesightScenariosProgressively(
   for (const [index, currentMove] of currentMoves.entries()) {
     signal?.throwIfAborted();
     const start = performance.now();
-    const result = searchCurrentMove(input, dictionary, currentMove);
+    const drawPlays: ForesightDrawPlay[] | undefined = currentMove === selected ? [] : undefined;
+    const result = searchCurrentMove(input, dictionary, currentMove, drawPlays);
     continuationsMs += performance.now() - start;
     if (result.status === "partial") incomplete = true;
     if (quick) {
@@ -249,7 +253,9 @@ export async function searchForesightScenariosProgressively(
     }
     const group = result.candidateGroups?.[0];
     if (currentMove === selected) {
-      selectedGroup = group ?? { id: foresightCurrentPlayKey(currentMove), currentMove, branches: [] };
+      selectedGroup = {
+        id: foresightCurrentPlayKey(currentMove), currentMove, branches: group?.branches ?? [], drawPlays,
+      };
     }
     if (input.scope === "expanded" && group) byWord.set(group.id, group);
     else updateBestWordGroup(byWord, group);

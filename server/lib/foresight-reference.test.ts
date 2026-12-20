@@ -37,4 +37,11 @@ it("keeps all four QI bingo words reachable with one wildcard slot", async () =>
   const result = await searchForesightScenariosProgressively({ ...input, scope: "selected" }, dictionary, () => {});
   expect(result.progress?.totalCurrentPlays).toBe(1);
   expect(result.selectedGroup?.currentMove.word).toBe("QI");
+  for (const [word, tile, row, score] of [
+    ["CAYENNE", "E", 2, 76], ["TENANCY", "T", 0, 93], ["CANNERY", "R", 0, 85], ["LYNCEAN", "L", 0, 82],
+  ]) {
+    expect(result.selectedGroup?.drawPlays).toContainEqual(
+      expect.objectContaining({ word, row, col: 1, direction: "vertical", draw: [tile], score }),
+    );
+  }
 });

@@ -3,7 +3,7 @@
 Started 2026-12-20 on `feature/hint-training` from `main` at `6c5ba2d`.
 
 **Current stage** — Planning only. No feature code or board actions have changed.
-Q1 and Q2 are settled. Resume with Q2a for multiple dictionaries, then Q3–Q6.
+Q1, Q2 and Q2a are settled. Resume with Q3–Q6.
 
 **Goal** — Let a player try to find a competitive move independently before seeing the answers. Measure success by how little help the player needs.
 
@@ -19,6 +19,8 @@ Q1 and Q2 are settled. Resume with Q2a for multiple dictionaries, then Q3–Q6.
 | D6 | Work in stages. | Computation first, then mobile UI inspection and decisions, then integration in both modes. Defer desktop work. |
 | D7 | Q1 resolved (B). Count each word once. | Rank each distinct word by its highest-scoring placement in the initial results. Another placement of the same word cannot take a second slot. |
 | D8 | Q2 resolved. Analyze owns dictionary selection. | Both buttons use the same dictionary logic, defaults and overrides even when Hint opens first. Hint has no separate dictionary list, selector or fallback. Future changes belong in Analyze and flow through to Hint. |
+| D9 | Q2a resolved. Combine results across Analyze’s dictionaries. | Pool the initial results, keep each word’s best score and select the top three unique words overall. Retain every dictionary that returned each word before trimming to three. |
+| D10 | Show a small dictionary label for exclusive results. | When Analyze compares multiple dictionaries and only one returns the word, show “CSW2024 only” using the actual dictionary name. Omit the label for shared words and single-dictionary searches. Keep hidden answers hidden. |
 
 ## How Hint should follow future Analyze changes
 
@@ -42,8 +44,9 @@ yield BREAK (48), BRAKE (44) and BAKER (42). Verify that the initial response
 covers the ranking without fetching more placements.
 
 Both modes currently request CSW2024 and NWL2023. Analyze can display separate
-dictionary sections. Q2a concerns how to form one quiz from those sections,
-not which dictionaries to request.
+dictionary sections. Use the compact label wording from [Analyze’s results](../client/components/analyzer/SuggestionGroupTables.tsx).
+The label describes the returned results. Absence from a limited list does
+not prove a word is invalid in another dictionary.
 
 ## Proposals awaiting approval
 
@@ -57,7 +60,6 @@ Record each answer here, promote confirmed choices to the decision table, and ap
 
 | ID | Ask at | Question | Suggested starting point |
 | --- | --- | --- | --- |
-| Q2a | Computation | When Analyze returns multiple dictionary sections without one overall ranking, which words qualify for the quiz? | Pool the sections, count each word once at its best score and retain its dictionary labels. Follow any shared overall ranking Analyze provides. |
 | Q3 | Computation | What counts as success with ties or fewer than three candidates? | Accept legal scores at or above the last qualifying score. Avoid unsupported rank claims. |
 | Q4 | Computation | Should clues narrow toward one target or always describe all three? How many levels? | Start with shared clues, narrow consistently, offer up to four useful clues. |
 | Q5 | Computation | Which changes start a new challenge? Should progress survive reloads? | Keep progress across shuffle, temporary attempts and previews. Reset on a real position, dictionary or turn change. Start with session-only progress. |
@@ -70,8 +72,9 @@ Record each answer here, promote confirmed choices to the decision table, and ap
 
 ### 1. Shared computation
 
-- [ ] Trace the initial response in both modes. Resolve Q2a and Q3–Q6.
+- [ ] Trace the initial response in both modes. Resolve Q3–Q6.
 - [ ] Change Analyze’s dictionary configuration in a test. Verify Hint follows it in both modes and both button orders without changes to Hint.
+- [ ] Verify a shared word with different scores occupies one slot without a label. Check exclusive labels in both directions, a renamed dictionary and a single-dictionary search.
 - [ ] Count analysis calls for Hint first, Analyze first, rapid alternating taps and cached results. Expect one initial search per uncached matching request and zero additional searches for clues.
 - [ ] Test empty results, one or two candidates, ties, duplicate words, blanks, opening moves, conflicting dictionaries and clues that would give away the answer.
 - [ ] Test failed requests, retry, dictionary override and a late response after a position change. Never show stale hints.
@@ -97,3 +100,4 @@ Record each answer here, promote confirmed choices to the decision table, and ap
 | --- | --- |
 | 2026-12-20 | Captured D1–D6, separated earlier proposals from commitments and opened Q1–Q9. |
 | 2026-12-20 | Resolved Q1 and Q2 as D7 and D8. Opened Q2a for the case where Analyze returns separate dictionary rankings. |
+| 2026-12-20 | Resolved Q2a as D9 and D10. Combine results and label words found in only one of the compared dictionaries. |

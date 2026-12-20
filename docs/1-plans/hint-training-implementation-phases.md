@@ -366,12 +366,19 @@ its arrival. Physical phone memory, deployed compression and latency remain unve
   This supersedes the original above-board location in D5 and D18 for compact layouts only.
 - Implementation note: Manual already opts into sticky positioning. Game currently uses the nonsticky
   default. Enable the shared sticky container for Game and check its effect on instruction wrapping.
+- E2.5 — Show each individual hint for five seconds in the sticky indicator. Gently fade in a subtle
+  background tint and slight elevation, then fade them out. Restore the normal appearance and current
+  status or preview, including its arrows, by the five-second mark. Keep the text legible in both light
+  and dark modes. Do not move the board or buttons. Dismissing the message preserves unlocked clues.
+- Proposed timing for Group F: start when the clue arrives. Fade in over 400 ms, hold for 4,100 ms and
+  fade out over 500 ms. Restart for a newer clue and cancel stale timers. Use theme-aware foreground
+  and accent colors. With reduced motion, skip the fades but keep the tint and five-second duration.
 - Planning only. In Group F update the mobile action map alongside the control and menu changes.
 
 ### E2 — Still open
 
-- Proposed recap: tap the label to expand the unlocked clues as a short list. After the final clue, tapping
-  Hint should show the full recap directly. Avoid a single long scrolling sentence.
+- Recap duration remains open. After the final clue, tapping Hint shows all unlocked clues. Should this
+  list close after five seconds too, or stay open until dismissed so the player can read at their pace?
 - Resolve Q7 and Q9–Q11, including returning from a panel, eligible turns, canceled holds, accessible Check,
   missing or illegal attempts, unavailable evidence and no safe clues. Confirm the tablet breakpoint.
 
@@ -382,6 +389,7 @@ Depends on E. Deliver mobile controls first and verify tablet parity before desk
 - [ ] F1 (40) Wire tap and two-second hold separately. Test cancellation, idle time and release after a hold.
 - [ ] F2a (40) Place the indicator above the buttons in one sticky container. Preserve the lower caption.
 - [ ] F2b (40) Restore strip content after five seconds. Test rapid retries, previews and stale timers.
+- [ ] F2c (40) Verify the hint tint, elevation, fades and restoration in light, dark and reduced-motion modes.
 - [ ] F3 (40) Connect Manual Board. Verify unaided Check, Hint, Analyze and recap without editing the draft.
 - [ ] F4 (40) Connect Game. Verify the same flow plus turn changes and existing submission behavior.
 - [ ] F5 (0) Inspect narrow phones and tablets in both orientations. Record clipping, control reach and focus.

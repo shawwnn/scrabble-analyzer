@@ -1,7 +1,7 @@
 import type { AnalyzeResponse, DictionaryAnalysis, DictionaryName, Move } from "@shared/api";
 import { expect, it } from "vitest";
 import { getAnalysisComparisons } from "./analysis-comparisons";
-import { collectHintCandidates } from "./hint-candidates";
+import { collectHintCandidates, rankHintCandidates } from "./hint-candidates";
 
 function section(dictionary: DictionaryName, ...suggestions: Move[]): DictionaryAnalysis {
   return {
@@ -41,4 +41,16 @@ it("keeps the best placement and every reporting dictionary once", () => {
   const expected = [{ move: best, dictionaries: new Set(["CSW2024", "NWL2023"]) }];
   expect(collectHintCandidates([first, second])).toEqual(expected);
   expect(collectHintCandidates([second, first])).toEqual(expected);
+});
+
+it("uses Analyze tie order for placements and the third slot without mutating the response", () => {
+  const first = section("CSW2024", move("BEAK", 43, 9), move("BREAK", 48, 8));
+  const other = section("NWL2023", move("BRAKE", 43), move("BREAK", 48, 6), move("BAKER", 46));
+  const original = structuredClone([first, other]);
+  for (const sections of [[first, other], [other, first]]) {
+    const ranked = rankHintCandidates(sections);
+    expect(ranked.map(({ move }) => move.word)).toEqual(["BREAK", "BAKER", "BRAKE"]);
+    expect(ranked[0].move.row).toBe(6);
+  }
+  expect([first, other]).toEqual(original);
 });

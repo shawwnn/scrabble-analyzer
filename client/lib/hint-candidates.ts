@@ -1,3 +1,4 @@
+import { compareMoves } from "@shared/compare-moves";
 import type { DictionaryAnalysis, DictionaryName, Move } from "@shared/api";
 import { getWordGroups } from "./suggestion-groups";
 
@@ -16,8 +17,14 @@ export function collectHintCandidates(analyses: DictionaryAnalysis[]): Candidate
         continue;
       }
       current.dictionaries.add(analysis.dictionary);
-      if (bestMove.score > current.move.score) current.move = bestMove;
+      if (compareMoves(bestMove, current.move) < 0) current.move = bestMove;
     }
   }
   return [...words.values()];
+}
+
+export function rankHintCandidates(analyses: DictionaryAnalysis[]): Candidate[] {
+  return collectHintCandidates(analyses)
+    .sort((a, b) => compareMoves(a.move, b.move))
+    .slice(0, 3);
 }

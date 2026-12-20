@@ -120,7 +120,7 @@ Depends on A. Deliver a standalone check against the original position, independ
 - [x] C1 (0) Trace game-data validateMove and dictionary evidence. Document what proves a legal attempt.
 - C2 — Filter existing Analyze evidence and reuse the board scorer.
   - [x] C2.1 (45) Project playable words once per dictionary from the original search. Exclude filtered searches.
-  - [ ] C2.2 (45) Validate draft squares and rack inventory. Verify geometry, blanks and points.
+  - [x] C2.2 (45) Validate draft squares and rack inventory. Verify geometry, blanks and points.
   - [ ] C2.3 (45) Require a single active dictionary to cover every formed word. Handle missing evidence.
   - [ ] C2.4 (40) Verify real generated words outside the shortlist and invalid alternatives. Measure payload.
 - [ ] C3 (35) Compare the actual score to the cutoff. Test 35 vs 43, tied third, success and no results.

@@ -3,6 +3,7 @@ import { BOARD_SIZE } from "@shared/coordinates";
 import { getPremium } from "@shared/premiums";
 import { tilePoints } from "@shared/tiles";
 
+const maxHints = 4;
 const center = Math.floor(BOARD_SIZE / 2);
 
 export function locationClues(move: Move, board: BoardTileInput[]): string[] {
@@ -95,6 +96,7 @@ export function sequenceClues(candidates: string[][][]): string[] {
       }
       if (!support.length) break;
       selected.push(best);
+      if (selected.length === maxHints) return selected;
       options.delete(best);
       remaining = support;
     }
@@ -114,4 +116,13 @@ export function buildHintClues(board: BoardTileInput[], candidates: ReadonlyArra
     wordClues(move),
   ]);
   return sequenceClues(tiers);
+}
+
+/** One intentional Hint tap. Checking a placement never calls this function. */
+export function advanceHint(clues: readonly string[], unlocked: number) {
+  const available = Math.min(maxHints, clues.length);
+  if (unlocked >= available) {
+    return { unlocked: available, messages: clues.slice(0, available) };
+  }
+  return { unlocked: unlocked + 1, messages: [clues[unlocked]] };
 }

@@ -1,7 +1,7 @@
 import type { Move } from "@shared/api";
 import { expect, it } from "vitest";
 import {
-  buildHintClues, crosswordClues, hookClues, locationClues, premiumClues, sequenceClues, wordClues,
+  advanceHint, buildHintClues, crosswordClues, hookClues, locationClues, premiumClues, sequenceClues, wordClues,
 } from "./hint-clues";
 
 const tile = (row: number, col: number, letter = "A") => ({ row, col, letter });
@@ -117,4 +117,23 @@ it("puts tactics before specific word details", () => {
   const clues = buildHintClues(board, [{ move }]);
   expect(clues[0]).toBe("Try forming multiple words in one play.");
   expect(clues[clues.length - 1]).toBe("Think of a 4-letter word.");
+});
+
+it("unlocks at most four clues and repeats the recap without advancing", () => {
+  const clues = sequenceClues([[["one", "two"], ["three", "four", "five"]]]);
+  expect(clues).toEqual(["one", "two", "three", "four"]);
+  expect(advanceHint(clues, 0)).toEqual({ unlocked: 1, messages: ["one"] });
+  expect(advanceHint(clues, 3)).toEqual({ unlocked: 4, messages: ["four"] });
+  const recap = advanceHint(clues, 4);
+  expect(recap).toEqual({ unlocked: 4, messages: clues });
+  expect(advanceHint(clues, recap.unlocked)).toEqual(recap);
+});
+
+it("recaps two useful hints on the third tap", () => {
+  const clues = ["first", "second"];
+  expect(advanceHint(clues, 2)).toEqual({ unlocked: 2, messages: clues });
+});
+
+it("does not invent a clue for an empty result", () => {
+  expect(advanceHint(buildHintClues(board, []), 0)).toEqual({ unlocked: 0, messages: [] });
 });

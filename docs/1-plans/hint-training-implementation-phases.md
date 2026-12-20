@@ -71,7 +71,7 @@ Depends on A. Deliver a deterministic sequence using D26 and the original board.
   - [x] B6.1 (40) Select by shared support. Verify the entire sequence describes a common placement.
   - [x] B6.2 (40) Combine categories from strategy through word detail. Check deterministic progression.
 - B7 — Limits and verification
-  - [ ] B7.1 (40) Cap at four and recap unlocked clues. Verify short sequences and empty results.
+  - [x] B7.1 (40) Cap at four and recap unlocked clues. Verify short sequences and empty results.
   - [ ] B7.2 (40) Feed real Analyze output through selection. Verify cutoff, consistency and spoiler boundaries.
 
 Exit when clues stay consistent, reveal no coordinates or answer and leave the original cutoff unchanged.

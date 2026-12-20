@@ -124,6 +124,8 @@ Analyze result for the exact current board and rack; Defensive additionally
 requires a selected analyzed placement. Clicking either mode never silently
 starts Analyze. A board/rack edit clears both result surfaces.
 Switching modes in an open panel starts an eligible check independently.
+A missing selection blocks the Defensive calculation and shows guidance.
+The drawer can still reopen so the player can switch back to Offensive.
 Each mode reuses matching results and shows LoaderCircle while busy. The
 120 s timeout or a failure affects only that mode. Close to return to the board.
 Manual Board has no read-only state.

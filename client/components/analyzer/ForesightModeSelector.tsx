@@ -26,7 +26,9 @@ export default function ForesightModeSelector({
               : undefined
           }
           aria-pressed={mode === value}
-          className={`rounded-md px-2 py-1.5 text-xs font-bold capitalize ${mode === value ? "bg-background text-foreground shadow-sm" : "text-muted-foreground"}`}
+          className={`min-h-11 rounded-md px-2 py-1.5 text-sm font-bold capitalize ${
+            mode === value ? "bg-background text-foreground shadow-sm" : "text-muted-foreground"
+          }`}
         >
           {value}
         </button>

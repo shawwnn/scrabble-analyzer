@@ -1432,10 +1432,7 @@ export default function AnalyzerManual() {
           ) : undefined,
           tone: "analysis",
           onClick: runSelectedForesight,
-          disabled:
-            foresightMode === "defensive"
-              ? !defensiveForesightEligible
-              : !foresightEligible,
+          disabled: !foresightEligible,
         }}
         trailingActions={[
           {

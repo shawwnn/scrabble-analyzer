@@ -2134,10 +2134,7 @@ function PersistedActionGameShell({
           ) : undefined,
           tone: "analysis" as const,
           title: "Run selected Foresight mode",
-          disabled:
-            !canAct ||
-            !analysisRack.length ||
-            (foresightMode === "defensive" && !defensiveForesightEligible),
+          disabled: !canAct || !analysisRack.length || userNeedsRackTiles,
           onClick: runSelectedForesight,
         }
       : undefined;

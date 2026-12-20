@@ -1,4 +1,4 @@
-import { initialAnalysis } from "@/lib/initial-analysis";
+import { initialAnalysis, loadInitialAnalysis } from "@/lib/initial-analysis";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
@@ -69,7 +69,6 @@ import {
   getForesightEligibility,
   isForesightEligible,
 } from "@/lib/foresight-eligibility";
-import { waitForAnalyzerWarmup } from "@/lib/analyzer-warmup";
 import { fixtureToBoard, type AnalyzerFixture } from "@/lib/analyzer-fixture";
 import { setAnalysisResult } from "@/lib/analyzer-upload-store";
 import { normalizeRack } from "@/lib/rack";
@@ -651,8 +650,7 @@ export default function AnalyzerManual() {
     analysis.reset();
     const stillCurrent = analysis.capture();
     try {
-      await waitForAnalyzerWarmup().catch(() => undefined);
-      const result = await requestSharedAnalysis(initialAnalysis(board, rack, allowInvalidBoardWords));
+      const result = await loadInitialAnalysis(initialAnalysis(board, rack, allowInvalidBoardWords));
       if (!stillCurrent()) return null;
       setDictionaryOverrideIssues([]);
       analysis.accept(result);

@@ -1,3 +1,4 @@
+import { initialAnalysis, loadInitialAnalysis } from "./initial-analysis";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { AnalyzeRequest, AnalyzeResponse } from "@shared/api";
 
@@ -38,4 +39,13 @@ describe("shared Analyze cache", () => {
     });
     expect(requestAnalysis).toHaveBeenCalledTimes(3);
   });
+});
+
+it("joins simultaneous initial actions and reuses the result after a shuffle", async () => {
+  clearSharedAnalysisCache();
+  requestAnalysis.mockReset().mockResolvedValue(response);
+  const load = () => loadInitialAnalysis(initialAnalysis([], ["A", "T"]));
+  expect(await Promise.all([load(), load(), load()])).toEqual([response, response, response]);
+  expect(await loadInitialAnalysis(initialAnalysis([], ["T", "A"]))).toBe(response);
+  expect(requestAnalysis).toHaveBeenCalledOnce();
 });

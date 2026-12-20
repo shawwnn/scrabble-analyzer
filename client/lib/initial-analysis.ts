@@ -1,5 +1,6 @@
 import type { AnalyzeRequest, BoardTileInput } from "@shared/api";
-import { ANALYZER_WARMUP_DICTIONARIES } from "./analyzer-warmup";
+import { requestSharedAnalysis } from "./shared-analysis-cache";
+import { ANALYZER_WARMUP_DICTIONARIES, waitForAnalyzerWarmup } from "./analyzer-warmup";
 
 export function initialAnalysis(
   board: BoardTileInput[],
@@ -10,4 +11,9 @@ export function initialAnalysis(
     board, rack, dictionaries: [...ANALYZER_WARMUP_DICTIONARIES],
     limitPerWordLength: 5, allowInvalidBoardWords,
   };
+}
+
+export async function loadInitialAnalysis(request: AnalyzeRequest) {
+  await waitForAnalyzerWarmup(request.dictionaries).catch(() => undefined);
+  return requestSharedAnalysis(request);
 }

@@ -1,4 +1,4 @@
-import { initialAnalysis } from "@/lib/initial-analysis";
+import { initialAnalysis, loadInitialAnalysis } from "@/lib/initial-analysis";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type {
   AnalyzeResponse,
@@ -11,7 +11,6 @@ import AnalysisSuggestions, {
 import DictionaryWarningDialog from "@/components/DictionaryWarningDialog";
 import { Button } from "@/components/ui/button";
 import { AnalysisRequestError } from "@/lib/analyze-api";
-import { waitForAnalyzerWarmup } from "@/lib/analyzer-warmup";
 import { loadWordPlacements } from "@/lib/analyzer-analysis";
 import { requestSharedAnalysis } from "@/lib/shared-analysis-cache";
 import { boardToAnalysisInput } from "@/lib/analysis-input";
@@ -169,8 +168,7 @@ export default function GameAnalysisPanel({
       updateCache({ error: "", dictionaryIssues: [] });
 
       try {
-        await waitForAnalyzerWarmup().catch(() => undefined);
-        const result = await requestSharedAnalysis(
+        const result = await loadInitialAnalysis(
           initialAnalysis(boardToAnalysisInput(board), rackLetters, allowInvalidBoardWords),
         );
         if (currentRequestId !== requestId.current) return;

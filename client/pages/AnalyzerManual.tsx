@@ -35,6 +35,7 @@ import {
   type ForesightPanelStage,
 } from "@/components/analyzer/foresight-panel-model";
 import { useManualAnalysis } from "@/hooks/useManualAnalysis";
+import { useExpandedForesight } from "@/hooks/useExpandedForesight";
 import { useForesightModes } from "@/hooks/useSequentialForesightQueue";
 import { useHasCoarsePointer, useIsMobile } from "@/hooks/use-mobile";
 import { loadWordPlacements } from "@/lib/analyzer-analysis";
@@ -276,6 +277,7 @@ export default function AnalyzerManual() {
         }
       : null;
   const activeForesightState = foresightQueueSnapshot.modes[foresightMode];
+  const expanded = useExpandedForesight(offensiveForesightJob);
   const selectedForesightJob =
     foresightMode === "offensive"
       ? offensiveForesightJob
@@ -978,6 +980,7 @@ export default function AnalyzerManual() {
                   open={foresightOpen}
                   stage={foresightStage}
                   result={foresightResult}
+                  expanded={expanded}
                   errorMessage={foresightError ?? undefined}
                   disabled={!foresightEligible}
                   blockedMessage={
@@ -1351,6 +1354,7 @@ export default function AnalyzerManual() {
                   open={foresightOpen}
                   stage={foresightStage}
                   result={foresightResult}
+                  expanded={expanded}
                   errorMessage={foresightError ?? undefined}
                   disabled={!foresightEligible}
                   showTrigger={false}

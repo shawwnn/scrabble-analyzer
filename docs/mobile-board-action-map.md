@@ -114,6 +114,11 @@ collapsible panel below the board on compact screens. The mode selector keeps
 Offensive and Defensive results separate. Offensive starts with up to five
 Analyze placements, selected placement first, using only tiles kept after each play.
 The quick result never assumes that a predicted draw is already on the rack.
+Inside Offensive results, the text button `foresight-expand` checks all legal
+placements with at most one newly drawn tile. It is unavailable in read-only
+views and disabled while checking or after success. Expand the wider results
+to preview a current move and return to the board. Quick results remain visible
+during loading or failure. Retry after errors. Closing preserves matching results.
 Both modes require a completed
 Analyze result for the exact current board and rack; Defensive additionally
 requires a selected analyzed placement. Clicking either mode never silently

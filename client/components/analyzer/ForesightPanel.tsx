@@ -1,4 +1,5 @@
 import { ChevronDown, LoaderCircle, Telescope } from "lucide-react";
+import type { useExpandedForesight } from "@/hooks/useExpandedForesight";
 import { useForesightPaint } from "@/hooks/useForesightPaint";
 import { useEffect, useState } from "react";
 import type { Move } from "@shared/api";
@@ -19,6 +20,7 @@ type Props = {
   onRun: () => void;
   onToggle: () => void;
   className?: string;
+  expanded?: ReturnType<typeof useExpandedForesight>;
   result?: ForesightResponse | null;
   errorMessage?: string;
   disabled?: boolean;
@@ -34,6 +36,7 @@ export default function ForesightPanel({
   onRun,
   onToggle,
   className = "",
+  expanded,
   result = null,
   errorMessage,
   disabled = false,
@@ -124,6 +127,34 @@ export default function ForesightPanel({
             <p role="alert" className="text-xs text-destructive">
               {errorMessage}
             </p>
+          )}
+          {expanded && result?.scope === "quick" && (
+            <>
+              <button
+                type="button"
+                data-action-id="foresight-expand"
+                className="min-h-11 w-full rounded-lg border px-2 text-sm font-semibold disabled:opacity-60"
+                disabled={disabled || expanded.busy || expanded.result?.status === "ready"}
+                onClick={expanded.run}
+              >
+                {expanded.busy ? "Checking more plays…" : "Check all placements with up to one new tile"}
+              </button>
+              {expanded.error && <p role="alert">{expanded.error}</p>}
+              {Boolean(expanded.result?.candidateGroups?.length) && (
+                <details>
+                  <summary className="min-h-11 cursor-pointer py-3">Wider search · best so far</summary>
+                  {expanded.result.candidateGroups.map((group, i) => (
+                    <ForesightCandidateGroupSummary
+                      key={group.id} group={group} index={i}
+                      open={openCandidateId === group.id}
+                      onOpenChange={(next) => setOpenCandidateId(next ? group.id : null)}
+                      onPreviewMove={onPreviewMove} previewDisabled={previewDisabled}
+                      bestImmediateScore={result.bestImmediateScore}
+                    />
+                  ))}
+                </details>
+              )}
+            </>
           )}
           {result?.progress && (
             <p className="text-xs text-muted-foreground">

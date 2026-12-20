@@ -104,6 +104,7 @@ import { useAnalyzerWarmup } from "@/hooks/useAnalyzerWarmup";
 import { useTileHotkeys, type TileHotkey } from "@/hooks/useTileHotkeys";
 import { useTileSelectionPreview } from "@/hooks/useTileSelectionPreview";
 import { useTurnNavigation } from "@/hooks/useTurnNavigation";
+import { useExpandedForesight } from "@/hooks/useExpandedForesight";
 import { useForesightModes } from "@/hooks/useSequentialForesightQueue";
 import {
   deletePersistedGame,
@@ -756,6 +757,7 @@ function PersistedActionGameShell({
           },
         }
       : null;
+  const expanded = useExpandedForesight(offensiveForesightJob);
   const selectedForesightJob =
     foresightMode === "offensive"
       ? offensiveForesightJob
@@ -2395,6 +2397,7 @@ function PersistedActionGameShell({
                   showHeading={!compactForesight}
                   stage={foresightStage}
                   result={foresightResult}
+                  expanded={expanded}
                   errorMessage={foresightError ?? undefined}
                   onRun={runSelectedForesight}
                   onToggle={() => setForesightOpen((open) => !open)}

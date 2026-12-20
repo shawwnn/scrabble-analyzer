@@ -36,3 +36,23 @@ export function findBoardWords(
   }
   return words;
 }
+
+export function validHook(
+  board: ReadonlyArray<BoardTileInput>,
+  square: string,
+  letter: string,
+  direction: Direction,
+  word: string,
+  dictionary: { isWord: (word: string) => boolean },
+): boolean {
+  const row = Number(square.slice(1)) - 1;
+  const col = square.charCodeAt(0) - 65;
+  if (board.some((tile) => tile.row === row && tile.col === col)) return false;
+  return findBoardWords([...board, { row, col, letter }]).every((line) => {
+    const horizontal = line.direction === "horizontal";
+    const offset = horizontal ? col - line.col : row - line.row;
+    if (horizontal ? row !== line.row : col !== line.col) return true;
+    if (offset < 0 || offset >= line.word.length) return true;
+    return direction === line.direction ? line.word === word : dictionary.isWord(line.word);
+  });
+}

@@ -31,3 +31,12 @@ describe("existing board hook exposure", () => {
     });
   });
 });
+
+it("rejects ABIDE if A would make an illegal perpendicular word", () => {
+  const context = normalizeDefensiveInput({
+    board: [..."BIDE"].map((letter, i) => ({ row: i + 1, col: 3, letter })),
+    rack: [], bag: ["A"], candidates: [], dictionary: "CSW2024",
+  });
+  context.board.push({ row: 0, col: 2, letter: "Q" });
+  expect(detectExistingBoardHooks(context, createDictionary(["ABIDE"]))).toEqual([]);
+});

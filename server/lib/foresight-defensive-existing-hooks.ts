@@ -3,7 +3,7 @@ import { getPremium } from "../../shared/premiums.js";
 import type { Dictionary } from "./dictionary.js";
 import type { DefensiveForesightContext } from "./foresight-defensive-input.js";
 import { projectForesightBoard } from "./foresight-board.js";
-import { findBoardWords } from "./foresight-defensive-board-words.js";
+import { findBoardWords, validHook } from "./foresight-defensive-board-words.js";
 import { defensiveWarning } from "./foresight-defensive-warning.js";
 const coord = (row: number, col: number) => `${String.fromCharCode(65 + col)}${row + 1}`;
 export function detectExistingBoardHooks(
@@ -27,6 +27,7 @@ export function detectExistingBoardHooks(
         if (!count) continue;
         const word = before ? `${letter}${line.word}` : `${line.word}${letter}`;
         if (found.has(`${word}|${square}`) || !dictionary.isWord(word)) continue;
+        if (!validHook(board, coord(row, col), letter, line.direction, word, dictionary)) continue;
         found.add(`${word}|${square}`);
         const premium = getPremium(row, col);
         warnings.push({

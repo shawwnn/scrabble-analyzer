@@ -3,7 +3,7 @@
 Started 2026-12-20 on `feature/hint-training` from `main` at `6c5ba2d`.
 
 **Current stage** — Planning only. No feature code or board actions have changed.
-Resume with Q1 and Q2 before implementing the computation.
+Q1 and Q2 are settled. Resume with Q2a for multiple dictionaries, then Q3–Q6.
 
 **Goal** — Let a player try to find a competitive move independently before seeing the answers. Measure success by how little help the player needs.
 
@@ -13,10 +13,12 @@ Resume with Q1 and Q2 before implementing the computation.
 | --- | --- | --- |
 | D1 | Support Manual Board and Game. | Both use the same clue logic. Design for mobile first. Desktop comes later. |
 | D2 | Keep Hint and Analyze available as distinct actions. | A player can ask for help, open full analysis whenever they choose, then return to hints. Hint alone must never open results or preview an answer. |
-| D3 | Use the three highest-scoring candidates from the initial Analyze results. | Analyze owns the search. Hint reads its output. No hint-specific query, endpoint, placement lookup, or second search. |
+| D3 | Use the three highest-scoring distinct words from the initial Analyze results. | Analyze owns the search. Hint reads its output. No hint-specific query, endpoint, placement lookup, or second search. |
 | D4 | Preserve revealed clues for the same challenge. | Opening Analyze midway must preserve progress. Once all available hints are revealed, every further Hint tap shows the complete set again, even after switching controls. |
 | D5 | Reuse the strip above the board for mobile hints. | Inspect existing status, last move and placement navigation behavior before settling the layout. Flag overlap and ask for a decision before changing or hiding controls. |
 | D6 | Work in stages. | Computation first, then mobile UI inspection and decisions, then integration in both modes. Defer desktop work. |
+| D7 | Q1 resolved (B). Count each word once. | Rank each distinct word by its highest-scoring placement in the initial results. Another placement of the same word cannot take a second slot. |
+| D8 | Q2 resolved. Analyze owns dictionary selection. | Both buttons use the same dictionary logic, defaults and overrides even when Hint opens first. Hint has no separate dictionary list, selector or fallback. Future changes belong in Analyze and flow through to Hint. |
 
 ## How Hint should follow future Analyze changes
 
@@ -34,10 +36,14 @@ Proposed implementation contract for D3
 3. Derive clues locally from the original points-ranked candidates. Keep the player's hint progress separate from the result cache and from the visibility of either panel. Changing a display sort or opening a preview should not rewrite clues.
 4. When Analyze changes its dictionaries, request options, ranking or result shape, update the shared path and its tests. Avoid copying today's settings into Hint. Revisit D3 explicitly if Analyze stops providing enough scoring data.
 
-**Important limitation** — [Analyze groups](../client/lib/suggestion-groups.ts)
-can represent a word by its best placement. Three top words can differ from
-three top placements. Verify what the initial response contains before promising
-an exact placement rank. Do not fetch missing placements for hints.
+[Analyze groups](../client/lib/suggestion-groups.ts) expose the best placement
+for each word. For example, BREAK at 48 and 46, BRAKE at 44 and BAKER at 42
+yield BREAK (48), BRAKE (44) and BAKER (42). Verify that the initial response
+covers the ranking without fetching more placements.
+
+Both modes currently request CSW2024 and NWL2023. Analyze can display separate
+dictionary sections. Q2a concerns how to form one quiz from those sections,
+not which dictionaries to request.
 
 ## Proposals awaiting approval
 
@@ -51,8 +57,7 @@ Record each answer here, promote confirmed choices to the decision table, and ap
 
 | ID | Ask at | Question | Suggested starting point |
 | --- | --- | --- | --- |
-| Q1 | Computation | If one word has several high-scoring placements, should it occupy several slots? | Use three distinct words by best score from the initial results. Verify coverage first. |
-| Q2 | Computation | Which dictionary determines the challenge when CSW and NWL disagree? | Use the player's active Analyze dictionary. Resolve the default when Hint opens first. |
+| Q2a | Computation | When Analyze returns multiple dictionary sections without one overall ranking, which words qualify for the quiz? | Pool the sections, count each word once at its best score and retain its dictionary labels. Follow any shared overall ranking Analyze provides. |
 | Q3 | Computation | What counts as success with ties or fewer than three candidates? | Accept legal scores at or above the last qualifying score. Avoid unsupported rank claims. |
 | Q4 | Computation | Should clues narrow toward one target or always describe all three? How many levels? | Start with shared clues, narrow consistently, offer up to four useful clues. |
 | Q5 | Computation | Which changes start a new challenge? Should progress survive reloads? | Keep progress across shuffle, temporary attempts and previews. Reset on a real position, dictionary or turn change. Start with session-only progress. |
@@ -65,7 +70,8 @@ Record each answer here, promote confirmed choices to the decision table, and ap
 
 ### 1. Shared computation
 
-- [ ] Trace the initial response in both modes. Resolve Q1–Q6 and document the candidate selection rule.
+- [ ] Trace the initial response in both modes. Resolve Q2a and Q3–Q6.
+- [ ] Change Analyze’s dictionary configuration in a test. Verify Hint follows it in both modes and both button orders without changes to Hint.
 - [ ] Count analysis calls for Hint first, Analyze first, rapid alternating taps and cached results. Expect one initial search per uncached matching request and zero additional searches for clues.
 - [ ] Test empty results, one or two candidates, ties, duplicate words, blanks, opening moves, conflicting dictionaries and clues that would give away the answer.
 - [ ] Test failed requests, retry, dictionary override and a late response after a position change. Never show stale hints.
@@ -90,3 +96,4 @@ Record each answer here, promote confirmed choices to the decision table, and ap
 | Date | Record |
 | --- | --- |
 | 2026-12-20 | Captured D1–D6, separated earlier proposals from commitments and opened Q1–Q9. |
+| 2026-12-20 | Resolved Q1 and Q2 as D7 and D8. Opened Q2a for the case where Analyze returns separate dictionary rankings. |

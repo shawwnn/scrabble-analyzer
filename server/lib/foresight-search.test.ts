@@ -6,6 +6,7 @@ import { createDictionary, loadDictionary } from "./dictionary";
 import {
   generateForesightCurrentMoves,
   searchForesightScenarios,
+  searchForesightScenariosProgressively,
 } from "./foresight-search";
 
 const candidate = {
@@ -305,4 +306,25 @@ it("permits existing mismatches only by request and still validates new words", 
   expect(generateForesightCurrentMoves(allowed, dictionary)).toEqual([]);
   const playable = createDictionary(["AT", "ATE", "GO", "GOT"]);
   expect(generateForesightCurrentMoves({ ...allowed, rack: ["O", "T"] }, playable).length).toBeGreaterThan(0);
+});
+
+it("streams the exact selected placement first and retains it when the leaders change", async () => {
+  const dictionary = createDictionary(["AT", "TA", "ATE", "EAT", "TEA", "ETA", "AE", "ET"]);
+  const input: ForesightRequest = {
+    scope: "expanded", board: [], rack: ["A", "T", "E", "A", "T"], bag: ["E"], dictionary: "CSW2024",
+  };
+  const moves = generateForesightCurrentMoves(input, dictionary);
+  const selected = moves[moves.length - 1];
+  const progress: number[] = [];
+  const result = await searchForesightScenariosProgressively(
+    { ...input, candidates: [selected] }, dictionary, (update) => {
+      if (!update.progress?.completedCurrentPlays) return;
+      expect(update.selectedGroup?.currentMove).toEqual(selected);
+      progress.push(update.progress.completedCurrentPlays);
+    },
+  );
+  expect(progress[0]).toBe(1);
+  expect(progress.length).toBeGreaterThan(1);
+  expect(result.selectedGroup?.currentMove).toEqual(selected);
+  expect(result.progress?.completedCurrentPlays).toBe(moves.length);
 });

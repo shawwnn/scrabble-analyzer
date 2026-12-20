@@ -28,13 +28,13 @@ function branchLabel(branch: ForesightScenario): string {
   if (!futureMove) return "Current play only";
   const tiles = branch.favorableTiles
     .map((tile) => (tile === "?" ? "blank" : tile))
-    .join(", ");
-  const drawLabel = tiles ? `draw ${tiles}` : "use leave";
+    .join(" + ");
+  const drawLabel = tiles ? `need ${tiles}` : "use kept tiles";
   const alternateCount = branch.alternateDraws?.length ?? 0;
   const alternates = alternateCount
     ? ` · +${alternateCount} draw option${alternateCount === 1 ? "" : "s"}`
     : "";
-  return `${futureMove.word} · ${drawLabel}${alternates}`;
+  return `${futureMove.word} at ${coordinate(futureMove.row, futureMove.col)} · ${drawLabel}${alternates}`;
 }
 
 function branchActionLabel(
@@ -142,7 +142,7 @@ export default function ForesightCandidateGroupSummary({
         <div className="space-y-2 border-t border-border p-2">
           {group.branches.length > 0 && (
             <p className="px-1 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-              Next-turn options · certainty, probability, then points
+              Next turn if unblocked · tap to preview this turn
             </p>
           )}
           <div className="space-y-1">
@@ -167,13 +167,13 @@ export default function ForesightCandidateGroupSummary({
                 <span className="shrink-0 font-semibold text-foreground">
                   {branchIndex + 1}
                 </span>
-                <span className="min-w-0 flex-1 truncate">
+                <span className="min-w-0 flex-1 break-words">
                   {branch.futureMove
                     ? branchLabel(branch)
                     : "Current play only"}
                 </span>
                 <span className="shrink-0 text-right text-[11px]">
-                  {branch.futureMove ? foresightProbabilityLabel(branch) : "—"}
+                  {branch.futureMove && (branch.requiredDrawCount ? foresightProbabilityLabel(branch) : "No draw")}
                 </span>
               </button>
             ))}
@@ -188,7 +188,7 @@ export default function ForesightCandidateGroupSummary({
           {selectedBranch && (
             <div className="border-t border-border pt-2">
               <p className="px-1 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                Selected continuation · Path {selectedBranchIndex + 1}
+                Next play · option {selectedBranchIndex + 1}
               </p>
               <ForesightScenarioSummary scenario={selectedBranch} />
             </div>

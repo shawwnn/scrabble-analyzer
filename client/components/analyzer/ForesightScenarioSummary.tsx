@@ -25,12 +25,7 @@ export default function ForesightScenarioSummary({ scenario }: Props) {
   const future = scenario.futureMove;
   return (
     <div className="space-y-1 rounded-lg border border-border bg-background/80 p-3 text-xs">
-      {scenario.rankingScore !== null && (
-        <p className="font-semibold text-primary">
-          Expected future: {scenario.expectedFutureScore?.toFixed(1)} ·
-          combined: {scenario.rankingScore.toFixed(1)}
-        </p>
-      )}
+      <p>Squares use column then row. A blank can stand for a letter and scores zero.</p>
       {future && (
         <p>
           Next: <span className="font-semibold">{future.word}</span> ·{" "}
@@ -40,18 +35,19 @@ export default function ForesightScenarioSummary({ scenario }: Props) {
       )}
       {future && (
         <p className="font-semibold text-primary">
-          Potential two-turn points: {scenario.currentMove.score} +{" "}
+          If unblocked, two turns could score {scenario.currentMove.score} +{" "}
           {future.score} = {scenario.projectedScore ?? "—"}
         </p>
       )}
+      <details>
+        <summary className="min-h-10 cursor-pointer py-2">Draws and assumptions</summary>
       {future && (
         <p>
-          Draw dependency: {scenario.requiredDrawCount} tile
-          {scenario.requiredDrawCount === 1 ? "" : "s"}
+          {scenario.requiredDrawCount ? "Draw these together" : "No new tiles needed"}
           {scenario.missingLetters.length
-            ? ` · needs ${scenario.missingLetters.join(", ")}`
-            : " · all tiles available from leave"}
-          {` · ${scenario.refillCount}-tile refill · ${foresightProbabilityLabel(scenario)}`}
+            ? ` · needs ${scenario.missingLetters.join(" + ")}`
+            : ""}
+          {` · ${scenario.refillCount}-tile refill · tile availability ${foresightProbabilityLabel(scenario)}`}
         </p>
       )}
       {scenario.alternateDraws && (
@@ -69,7 +65,7 @@ export default function ForesightScenarioSummary({ scenario }: Props) {
         </p>
       )}
       <p className="text-muted-foreground">
-        Bingo monitor: {scenario.bingoMonitoring.horizontal} horizontal ·{" "}
+        Sampled seven-tile plays · {scenario.bingoMonitoring.horizontal} horizontal ·{" "}
         {scenario.bingoMonitoring.vertical} vertical
         {scenario.bingoMonitoring.routes.length
           ? ` · ${scenario.bingoMonitoring.routes
@@ -84,7 +80,7 @@ export default function ForesightScenarioSummary({ scenario }: Props) {
           ? `${scenario.interveningResponse?.word ?? "provided move"} included.`
           : "not modeled in this result."}
       </p>
-      <p className="text-muted-foreground">{scenario.reason}</p>
+      </details>
     </div>
   );
 }

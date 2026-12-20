@@ -51,12 +51,16 @@ export default function ForesightPanel({
     result?.candidateGroups ??
     (result ? groupForesightScenarios(result.scenarios) : []);
   useForesightPaint("offensive", open && (groups.length > 0 || result?.status === "unavailable"));
+  const [openExpandedId, setOpenExpandedId] = useState<string | null>(null);
   const [openCandidateId, setOpenCandidateId] = useState<
     string | null | undefined
   >(undefined);
 
   useEffect(() => {
-    if (!result) setOpenCandidateId(undefined);
+    if (!result) {
+      setOpenCandidateId(undefined);
+      setOpenExpandedId(null);
+    }
   }, [result]);
 
   return (
@@ -128,13 +132,14 @@ export default function ForesightPanel({
               {errorMessage}
             </p>
           )}
-          {expanded && result?.scope === "quick" && (
+          {expanded && !previewDisabled && result?.scope === "quick" && (
             <>
               <button
                 type="button"
                 data-action-id="foresight-expand"
                 className="min-h-11 w-full rounded-lg border px-2 text-sm font-semibold disabled:opacity-60"
-                disabled={disabled || expanded.busy || expanded.result?.status === "ready"}
+                disabled={disabled || expanded.busy || expanded.result?.status === "ready"
+                  || expanded.result?.status === "unavailable"}
                 onClick={expanded.run}
               >
                 {expanded.busy ? "Checking more plays…" : "Check all placements with up to one new tile"}
@@ -151,8 +156,8 @@ export default function ForesightPanel({
                   {expanded.result.candidateGroups.map((group, i) => (
                     <ForesightCandidateGroupSummary
                       key={group.id} group={group} index={i}
-                      open={openCandidateId === group.id}
-                      onOpenChange={(next) => setOpenCandidateId(next ? group.id : null)}
+                      open={openExpandedId === group.id}
+                      onOpenChange={(next) => setOpenExpandedId(next ? group.id : null)}
                       onPreviewMove={onPreviewMove} previewDisabled={previewDisabled}
                       bestImmediateScore={result.bestImmediateScore}
                     />

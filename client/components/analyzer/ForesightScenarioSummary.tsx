@@ -41,13 +41,19 @@ export default function ForesightScenarioSummary({ scenario }: Props) {
       )}
       <details>
         <summary className="min-h-10 cursor-pointer py-2">Draws and assumptions</summary>
-      {future && (
+        <DrawEvidence scenario={scenario} />
+      </details>
+    </div>
+  );
+}
+
+function DrawEvidence({ scenario }: Props) {
+  const draw = scenario.favorableTiles.map((tile) => tile === "?" ? "blank" : tile);
+  return (
+    <>
+      {draw.length > 0 && (
         <p>
-          {scenario.requiredDrawCount ? "Draw these together" : "No new tiles needed"}
-          {scenario.missingLetters.length
-            ? ` · needs ${scenario.missingLetters.join(" + ")}`
-            : ""}
-          {` · ${scenario.refillCount}-tile refill · chance of shown draw ${foresightProbabilityLabel(scenario)}`}
+          Draw {draw.join(" + ")} in a {scenario.refillCount}-tile refill · {foresightProbabilityLabel(scenario)}
         </p>
       )}
       {scenario.alternateDraws && (
@@ -80,7 +86,6 @@ export default function ForesightScenarioSummary({ scenario }: Props) {
           ? `${scenario.interveningResponse?.word ?? "provided move"} included.`
           : "not modeled in this result."}
       </p>
-      </details>
-    </div>
+    </>
   );
 }

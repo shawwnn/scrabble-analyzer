@@ -115,7 +115,7 @@ Analyze placements, selected placement first, using only tiles kept after each p
 The quick result never assumes that a predicted draw is already on the rack.
 Inside Offensive results, the text button `foresight-expand` checks all legal
 placements with at most one newly drawn tile. It is unavailable in read-only
-views and disabled while checking or after success. Expand the wider results
+views and disabled during a search or after it completes, including an empty result. Expand the wider results
 to preview a current move and return to the board. Quick results remain visible
 during loading or failure. Retry after errors. Closing preserves matching results.
 Manual Board requires Analyze for the current board and rack. Game reuses

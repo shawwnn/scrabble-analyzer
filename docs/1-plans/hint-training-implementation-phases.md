@@ -1,6 +1,6 @@
 # Hint training implementation phases
 
-Branch `feature/hint-training` · Planning baseline `bb637c0` · Group A complete. Awaiting approval for B.
+Branch `feature/hint-training` · Planning baseline `bb637c0` · Group B in progress.
 Use [the decision log](../hint-training-decisions.md) for D1–D26. D26 settles the older Q4 row.
 Leave that document unchanged. Record future phase results here or in the corresponding local commit.
 
@@ -62,7 +62,7 @@ No controls or requests changed. Group C still needs to establish legality for a
 
 Depends on A. Deliver a deterministic sequence using D26 and the original board. Test a near miss per category.
 
-- [ ] B1 (40) Derive board region and direction. Exclude ambiguous single tiles and obvious opening clues.
+- [x] B1 (40) Derive board region and direction. Exclude ambiguous single tiles and obvious opening clues.
 - [ ] B2 (40) Identify newly covered premiums. Test reused squares and blanks on letter bonuses.
 - [ ] B3 (40) Detect multiple words and parallel plays. Verify geometry before claiming adjacency.
 - [ ] B4 (40) Detect hooks. Distinguish extending a word from merely crossing it.

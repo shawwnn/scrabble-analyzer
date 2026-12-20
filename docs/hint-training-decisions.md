@@ -3,7 +3,7 @@
 Started 2026-12-20 on `feature/hint-training` from `main` at `6c5ba2d`.
 
 **Current stage** — Planning only. No feature code or board actions have changed.
-Q1 through Q3 are settled. Resume with Q3a, then Q4 and Q6.
+Q1 through Q3 are settled. Resume with Q6 (Manual Board attempts), then Q3a and Q4.
 
 **Goal** — Let a player try to find a competitive move independently before seeing the answers. Measure success by how little help the player needs.
 
@@ -29,6 +29,9 @@ Q1 through Q3 are settled. Resume with Q3a, then Q4 and Q6.
 | D16 | Q5 resolved. Keep unlocked hints for the same challenge, including after refresh. | Preserve progress across rack shuffles, Analyze, previews, Tile Bag, Menu, draft placements and undoing attempts. Reset when the original board, actual rack letters or Analyze dictionary selection changes, or a game turn is submitted. |
 | D17 | Show the exact point gap when checking an attempt. | For a legal move below the cutoff, subtract the actual score from the qualifying score. With 35 against 43, show “8 points short of the top 3.” At or above the cutoff, confirm success. Keep the answers hidden. |
 | D18 | Reuse the status strip above the board for five seconds. | Temporarily show attempt feedback in Game’s LastMoveIndicator or Manual Board’s PlacementCycler. Then restore the previous label or preview. If the underlying state changed, show the current status instead of stale text. |
+| D19 | Check a tentative move on demand, even before the first hint. | Checking never consumes, reveals or resets a clue, opens results or submits a move. Use the same Analyze computation and D17–D18 feedback at every hint level. Idle time alone never triggers a check. |
+| D20 | Mobile and tablet only — hold Hint for two seconds. | Keep the gesture hidden on the visible button. A completed hold checks once. Releasing it must not also trigger a tap. A normal tap requests a hint. |
+| D21 | Desktop follow-up — provide a separate Check button. | Use the same check action as the compact layouts. Desktop Hint has no hold gesture. Defer layout and implementation until after mobile. |
 
 ## How Hint should follow future Analyze changes
 
@@ -42,7 +45,7 @@ from drifting.
 Proposed implementation contract for D3
 
 1. Give Analyze one reusable way to build and run the initial request. Keep each mode's board and rack sourcing, eligibility checks, warmup, dictionary warnings and overrides. Separate obtaining data from opening results.
-2. Whichever button runs first starts normal Analyze work if needed. The other joins that work or reads its result. Repeated taps must never start competing searches.
+2. Whichever action runs first (Hint, Check or Analyze) starts normal Analyze work if needed. Each subsequent action joins that work or reads its result. Repeated taps must never start competing searches.
 3. Derive clues locally from the original points-ranked candidates. Keep the player's hint progress separate from the result cache and from the visibility of either panel. Changing a display sort or opening a preview should not rewrite clues.
 4. When Analyze changes its dictionaries, request options, ranking or result shape, update the shared path and its tests. Avoid copying today's settings into Hint. Revisit D3 explicitly if Analyze stops providing enough scoring data.
 
@@ -59,7 +62,7 @@ not prove a word is invalid in another dictionary.
 ## Proposals awaiting approval
 
 - Begin with an unaided attempt. Offer optional clues about strategy, board area, rack tiles and word length. Skip obvious or revealing clues. Keep every clue consistent with at least one remaining candidate.
-- Let the player check a tentative move repeatedly without submitting it. Never automatically reveal the solution.
+- On Manual Board, capture the original board and full rack before the first rack tile is placed. The [board editor](../client/hooks/useBoardEditor.ts) currently changes both immediately. Decide how to distinguish a draft from a permanent edit before implementing Check.
 - Keep training preferences, statistics and desktop layout on the backlog. The earlier suggestion to replace Analyze with Hint by default has no approval.
 
 ## Open decisions
@@ -70,10 +73,12 @@ Record each answer here, promote confirmed choices to the decision table, and ap
 | --- | --- | --- | --- |
 | Q3a | Computation | What counts as success with only one or two distinct words? | Accept legal scores at or above the last qualifying score. Avoid unsupported rank claims. |
 | Q4 | Computation | How should Hint choose clues among the three eligible moves? | Start with shared clues and narrow consistently. |
-| Q6 | Computation | What triggers a check? How should Manual distinguish an attempt from editing the board? | Use an explicit Check my move action. Keep draft tiles separate from the original position. |
-| Q7 | Mobile review | Does the first tap show a clue or start an unaided challenge? Does reopening midway advance it? | Reopen at the current level with an explicit Next hint action. |
+| Q6 | Computation | How should Manual distinguish an attempt from editing the board before Hint has ever been pressed? | Treat tiles played from the rack as a draft and direct board edits as setup. Keep a way to make a draft permanent. |
+| Q7 | Mobile review | After another panel closes, should tapping Hint recap the previous clues or advance? | Resume at the next clue until the recap limit in D15. |
 | Q8 | Mobile review | Where do both buttons go? What happens when hints compete with last move, placement arrows or a warning? | Inspect narrow screens together before choosing priority, expansion and dismissal. |
 | Q9 | Mobile review | Should Hint appear on opponent, historical, completed or read-only turns? | Start with playable user turns and Manual Board. Keep existing Analyze access. |
+| Q10 | Mobile review | How should a canceled hold, empty attempt or invalid play behave? | Cancel without unlocking a clue. Show a brief instruction for missing or invalid tiles. |
+| Q11 | Mobile review | Is the gesture simply unadvertised or restricted to a specific account? | Treat hidden as unadvertised unless account access is required. Review accessible controls. |
 
 ## Verification checklist by stage
 
@@ -82,7 +87,7 @@ Record each answer here, promote confirmed choices to the decision table, and ap
 - [ ] Trace the initial response in both modes. Resolve Q3a, Q4 and Q6.
 - [ ] Change Analyze’s dictionary configuration in a test. Verify Hint follows it in both modes and both button orders without changes to Hint.
 - [ ] Verify a shared word with different scores occupies one slot without a label. Check exclusive labels in both directions, a renamed dictionary and a single-dictionary search.
-- [ ] Count analysis calls for Hint first, Analyze first, rapid alternating taps and cached results. Expect one initial search per uncached matching request and zero additional searches for clues.
+- [ ] Count analysis calls for Check first with the original rack and board, Hint first, Analyze first, rapid alternating taps and cached results. Expect one initial search per uncached matching request and zero additional searches for clues.
 - [ ] With scores of 48, 46 and 43, accept a fourth word scoring 43 or higher. Reject a 42-point placement and any illegal move.
 - [ ] Verify that tap five after four clues and tap three after two available clues both recap the unlocked set without revealing the answer.
 - [ ] Verify that different positions can produce different first clue types and that at least one candidate fits the entire clue sequence.
@@ -92,10 +97,11 @@ Record each answer here, promote confirmed choices to the decision table, and ap
 ### 2. Mobile inspection before integration
 
 - [ ] Inspect Manual's [PlacementCycler](../client/components/PlacementCycler.tsx) and Game's [LastMoveIndicator usage](../client/pages/Game.tsx) with status text, previews and arrows.
-- [ ] Check narrow widths, long clues, all hints reopened, drawer transitions and touch targets. Keep the board first and the rack directly below it. Show any conflicts to the user and settle Q7–Q9 before changing the layout.
+- [ ] Check narrow widths, long clues, all hints reopened, drawer transitions and touch targets. Keep the board first and the rack directly below it. Show any conflicts to the user and settle Q7–Q11 before changing the layout.
 
 ### 3. Mobile integration
 
+- [ ] On mobile and tablet, verify idle time does nothing. Hold Hint for two seconds before any clue, midway and at the cap. Check exactly once per hold with no extra tap on release. Verify the next tap after an unaided check still gives clue one.
 - [ ] In both modes, unlock hints, shuffle, try and undo a placement, open Tile Bag and Menu, then refresh the unchanged position. Verify the same clues and progress return.
 - [ ] Change the source board, rack letters or dictionaries separately. Verify each resets hints, including after refresh. Verify submitting a game turn resets hints even if the next position looks identical.
 - [ ] In both modes, verify a 35-point attempt against 43 shows an 8-point gap for five seconds, then restores the prior strip content. Check rapid retries and turn changes so an old timer cannot overwrite new feedback or restore a stale label.
@@ -105,7 +111,7 @@ Record each answer here, promote confirmed choices to the decision table, and ap
 
 ### 4. Desktop follow-up
 
-- [ ] Revisit desktop controls after mobile sign-off. Reuse the shared computation.
+- [ ] Verify the dedicated desktop Check button works before any hint, shares the same feedback and preserves clue progress. Holding desktop Hint must never trigger Check.
 
 ## Change history
 
@@ -121,3 +127,4 @@ Record each answer here, promote confirmed choices to the decision table, and ap
 | 2026-12-20 | Confirmed a maximum of four useful hints in D15. Q4 now covers only how to choose clues. |
 | 2026-12-20 | Resolved Q5 in D16. Refresh restores progress for the same challenge. |
 | 2026-12-20 | Recorded exact score feedback (D17) and five-second status strip reuse (D18). Q6 still covers the trigger and draft handling. |
+| 2026-12-20 | Recorded unaided checks (D19), mobile and tablet hold (D20), and the separate desktop button (D21). Q6 now covers Manual draft handling. |

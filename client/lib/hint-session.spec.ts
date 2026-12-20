@@ -46,3 +46,17 @@ it("permits retries but discards a success when the active override changes or t
   session.update(null);
   expect(await pending).toBeNull();
 });
+
+it("shares a search without consuming an extra hint or exposing results", async () => {
+  const session = new HintSession();
+  session.update({ ...position, tiles: data.groups[0].bestMove.tiles });
+  const [check, first, duplicate] = await Promise.all([session.check(), session.hint(), session.hint()]);
+  expect(check.status).toBe("success");
+  expect(first).toEqual({ unlocked: 1, messages: ["Think of a 4-letter word."], hasPlays: true });
+  expect(duplicate).toBeNull();
+  expect(await session.analyze()).toBe(data);
+  expect(api).toHaveBeenCalledOnce();
+  const old = session.check();
+  session.update(position);
+  expect(await old).toBeNull();
+});

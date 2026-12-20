@@ -202,7 +202,9 @@ export async function searchForesightScenariosProgressively(
   dictionary: Dictionary,
   onProgress: (response: ForesightResponse) => void,
   dictionaryMs = 0,
+  signal?: AbortSignal,
 ): Promise<ForesightResponse> {
+  signal?.throwIfAborted();
   const generationStart = performance.now();
   const legal = generateForesightCurrentMoves(input, dictionary);
   const quick = input.scope === "quick";
@@ -221,6 +223,7 @@ export async function searchForesightScenariosProgressively(
   await new Promise<void>((resolve) => setImmediate(resolve));
 
   for (const [index, currentMove] of currentMoves.entries()) {
+    signal?.throwIfAborted();
     const start = performance.now();
     const result = searchCurrentMove(input, dictionary, currentMove);
     continuationsMs += performance.now() - start;
@@ -250,6 +253,7 @@ export async function searchForesightScenariosProgressively(
     await new Promise<void>((resolve) => setImmediate(resolve));
   }
 
+  signal?.throwIfAborted();
   const groups = quick ? [...byWord.values()] : topWordGroups(byWord);
   const message = quick
     ? groups.length

@@ -76,6 +76,8 @@ export const handleForesight: RequestHandler = async (req, res) => {
     res.status(400).json({ error: "Invalid Foresight request." });
     return;
   }
+  const controller = new AbortController();
+  res.once("close", () => controller.abort());
   let streamed = false;
   try {
     const input = parsed.data as unknown as ForesightRequest;
@@ -117,6 +119,7 @@ export const handleForesight: RequestHandler = async (req, res) => {
       },
     });
     await new Promise<void>((resolve) => setImmediate(resolve));
+    if (controller.signal.aborted) return;
     const loading = performance.now();
     const dictionary = loadDictionary(input.dictionary);
     const result = await searchForesightScenariosProgressively(
@@ -124,6 +127,7 @@ export const handleForesight: RequestHandler = async (req, res) => {
       dictionary,
       (response) => sendEvent(res, { type: "progress", response }),
       performance.now() - loading,
+      controller.signal,
     );
     const complete = {
       ...result,
@@ -137,6 +141,7 @@ export const handleForesight: RequestHandler = async (req, res) => {
     });
     res.end();
   } catch (error) {
+    if (controller.signal.aborted) return;
     if (streamed) {
       sendEvent(res, {
         type: "error",

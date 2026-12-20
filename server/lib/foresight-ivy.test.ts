@@ -84,3 +84,15 @@ it("lets Defense finish while expanded search is running", async () => {
   expect(result.progress?.completedCurrentPlays).toBeGreaterThan(5);
   expect(result.scenarios.every((s) => s.requiredDrawCount <= 1)).toBe(true);
 }, 20000);
+
+it("stops after a disconnect before processing further placements", async () => {
+  const controller = new AbortController();
+  let updates = 0;
+  await expect(searchForesightScenariosProgressively({
+    board, rack, bag: ["J"], dictionary: "CSW2024", scope: "expanded",
+  }, dictionary, () => {
+    updates += 1;
+    controller.abort();
+  }, 0, controller.signal)).rejects.toMatchObject({ name: "AbortError" });
+  expect(updates).toBe(1);
+});

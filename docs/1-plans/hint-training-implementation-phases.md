@@ -435,9 +435,16 @@ its arrival. Physical phone memory, deployed compression and latency remain unve
 - In Group F, verify on both boards that leaving after clue 2 and returning shows clue 3 on the next tap
   when available. Repeat at the limit and confirm the recap opens. Preserve the D16 reset rules.
 
+### E2.14 — Q11 access, option A
+
+- Anyone who can use Hint on mobile or tablet can hold it for two seconds to Check, including guests.
+  Keep the gesture unadvertised with no visible instructions. Do not add a sign-in or account restriction.
+  Preserve E2.11 eligibility and the dedicated desktop Check button.
+- In F1, verify that guests and signed-in players can both Check before revealing any clue.
+
 ### E2 — Still open
 
-- Resolve Q11, including who can use Check and an accessible alternative. Confirm the tablet breakpoint.
+- Choose an accessible alternative to holding Hint for Q11. Confirm the tablet breakpoint.
 
 ## F — Integrate phone and tablet
 

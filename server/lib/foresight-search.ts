@@ -10,7 +10,7 @@ import { compareMoves, findInvalidBoardWords } from "./analyze.js";
 import { buildGrid } from "./board.js";
 import type { Dictionary } from "./dictionary.js";
 import { projectForesightBoard } from "./foresight-board.js";
-import { findForesightFutureBranches } from "./foresight-future-branches.js";
+import { extendsCurrentWord, findForesightFutureBranches } from "./foresight-future-branches.js";
 import { generateMoves } from "./movegen.js";
 import {
   foresightCurrentPlayKey,
@@ -231,7 +231,10 @@ export async function searchForesightScenariosProgressively(
     if (result.status === "partial") incomplete = true;
     if (quick) {
       const id = foresightCurrentPlayKey(currentMove);
-      const branches = result.scenarios.filter((branch) => branch.futureMove).slice(0, 3);
+      const plays = result.scenarios.filter((branch) => branch.futureMove);
+      const extension = plays.find((branch) => extendsCurrentWord(branch.futureMove!, currentMove));
+      const branches = plays.slice(0, 3);
+      if (extension && !branches.includes(extension)) branches[2] = extension;
       byWord.set(id, { id, currentMove, branches });
       await new Promise<void>((resolve) => setImmediate(resolve));
       continue;

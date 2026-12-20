@@ -133,7 +133,7 @@ function scoreWithDraw(
   };
 }
 
-function extendsCurrentWord(future: Move, current: Move): boolean {
+export function extendsCurrentWord(future: Move, current: Move): boolean {
   if (future.direction !== current.direction || future.word.length !== current.word.length + 1) return false;
   const vertical = current.direction === "vertical";
   const offset = vertical ? current.row - future.row : current.col - future.col;

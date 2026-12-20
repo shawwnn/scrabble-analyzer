@@ -56,6 +56,8 @@ it("checks TRY first using kept tiles while preserving the real refill", async (
     board, rack, bag, dictionary: "CSW2024", scope: "quick", candidates: [candidates[5], ...candidates],
   }, dictionary, () => {});
   expect(result.candidateGroups?.[0].currentMove.word).toBe("TRY");
+  const ivy = result.candidateGroups?.find((group) => group.currentMove.word === "IVY");
+  expect(ivy?.branches.map((branch) => branch.futureMove?.word)).toContain("TIVY");
   expect(result.bestImmediateScore).toBe(34);
   expect(result.progress?.completedCurrentPlays).toBe(5);
   expect(result.scenarios.length).toBeGreaterThan(0);

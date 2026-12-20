@@ -34,7 +34,8 @@ function branchLabel(branch: ForesightScenario): string {
   const alternates = alternateCount
     ? ` · +${alternateCount} draw option${alternateCount === 1 ? "" : "s"}`
     : "";
-  return `${futureMove.word} at ${coordinate(futureMove.row, futureMove.col)} · ${drawLabel}${alternates}`;
+  const square = coordinate(futureMove.row, futureMove.col);
+  return `${futureMove.word} at ${square} ${futureMove.direction} · ${drawLabel}${alternates}`;
 }
 
 function branchActionLabel(

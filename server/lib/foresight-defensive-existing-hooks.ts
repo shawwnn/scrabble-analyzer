@@ -14,7 +14,11 @@ export function detectExistingBoardHooks(
   const board = move?.tiles?.length ? projectForesightBoard(context.board, move) : context.board;
   const occupied = new Set(board.map((tile) => `${tile.row},${tile.col}`));
   const found = new Set<string>(); const warnings: DefensiveForesightWarning[] = [];
+  const originals = findBoardWords(context.board);
   for (const line of findBoardWords(board)) {
+    const existingRisk = originals.some((old) =>
+      old.row === line.row && old.col === line.col && old.direction === line.direction && old.word === line.word
+    );
     if (move && line.row === move.row && line.col === move.col && line.direction === move.direction) continue;
     for (const before of [true, false]) { const vertical = line.direction === "vertical";
       const row = line.row + (vertical ? (before ? -1 : line.word.length) : 0);
@@ -37,13 +41,14 @@ export function detectExistingBoardHooks(
             "likely",
             [{
               source: "dictionary",
-              detail: `Existing board word ${line.word} can extend to ${word}.`,
+              detail: `Board word ${line.word} can extend to ${word}.`,
               tiles: [letter],
               coordinates: [coord(row, col)],
               legalWords: [word],
             }],
-            `Existing ${line.word} exposes ${word} at ${coord(row, col)}${premium ? ` on ${premium.toUpperCase()}` : ""}.`,
+            `${line.word} exposes ${word} at ${coord(row, col)}${premium ? ` on ${premium.toUpperCase()}` : ""}.`,
           ),
+          existingRisk,
           affectedCoordinates: [coord(row, col)],
           possibleReplies: [word],
           probability: context.bag.length ? count / context.bag.length : null,

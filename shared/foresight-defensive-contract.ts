@@ -24,6 +24,7 @@ export type DefensiveForesightWarning = {
   reason: string;
   affectedCoordinates?: string[];
   possibleReplies?: string[];
+  existingRisk?: boolean;
   probability?: number | null;
   immediateScore?: number;
   threatReduction?: number | null;

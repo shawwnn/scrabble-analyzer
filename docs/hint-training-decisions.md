@@ -3,7 +3,7 @@
 Started 2026-12-20 on `feature/hint-training` from `main` at `6c5ba2d`.
 
 **Current stage** — Planning only. No feature code or board actions have changed.
-Q1, Q2 and Q2a are settled. Resume with Q3–Q6.
+Q1 through Q3 are settled. Resume with Q3a, then Q4–Q6.
 
 **Goal** — Let a player try to find a competitive move independently before seeing the answers. Measure success by how little help the player needs.
 
@@ -21,6 +21,7 @@ Q1, Q2 and Q2a are settled. Resume with Q3–Q6.
 | D8 | Q2 resolved. Analyze owns dictionary selection. | Both buttons use the same dictionary logic, defaults and overrides even when Hint opens first. Hint has no separate dictionary list, selector or fallback. Future changes belong in Analyze and flow through to Hint. |
 | D9 | Q2a resolved. Combine results across Analyze’s dictionaries. | Pool the initial results, keep each word’s best score and select the top three unique words overall. Retain every dictionary that returned each word before trimming to three. |
 | D10 | Show a small dictionary label for exclusive results. | When Analyze compares multiple dictionaries and only one returns the word, show “CSW2024 only” using the actual dictionary name. Omit the label for shared words and single-dictionary searches. Keep hidden answers hidden. |
+| D11 | Q3 resolved. Ties at the third-place score count. | Keep three unique words for clues. Any legal placement scoring at least the third word’s best score succeeds, even if the attempted word is outside that set. Use the actual placement score. |
 
 ## How Hint should follow future Analyze changes
 
@@ -60,7 +61,7 @@ Record each answer here, promote confirmed choices to the decision table, and ap
 
 | ID | Ask at | Question | Suggested starting point |
 | --- | --- | --- | --- |
-| Q3 | Computation | What counts as success with ties or fewer than three candidates? | Accept legal scores at or above the last qualifying score. Avoid unsupported rank claims. |
+| Q3a | Computation | What counts as success with only one or two distinct words? | Accept legal scores at or above the last qualifying score. Avoid unsupported rank claims. |
 | Q4 | Computation | Should clues narrow toward one target or always describe all three? How many levels? | Start with shared clues, narrow consistently, offer up to four useful clues. |
 | Q5 | Computation | Which changes start a new challenge? Should progress survive reloads? | Keep progress across shuffle, temporary attempts and previews. Reset on a real position, dictionary or turn change. Start with session-only progress. |
 | Q6 | Computation | Is checking attempts part of the first release? How should Manual distinguish an attempt from editing the board? | Keep the challenge position separate from draft tiles. Decide feedback detail before implementing checks. |
@@ -72,10 +73,11 @@ Record each answer here, promote confirmed choices to the decision table, and ap
 
 ### 1. Shared computation
 
-- [ ] Trace the initial response in both modes. Resolve Q3–Q6.
+- [ ] Trace the initial response in both modes. Resolve Q3a and Q4–Q6.
 - [ ] Change Analyze’s dictionary configuration in a test. Verify Hint follows it in both modes and both button orders without changes to Hint.
 - [ ] Verify a shared word with different scores occupies one slot without a label. Check exclusive labels in both directions, a renamed dictionary and a single-dictionary search.
 - [ ] Count analysis calls for Hint first, Analyze first, rapid alternating taps and cached results. Expect one initial search per uncached matching request and zero additional searches for clues.
+- [ ] With scores of 48, 46 and 43, accept a fourth word scoring 43 or higher. Reject a 42-point placement and any illegal move.
 - [ ] Test empty results, one or two candidates, ties, duplicate words, blanks, opening moves, conflicting dictionaries and clues that would give away the answer.
 - [ ] Test failed requests, retry, dictionary override and a late response after a position change. Never show stale hints.
 
@@ -101,3 +103,4 @@ Record each answer here, promote confirmed choices to the decision table, and ap
 | 2026-12-20 | Captured D1–D6, separated earlier proposals from commitments and opened Q1–Q9. |
 | 2026-12-20 | Resolved Q1 and Q2 as D7 and D8. Opened Q2a for the case where Analyze returns separate dictionary rankings. |
 | 2026-12-20 | Resolved Q2a as D9 and D10. Combine results and label words found in only one of the compared dictionaries. |
+| 2026-12-20 | Confirmed the third-place cutoff in D11. Split the fewer-than-three case into Q3a. |

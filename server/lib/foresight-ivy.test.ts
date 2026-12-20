@@ -37,3 +37,14 @@ it("considers an unseen blank for either prefix even without natural tiles", () 
   const hooks = check("IVY", ["?"])[0].warnings;
   expect(hooks.flatMap((w) => w.possibleReplies)).toEqual(expect.arrayContaining(["TIVY", "JIVY"]));
 });
+
+import { quickPlacements } from "./foresight-search";
+
+it("uses legal scores, deduplicates the selection and rejects a stale placement", () => {
+  const selected = { ...candidates[5], score: 999 };
+  const request = { board, rack, bag: [], dictionary: "CSW2024" as const, candidates: [selected, ...candidates] };
+  const checked = quickPlacements(request, candidates);
+  expect(checked).toHaveLength(5);
+  expect(checked[0]).toBe(candidates[5]);
+  expect(quickPlacements(request, candidates.slice(0, 5))).toEqual([]);
+});

@@ -123,7 +123,8 @@ export type ForesightRequest = {
   board: BoardTileInput[];
   rack: string[];
   dictionary: DictionaryName;
-  /** Legacy Analyze suggestions; Foresight enumerates legal support moves itself. */
+  scope?: "quick" | "expanded";
+  /** Quick checks preserve shortlist order. Expanded search enumerates independently. */
   candidates?: Move[];
   bag: string[];
   maxDrawTiles?: number;
@@ -137,6 +138,8 @@ export type ForesightResponse = {
   progress?: ForesightProgress;
   message?: string;
   durationMs?: number;
+  scope?: ForesightRequest["scope"];
+  bestImmediateScore?: number;
   timings?: { dictionaryMs: number; placementsMs: number; continuationsMs: number };
   cacheHit?: boolean;
 };

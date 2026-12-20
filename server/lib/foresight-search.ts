@@ -40,6 +40,18 @@ export function generateForesightCurrentMoves(
   return [...unique.values()].sort(compareMoves);
 }
 
+export function quickPlacements(input: ForesightRequest, legal: Move[]) {
+  const byKey = new Map(legal.map((move) => [foresightCurrentPlayKey(move), move]));
+  const selected = new Set<Move>();
+  for (const candidate of input.candidates ?? []) {
+    const move = byKey.get(foresightCurrentPlayKey(candidate));
+    if (!move) return [];
+    selected.add(move);
+    if (selected.size === MAX_RESULT_WORDS) break;
+  }
+  return [...selected];
+}
+
 function searchCurrentMove(
   input: ForesightRequest,
   dictionary: Dictionary,

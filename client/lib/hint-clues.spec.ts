@@ -137,3 +137,16 @@ it("recaps two useful hints on the third tap", () => {
 it("does not invent a clue for an empty result", () => {
   expect(advanceHint(buildHintClues(board, []), 0)).toEqual({ unlocked: 0, messages: [] });
 });
+
+it("excludes clue text that spells any candidate, even one outside the current placement", () => {
+  const first = play({ word: "PLAY", wordLength: 4 });
+  const second = play({ word: "WORD", wordLength: 4, direction: "vertical" });
+  const clues = buildHintClues(board, [{ move: first }, { move: second }]);
+  expect(clues).toContain("Explore the upper half of the board.");
+  expect(clues.join(" ")).not.toMatch(/\b(play|word)\b/i);
+});
+
+it("stops without giving away the only answer when all clues would expose it", () => {
+  const only = play({ word: "WORD", wordLength: 4, tiles: [tile(7, 6), tile(7, 7), tile(7, 8), tile(7, 9)] });
+  expect(buildHintClues([], [{ move: only }])).toEqual([]);
+});

@@ -1,6 +1,6 @@
 # Hint training implementation phases
 
-Branch `feature/hint-training` · Planning baseline `bb637c0` · Group B in progress.
+Branch `feature/hint-training` · Planning baseline `bb637c0` · Group B complete. Awaiting approval for C.
 Use [the decision log](../hint-training-decisions.md) for D1–D26. D26 settles the older Q4 row.
 Leave that document unchanged. Record future phase results here or in the corresponding local commit.
 
@@ -73,9 +73,45 @@ Depends on A. Deliver a deterministic sequence using D26 and the original board.
 - B7 — Limits and verification
   - [x] B7.1 (40) Cap at four and recap unlocked clues. Verify short sequences and empty results.
   - [x] B7.2 (40) Feed real Analyze output through selection. Verify cutoff, consistency and spoiler boundaries.
-  - [ ] B7.3 (35) Exclude clue templates containing an answer as a standalone word. Test collisions.
+  - [x] B7.3 (35) Exclude clue templates containing an answer as a standalone word. Test collisions.
 
 Exit when clues stay consistent, reveal no coordinates or answer and leave the original cutoff unchanged.
+
+### Group B verification record
+
+Pass the original board and Group A candidates to [buildHintClues](../../client/lib/hint-clues.ts).
+No new request or mutable session is needed. Use advanceHint only for a deliberate tap, starting at zero.
+Store the returned unlocked count per challenge in Group D. Check and Analyze must leave it alone.
+
+The initial policy considers tactics and board location before word details. Within each tier it prefers the
+clue supported by the most remaining moves. Ties follow candidate rank and clue order. Each chosen clue narrows
+the pool permanently for that sequence. The score cutoff still comes from the full Group A selection.
+Board premiums exclude the center star. Word detail skips lengths below four. A rack clue favors a high-value
+nonblank tile when multiple tiles were played and some rack tiles remain. These are tunable coaching choices.
+
+| Phase | Code and test lines | Tests passed | Evidence |
+| --- | ---: | ---: | --- |
+| B1 | 44 | 8 | Split regions, ambiguous direction and opening geometry. |
+| B2 | 30 | 10 | Blank tiles, duplicate bonuses and reused squares. |
+| B3 | 36 | 12 | Horizontal and vertical adjacency, gaps and opposite sides. |
+| B4 | 28 | 14 | Word extensions in either axis and a false crossing. |
+| B5 | 33 | 17 | Whole word length, rack provenance and bingo flag. |
+| B6.1 | 42 | 19 | Shared support, consistent narrowing and duplicate suppression. |
+| B6.2 | 36 | 21 | Deterministic category selection and progression. |
+| B7.1 | 32 | 24 | Recap after four, two or zero available clues. |
+| B7.2 | 37 | 50 | Real engine with an in-memory dictionary. Input and cutoff unchanged. |
+| B7.3 | 20 | 52 | Suppress standalone answer words in fixed text, including PLAY and WORD. |
+
+Counts are per run. The final five suites include the candidate, clue, engine integration, grouping and move tests.
+All phase commits passed staged width, size and whitespace checks. Final commands passed locally.
+
+```sh
+pnpm vitest --run client/lib/hint- client/lib/suggestion-groups.spec.ts server/lib/moves.test.ts
+pnpm typecheck
+```
+
+A playable position can have zero safe clues. The mobile review should distinguish that case from zero legal
+moves. No attempt validation, storage, gestures or visible controls were added in Group B.
 
 ## C — Evaluate an unaided attempt
 

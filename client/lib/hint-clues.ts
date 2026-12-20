@@ -106,14 +106,17 @@ export function sequenceClues(candidates: string[][][]): string[] {
 
 /** Candidates are already ranked by Analyze. Only the selected clue text leaves this function. */
 export function buildHintClues(board: BoardTileInput[], candidates: ReadonlyArray<{ move: Move }>): string[] {
+  // Even a fixed phrase like “horizontal play” can spell out a candidate.
+  const answers = new Set(candidates.map(({ move }) => move.word.toUpperCase()));
+  const safe = (clue: string) => !clue.toUpperCase().split(/[^A-Z]+/).some(word => answers.has(word));
   const tiers = candidates.map(({ move }) => [
     [
       ...crosswordClues(move, board),
       ...hookClues(move, board),
       ...premiumClues(move, board),
       ...locationClues(move, board),
-    ],
-    wordClues(move),
+    ].filter(safe),
+    wordClues(move).filter(safe),
   ]);
   return sequenceClues(tiers);
 }

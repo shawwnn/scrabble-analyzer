@@ -61,3 +61,17 @@ it.each([
     expect(route?.probability).toBeGreaterThan(0);
   }
 }, 15000);
+
+it.each([
+  ["z-j6", ["AIZLE"]],
+  ["ava-i2", ["FAVA", "KAVA", "LAVA"]],
+  ["rzo-h6", ["AREFY", "REEFY", "REIFY", "ROOFY"]],
+] as const)("shows documented one-tile draws for %s", async (file, expected) => {
+  const input = reference(file);
+  const result = await searchForesightScenariosProgressively({ ...input, scope: "selected" }, dictionary, () => {});
+  const routes = result.selectedGroup?.drawPlays ?? [];
+  for (const word of expected) expect(routes.some((route) => route.word === word)).toBe(true);
+  if (file === "z-j6") expect(routes.find((r) => r.word === "AIZLE")).toMatchObject({
+    row: 3, col: 9, score: 34, draw: ["Z"],
+  });
+});

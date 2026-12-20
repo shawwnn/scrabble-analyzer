@@ -329,6 +329,8 @@ export function findForesightFutureBranches(
     for (const variant of requirementVariants(move, leave, bagCounts)) {
       const { draw, missingLetters } = variant;
       if (draw.length > slots) continue;
+      // Two-tile depth is reserved for seven-tile plays on a single selected placement.
+      if (drawPlays && draw.length === 2 && !move.bingo) continue;
       const probabilityKey = [...missingLetters].sort().join("");
       if (!probabilityCache.has(probabilityKey)) {
         probabilityCache.set(
@@ -362,16 +364,22 @@ export function findForesightFutureBranches(
   const uniqueCandidates = uniqueRouteDrawCandidates(possible);
   if (drawPlays) {
     const seen = new Set<string>();
-    const bingos = uniqueCandidates.filter(({ move, draw }) => move.bingo && draw.length);
-    bingos.sort((a, b) => Number(a.draw.includes("?")) - Number(b.draw.includes("?")));
-    for (const { move, draw, pathProbability } of bingos) {
+    const examples = uniqueCandidates.filter(({ move, draw }) =>
+      draw.length && (move.bingo || (maxMissing === 2 && draw.length === 1))
+    );
+    examples.sort((a, b) => Number(a.draw.includes("?")) - Number(b.draw.includes("?")));
+    const otherWords = new Map<string, ForesightDrawPlay>();
+    for (const { move, draw, pathProbability } of examples) {
       if (seen.has(routeKey(move))) continue;
       const scored = scoreWithDraw(move, leave, draw, grid);
       if (!scored) continue;
       seen.add(routeKey(move));
       const { word, row, col, direction, score, bingo } = scored;
-      drawPlays.push({ word, row, col, direction, score, bingo, draw, probability: pathProbability });
+      const play = { word, row, col, direction, score, bingo, draw, probability: pathProbability };
+      if (bingo) drawPlays.push(play);
+      else if ((otherWords.get(word)?.score ?? -1) < score) otherWords.set(word, play);
     }
+    drawPlays.push(...otherWords.values());
     drawPlays.sort((a, b) => b.score - a.score || b.probability - a.probability);
   }
   const candidates = selectRoutesToScore(uniqueCandidates);

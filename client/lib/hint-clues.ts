@@ -75,3 +75,29 @@ export function wordClues(move: Move): string[] {
   if (best) clues.push(`Consider using your ${best.letter}.`);
   return clues;
 }
+
+/** Each candidate supplies the same sequence of tiers, from broad to specific. */
+export function sequenceClues(candidates: string[][][]): string[] {
+  let remaining = candidates;
+  const selected: string[] = [];
+  for (let tier = 0; tier < (candidates[0]?.length ?? 0); tier++) {
+    const options = new Set(remaining.flatMap(candidate => candidate[tier]));
+    for (const prior of selected) options.delete(prior);
+    while (options.size) {
+      let best = "";
+      let support: typeof remaining = [];
+      for (const clue of options) {
+        const matches = remaining.filter(candidate => candidate[tier].includes(clue));
+        if (matches.length > support.length) {
+          best = clue;
+          support = matches;
+        }
+      }
+      if (!support.length) break;
+      selected.push(best);
+      options.delete(best);
+      remaining = support;
+    }
+  }
+  return selected;
+}

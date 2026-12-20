@@ -1,6 +1,6 @@
 import type { Move } from "@shared/api";
 import { expect, it } from "vitest";
-import { wordClues, hookClues, crosswordClues, premiumClues, locationClues } from "./hint-clues";
+import { sequenceClues, wordClues, hookClues, crosswordClues, premiumClues, locationClues } from "./hint-clues";
 
 const tile = (row: number, col: number, letter = "A") => ({ row, col, letter });
 const board = [tile(7, 7)];
@@ -83,4 +83,18 @@ it("skips short word spoilers and never infers a bingo from an empty rack", () =
 it("does not repeat a seven-tile bingo as a length hint", () => {
   const bingo = play({ word: "TRAINER", wordLength: 7, rackTilesUsed: 7, bingo: true });
   expect(wordClues(bingo)).toEqual(["Can you use all seven tiles?"]);
+});
+
+it("prefers shared clues and keeps a common placement across tiers", () => {
+  const candidates = [
+    [["hook"], ["left"], ["K"]],
+    [["cross", "premium"], ["right"], ["Z"]],
+    [["cross"], ["left"], ["K"]],
+  ];
+  expect(sequenceClues(candidates)).toEqual(["cross", "premium", "right", "Z"]);
+});
+
+it("combines compatible clues only once and handles empty tiers", () => {
+  expect(sequenceClues([[[], ["left", "left"], ["left", "K"]]])).toEqual(["left", "K"]);
+  expect(sequenceClues([])).toEqual([]);
 });

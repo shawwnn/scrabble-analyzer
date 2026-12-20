@@ -1,3 +1,4 @@
+import { initialAnalysis } from "@/lib/initial-analysis";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
@@ -664,12 +665,7 @@ function PersistedActionGameShell({
 
   const gameAnalysisRequest: AnalyzeRequest | null =
     game && currentPlayer && !navigation.isHistorical && foresightTileState
-      ? {
-          board: gameAnalysisBoard,
-          rack: analysisRack.split(""),
-          dictionaries: ["CSW2024", "NWL2023"],
-          limitPerWordLength: 5,
-        }
+      ? initialAnalysis(gameAnalysisBoard, analysisRack.split(""))
       : null;
   const foresightAnalysisCacheKey = gameAnalysisRequest
     ? {

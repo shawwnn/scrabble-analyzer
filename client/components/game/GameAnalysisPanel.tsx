@@ -1,3 +1,4 @@
+import { initialAnalysis } from "@/lib/initial-analysis";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type {
   AnalyzeResponse,
@@ -169,13 +170,9 @@ export default function GameAnalysisPanel({
 
       try {
         await waitForAnalyzerWarmup().catch(() => undefined);
-        const result = await requestSharedAnalysis({
-          board: boardToAnalysisInput(board),
-          rack: rackLetters,
-          dictionaries: ["CSW2024", "NWL2023"],
-          limitPerWordLength: 5,
-          allowInvalidBoardWords,
-        });
+        const result = await requestSharedAnalysis(
+          initialAnalysis(boardToAnalysisInput(board), rackLetters, allowInvalidBoardWords),
+        );
         if (currentRequestId !== requestId.current) return;
         const nextRecommendation = result.recommendation ?? null;
         setData(result);

@@ -228,7 +228,7 @@ Depends on A–C. Deliver shared request and state logic without changing visibl
 
 - D1 — Shared initial options
   - [x] D1.1 (25) Create the initial request builder. Verify dictionaries and overrides.
-  - [ ] D1.2 (30) Use it for Manual Board and Game. Verify matching request options.
+  - [x] D1.2 (30) Use it for Manual Board and Game. Verify matching request options.
 - [ ] D2 (45) Separate lookup from result display. Test concurrent requests and cache hits.
 - [ ] D3 (40) Guard cache invalidation, failed requests and override isolation.
 - D4 — Challenge identity and lifecycle

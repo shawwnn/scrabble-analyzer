@@ -1,3 +1,4 @@
+import { initialAnalysis } from "@/lib/initial-analysis";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
@@ -651,13 +652,7 @@ export default function AnalyzerManual() {
     const stillCurrent = analysis.capture();
     try {
       await waitForAnalyzerWarmup().catch(() => undefined);
-      const result = await requestSharedAnalysis({
-        board,
-        rack,
-        dictionaries: ["CSW2024", "NWL2023"],
-        limitPerWordLength: 5,
-        allowInvalidBoardWords,
-      });
+      const result = await requestSharedAnalysis(initialAnalysis(board, rack, allowInvalidBoardWords));
       if (!stillCurrent()) return null;
       setDictionaryOverrideIssues([]);
       analysis.accept(result);

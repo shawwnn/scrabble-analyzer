@@ -22,7 +22,8 @@ Q1 through Q3 are settled. Resume with Q3a, then Q4–Q6.
 | D9 | Q2a resolved. Combine results across Analyze’s dictionaries. | Pool the initial results, keep each word’s best score and select the top three unique words overall. Retain every dictionary that returned each word before trimming to three. |
 | D10 | Show a small dictionary label for exclusive results. | When Analyze compares multiple dictionaries and only one returns the word, show “CSW2024 only” using the actual dictionary name. Omit the label for shared words and single-dictionary searches. Keep hidden answers hidden. |
 | D11 | Q3 resolved. Ties at the third-place score count. | Keep three unique words for clues. Any legal placement scoring at least the third word’s best score succeeds, even if the attempted word is outside that set. Use the actual placement score. |
-| D12 | Train board vision, scoring strategy and vocabulary. | Help players spot opportunities on the board, understand how to earn more points and find words themselves. Clue order and frequency remain open under Q4. |
+| D12 | Train board vision, scoring strategy and vocabulary. | Help players spot opportunities on the board, understand how to earn more points and find words themselves. See D13 for clue order. |
+| D13 | Use adaptive progression (option B). | Choose the first clue from opportunities in the top moves, such as a hook, parallel play or premium square. Each later clue becomes more specific while staying consistent with all earlier clues. |
 
 ## How Hint should follow future Analyze changes
 
@@ -63,7 +64,7 @@ Record each answer here, promote confirmed choices to the decision table, and ap
 | ID | Ask at | Question | Suggested starting point |
 | --- | --- | --- | --- |
 | Q3a | Computation | What counts as success with only one or two distinct words? | Accept legal scores at or above the last qualifying score. Avoid unsupported rank claims. |
-| Q4 | Computation | Which skill should the first clue train? Should clues narrow toward one target or always describe all three? How many levels? | Start with shared clues, narrow consistently, offer up to four useful clues. |
+| Q4 | Computation | Should clues narrow toward one target or always describe all candidates? How many levels? | Start with shared clues, narrow consistently, offer up to four useful clues. |
 | Q5 | Computation | Which changes start a new challenge? Should progress survive reloads? | Keep progress across shuffle, temporary attempts and previews. Reset on a real position, dictionary or turn change. Start with session-only progress. |
 | Q6 | Computation | Is checking attempts part of the first release? How should Manual distinguish an attempt from editing the board? | Keep the challenge position separate from draft tiles. Decide feedback detail before implementing checks. |
 | Q7 | Mobile review | Does the first tap show a clue or start an unaided challenge? Does reopening midway advance it? | Reopen at the current level with an explicit Next hint action. |
@@ -79,6 +80,7 @@ Record each answer here, promote confirmed choices to the decision table, and ap
 - [ ] Verify a shared word with different scores occupies one slot without a label. Check exclusive labels in both directions, a renamed dictionary and a single-dictionary search.
 - [ ] Count analysis calls for Hint first, Analyze first, rapid alternating taps and cached results. Expect one initial search per uncached matching request and zero additional searches for clues.
 - [ ] With scores of 48, 46 and 43, accept a fourth word scoring 43 or higher. Reject a 42-point placement and any illegal move.
+- [ ] Verify that different positions can produce different first clue types and that at least one candidate fits the entire clue sequence.
 - [ ] Test empty results, one or two candidates, ties, duplicate words, blanks, opening moves, conflicting dictionaries and clues that would give away the answer.
 - [ ] Test failed requests, retry, dictionary override and a late response after a position change. Never show stale hints.
 
@@ -106,3 +108,4 @@ Record each answer here, promote confirmed choices to the decision table, and ap
 | 2026-12-20 | Resolved Q2a as D9 and D10. Combine results and label words found in only one of the compared dictionaries. |
 | 2026-12-20 | Confirmed the third-place cutoff in D11. Split the fewer-than-three case into Q3a. |
 | 2026-12-20 | Confirmed all three training goals in D12. Q4 still covers clue order, targeting and progression. |
+| 2026-12-20 | Confirmed adaptive progression in D13. Target selection and the hint limit remain open under Q4. |

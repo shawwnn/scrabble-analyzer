@@ -1,6 +1,6 @@
 # Hint training implementation phases
 
-Branch `feature/hint-training` · Planning baseline `bb637c0` · Group A in progress.
+Branch `feature/hint-training` · Planning baseline `bb637c0` · Group A complete. Awaiting approval for B.
 Use [the decision log](../hint-training-decisions.md) for D1–D26. D26 settles the older Q4 row.
 Leave that document unchanged. Record future phase results here or in the corresponding local commit.
 
@@ -29,10 +29,34 @@ Start from the current unfiltered summary. Deliver a tested selector independent
 - [x] A1 (30) Read dictionary groups once. Test primary duplication and a single dictionary response.
 - [x] A2 (40) Keep each word’s best placement and dictionary names. Test duplicates and differing scores.
 - [x] A3 (40) Rank by points with stable ties. Test three unique words, tied third and unchanged input.
-- [ ] A4 (35) Derive the cutoff and empty state. Test zero, one and two words and returned dictionary labels.
+- [x] A4 (35) Derive the cutoff and empty state. Test zero, one and two words and returned dictionary labels.
 
 Exit when both modes can consume the same selector without hardcoded dictionaries or another lookup.
 A label describes returned results. A partial summary cannot prove dictionary exclusion.
+
+### Group A verification record
+
+Use [selectHintCandidates](../../client/lib/hint-candidates.ts) with the original unfiltered Analyze response.
+The selector performs no I/O. It returns ranked candidates with move, dictionaries and optional label.
+An empty list has a null cutoff. Otherwise the cutoff is the last selected score, including for one or two words.
+Check must use the cutoff even if later clues narrow the list. Move objects belong to Analyze. Treat them as read-only.
+
+| Phase | Code and test lines | Focused tests passed | Evidence |
+| --- | ---: | ---: | --- |
+| A1 | 39 | 5 | Shared comparison fallback without importing UI or duplicating the primary section. |
+| A2 | 42 | 6 | Combined grouped and fallback moves and preserved dictionary names. |
+| A3 | 43 | 29 | Reused Analyze tie ordering. Reversing dictionaries preserved rank and left input unchanged. |
+| A4 | 37 | 31 | Verified empty results, short lists, cutoff and labels for both dictionaries. |
+
+Counts are cumulative test runs per phase. Each phase passed typecheck, staged width and whitespace checks.
+Rerun the final coverage with the following commands.
+
+```sh
+pnpm vitest --run client/lib/hint-candidates.spec.ts client/lib/suggestion-groups.spec.ts server/lib/moves.test.ts
+pnpm typecheck
+```
+
+No controls or requests changed. Group C still needs to establish legality for attempts outside the summary.
 
 ## B — Generate adaptive clues
 

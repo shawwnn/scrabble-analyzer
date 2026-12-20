@@ -1,5 +1,6 @@
+import { getAnalysisComparisons } from "./analysis-comparisons";
 import { compareMoves } from "@shared/compare-moves";
-import type { DictionaryAnalysis, DictionaryName, Move } from "@shared/api";
+import type { AnalyzeResponse, DictionaryAnalysis, DictionaryName, Move } from "@shared/api";
 import { getWordGroups } from "./suggestion-groups";
 
 type Candidate = {
@@ -27,4 +28,16 @@ export function rankHintCandidates(analyses: DictionaryAnalysis[]): Candidate[] 
   return collectHintCandidates(analyses)
     .sort((a, b) => compareMoves(a.move, b.move))
     .slice(0, 3);
+}
+
+/** Read an unfiltered Analyze summary. Labels describe returned results, not dictionary legality. */
+export function selectHintCandidates(data: AnalyzeResponse) {
+  const analyses = getAnalysisComparisons(data);
+  const candidates = rankHintCandidates(analyses).map(({ move, dictionaries }) => {
+    const names = [...dictionaries];
+    const label = analyses.length > 1 && names.length === 1 ? `${names[0]} only` : null;
+    return { move, dictionaries: names, label };
+  });
+  const cutoff = candidates[candidates.length - 1]?.move.score ?? null;
+  return { candidates, cutoff };
 }

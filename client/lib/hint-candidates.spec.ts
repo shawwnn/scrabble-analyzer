@@ -1,7 +1,7 @@
 import type { AnalyzeResponse, DictionaryAnalysis, DictionaryName, Move } from "@shared/api";
 import { expect, it } from "vitest";
 import { getAnalysisComparisons } from "./analysis-comparisons";
-import { collectHintCandidates, rankHintCandidates } from "./hint-candidates";
+import { collectHintCandidates, rankHintCandidates, selectHintCandidates } from "./hint-candidates";
 
 function section(dictionary: DictionaryName, ...suggestions: Move[]): DictionaryAnalysis {
   return {
@@ -53,4 +53,24 @@ it("uses Analyze tie order for placements and the third slot without mutating th
     expect(ranked[0].move.row).toBe(6);
   }
   expect([first, other]).toEqual(original);
+});
+
+it("has no cutoff for an empty result and no label in single dictionary mode", () => {
+  const empty = summary(section("CSW2024"));
+  expect(selectHintCandidates(empty)).toEqual({ candidates: [], cutoff: null });
+  const one = selectHintCandidates(summary(section("NWL2023", move("AT", 8))));
+  expect(one.cutoff).toBe(8);
+  expect(one.candidates[0].label).toBeNull();
+});
+
+it("labels exclusive words in either dictionary and uses the last qualifying score", () => {
+  const first = section("CSW2024", move("CAT", 18), move("AT", 8));
+  const second = section("NWL2023", move("CAT", 15));
+  const two = selectHintCandidates(summary(first, first, second));
+  expect(two.cutoff).toBe(8);
+  expect(two.candidates.map(c => c.label)).toEqual([null, "CSW2024 only"]);
+  const third = section("NWL2023", move("CAT", 15), move("ACT", 12), move("TA", 5));
+  const three = selectHintCandidates(summary(first, first, third));
+  expect(three.cutoff).toBe(8);
+  expect(three.candidates.map(c => c.label)).toEqual([null, "NWL2023 only", "CSW2024 only"]);
 });

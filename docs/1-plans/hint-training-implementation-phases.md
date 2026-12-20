@@ -69,7 +69,7 @@ Depends on A. Deliver a deterministic sequence using D26 and the original board.
 - [x] B5 (40) Derive word length, rack letters and bingo. Test existing letters, blanks and a short rack.
 - B6 — Adaptive selection
   - [x] B6.1 (40) Select by shared support. Verify the entire sequence describes a common placement.
-  - [ ] B6.2 (40) Combine categories from strategy through word detail. Check deterministic progression.
+  - [x] B6.2 (40) Combine categories from strategy through word detail. Check deterministic progression.
 - B7 — Limits and verification
   - [ ] B7.1 (40) Cap at four and recap unlocked clues. Verify short sequences and empty results.
   - [ ] B7.2 (40) Feed real Analyze output through selection. Verify cutoff, consistency and spoiler boundaries.

@@ -101,3 +101,17 @@ export function sequenceClues(candidates: string[][][]): string[] {
   }
   return selected;
 }
+
+/** Candidates are already ranked by Analyze. Only the selected clue text leaves this function. */
+export function buildHintClues(board: BoardTileInput[], candidates: ReadonlyArray<{ move: Move }>): string[] {
+  const tiers = candidates.map(({ move }) => [
+    [
+      ...crosswordClues(move, board),
+      ...hookClues(move, board),
+      ...premiumClues(move, board),
+      ...locationClues(move, board),
+    ],
+    wordClues(move),
+  ]);
+  return sequenceClues(tiers);
+}

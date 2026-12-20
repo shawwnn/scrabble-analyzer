@@ -1,6 +1,8 @@
 import type { Move } from "@shared/api";
 import { expect, it } from "vitest";
-import { sequenceClues, wordClues, hookClues, crosswordClues, premiumClues, locationClues } from "./hint-clues";
+import {
+  buildHintClues, crosswordClues, hookClues, locationClues, premiumClues, sequenceClues, wordClues,
+} from "./hint-clues";
 
 const tile = (row: number, col: number, letter = "A") => ({ row, col, letter });
 const board = [tile(7, 7)];
@@ -97,4 +99,22 @@ it("prefers shared clues and keeps a common placement across tiers", () => {
 it("combines compatible clues only once and handles empty tiers", () => {
   expect(sequenceClues([[[], ["left", "left"], ["left", "K"]]])).toEqual(["left", "K"]);
   expect(sequenceClues([])).toEqual([]);
+});
+
+it("starts with a shared region before a premium that only one play covers", () => {
+  const first = play({});
+  const second = play({ tiles: [tile(4, 7), tile(5, 7)], direction: "vertical" });
+  const candidates = [{ move: first }, { move: second }];
+  const clues = buildHintClues(board, candidates);
+  expect(clues[0]).toBe("Explore the upper half of the board.");
+  expect(clues).toContain("Try multiplying a letter’s value.");
+  expect(clues).not.toContain("Look for a vertical play.");
+  expect(buildHintClues(board, candidates)).toEqual(clues);
+});
+
+it("puts tactics before specific word details", () => {
+  const move = play({ word: "CATS", wordLength: 4, crosswords: ["AT"], tiles: [tile(7, 8)] });
+  const clues = buildHintClues(board, [{ move }]);
+  expect(clues[0]).toBe("Try forming multiple words in one play.");
+  expect(clues[clues.length - 1]).toBe("Think of a 4-letter word.");
 });

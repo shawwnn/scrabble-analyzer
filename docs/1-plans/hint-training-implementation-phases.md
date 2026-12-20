@@ -1,6 +1,6 @@
 # Hint training implementation phases
 
-Branch `feature/hint-training` · Planning baseline `bb637c0` · Group D in progress.
+Branch `feature/hint-training` · Planning baseline `bb637c0` · Group D complete. Awaiting approval for E.
 Use [the decision log](../hint-training-decisions.md) for D1–D26. D26 settles the older Q4 row.
 Leave that document unchanged. Record future phase results here or in the corresponding local commit.
 
@@ -244,11 +244,60 @@ Depends on A–C. Deliver shared request and state logic without changing visibl
 - [x] D7 (40) Verify nonconflicting edits retain drafts and update the challenge.
 - D8 — Game and parity
   - [x] D8.1 (40) Adapt Game pending tiles and committed board with the existing rack helper.
-  - D8.2 — Match visible Analyze and hidden sessions.
+- D8.2 — Match visible Analyze and hidden sessions.
   - [x] D8.2a (35) Share a turn and position key with the Game results cache. Verify late cache completion.
-  - [ ] D8.2b (45) Check both modes with the same lifecycle tests and verify one initial search.
+  - [x] D8.2b (45) Check both modes with the same lifecycle tests and verify one initial search.
 
 Exit when both modes pass the same lifecycle tests and a matching position requires one initial Analyze search.
+
+### Group D verification and integration notes
+
+[Initial Analyze](../../client/lib/initial-analysis.ts) now owns request defaults and warmup for both modes.
+[HintSession](../../client/lib/hint-session.ts) uses the same loader and cache. A matching search can be
+pending or complete. Manual and Game keep their existing visible Analyze flows until Group F wires controls.
+
+| Phase | Source and test lines | Local commit | Verified outcome |
+| --- | ---: | --- | --- |
+| D1.1 | 25 | d120cb7 | Initial dictionaries and explicit overrides. |
+| D1.2 | 28 | 37bed03 | Common Manual, Game and Game Foresight request options. |
+| D2 | 30 | d0af0d4 | Concurrent warmup and search reuse independent of display. |
+| D3 | 39 | a276800 | Retry and stale cache protection. |
+| D4.1 | 50 | 945ad90 | Turn and position identity, obsolete errors. |
+| D4.2a | 35 | 903d39b | Stale success, retry, dictionary override and detachment. |
+| D4.2b | 38 | aa64bf5 | One clue for overlapping taps, no stale draft feedback. |
+| D5.1 | 48 | 5af97d1 | Browser storage fallback and malformed counts. |
+| D5.2 | 41 | f1edc22 | Simulated refresh, shuffle and challenge isolation. |
+| D6.1 | 34 | 66c3eac | Rack marker survives move and assigned blank, disappears in JSON. |
+| D6.2 | 40 | 7253b8b | Physical rack, blank, undo and full rack attempt. |
+| D7 | 33 | fae17d8 | TRAIN stays tentative after a permanent S changes the original board. |
+| D8.1 | 34 | 57819c0 | Live Game board, pending blank and physical rack. |
+| D8.2a | 29 | e50b5c0 | Full Game cache identity and late response after replacement. |
+| D8.2b | 43 | This commit | All three first actions in both modes, one API call and explicit clear. |
+
+Final local run passed 143 tests in 18 files plus typecheck. Each commit passed the size and whitespace checks.
+
+```sh
+pnpm vitest --run client/lib/hint- client/lib/initial-analysis.spec.ts client/lib/shared-analysis-cache.spec.ts \
+  client/lib/game-rack.spec.ts client/lib/game-hint-position.spec.ts client/lib/manual- client/lib/game-data.spec.ts \
+  client/lib/analyzer-results.spec.ts server/routes/hint-attempt.test.ts server/routes/analyze.test.ts \
+  server/lib/moves.test.ts
+pnpm typecheck
+```
+
+**Group F wiring checklist**
+
+- Keep one session per board. Use a stable, distinct player and board scope for same-tab sessionStorage.
+  Only the position key (including board, rack, turn and request options) and count persist. Clues regenerate.
+  A reload still needs the original position supplied by the board. Progress storage does not restore a board.
+- Feed [manualHintPosition](../../client/lib/manual-hint-position.ts) the editor state before projection.
+  Pass its source position to Analyze during a training attempt, even with an empty visible rack.
+  An overfull reconstructed rack returns null. Resolve the message in the mobile review.
+- Feed [gameHintPosition](../../client/lib/game-hint-position.ts) the live turn key, committed board, working
+  rack and pending tiles. Share any accepted dictionary override for this position only.
+- Update the session on draft and position changes. Ignore null completions. Use update(null) to detach
+  and reset() to discard the challenge deliberately. Preserve error and override dialogs.
+- The tests exercise data adapters and sessions with a mocked Analyze call. Verify real browser requests,
+  reloading, preview return paths and timing in Group F. No new buttons or action nesting were introduced.
 
 ## E — Inspect mobile and agree on controls
 

@@ -16,6 +16,7 @@ export function restoreHintProgress(scope: string, key: string): number {
 
 export function saveHintProgress(scope: string, key: string, unlocked: number) {
   try {
+    if (!unlocked) return sessionStorage.removeItem(slot(scope));
     sessionStorage.setItem(slot(scope), JSON.stringify({ key, unlocked }));
   } catch {
     // Keep the in-memory session usable when browser storage is unavailable.

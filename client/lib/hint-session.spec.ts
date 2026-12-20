@@ -1,3 +1,4 @@
+import { gameHintPosition } from "./game-hint-position";
 import { manualHintPosition, markRackDraft } from "./manual-hint-position";
 import type { AnalyzeResponse } from "@shared/api";
 import { analyzeBoard } from "../../server/lib/analyze";
@@ -5,7 +6,7 @@ import { createDictionary } from "../../server/lib/dictionary";
 import { clearSharedAnalysisCache } from "./shared-analysis-cache";
 import { beforeEach, expect, it, vi } from "vitest";
 import { HintSession } from "./hint-session";
-import { initialAnalysis } from "./initial-analysis";
+import { initialAnalysis, loadInitialAnalysis } from "./initial-analysis";
 import { requestAnalysis } from "./analyze-api";
 
 vi.mock("./analyze-api", () => ({ requestAnalysis: vi.fn() }));
@@ -87,6 +88,10 @@ it("restores after refresh and shuffle but resets on board, rack, turn or dictio
       expect(refreshed.unlockedCount).toBe(0);
       await original.hint();
     }
+    original.reset();
+    original.update(position);
+    expect(original.unlockedCount).toBe(0);
+    expect(storage.size).toBe(0);
   } finally {
     vi.unstubAllGlobals();
   }
@@ -123,3 +128,32 @@ it("keeps TRAIN tentative through a setup edit, resets clues and checks against 
   expect((await session.check()).status).toBe("success");
   expect(api).toHaveBeenCalledTimes(2);
 });
+
+for (const mode of ["manual", "game"]) {
+  it.each(["hint", "check", "analyze"])("shares one search in " + mode + " with %s first", async first => {
+    const draft = Object.fromEntries(data.groups[0].bestMove.tiles.map(({ row, col, letter }) => [
+      `${row},${col}`, markRackDraft({ letter, points: 1 }),
+    ]));
+    const tiles = rack.map(letter => ({ letter }));
+    const attempt = mode === "manual" ? manualHintPosition(draft, "") : gameHintPosition("g:1", {}, [], draft);
+    const original = mode === "manual" ? manualHintPosition({}, "STAC") : gameHintPosition("g:1", {}, tiles, {});
+    const session = new HintSession();
+    session.update(attempt);
+    const reveal = () => loadInitialAnalysis(original.request);
+    if (first === "analyze") expect(await reveal()).toBe(data);
+    if (first === "hint") expect((await session.hint()).unlocked).toBe(1);
+    expect((await session.check()).status).toBe("success");
+    expect(session.unlockedCount).toBe(first === "hint" ? 1 : 0);
+    session.update(original);
+    expect((await session.hint()).unlocked).toBe(1);
+    expect(await reveal()).toBe(data);
+    session.update(attempt);
+    expect((await session.check()).status).toBe("success");
+    expect(session.unlockedCount).toBe(1);
+    expect(api).toHaveBeenCalledOnce();
+    if (mode === "game") {
+      session.update({ ...original, turn: "g:2" });
+      expect(session.unlockedCount).toBe(0);
+    }
+  });
+}

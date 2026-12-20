@@ -20,6 +20,12 @@ export class HintSession {
     return this.unlocked;
   }
 
+  /** An explicit clear differs from temporarily detaching the board on refresh. */
+  reset() {
+    this.update(null);
+    if (this.scope) saveHintProgress(this.scope, "", 0);
+  }
+
   update(position: HintPosition | null) {
     this.position = position;
     const key = position ? analysisPositionKey(position.turn, position.request) : "";

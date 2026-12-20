@@ -1,6 +1,6 @@
 # Hint training implementation phases
 
-Branch `feature/hint-training` · Planning baseline `bb637c0` · E2 approved. E3 handoff next.
+Branch `feature/hint-training` · Planning baseline `bb637c0` · Group E complete. Awaiting Group F approval.
 Use [the decision log](../hint-training-decisions.md) for D1–D26. D26 settles the older Q4 row.
 Leave that document unchanged. Record future phase results here or in the corresponding local commit.
 
@@ -305,7 +305,7 @@ Depends on D. Deliver a documented layout decision before UI changes. Stop for u
 
 - [x] E1 (0) Inspect both phone boards, status strips, action bars and preview arrows at narrow widths.
 - [x] E2 (0) Show overlap risks and settle Q7–Q11, including access, cancellation and accessible alternatives.
-- [ ] E3 (0) Record approved layouts, status priority, error messages and tablet checks in the phase record.
+- [x] E3 (0) Record approved layouts, status priority, error messages and tablet checks in the phase record.
 
 Exit when the user has resolved layout conflicts. Leave desktop unchanged.
 
@@ -461,6 +461,24 @@ its arrival. Physical phone memory, deployed compression and latency remain unve
 | Below 1024 | Hold Hint for two seconds | Hold Hint for two seconds |
 | 1024–1279 | Separate Check button | Hold Hint for two seconds |
 | 1280 and above | Separate Check button | Separate Check button |
+
+### E3 — Implementation handoff
+
+- Q7. Keep progress when panels close (E2.13). At the limit, a tap opens the recap until dismissed.
+  A completed hold always requests Check, even at the limit (E2.6–E2.8).
+- Q8. Use the five actions for the current board and turn (E2.1 and E2.12). Keep the sticky strip above
+  the row and the Game instruction below it (E2.2–E2.4). A new clue or Check result replaces prior
+  feedback, preview arrows and normal text for five seconds. Restore the current preview with its arrows
+  or the current status. Discard obsolete results and timers when the challenge changes.
+- Q9. Apply E2.11 to Manual and both live turns. Keep replay work in Group I.
+- Q10. Use D17 for scored attempts and the E2.9 messages for warnings and empty results. Use the E2.10
+  palette and E2.5 timing. Check feedback never unlocks a clue.
+- Q11. Follow E2.14–E2.16 for access and layout. The alternative to holding Hint remains deferred.
+- F5 and G verification. Test 1023, 1024, 1279 and 1280 CSS px on both boards. Rotate or resize across
+  each boundary. In F verify compact controls and unchanged desktop layouts. In G verify exactly one
+  Check method per eligible board, including the split at 1024 px. Switching layouts must preserve
+  progress for the same position and must not trigger a pending hold or reveal a clue.
+- Group E covered inspection and decisions only. Update the action map with each control change in F and G.
 
 ## F — Integrate phone and tablet
 

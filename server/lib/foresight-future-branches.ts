@@ -362,8 +362,10 @@ export function findForesightFutureBranches(
   const uniqueCandidates = uniqueRouteDrawCandidates(possible);
   if (drawPlays) {
     const seen = new Set<string>();
-    for (const { move, draw, pathProbability } of uniqueCandidates) {
-      if (!move.bingo || !draw.length || seen.has(routeKey(move))) continue;
+    const bingos = uniqueCandidates.filter(({ move, draw }) => move.bingo && draw.length);
+    bingos.sort((a, b) => Number(a.draw.includes("?")) - Number(b.draw.includes("?")));
+    for (const { move, draw, pathProbability } of bingos) {
+      if (seen.has(routeKey(move))) continue;
       const scored = scoreWithDraw(move, leave, draw, grid);
       if (!scored) continue;
       seen.add(routeKey(move));

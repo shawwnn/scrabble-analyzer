@@ -45,3 +45,19 @@ it("keeps all four QI bingo words reachable with one wildcard slot", async () =>
     );
   }
 });
+
+it.each([
+  ["um-i8", [["DAISIES", "IS", 0, 10, 96]]],
+  ["gor-j8", [
+    ["TRAINER", "IR", 10, 4, 83], ["DRAGNET", "DG", 10, 4, 91], ["TANAGER", "AG", 10, 4, 87],
+  ]],
+] as const)("checks the two-tile reference routes for %s", async (file, expected) => {
+  const input = reference(file);
+  const result = await searchForesightScenariosProgressively({ ...input, scope: "selected" }, dictionary, () => {});
+  for (const [word, tiles, row, col, score] of expected) {
+    const route = result.selectedGroup?.drawPlays?.find((r) => r.word === word && r.row === row && r.col === col);
+    expect(route?.draw.slice().sort().join("")).toBe(tiles);
+    expect(route?.score).toBe(score);
+    expect(route?.probability).toBeGreaterThan(0);
+  }
+}, 15000);

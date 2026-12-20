@@ -56,6 +56,15 @@ function searchDirection(
   let startRow = 0;
   let startCol = 0;
 
+  // A future play must reach a fixed tile or cross its neighbor within the available rack.
+  function canReachBoard(row: number, col: number) {
+    for (let used = 0; used < rack.length && inBounds(row, col); used++, row += dr, col += dc) {
+      if (grid[row][col] || grid[row + dc]?.[col + dr] || grid[row - dc]?.[col - dr]) return true;
+      if (!crossMasks[row][col]) return false;
+    }
+    return Boolean(grid[row]?.[col]);
+  }
+
   const recordIfLegal = (word: string) => {
     const coversCenter = placed.some(({ row, col }) => row === CENTER && col === CENTER);
     if (!boardHasTiles && !coversCenter) return;
@@ -110,7 +119,8 @@ function searchDirection(
       const uses = [
         ...(rackCounts[i] > 0 ? [false] : []),
         ...(blankCount > 0 &&
-        (!futureDraw || canSupplyFutureDraw(placed, letter, futureDraw))
+        // Future scoring reassigns natural tiles first, so avoid duplicate wildcard permutations.
+        (!futureDraw || (rackCounts[i] === 0 && canSupplyFutureDraw(placed, letter, futureDraw)))
           ? [true]
           : []),
       ];
@@ -131,6 +141,7 @@ function searchDirection(
   for (let row = 0; row < BOARD_SIZE; row += 1) {
     for (let col = 0; col < BOARD_SIZE; col += 1) {
       if (inBounds(row - dr, col - dc) && grid[row - dr][col - dc]) continue;
+      if (futureDraw && boardHasTiles && !canReachBoard(row, col)) continue;
       startRow = row;
       startCol = col;
       extend(row, col, dictionary.root, "");

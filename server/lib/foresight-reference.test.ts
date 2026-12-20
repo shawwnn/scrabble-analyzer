@@ -31,3 +31,10 @@ it("keeps UM at I8 and legal next plays after accepting YOG for this board", asy
   expect(result.scenarios.length).toBeGreaterThan(0);
   expect(generateForesightCurrentMoves({ ...input, allowInvalidBoardWords: false }, dictionary)).toEqual([]);
 });
+
+it("keeps all four QI bingo words reachable with one wildcard slot", async () => {
+  const input = reference("qi-k7");
+  const result = await searchForesightScenariosProgressively({ ...input, scope: "selected" }, dictionary, () => {});
+  expect(result.progress?.totalCurrentPlays).toBe(1);
+  expect(result.selectedGroup?.currentMove.word).toBe("QI");
+});

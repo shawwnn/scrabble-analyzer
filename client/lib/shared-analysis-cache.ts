@@ -4,7 +4,7 @@ import { requestAnalysis } from "@/lib/analyze-api";
 const completed = new Map<string, AnalyzeResponse>();
 const inFlight = new Map<string, Promise<AnalyzeResponse>>();
 
-function keyFor(request: AnalyzeRequest): string {
+export function analysisRequestKey(request: AnalyzeRequest): string {
   return JSON.stringify({
     ...request,
     board: [...request.board].sort((left, right) =>
@@ -16,24 +16,26 @@ function keyFor(request: AnalyzeRequest): string {
 }
 
 export function getSharedAnalysis(request: AnalyzeRequest): AnalyzeResponse | null {
-  return completed.get(keyFor(request)) ?? null;
+  return completed.get(analysisRequestKey(request)) ?? null;
 }
 
 export function requestSharedAnalysis(
   request: AnalyzeRequest,
 ): Promise<AnalyzeResponse> {
-  const key = keyFor(request);
+  const key = analysisRequestKey(request);
   const cached = completed.get(key);
   if (cached) return Promise.resolve(cached);
   const pending = inFlight.get(key);
   if (pending) return pending;
 
   const next = requestAnalysis(request).then((result) => {
-    completed.set(key, result);
-    inFlight.delete(key);
+    if (inFlight.get(key) === next) {
+      completed.set(key, result);
+      inFlight.delete(key);
+    }
     return result;
   }, (error) => {
-    inFlight.delete(key);
+    if (inFlight.get(key) === next) inFlight.delete(key);
     throw error;
   });
   inFlight.set(key, next);

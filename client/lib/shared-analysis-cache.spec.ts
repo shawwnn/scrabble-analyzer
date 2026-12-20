@@ -49,3 +49,28 @@ it("joins simultaneous initial actions and reuses the result after a shuffle", a
   expect(await loadInitialAnalysis(initialAnalysis([], ["T", "A"]))).toBe(response);
   expect(requestAnalysis).toHaveBeenCalledOnce();
 });
+
+it("prevents a cleared request from replacing a newer request", async () => {
+  clearSharedAnalysisCache();
+  let resolveOld: (data: AnalyzeResponse) => void;
+  requestAnalysis.mockReset().mockReturnValueOnce(new Promise(resolve => { resolveOld = resolve; }));
+  const old = requestSharedAnalysis(request);
+  clearSharedAnalysisCache();
+  const newer = { ...response, rack: ["B"] };
+  requestAnalysis.mockResolvedValue(newer);
+  resolveOld(response);
+  const current = requestSharedAnalysis(request);
+  await old;
+  expect(await current).toBe(newer);
+  expect(await requestSharedAnalysis(request)).toBe(newer);
+  expect(requestAnalysis).toHaveBeenCalledTimes(2);
+});
+
+it("allows retry after failure and keeps a dictionary override separate", async () => {
+  clearSharedAnalysisCache();
+  requestAnalysis.mockReset().mockRejectedValueOnce(Error("offline")).mockResolvedValue(response);
+  await expect(requestSharedAnalysis(request)).rejects.toThrow("offline");
+  await requestSharedAnalysis(request);
+  await requestSharedAnalysis({ ...request, allowInvalidBoardWords: true });
+  expect(requestAnalysis).toHaveBeenCalledTimes(3);
+});

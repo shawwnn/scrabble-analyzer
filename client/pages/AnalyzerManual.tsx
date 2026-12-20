@@ -967,7 +967,7 @@ export default function AnalyzerManual() {
                 analyzing || Object.keys(editor.board).length === 0
               }
             />
-            <div className="hidden lg:block">
+            {!isCompact && <div className="hidden lg:block">
               <ForesightModeSelector
                 mode={foresightMode}
                 onChange={changeForesightMode}
@@ -1007,7 +1007,7 @@ export default function AnalyzerManual() {
                   onToggle={() => setForesightOpen(false)}
                 />
               )}
-            </div>
+            </div>}
             <button
               type="button"
               className={[

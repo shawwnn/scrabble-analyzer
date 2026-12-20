@@ -419,7 +419,10 @@ Menu → Rack actions:
 - Ongoing Game uses the same stable `foresight` action ID as Manual Board.
   Its action icon spins while the selected mode is queued or processing and
   remains tappable to reopen the saved result. Switching modes runs each check
-  independently. Results are reused for matching requests. A turn
+  independently. The user-turn compact action opens a scrollable results drawer,
+  with the mode selector inside. Dismiss to keep the board unchanged or select
+  a play to stage it and return to the rack. Opponent checks stay inline.
+  Results are reused for matching requests. A turn
   or board/rack change invalidates stale results. The opponent path uses only
   visible observed tiles and the live tile-bag state; hidden opponent rack
   letters are never inferred. Expand an Offensive result group and choose its

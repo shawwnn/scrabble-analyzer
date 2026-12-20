@@ -357,6 +357,28 @@ type GamePlacementPreview = ActiveSuggestionPlacement & {
   failed?: boolean;
 };
 
+function GameForesightSurface({ compact, open, onOpenChange, children }: {
+  compact: boolean;
+  open: boolean;
+  onOpenChange: (value: boolean) => void;
+  children: React.ReactNode;
+}) {
+  if (!compact) return <div className="mt-4">{children}</div>;
+  return (
+    <Drawer open={open} onOpenChange={onOpenChange}>
+      <DrawerContent standard className="gap-3 overflow-hidden px-4">
+        <DrawerHeader className="shrink-0 px-0 pb-0 text-left">
+          <DrawerTitle>Foresight results</DrawerTitle>
+          <DrawerDescription className="sr-only">Check your next play or a possible reply.</DrawerDescription>
+        </DrawerHeader>
+        <div data-vaul-no-drag="" className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-6">
+          {children}
+        </div>
+      </DrawerContent>
+    </Drawer>
+  );
+}
+
 function PersistedActionGameShell({
   gameId,
   readOnly,
@@ -2093,6 +2115,7 @@ function PersistedActionGameShell({
     },
   ];
 
+  const compactForesight = usesAnalysisOverlay && currentPlayer?.role === "user";
   const mobileForesightAction =
     currentPlayer?.role === "user"
       ? {
@@ -2357,7 +2380,7 @@ function PersistedActionGameShell({
           !navigation.isHistorical &&
           currentPlayer &&
           analysisRack.length > 0 && (
-            <div className="mt-4">
+            <GameForesightSurface compact={compactForesight} open={foresightOpen} onOpenChange={setForesightOpen}>
               <ForesightModeSelector
                 mode={foresightMode}
                 onChange={changeForesightMode}
@@ -2366,6 +2389,7 @@ function PersistedActionGameShell({
               {foresightMode === "offensive" ? (
                 <ForesightPanel
                   open={foresightOpen}
+                  showHeading={!compactForesight}
                   stage={foresightStage}
                   result={foresightResult}
                   errorMessage={foresightError ?? undefined}
@@ -2377,6 +2401,7 @@ function PersistedActionGameShell({
               ) : (
                 <DefensiveForesightPanel
                   open={foresightOpen}
+                  showHeading={!compactForesight}
                   stage={foresightStage}
                   result={defensiveForesightResult}
                   errorMessage={foresightError ?? undefined}
@@ -2398,7 +2423,7 @@ function PersistedActionGameShell({
                   onToggle={() => setForesightOpen((open) => !open)}
                 />
               )}
-            </div>
+            </GameForesightSurface>
           )}
       </section>
       {rackCelebration && (

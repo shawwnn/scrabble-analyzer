@@ -5,7 +5,7 @@ export function useForesightPaint(mode: ForesightMode, visible: boolean) {
   useEffect(() => {
     if (!visible) return;
     const name = `foresight-${mode}`;
-    const tap = performance.getEntriesByName(`${name}-tap`).at(-1);
+    const tap = performance.getEntriesByName(`${name}-tap`).pop();
     if (!tap) return;
     let frame = requestAnimationFrame(() => {
       frame = requestAnimationFrame(() => {

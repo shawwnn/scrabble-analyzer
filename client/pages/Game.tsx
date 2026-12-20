@@ -658,6 +658,7 @@ function PersistedActionGameShell({
         positionKey: foresightPositionKey,
         requestKey: JSON.stringify({
           analysis: foresightAnalysisCacheKey,
+          selected: activePlacementPreview?.move,
           bag: [...foresightBag].sort(),
         }),
         execute: async (signal, onProgress) => {
@@ -669,6 +670,11 @@ function PersistedActionGameShell({
           try {
             return await requestForesight(
               {
+                scope: "quick",
+                candidates: [
+                  ...(activePlacementPreview ? [activePlacementPreview.move] : []),
+                  ...position.suggestions.slice(0, 5),
+                ],
                 board: gameAnalysisRequest.board,
                 rack: gameAnalysisRequest.rack,
                 dictionary: position.dictionary,

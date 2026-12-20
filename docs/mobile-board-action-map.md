@@ -111,7 +111,10 @@ rack visible behind the drawer.
 Foresight is a separate labeled action beside the desktop Analyze controls, a
 trailing action in the compact Manual Board action bar, and an inline
 collapsible panel below the board on compact screens. The mode selector keeps
-Offensive and Defensive results separate. Both modes require a completed
+Offensive and Defensive results separate. Offensive starts with up to five
+Analyze placements, selected placement first, using only tiles kept after each play.
+The quick result never assumes that a predicted draw is already on the rack.
+Both modes require a completed
 Analyze result for the exact current board and rack; Defensive additionally
 requires a selected analyzed placement. Clicking either mode never silently
 starts Analyze. A board/rack edit clears both result surfaces.

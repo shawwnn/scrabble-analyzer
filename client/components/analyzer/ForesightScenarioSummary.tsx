@@ -14,7 +14,7 @@ function percentageLabel(probability: number): string {
 }
 
 export function foresightProbabilityLabel(scenario: ForesightScenario): string {
-  const probability = scenario.drawProbability;
+  const probability = scenario.drawPathProbability;
   if (scenario.probabilityStatus === "unavailable")
     return "probability unavailable";
   if (probability === null) return "not available in bag";
@@ -47,17 +47,17 @@ export default function ForesightScenarioSummary({ scenario }: Props) {
           {scenario.missingLetters.length
             ? ` · needs ${scenario.missingLetters.join(" + ")}`
             : ""}
-          {` · ${scenario.refillCount}-tile refill · tile availability ${foresightProbabilityLabel(scenario)}`}
+          {` · ${scenario.refillCount}-tile refill · chance of shown draw ${foresightProbabilityLabel(scenario)}`}
         </p>
       )}
       {scenario.alternateDraws && (
         <p className="text-muted-foreground">
-          Other draws for this same play:{" "}
+          Alternate draws for this square (chances can overlap){" "}
           {scenario.alternateDraws
             .map((option) => {
               const tiles = option.tiles
                 .map((tile) => (tile === "?" ? "blank" : tile))
-                .join(", ");
+                .join(" + ");
               return `${tiles} · ${option.futureScore} points · ${percentageLabel(option.probability)}`;
             })
             .join("; ")}

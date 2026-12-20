@@ -368,7 +368,7 @@ export function findForesightFutureBranches(
       board,
     );
     if (!futureMove) continue;
-    const expectedFutureScore = futureMove.score * candidate.probability;
+    const expectedFutureScore = futureMove.score * candidate.pathProbability;
     branches.push({
       currentMove,
       futureMove,

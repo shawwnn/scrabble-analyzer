@@ -265,3 +265,21 @@ describe("searchForesightScenarios", () => {
     ).toBe(fullSearch.candidateGroups?.length);
   }, 15_000);
 });
+
+it("keeps natural and blank refill points separate", () => {
+  const result = searchForesightScenarios(
+    {
+      board: [], rack: ["R", "A", "A", "A", "A", "A", "A"],
+      dictionary: "CSW2024", candidates: [candidate], bag: ["E", "?"],
+    },
+    createDictionary(["RE"]),
+    [candidate],
+  );
+  expect(result.scenarios[0]).toMatchObject({
+    favorableTiles: ["E"],
+    drawPathProbability: 0.5,
+    drawProbability: 1,
+    expectedFutureScore: 1,
+    alternateDraws: [{ tiles: ["?"], probability: 0.5, futureScore: 1 }],
+  });
+});

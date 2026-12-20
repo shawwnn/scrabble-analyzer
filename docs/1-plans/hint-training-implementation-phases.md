@@ -442,9 +442,16 @@ its arrival. Physical phone memory, deployed compression and latency remain unve
   Preserve E2.11 eligibility and the dedicated desktop Check button.
 - In F1, verify that guests and signed-in players can both Check before revealing any clue.
 
+### E2.15 — Q11 resolved for this release
+
+- On mobile and tablet, tap Hint for a clue or hold it for two seconds to Check. Keep the gesture hidden.
+  Desktop retains separate Hint and Check buttons with keyboard access.
+- Deferred follow-up. Revisit a way to Check without holding for keyboard and screen reader users on
+  compact layouts. Until then, players unable to hold Hint may be unable to Check on those layouts.
+
 ### E2 — Still open
 
-- Choose an accessible alternative to holding Hint for Q11. Confirm the tablet breakpoint.
+- Confirm how Check works on wide tablets where the two boards switch layouts at different widths.
 
 ## F — Integrate phone and tablet
 

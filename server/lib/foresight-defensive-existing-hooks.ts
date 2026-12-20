@@ -2,6 +2,7 @@ import type { DefensiveForesightWarning } from "../../shared/foresight-defensive
 import { getPremium } from "../../shared/premiums.js";
 import type { Dictionary } from "./dictionary.js";
 import type { DefensiveForesightContext } from "./foresight-defensive-input.js";
+import { projectForesightBoard } from "./foresight-board.js";
 import { findBoardWords } from "./foresight-defensive-board-words.js";
 import { defensiveWarning } from "./foresight-defensive-warning.js";
 const coord = (row: number, col: number) => `${String.fromCharCode(65 + col)}${row + 1}`;
@@ -9,9 +10,12 @@ export function detectExistingBoardHooks(
   context: DefensiveForesightContext,
   dictionary: Dictionary,
 ): DefensiveForesightWarning[] {
-  const occupied = new Set(context.board.map((tile) => `${tile.row},${tile.col}`));
+  const move = context.pendingMove;
+  const board = move?.tiles?.length ? projectForesightBoard(context.board, move) : context.board;
+  const occupied = new Set(board.map((tile) => `${tile.row},${tile.col}`));
   const found = new Set<string>(); const warnings: DefensiveForesightWarning[] = [];
-  for (const line of findBoardWords(context.board)) {
+  for (const line of findBoardWords(board)) {
+    if (move && line.row === move.row && line.col === move.col && line.direction === move.direction) continue;
     for (const before of [true, false]) { const vertical = line.direction === "vertical";
       const row = line.row + (vertical ? (before ? -1 : line.word.length) : 0);
       const col = line.col + (vertical ? 0 : before ? -1 : line.word.length);

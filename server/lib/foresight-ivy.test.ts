@@ -25,3 +25,10 @@ it("pins TRY ahead of higher scoring alternatives", () => {
   expect(candidates[5].word).toBe("TRY");
   expect(check("TRY")[0].currentMove).toEqual(candidates[5]);
 });
+
+it("retains the two M1 hooks and rules out MOUTHS on occupied M4", () => {
+  const warnings = check("IVY")[0].warnings;
+  const hooks = warnings.filter((w) => w.affectedCoordinates?.includes("M1"));
+  expect(hooks.flatMap((w) => w.possibleReplies)).toEqual(expect.arrayContaining(["JIVY", "TIVY"]));
+  expect(warnings.flatMap((w) => w.possibleReplies)).not.toContain("MOUTHS");
+});

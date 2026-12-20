@@ -30,3 +30,22 @@ export function premiumClues(move: Move, board: BoardTileInput[]): string[] {
   }
   return [...clues];
 }
+
+export function crosswordClues(move: Move, board: BoardTileInput[]): string[] {
+  if (!move.crosswords.length) return [];
+  const clues = ["Try forming multiple words in one play."];
+  if (move.crosswords.length < 2) return clues;
+
+  const horizontal = move.direction === "horizontal";
+  const dr = horizontal ? 0 : 1;
+  const dc = horizontal ? 1 : 0;
+  const parallel = move.tiles.some(({ row, col }) =>
+    occupied(move.tiles, row + dr, col + dc) && [-1, 1].some(side => {
+      const r = row + side * dc;
+      const c = col + side * dr;
+      return occupied(board, r, c) && occupied(board, r + dr, c + dc);
+    }),
+  );
+  if (parallel) clues.push("Play alongside an existing word.");
+  return clues;
+}

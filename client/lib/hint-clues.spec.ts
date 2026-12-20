@@ -1,6 +1,6 @@
 import type { Move } from "@shared/api";
 import { expect, it } from "vitest";
-import { premiumClues, locationClues } from "./hint-clues";
+import { crosswordClues, premiumClues, locationClues } from "./hint-clues";
 
 const tile = (row: number, col: number, letter = "A") => ({ row, col, letter });
 const board = [tile(7, 7)];
@@ -37,4 +37,19 @@ it("a blank can activate a word multiplier but earns no letter bonus", () => {
   const blank = (n: number) => ({ ...tile(n, n), blank: true });
   expect(premiumClues(play({ tiles: [blank(6)] }), board)).toEqual([]);
   expect(premiumClues(play({ tiles: [blank(4)] }), board)).toEqual(["Look for a word multiplier."]);
+});
+
+it("requires adjacent tiles on the same side before suggesting a parallel play", () => {
+  const move = play({ crosswords: ["CA", "AT"] });
+  const general = "Try forming multiple words in one play.";
+  expect(crosswordClues(play({}), board)).toEqual([]);
+  expect(crosswordClues(move, [tile(7, 6), tile(5, 7)])).toEqual([general]);
+  expect(crosswordClues(move, [tile(7, 6), tile(7, 7)])).toEqual([general, "Play alongside an existing word."]);
+});
+
+it("recognizes vertical parallel plays but skips separated rack tiles", () => {
+  const move = play({ direction: "vertical", crosswords: ["AT", "TO"], tiles: [tile(6, 6), tile(7, 6)] });
+  const side = [tile(6, 7), tile(7, 7), tile(8, 7)];
+  expect(crosswordClues(move, side)).toHaveLength(2);
+  expect(crosswordClues({ ...move, tiles: [tile(6, 6), tile(8, 6)] }, side)).toHaveLength(1);
 });

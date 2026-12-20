@@ -1,6 +1,6 @@
 # Hint training implementation phases
 
-Branch `feature/hint-training` · Planning baseline `bb637c0` · Group B complete. Awaiting approval for C.
+Branch `feature/hint-training` · Planning baseline `bb637c0` · Group C paused after C1 for a validation decision.
 Use [the decision log](../hint-training-decisions.md) for D1–D26. D26 settles the older Q4 row.
 Leave that document unchanged. Record future phase results here or in the corresponding local commit.
 
@@ -117,13 +117,57 @@ moves. No attempt validation, storage, gestures or visible controls were added i
 
 Depends on A. Deliver a standalone check against the original position, independent of hint progress.
 
-- [ ] C1 (0) Trace game-data validateMove and dictionary evidence. Document what proves a legal attempt.
+- [x] C1 (0) Trace game-data validateMove and dictionary evidence. Document what proves a legal attempt.
 - [ ] C2 (40) Reuse scoring and legality checks. Cover invalid crosswords, blanks and moves outside the summary.
 - [ ] C3 (35) Compare the actual score to the cutoff. Test 35 vs 43, tied third, success and no results.
 - [ ] C4 (30) Verify checking before clue one and after recap never advances hints or submits a move.
 
 Exit only with evidence of legality. Board geometry and a score alone cannot establish dictionary validity.
 If existing data cannot verify an attempt, pause at C1 for a decision before adding any query or claiming success.
+
+### C1 — Legality evidence and decision needed
+
+**Finding** — The current summary cannot verify every attempt. Pause before C2. No request or runtime changes.
+
+- [Client validateMove](../../client/lib/game-data.ts) checks shape, connection and formed words, then scores them.
+  Its valid status does not establish dictionary membership or prove that the tiles came from the original rack.
+- [Game submission](../../server/routes/games.ts) separately checks words on the server. Check must never submit.
+  [The game helper](../../server/lib/dictionary.ts) allows different dictionaries for different words. Analyze
+  generates a complete move in one dictionary at a time. Follow Analyze’s active dictionaries for Hint.
+- [Analyze](../../server/lib/analyze.ts) already generates legal placements once per dictionary before ranking.
+  [The route](../../server/routes/analyze.ts) returns ten word groups per dictionary at most and up to 50
+  Foresight candidates for the primary dictionary. An omitted word may still be legal. A match on the main
+  word alone cannot prove that a different placement forms valid crosswords.
+
+**Local reproduction** — Use an empty board, rack TRAINER and no blanks. Place each word horizontally starting
+at the center. Compare client validateMove with each bundled dictionary's isWord and the unfiltered summary.
+
+| Attempt | Client status | Points | CSW2024 | NWL2023 | In groups or primary Foresight list |
+| --- | --- | ---: | --- | --- | --- |
+| RAIN | valid | 8 | yes | yes | no |
+| RIAN | valid | 8 | no | no | no |
+
+CSW returned 10 of 136 unique words and NWL returned 10 of 109. Neither omission proves invalidity.
+
+**Proposed decision** — Include a compact set of playable words per active dictionary in the original unfiltered
+Analyze response. Collect main words and crosswords from the existing generated moves before truncation.
+Do not regenerate moves, download a full dictionary, expose the list in the UI or issue another request.
+Verify the draft uses the original rack, including blanks, and only empty squares. Validate geometry and score.
+Require every formed word to be present together in at least one active dictionary's set. Keep the original
+top-three scoring rule. Missing or stale evidence must never count as success or as proof of an invalid word.
+
+**Cost check** — Locally used analyzeBoard with includeAllMoves for measurement only. Deduplicated and sorted
+each dictionary's main words and crosswords, serialized both arrays keyed by dictionary and measured gzip size.
+These are standalone samples on an empty board, not production response sizes or worst-case bounds.
+
+| Rack | Extra JSON bytes | Gzip bytes |
+| --- | ---: | ---: |
+| TRAINER | 1,691 | 375 |
+| TRAIN?? | 69,490 | 21,303 |
+
+If approved, split C2 into smaller tested steps before coding. Measure mobile cost and keep the added data
+out of saved hint progress. The smaller alternative keeps the response unchanged and reports “Cannot verify”
+for unsupported attempts. That alternative would leave some legal attempts without the agreed feedback.
 
 ## D — Share Analyze work and preserve progress
 

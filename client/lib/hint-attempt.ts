@@ -1,4 +1,5 @@
 import type { AnalyzeResponse, PlacedTile } from "@shared/api";
+import { getAnalysisComparisons } from "./analysis-comparisons";
 import { isValidCoordinate } from "@shared/coordinates";
 import { buildAnalyzerResultsBoard } from "./analyzer-results";
 import { validateMove } from "./game-data";
@@ -16,4 +17,17 @@ export function scoreDraft(position: Pick<AnalyzeResponse, "board" | "rack">, ti
   const pending = buildAnalyzerResultsBoard([], tiles).board;
   if (Object.keys(pending).length !== tiles.length) return null;
   return validateMove(board, pending);
+}
+
+export function validateHintAttempt(data: AnalyzeResponse, tiles: PlacedTile[]) {
+  if (!tiles.length) return { status: "empty" } as const;
+  const draft = scoreDraft(data, tiles);
+  if (draft?.status !== "valid") return { status: "invalid" } as const;
+
+  const lists = getAnalysisComparisons(data).map(({ dictionary }) => data.playableWords?.[dictionary]);
+  if (lists.some(words => !words)) return { status: "unverified" } as const;
+  if (!lists.some(words => draft.words.every(word => words.includes(word)))) {
+    return { status: "invalid" } as const;
+  }
+  return { status: "valid", score: draft.score } as const;
 }

@@ -416,11 +416,21 @@ its arrival. Physical phone memory, deployed compression and latency remain unve
   See [ongoing game rack rules](../ongoing-game-analysis-rack-source-of-truth.md).
 - Planning only. In Group F update the mobile action map alongside the control and menu changes.
 
+### E2.12 — Opponent row inspection
+
+- Checked a guest practice game in Chrome at 320, 360, 361, 375, 390, 430 and 768 px. The current five
+  buttons fit without page overflow. At 361 px, entering JOIN enabled Analyze and kept Type tiles visible.
+  Submit stayed disabled until placement. The row measured 321 px before and after entry.
+- Adding another 48 px button and 8 px gap would shrink Submit from 97 to 41 px. Its text measured 47 px.
+  This is a projection using current spacing. No controls changed.
+- Proposed for approval. Keep Menu, Hint, Analyze, primary action and Tile Bag in fixed positions.
+  Use Type tiles as the primary action until there are matched tiles, then show Submit. Keep Type tiles
+  in Menu for corrections. Count pending tiles so placing the last tile keeps Submit available.
+
 ### E2 — Still open
 
 - Resolve Q7 and Q11, including returning from a panel and accessible Check. Confirm the tablet breakpoint.
-- Inspect the opponent row separately. Type tiles already occupies the usual Foresight slot, so moving
-  Foresight into Menu frees no space on this turn. Resolve any conflict before moving existing actions.
+- Confirm the E2.12 opponent layout before moving any controls.
 
 ## F — Integrate phone and tablet
 

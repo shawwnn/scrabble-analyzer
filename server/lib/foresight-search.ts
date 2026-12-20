@@ -111,6 +111,7 @@ function searchCurrentMove(
     dictionary,
     currentMove,
     input.interveningResponse ?? null,
+    input.scope === "quick" ? 0 : input.scope === "expanded" ? 1 : drawCount,
   );
   const scenarios = branches.slice(0, MAX_BRANCHES_PER_CANDIDATE);
   return {
@@ -203,7 +204,9 @@ export async function searchForesightScenariosProgressively(
   dictionaryMs = 0,
 ): Promise<ForesightResponse> {
   const generationStart = performance.now();
-  const currentMoves = generateForesightCurrentMoves(input, dictionary);
+  const legal = generateForesightCurrentMoves(input, dictionary);
+  const quick = input.scope === "quick";
+  const currentMoves = quick ? quickPlacements(input, legal) : legal;
   const byWord = new Map<string, ForesightCandidateGroup>();
   let incomplete = false;
   const placementsMs = performance.now() - generationStart;
@@ -222,6 +225,12 @@ export async function searchForesightScenariosProgressively(
     const result = searchCurrentMove(input, dictionary, currentMove);
     continuationsMs += performance.now() - start;
     if (result.status === "partial") incomplete = true;
+    if (quick) {
+      const id = foresightCurrentPlayKey(currentMove);
+      const branches = result.scenarios.filter((branch) => branch.futureMove).slice(0, 3);
+      byWord.set(id, { id, currentMove, branches });
+      continue;
+    }
     updateBestWordGroup(byWord, result.candidateGroups?.[0]);
     const progress = {
       completedCurrentPlays: index + 1,
@@ -240,11 +249,12 @@ export async function searchForesightScenariosProgressively(
     await new Promise<void>((resolve) => setImmediate(resolve));
   }
 
-  const groups = topWordGroups(byWord);
-  const message =
-    byWord.size > MAX_RESULT_WORDS
-      ? `Searched ${currentMoves.length} legal plays; showing the five highest-ranked words.`
-      : undefined;
+  const groups = quick ? [...byWord.values()] : topWordGroups(byWord);
+  const message = quick
+    ? groups.length
+      ? "Quick check uses only tiles you keep. The opponent could block your next play."
+      : "No matching placements. Run Analyze again."
+    : `Checked ${currentMoves.length} placements. Showing up to five words.`;
   const final = responseForGroups(
     groups,
     groups.length ? (incomplete ? "partial" : "ready") : "unavailable",
@@ -255,5 +265,8 @@ export async function searchForesightScenariosProgressively(
     message,
     Date.now() - startedAt,
   );
-  return { ...final, timings: { dictionaryMs, placementsMs, continuationsMs } };
+  return {
+    ...final, scope: input.scope, bestImmediateScore: legal[0]?.score,
+    timings: { dictionaryMs, placementsMs, continuationsMs },
+  };
 }

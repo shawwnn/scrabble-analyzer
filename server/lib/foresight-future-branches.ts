@@ -302,19 +302,21 @@ export function findForesightFutureBranches(
   dictionary: Dictionary,
   currentMove: Move,
   interveningResponse: Move | null,
+  maxMissing = drawCount,
 ): ForesightScenario[] {
   const actualDrawCount = Math.min(drawCount, bag.length);
   const { grid, issues } = buildGrid(board as BoardTileInput[]);
   if (issues.length || findInvalidBoardWords(grid, dictionary).length)
     return [];
+  const slots = Math.min(maxMissing, actualDrawCount);
   const futureRack = [
     ...leave,
-    ...Array.from({ length: actualDrawCount }, () => "?"),
+    ...Array.from({ length: slots }, () => "?"),
   ];
   const futureMoves = generateMoves(grid, dictionary, futureRack, {
     leave,
     bag,
-    drawCount: actualDrawCount,
+    drawCount: slots,
   });
   const possible: RouteCandidate[] = [];
   const probabilityCache = new Map<string, number | null>();
@@ -322,7 +324,7 @@ export function findForesightFutureBranches(
   for (const move of futureMoves) {
     for (const variant of requirementVariants(move, leave, bagCounts)) {
       const { draw, missingLetters } = variant;
-      if (draw.length > actualDrawCount) continue;
+      if (draw.length > slots) continue;
       const probabilityKey = [...missingLetters].sort().join("");
       if (!probabilityCache.has(probabilityKey)) {
         probabilityCache.set(
@@ -337,7 +339,7 @@ export function findForesightFutureBranches(
       const probability = probabilityCache.get(probabilityKey) ?? null;
       if (probability === null || probability <= 0) continue;
       const pathProbability =
-        favorableDrawProbability(bag, draw, actualDrawCount) ?? 0;
+        draw.length ? favorableDrawProbability(bag, draw, actualDrawCount) ?? 0 : 1;
       possible.push({
         move,
         draw,

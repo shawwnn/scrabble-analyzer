@@ -104,7 +104,7 @@ import { useAnalyzerWarmup } from "@/hooks/useAnalyzerWarmup";
 import { useTileHotkeys, type TileHotkey } from "@/hooks/useTileHotkeys";
 import { useTileSelectionPreview } from "@/hooks/useTileSelectionPreview";
 import { useTurnNavigation } from "@/hooks/useTurnNavigation";
-import { useSequentialForesightQueue } from "@/hooks/useSequentialForesightQueue";
+import { useForesightModes } from "@/hooks/useSequentialForesightQueue";
 import {
   deletePersistedGame,
   isPracticeGameId,
@@ -623,7 +623,7 @@ function PersistedActionGameShell({
     bag: [...foresightBag].sort(),
   });
   const { queue: foresightQueue, snapshot: foresightQueueSnapshot } =
-    useSequentialForesightQueue(foresightPositionKey);
+    useForesightModes(foresightPositionKey);
 
   useEffect(() => {
     if (placementPreview && !activePlacementPreview) setPlacementPreview(null);
@@ -745,10 +745,7 @@ function PersistedActionGameShell({
     setForesightMode(mode);
     const job =
       mode === "offensive" ? offensiveForesightJob : defensiveForesightJob;
-    if (foresightQueue.getSnapshot().activeMode) {
-      if (job) foresightQueue.request(job);
-      else foresightQueue.clearQueuedMode(mode);
-    }
+    if (foresightOpen && job) foresightQueue.request(job);
   };
 
   useTileHotkeys({

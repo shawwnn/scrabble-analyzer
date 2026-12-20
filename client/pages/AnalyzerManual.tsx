@@ -35,7 +35,7 @@ import {
   type ForesightPanelStage,
 } from "@/components/analyzer/foresight-panel-model";
 import { useManualAnalysis } from "@/hooks/useManualAnalysis";
-import { useSequentialForesightQueue } from "@/hooks/useSequentialForesightQueue";
+import { useForesightModes } from "@/hooks/useSequentialForesightQueue";
 import { useHasCoarsePointer, useIsMobile } from "@/hooks/use-mobile";
 import { loadWordPlacements } from "@/lib/analyzer-analysis";
 import { manualPreviewPosition } from "@/lib/manual-analysis";
@@ -195,7 +195,7 @@ export default function AnalyzerManual() {
     bag: foresightTileState.remainingTiles.map((tile) => tile.letter).sort(),
   });
   const { queue: foresightQueue, snapshot: foresightQueueSnapshot } =
-    useSequentialForesightQueue(foresightPositionKey);
+    useForesightModes(foresightPositionKey);
   const hasRack = Boolean(normalizeRack(editor.rack));
   const hasBoardTiles = Object.keys(editor.board).length > 0;
   const canDragBoard = !hasDisplayedPreview && !hasCoarsePointer;
@@ -693,12 +693,7 @@ export default function AnalyzerManual() {
     const job = mode === "offensive"
       ? offensiveForesightJob
       : defensiveForesightJob;
-    if (foresightQueue.getSnapshot().activeMode) {
-      if (job) foresightQueue.request(job);
-      else foresightQueue.clearQueuedMode(mode);
-    } else if (isCompact && job) {
-      foresightQueue.request(job);
-    }
+    if (foresightOpen && job) foresightQueue.request(job);
   }
 
   function clearBoard(): void {

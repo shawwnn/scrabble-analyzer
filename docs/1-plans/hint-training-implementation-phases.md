@@ -72,7 +72,8 @@ Depends on A. Deliver a deterministic sequence using D26 and the original board.
   - [x] B6.2 (40) Combine categories from strategy through word detail. Check deterministic progression.
 - B7 — Limits and verification
   - [x] B7.1 (40) Cap at four and recap unlocked clues. Verify short sequences and empty results.
-  - [ ] B7.2 (40) Feed real Analyze output through selection. Verify cutoff, consistency and spoiler boundaries.
+  - [x] B7.2 (40) Feed real Analyze output through selection. Verify cutoff, consistency and spoiler boundaries.
+  - [ ] B7.3 (35) Exclude clue templates containing an answer as a standalone word. Test collisions.
 
 Exit when clues stay consistent, reveal no coordinates or answer and leave the original cutoff unchanged.
 

@@ -1,7 +1,9 @@
 import { expect, it } from "vitest";
 import fixture from "../gameplay-references/single-turn/foresight-incidents/foresight-defensive-ivy-live-hooks.json";
 import { analyzeBoard } from "./analyze";
-import { loadDictionary } from "./dictionary";
+import { createDictionary, loadDictionary } from "./dictionary";
+import { quickPlacements, searchForesightScenariosProgressively } from "./foresight-search";
+import { standardTileDistribution } from "../../shared/tiles";
 import { searchDefensiveForesight } from "./foresight-defensive-search";
 
 const board = Object.entries(fixture.occupied_tiles).map(([coord, letter]) => ({
@@ -38,9 +40,6 @@ it("considers an unseen blank for either prefix even without natural tiles", () 
   expect(hooks.flatMap((w) => w.possibleReplies)).toEqual(expect.arrayContaining(["TIVY", "JIVY"]));
 });
 
-import { quickPlacements, searchForesightScenariosProgressively } from "./foresight-search";
-import { standardTileDistribution } from "../../shared/tiles";
-
 it("uses legal scores, deduplicates the selection and rejects a stale placement", () => {
   const selected = { ...candidates[5], score: 999 };
   const request = { board, rack, bag: [], dictionary: "CSW2024" as const, candidates: [selected, ...candidates] };
@@ -68,12 +67,16 @@ it("checks TRY first using kept tiles while preserving the real refill", async (
 });
 
 it("lets Defense finish while expanded search is running", async () => {
+  const small = createDictionary([
+    "MOUTH", "MICKY", "ICKY", "MOUTHY", "IVY", "JIVY", "TIVY", "BY", "BYRL", "TRY",
+    "BYE", "VLY", "VIRL", "IT", "BI", "LI", "TI", "RI", "BIT", "RIB", "LIT", "BLURT",
+  ]);
   let concurrent = false;
   let done = false;
   const result = await searchForesightScenariosProgressively({
     board, rack, bag: ["J", "T"], dictionary: "CSW2024", scope: "expanded",
-  }, dictionary, (progress) => {
-    if (progress.progress?.completedCurrentPlays === 1) {
+  }, small, (progress) => {
+    if (!concurrent && progress.candidateGroups?.length) {
       setImmediate(() => {
         concurrent = !done && check("TRY")[0].currentMove.word === "TRY";
       });
@@ -85,7 +88,7 @@ it("lets Defense finish while expanded search is running", async () => {
   expect(result.candidateGroups?.length).toBeGreaterThan(0);
   expect(result.candidateGroups?.every((group) => group.id.includes("|"))).toBe(true);
   expect(result.scenarios.every((s) => s.requiredDrawCount <= 1)).toBe(true);
-}, 20000);
+});
 
 it("stops after a disconnect before processing further placements", async () => {
   const controller = new AbortController();

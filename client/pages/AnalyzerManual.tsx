@@ -243,11 +243,11 @@ export default function AnalyzerManual() {
           mode: "offensive",
           positionKey: foresightPositionKey,
           requestKey: JSON.stringify(offensiveForesightRequest),
-          execute: async (signal, onProgress, expanded) => {
+          execute: async (signal, onProgress, scope) => {
             let partial: ForesightResponse | null = null;
             try {
               return await requestForesight(
-                expanded ? { ...offensiveForesightRequest, scope: "expanded" } : offensiveForesightRequest,
+                scope ? { ...offensiveForesightRequest, scope } : offensiveForesightRequest,
                 (progress) => {
                   partial = progress;
                   onProgress(progress);

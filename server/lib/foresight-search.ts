@@ -265,7 +265,7 @@ export async function searchForesightScenariosProgressively(
     };
     const leaders = topWordGroups(byWord);
     const changed = leaders.some((group, i) => group !== lastGroups[i]);
-    if (changed || currentMove === selected) {
+    if (!focused && (changed || currentMove === selected)) {
       lastGroups = leaders;
       onProgress({
         selectedGroup,
@@ -278,7 +278,9 @@ export async function searchForesightScenariosProgressively(
 
   signal?.throwIfAborted();
   const groups = quick ? [...byWord.values()] : topWordGroups(byWord);
-  const message = quick
+  const message = focused
+    ? selectedGroup ? "Checked one-tile plays and two-tile bingo draws." : "Select a current legal placement."
+    : quick
     ? groups.length
       ? "Quick check uses only tiles you keep. The opponent could block your next play."
       : "No matching placements. Run Analyze again."

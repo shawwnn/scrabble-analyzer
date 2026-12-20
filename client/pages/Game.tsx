@@ -686,7 +686,7 @@ function PersistedActionGameShell({
           selected: selectedMove,
           bag: [...foresightBag].sort(),
         }),
-        execute: async (signal, onProgress, expanded) => {
+        execute: async (signal, onProgress, scope) => {
           const position =
             getSharedAnalysis(gameAnalysisRequest) ??
             (await requestSharedAnalysis(gameAnalysisRequest));
@@ -695,7 +695,7 @@ function PersistedActionGameShell({
           try {
             return await requestForesight(
               {
-                scope: expanded ? "expanded" : "quick",
+                scope: scope ?? "quick",
                 candidates: [
                   ...(selectedMove ? [selectedMove] : []),
                   ...position.suggestions.slice(0, 5),

@@ -49,3 +49,15 @@ export function crosswordClues(move: Move, board: BoardTileInput[]): string[] {
   if (parallel) clues.push("Play alongside an existing word.");
   return clues;
 }
+
+const steps = [[0, 1], [0, -1], [1, 0], [-1, 0]];
+
+export function hookClues(move: Move, board: BoardTileInput[]): string[] {
+  // Analyze's hooks also include single letters crossed by the main word.
+  const extendsWord = move.tiles.some(({ row, col }) =>
+    steps.some(([dr, dc]) =>
+      occupied(board, row + dr, col + dc) && occupied(board, row + 2 * dr, col + 2 * dc),
+    ),
+  );
+  return extendsWord ? ["Try extending an existing word."] : [];
+}

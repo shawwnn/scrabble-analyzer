@@ -1,6 +1,6 @@
 import type { Move } from "@shared/api";
 import { expect, it } from "vitest";
-import { crosswordClues, premiumClues, locationClues } from "./hint-clues";
+import { hookClues, crosswordClues, premiumClues, locationClues } from "./hint-clues";
 
 const tile = (row: number, col: number, letter = "A") => ({ row, col, letter });
 const board = [tile(7, 7)];
@@ -52,4 +52,18 @@ it("recognizes vertical parallel plays but skips separated rack tiles", () => {
   const side = [tile(6, 7), tile(7, 7), tile(8, 7)];
   expect(crosswordClues(move, side)).toHaveLength(2);
   expect(crosswordClues({ ...move, tiles: [tile(6, 6), tile(8, 6)] }, side)).toHaveLength(1);
+});
+
+it("detects front, back and perpendicular extensions", () => {
+  const existing = [tile(7, 7), tile(7, 8, "T")];
+  const clue = ["Try extending an existing word."];
+  expect(hookClues(play({ tiles: [tile(7, 6, "C")] }), existing)).toEqual(clue);
+  expect(hookClues(play({ tiles: [tile(7, 9, "E")] }), existing)).toEqual(clue);
+  const down = [tile(7, 7), tile(8, 7, "T")];
+  expect(hookClues(play({ tiles: [tile(6, 7, "C")], crosswords: ["CAT"] }), down)).toEqual(clue);
+});
+
+it("does not treat a crossing or a corner as an existing word extension", () => {
+  const crossing = play({ tiles: [tile(7, 6), tile(7, 8)], hooks: board });
+  expect(hookClues(crossing, [tile(7, 7), tile(8, 7)])).toEqual([]);
 });

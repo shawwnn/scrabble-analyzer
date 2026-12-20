@@ -1,6 +1,6 @@
 # Hint training implementation phases
 
-Branch `feature/hint-training` · Planning baseline `bb637c0` · E2 in review. Option B confirmed.
+Branch `feature/hint-training` · Planning baseline `bb637c0` · E2 approved. E3 handoff next.
 Use [the decision log](../hint-training-decisions.md) for D1–D26. D26 settles the older Q4 row.
 Leave that document unchanged. Record future phase results here or in the corresponding local commit.
 
@@ -304,7 +304,7 @@ pnpm typecheck
 Depends on D. Deliver a documented layout decision before UI changes. Stop for user input on conflicts.
 
 - [x] E1 (0) Inspect both phone boards, status strips, action bars and preview arrows at narrow widths.
-- [ ] E2 (0) Show overlap risks and settle Q7–Q11, including access, cancellation and accessible alternatives.
+- [x] E2 (0) Show overlap risks and settle Q7–Q11, including access, cancellation and accessible alternatives.
 - [ ] E3 (0) Record approved layouts, status priority, error messages and tablet checks in the phase record.
 
 Exit when the user has resolved layout conflicts. Leave desktop unchanged.
@@ -335,8 +335,7 @@ to placement 2 of 14. No UI or user game was edited. These are CSS pixels in the
 - At 320 × 568 and 375 × 667 the Game action row starts below the viewport. Scrolling it into the center
   placed the top strip at y = −179 and −143 respectively. A five-second result there can be missed entirely.
   Manual's sticky action row was visible in both samples. Game has an existing turn caption below its buttons.
-- Manual switches to a sidebar at 1024 px. Game keeps its compact controls through 1279 px. Decide tablet
-  behavior by control layout or explicit breakpoint before implementing. Retain desktop's dedicated Check.
+- Manual switches to a sidebar at 1024 px. Game keeps its compact controls through 1279 px. See E2.16.
 
 ### E1 — Local transfer observation
 
@@ -449,9 +448,19 @@ its arrival. Physical phone memory, deployed compression and latency remain unve
 - Deferred follow-up. Revisit a way to Check without holding for keyboard and screen reader users on
   compact layouts. Until then, players unable to hold Hint may be unable to Check on those layouts.
 
-### E2 — Still open
+### E2.16 — Check follows the visible layout
 
-- Confirm how Check works on wide tablets where the two boards switch layouts at different widths.
+- Use the existing action bar layout on each board, including after rotation or resizing. Throughout this
+  plan, mobile and tablet refer to compact controls. Desktop refers to the layout with separate buttons.
+  Preserve the existing breakpoints. Device type and touch support do not determine the Check control.
+- Verified the board pages pass `lg` for Manual and `xl` for Game to MobileBoardActionBar. Its visibility
+  classes use Tailwind's 1024 px and 1280 px breakpoints. The middle range intentionally differs by board.
+
+| Viewport width in CSS pixels | Manual Board | Game Mode on either live turn |
+| --- | --- | --- |
+| Below 1024 | Hold Hint for two seconds | Hold Hint for two seconds |
+| 1024–1279 | Separate Check button | Hold Hint for two seconds |
+| 1280 and above | Separate Check button | Separate Check button |
 
 ## F — Integrate phone and tablet
 

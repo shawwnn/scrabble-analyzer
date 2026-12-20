@@ -241,7 +241,7 @@ Depends on A–C. Deliver shared request and state logic without changing visibl
 - D6 — Manual rack origin
   - [x] D6.1 (45) Track rack origin through editor operations without altering placement behavior.
   - [x] D6.2 (45) Derive the source board, physical rack and pending tiles. Verify blank identity and undo.
-- [ ] D7 (40) Verify nonconflicting edits retain drafts and update the challenge.
+- [x] D7 (40) Verify nonconflicting edits retain drafts and update the challenge.
 - D8 — Game and parity
   - [ ] D8.1 (40) Adapt Game pending tiles and committed board with the existing rack helper.
   - [ ] D8.2 (45) Check both modes with the same lifecycle tests and verify one initial search.

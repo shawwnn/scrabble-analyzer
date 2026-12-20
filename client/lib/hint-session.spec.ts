@@ -1,3 +1,4 @@
+import { manualHintPosition, markRackDraft } from "./manual-hint-position";
 import type { AnalyzeResponse } from "@shared/api";
 import { analyzeBoard } from "../../server/lib/analyze";
 import { createDictionary } from "../../server/lib/dictionary";
@@ -89,4 +90,36 @@ it("restores after refresh and shuffle but resets on board, rack, turn or dictio
   } finally {
     vi.unstubAllGlobals();
   }
+});
+
+it("keeps TRAIN tentative through a setup edit, resets clues and checks against the revised board", async () => {
+  const session = new HintSession();
+  const draft = Object.fromEntries([..."TRAIN"].map((letter, i) => [
+    `7,${2 + i}`, markRackDraft({ letter, points: 1 }),
+  ]));
+  const setup = { letter: "S", points: 1 };
+  const updated = { ...draft, "7,7": setup };
+  const first = manualHintPosition({}, "TRAINER");
+  const edited = manualHintPosition(updated, "ER");
+  const original = analyzeBoard([], [..."TRAINER"], createDictionary(["TRAIN"]), { mode: "summary" });
+  api.mockResolvedValueOnce({ ...data, ...original, rack: [..."TRAINER"] });
+  session.update(first);
+  await session.hint();
+  session.update(manualHintPosition(draft, "ER"));
+  expect(session.unlockedCount).toBe(1);
+  expect(await session.analyze()).toMatchObject({ rack: [..."TRAINER"] });
+  expect(api).toHaveBeenCalledOnce();
+
+  session.update(edited);
+  expect(session.unlockedCount).toBe(0);
+  expect(edited.tiles.map(tile => tile.letter).join("")).toBe("TRAIN");
+  expect(edited.request.board).toEqual([{ row: 7, col: 7, letter: "S" }]);
+  expect([...edited.request.rack].sort()).toEqual([..."TRAINER"].sort());
+  expect(updated["7,7"]).toBe(setup);
+  const revised = analyzeBoard(edited.request.board, [..."TRAINER"], createDictionary(["TRAINS"]), { mode: "summary" });
+  api.mockResolvedValueOnce({
+    ...data, ...revised, board: edited.request.board, rack: [..."TRAINER"], playableWords: { CSW2024: ["TRAINS"] },
+  });
+  expect((await session.check()).status).toBe("success");
+  expect(api).toHaveBeenCalledTimes(2);
 });

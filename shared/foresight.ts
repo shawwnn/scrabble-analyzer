@@ -123,6 +123,7 @@ export type ForesightRequest = {
   board: BoardTileInput[];
   rack: string[];
   dictionary: DictionaryName;
+  allowInvalidBoardWords?: boolean;
   scope?: "quick" | "expanded";
   /** Quick checks preserve shortlist order. Expanded search enumerates independently. */
   candidates?: Move[];

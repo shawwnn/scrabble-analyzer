@@ -228,6 +228,7 @@ export default function AnalyzerManual() {
   const offensiveForesightRequest = data
     ? {
         scope: "quick" as const,
+        allowInvalidBoardWords: Boolean(data.warnings?.length),
         candidates: [...(preview ? [preview.move] : []), ...data.suggestions.slice(0, 5)],
         board: data.board,
         rack: data.rack,

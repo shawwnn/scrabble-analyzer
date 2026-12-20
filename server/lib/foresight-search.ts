@@ -26,7 +26,7 @@ export function generateForesightCurrentMoves(
   dictionary: Dictionary,
 ) {
   const { grid, issues } = buildGrid(input.board);
-  if (issues.length || findInvalidBoardWords(grid, dictionary).length)
+  if (issues.length || (!input.allowInvalidBoardWords && findInvalidBoardWords(grid, dictionary).length))
     return [];
 
   const unique = new Map<string, Move>();
@@ -112,6 +112,7 @@ function searchCurrentMove(
     currentMove,
     input.interveningResponse ?? null,
     input.scope === "quick" ? 0 : input.scope === "expanded" ? 1 : drawCount,
+    Boolean(input.allowInvalidBoardWords && !input.interveningResponse),
   );
   const scenarios = branches.slice(0, MAX_BRANCHES_PER_CANDIDATE);
   return {

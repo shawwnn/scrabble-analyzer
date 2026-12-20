@@ -304,10 +304,11 @@ export function findForesightFutureBranches(
   currentMove: Move,
   interveningResponse: Move | null,
   maxMissing = drawCount,
+  allowExistingMismatch = false,
 ): ForesightScenario[] {
   const actualDrawCount = Math.min(drawCount, bag.length);
   const { grid, issues } = buildGrid(board as BoardTileInput[]);
-  if (issues.length || findInvalidBoardWords(grid, dictionary).length)
+  if (issues.length || (!allowExistingMismatch && findInvalidBoardWords(grid, dictionary).length))
     return [];
   const slots = Math.min(maxMissing, actualDrawCount);
   const futureRack = [

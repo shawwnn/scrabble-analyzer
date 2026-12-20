@@ -293,3 +293,16 @@ it("keeps different directions for the same continuation separate", () => {
   const directions = result.scenarios.map((s) => s.futureMove?.direction);
   expect(new Set(directions)).toEqual(new Set(["horizontal", "vertical"]));
 });
+
+it("permits existing mismatches only by request and still validates new words", () => {
+  const dictionary = createDictionary(["AT", "ATE"]);
+  const board = [..."YOG"].map((letter, col) => ({ letter, row: 7, col: col + 5 }));
+  const request: ForesightRequest = {
+    board, rack: ["A", "T", "E"], bag: [], dictionary: "CSW2024",
+  };
+  expect(generateForesightCurrentMoves(request, dictionary)).toEqual([]);
+  const allowed = { ...request, allowInvalidBoardWords: true };
+  expect(generateForesightCurrentMoves(allowed, dictionary)).toEqual([]);
+  const playable = createDictionary(["AT", "ATE", "GO", "GOT"]);
+  expect(generateForesightCurrentMoves({ ...allowed, rack: ["O", "T"] }, playable).length).toBeGreaterThan(0);
+});

@@ -1,6 +1,6 @@
 import type { Move } from "@shared/api";
 import { expect, it } from "vitest";
-import { hookClues, crosswordClues, premiumClues, locationClues } from "./hint-clues";
+import { wordClues, hookClues, crosswordClues, premiumClues, locationClues } from "./hint-clues";
 
 const tile = (row: number, col: number, letter = "A") => ({ row, col, letter });
 const board = [tile(7, 7)];
@@ -66,4 +66,21 @@ it("detects front, back and perpendicular extensions", () => {
 it("does not treat a crossing or a corner as an existing word extension", () => {
   const crossing = play({ tiles: [tile(7, 6), tile(7, 8)], hooks: board });
   expect(hookClues(crossing, [tile(7, 7), tile(8, 7)])).toEqual([]);
+});
+
+it("counts the full word and suggests a high-value played letter, excluding blanks and board letters", () => {
+  const tiles = [{ ...tile(6, 6, "Z"), blank: true }, tile(6, 7, "I"), tile(6, 8, "P")];
+  const move = play({ word: "ZIPS", wordLength: 4, tiles, leftoverRack: ["X"] });
+  expect(wordClues(move)).toEqual(["Think of a 4-letter word.", "Consider using your P."]);
+  expect(wordClues({ ...move, tiles: tiles.slice(0, 1) })).toEqual(["Think of a 4-letter word."]);
+});
+
+it("skips short word spoilers and never infers a bingo from an empty rack", () => {
+  expect(wordClues(play({}))).toEqual([]);
+  expect(wordClues(play({ word: "CATS", wordLength: 4 }))).toEqual(["Think of a 4-letter word."]);
+});
+
+it("does not repeat a seven-tile bingo as a length hint", () => {
+  const bingo = play({ word: "TRAINER", wordLength: 7, rackTilesUsed: 7, bingo: true });
+  expect(wordClues(bingo)).toEqual(["Can you use all seven tiles?"]);
 });

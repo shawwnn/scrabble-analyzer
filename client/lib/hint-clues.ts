@@ -1,6 +1,7 @@
 import type { BoardTileInput, Move } from "@shared/api";
 import { BOARD_SIZE } from "@shared/coordinates";
 import { getPremium } from "@shared/premiums";
+import { tilePoints } from "@shared/tiles";
 
 const center = Math.floor(BOARD_SIZE / 2);
 
@@ -60,4 +61,17 @@ export function hookClues(move: Move, board: BoardTileInput[]): string[] {
     ),
   );
   return extendsWord ? ["Try extending an existing word."] : [];
+}
+
+export function wordClues(move: Move): string[] {
+  const clues: string[] = [];
+  if (move.bingo) clues.push("Can you use all seven tiles?");
+  if (move.wordLength < 4) return clues;
+  if (!move.bingo || move.wordLength > 7) clues.push(`Think of a ${move.wordLength}-letter word.`);
+  if (move.tiles.length < 2 || move.leftoverRack.length === 0) return clues;
+
+  const [best] = move.tiles.filter(tile => !tile.blank)
+    .sort((a, b) => tilePoints[b.letter] - tilePoints[a.letter]);
+  if (best) clues.push(`Consider using your ${best.letter}.`);
+  return clues;
 }

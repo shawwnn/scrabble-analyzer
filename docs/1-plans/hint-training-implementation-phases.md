@@ -66,7 +66,7 @@ Depends on A. Deliver a deterministic sequence using D26 and the original board.
 - [x] B2 (40) Identify newly covered premiums. Test reused squares and blanks on letter bonuses.
 - [x] B3 (40) Detect multiple words and parallel plays. Verify geometry before claiming adjacency.
 - [x] B4 (40) Detect hooks. Distinguish extending a word from merely crossing it.
-- [ ] B5 (40) Derive word length, rack letters and bingo. Test existing letters, blanks and a short rack.
+- [x] B5 (40) Derive word length, rack letters and bingo. Test existing letters, blanks and a short rack.
 - [ ] B6 (40) Prefer broad shared clues. Test that every clue retains a common qualifying placement.
 - [ ] B7 (35) Cap at four distinct useful clues. Test early exhaustion, recap and absence of answer spoilers.
 

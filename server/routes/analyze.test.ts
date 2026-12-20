@@ -182,9 +182,14 @@ describe("POST /api/analyze", () => {
   });
 
   it("reports a missing word list as unavailable", async () => {
+    const previous = process.env.DICTIONARY_DIR;
     vi.stubEnv("DICTIONARY_DIR", mkdtempSync(path.join(tmpdir(), "missing-dict-")));
-    const response = await post({ board: [], rack: ["A"], dictionary: "NWL2023" });
-    expect(response.status).toBe(503);
+    try {
+      const response = await post({ board: [], rack: ["A"], dictionary: "NWL2023" });
+      expect(response.status).toBe(503);
+    } finally {
+      vi.stubEnv("DICTIONARY_DIR", previous);
+    }
   });
 });
 

@@ -25,6 +25,7 @@ Q1 through Q3 are settled. Resume with Q3a, then Q4–Q6.
 | D12 | Train board vision, scoring strategy and vocabulary. | Help players spot opportunities on the board, understand how to earn more points and find words themselves. See D13 for clue order. |
 | D13 | Use adaptive progression (option B). | Choose the first clue from opportunities in the top moves, such as a hook, parallel play or premium square. Each later clue becomes more specific while staying consistent with all earlier clues. |
 | D14 | Help the player find any of the top three moves. | All three are valid hint targets. Clues need not lead to the highest-scoring move. D11 still governs which attempts count as successful. |
+| D15 | Offer at most four hints per position. | Stop earlier when useful, distinct clues run out. After the last clue, every Hint tap shows all unlocked clues again. Only Analyze reveals the answer. |
 
 ## How Hint should follow future Analyze changes
 
@@ -65,7 +66,7 @@ Record each answer here, promote confirmed choices to the decision table, and ap
 | ID | Ask at | Question | Suggested starting point |
 | --- | --- | --- | --- |
 | Q3a | Computation | What counts as success with only one or two distinct words? | Accept legal scores at or above the last qualifying score. Avoid unsupported rank claims. |
-| Q4 | Computation | How should Hint choose clues among the three eligible moves? How many hints should it offer? | Start with shared clues, narrow consistently, offer up to four useful clues. |
+| Q4 | Computation | How should Hint choose clues among the three eligible moves? | Start with shared clues and narrow consistently. |
 | Q5 | Computation | Which changes start a new challenge? Should progress survive reloads? | Keep progress across shuffle, temporary attempts and previews. Reset on a real position, dictionary or turn change. Start with session-only progress. |
 | Q6 | Computation | Is checking attempts part of the first release? How should Manual distinguish an attempt from editing the board? | Keep the challenge position separate from draft tiles. Decide feedback detail before implementing checks. |
 | Q7 | Mobile review | Does the first tap show a clue or start an unaided challenge? Does reopening midway advance it? | Reopen at the current level with an explicit Next hint action. |
@@ -81,6 +82,7 @@ Record each answer here, promote confirmed choices to the decision table, and ap
 - [ ] Verify a shared word with different scores occupies one slot without a label. Check exclusive labels in both directions, a renamed dictionary and a single-dictionary search.
 - [ ] Count analysis calls for Hint first, Analyze first, rapid alternating taps and cached results. Expect one initial search per uncached matching request and zero additional searches for clues.
 - [ ] With scores of 48, 46 and 43, accept a fourth word scoring 43 or higher. Reject a 42-point placement and any illegal move.
+- [ ] Verify that tap five after four clues and tap three after two available clues both recap the unlocked set without revealing the answer.
 - [ ] Verify that different positions can produce different first clue types and that at least one candidate fits the entire clue sequence.
 - [ ] Test empty results, one or two candidates, ties, duplicate words, blanks, opening moves, conflicting dictionaries and clues that would give away the answer.
 - [ ] Test failed requests, retry, dictionary override and a late response after a position change. Never show stale hints.
@@ -111,3 +113,4 @@ Record each answer here, promote confirmed choices to the decision table, and ap
 | 2026-12-20 | Confirmed all three training goals in D12. Q4 still covers clue order, targeting and progression. |
 | 2026-12-20 | Confirmed adaptive progression in D13. Target selection and the hint limit remain open under Q4. |
 | 2026-12-20 | Confirmed any of the top three moves as a hint target in D14. The clue selection method and hint limit remain open. |
+| 2026-12-20 | Confirmed a maximum of four useful hints in D15. Q4 now covers only how to choose clues. |

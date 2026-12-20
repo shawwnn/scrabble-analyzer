@@ -122,7 +122,7 @@ Depends on A. Deliver a standalone check against the original position, independ
   - [x] C2.1 (45) Project playable words once per dictionary from the original search. Exclude filtered searches.
   - [x] C2.2 (45) Validate draft squares and rack inventory. Verify geometry, blanks and points.
   - [x] C2.3 (45) Require a single active dictionary to cover every formed word. Handle missing evidence.
-  - [ ] C2.4 (40) Verify real generated words outside the shortlist and invalid alternatives. Measure payload.
+  - [x] C2.4 (40) Verify real generated words outside the shortlist and invalid alternatives. Measure payload.
 - [ ] C3 (35) Compare the actual score to the cutoff. Test 35 vs 43, tied third, success and no results.
 - [ ] C4 (30) Verify checking before clue one and after recap never advances hints or submits a move.
 
@@ -169,9 +169,25 @@ These are standalone samples on an empty board, not production response sizes or
 | TRAINER | 1,691 | 375 |
 | TRAIN?? | 69,490 | 21,303 |
 
-Measure the transfer cost and keep the added data
-out of saved hint progress. The smaller alternative keeps the response unchanged and reports “Cannot verify”
-for unsupported attempts. That alternative would leave some legal attempts without the agreed feedback.
+### C2 — Verification against the shared response
+
+[The Analyze route](../../server/routes/analyze.ts) references the original generated placements in memory.
+Only distinct sorted main and cross words travel in playableWords, once per active dictionary. A filtered
+response omits the field. Check does not run another search. Keep the lists out of saved hint progress.
+
+[The route regression](../../server/routes/hint-attempt.test.ts) passes the same serialized TRAINER result
+to both checks. RAIN scores 8 and RIAN is rejected. No leaderboard entry is needed for RAIN.
+
+Measured local serialized responses for an empty board and both dictionaries. For each run remove only
+playableWords and compare JSON byte lengths before and after, then repeat using Node gzipSync on each body.
+
+| Rack | JSON before | JSON after | Additional JSON | Additional gzip |
+| --- | ---: | ---: | ---: | ---: |
+| TRAINER | 51,771 | 53,479 | 1,708 | 431 |
+| TRAIN?? | 59,374 | 128,881 | 69,507 | 21,850 |
+
+The two-blank sample more than doubles raw bytes. These are local size comparisons. Confirm actual compression,
+latency and memory use on a phone in Group E. No mobile performance claim follows from these samples.
 
 ## D — Share Analyze work and preserve progress
 

@@ -421,7 +421,9 @@ Menu → Rack actions:
   remains tappable to reopen the saved result. Switching modes runs each check
   independently. The user-turn compact action opens a scrollable results drawer,
   with the mode selector inside. Dismiss to keep the board unchanged or select
-  a play to stage it and return to the rack. Opponent checks stay inline.
+  a play to stage it and return to the rack. A staged result enables Defense
+  even without a placement carousel. Editing staged tiles invalidates it.
+  Opponent checks stay inline.
   Results are reused for matching requests. A turn
   or board/rack change invalidates stale results. The opponent path uses only
   visible observed tiles and the live tile-bag state; hidden opponent rack

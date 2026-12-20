@@ -434,6 +434,7 @@ function PersistedActionGameShell({
   const [tilePickerOpen, setTilePickerOpen] = useState(false);
   const [keyboardOpen, setKeyboardOpen] = useState(false);
   const [analysisOpen, setAnalysisOpen] = useState(false);
+  const [analyzedMove, setAnalyzedMove] = useState<Move | null>(null);
   const [placementPreview, setPlacementPreview] =
     useState<GamePlacementPreview | null>(null);
   const [analysisHasResults, setAnalysisHasResults] = useState(false);
@@ -614,21 +615,22 @@ function PersistedActionGameShell({
   const hasCurrentAnalysisResults =
     analysisHasResults &&
     analysisQueryRackSignature === currentAnalysisRackSignature;
-  const activePlacementPreview =
-    placementPreview &&
+  const selectedMove =
+    analyzedMove &&
     game?.status === "ongoing" &&
     !navigation.isHistorical &&
-    hasCurrentAnalysisResults &&
-    Object.keys(pending).length === placementPreview.move.tiles.length &&
-    placementPreview.move.tiles.every((tile) => {
+    Object.keys(pending).length === analyzedMove.tiles.length &&
+    analyzedMove.tiles.every((tile) => {
       const staged = pending[`${tile.row},${tile.col}`];
       return (
         staged?.letter === tile.letter &&
         Boolean(staged.wildcard) === Boolean(tile.blank)
       );
     })
-      ? placementPreview
+      ? analyzedMove
       : null;
+  const activePlacementPreview =
+    hasCurrentAnalysisResults && placementPreview?.move === selectedMove ? placementPreview : null;
 
   const gameAnalysisBoard = useMemo(
     () => (game ? boardToAnalysisInput(game.board) : []),
@@ -680,7 +682,7 @@ function PersistedActionGameShell({
         positionKey: foresightPositionKey,
         requestKey: JSON.stringify({
           analysis: foresightAnalysisCacheKey,
-          selected: activePlacementPreview?.move,
+          selected: selectedMove,
           bag: [...foresightBag].sort(),
         }),
         execute: async (signal, onProgress, expanded) => {
@@ -694,7 +696,7 @@ function PersistedActionGameShell({
               {
                 scope: expanded ? "expanded" : "quick",
                 candidates: [
-                  ...(activePlacementPreview ? [activePlacementPreview.move] : []),
+                  ...(selectedMove ? [selectedMove] : []),
                   ...position.suggestions.slice(0, 5),
                 ],
                 board: gameAnalysisRequest.board,
@@ -723,7 +725,7 @@ function PersistedActionGameShell({
       ? hasCurrentAnalysisResults
         ? createObservedDefensiveMove(pending, validation)
         : null
-      : activePlacementPreview?.move ?? null;
+      : selectedMove;
   const defensiveEvidence =
     currentPlayer?.role === "opponent" ? "opponent" : "pending";
   const defensiveForesightJob: ForesightQueueJob | null =
@@ -812,6 +814,7 @@ function PersistedActionGameShell({
     setForesightOpen(false);
     setForesightMode("offensive");
     setAnalysisHasResults(false);
+    setAnalyzedMove(null);
     setPlacementPreview(null);
     setAnalysisQueryRackSignature("");
     clearSelectionPreview();
@@ -1151,6 +1154,7 @@ function PersistedActionGameShell({
         ...(tile.blank ? { wildcard: true } : {}),
       };
     }
+    setAnalyzedMove(move);
     setPending(nextPending);
     setWorkingRack(availableRack);
     setSelectedRackId(null);
@@ -1869,8 +1873,7 @@ function PersistedActionGameShell({
   const defensiveForesightEligible =
     defensiveForesightEnabled &&
     canAct &&
-    hasCurrentAnalysisResults &&
-    Boolean(activePlacementPreview);
+    Boolean(selectedMove);
   const observedDefensiveForesightEligible =
     defensiveForesightEnabled &&
     currentPlayer?.role === "opponent" &&
@@ -2413,7 +2416,7 @@ function PersistedActionGameShell({
                   blockedMessage={
                     !defensiveForesightEnabled
                       ? "Defensive Foresight is disabled for this build."
-                      : !hasCurrentAnalysisResults
+                      : !hasCurrentAnalysisResults && !selectedMove
                         ? "Run Analyze first to unlock Defensive Foresight."
                         : currentPlayer.role === "opponent"
                           ? "Enter a valid observed play to check defensive exposure."

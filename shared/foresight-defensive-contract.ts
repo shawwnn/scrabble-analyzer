@@ -108,7 +108,10 @@ export function groupDefensiveWarnings(
   );
 }
 
+type BoardAccess = { rowOne: number; seven: number; columns: number[] };
+
 export type DefensiveForesightCandidateGroup = {
+  access?: { before: BoardAccess; after: BoardAccess };
   id: string;
   currentMove: Move | null;
   warnings: DefensiveForesightWarning[];

@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { standardTileDistribution } from "../../shared/tiles";
+import { searchDefensiveForesight } from "./foresight-defensive-search";
 import { loadDictionary } from "./dictionary";
 import { generateForesightCurrentMoves, searchForesightScenariosProgressively } from "./foresight-search";
 
@@ -18,7 +19,8 @@ function reference(file: string) {
   const input = { board, rack, bag, dictionary: "CSW2024" as const, allowInvalidBoardWords: file === "um-i8" };
   const play = fixture.foresight.submitted_play;
   const candidate = generateForesightCurrentMoves(input, dictionary).find((move) =>
-    move.word === play.word && String.fromCharCode(65 + move.col) + (move.row + 1) === play.start_coord
+    move.word === (play.word === "CITOL" ? "CITOLA" : play.word) &&
+    String.fromCharCode(65 + move.col) + (move.row + 1) === play.start_coord
   );
   expect(candidate).toBeDefined();
   return { ...input, candidates: [candidate!] };
@@ -74,4 +76,18 @@ it.each([
   if (file === "z-j6") expect(routes.find((r) => r.word === "AIZLE")).toMatchObject({
     row: 3, col: 9, score: 34, draw: ["Z"],
   });
+});
+
+it.each(["defensive-citola-j2", "neolith-m2"])("compares access for %s", (file) => {
+  const input = reference(file);
+  const result = searchDefensiveForesight({ ...input, pendingMove: input.candidates[0] }, dictionary);
+  const access = result.candidateGroups?.[0].access;
+  const pair = [access?.before, access?.after];
+  if (file === "neolith-m2") {
+    expect(pair.map((a) => a?.columns[12])).toEqual([5, 0]);
+    expect(pair.map((a) => a?.seven)).toEqual([55, 47]);
+  } else {
+    expect(pair.map((a) => a?.rowOne)).toEqual([1, 0]);
+    expect(pair.map((a) => a?.seven)).toEqual([21, 13]);
+  }
 });

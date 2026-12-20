@@ -3,6 +3,9 @@ import {
   type DefensiveForesightRequest,
   type DefensiveForesightResponse,
 } from "../../shared/foresight-defensive-contract.js";
+import { countAccess } from "./foresight-defensive-access.js";
+import { buildGrid } from "./board.js";
+import { projectForesightBoard } from "./foresight-board.js";
 import type { Dictionary } from "./dictionary.js";
 import { defensiveWarning } from "./foresight-defensive-warning.js";
 import {
@@ -59,6 +62,10 @@ export function searchDefensiveForesight(
     ];
     return {
       id: foresightCurrentPlayKey(move),
+      access: move === pending && !context.opponentMove && !context.opponentRack?.length ? {
+        before: countAccess(buildGrid(context.board).grid, dictionary, context.bagCounts),
+        after: countAccess(buildGrid(projectForesightBoard(context.board, move)).grid, dictionary, context.bagCounts),
+      } : undefined,
       currentMove: move,
       warnings,
       threatGroups: groupDefensiveWarnings(warnings),

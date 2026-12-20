@@ -243,7 +243,7 @@ Depends on A–C. Deliver shared request and state logic without changing visibl
   - [x] D6.2 (45) Derive the source board, physical rack and pending tiles. Verify blank identity and undo.
 - [x] D7 (40) Verify nonconflicting edits retain drafts and update the challenge.
 - D8 — Game and parity
-  - [ ] D8.1 (40) Adapt Game pending tiles and committed board with the existing rack helper.
+  - [x] D8.1 (40) Adapt Game pending tiles and committed board with the existing rack helper.
   - [ ] D8.2 (45) Check both modes with the same lifecycle tests and verify one initial search.
 
 Exit when both modes pass the same lifecycle tests and a matching position requires one initial Analyze search.

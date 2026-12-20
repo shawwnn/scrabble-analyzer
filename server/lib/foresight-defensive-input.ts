@@ -37,3 +37,7 @@ export function hasDefensiveEvidence(
     input.opponentMove || input.pendingMove || input.opponentRack?.length,
   );
 }
+
+export function hookTileCount(context: DefensiveForesightContext, letter: string) {
+  return (context.bagCounts.get(letter) ?? 0) + (context.bagCounts.get("?") ?? 0);
+}

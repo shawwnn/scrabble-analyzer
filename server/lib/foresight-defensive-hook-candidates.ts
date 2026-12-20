@@ -1,7 +1,7 @@
 import { projectForesightBoard } from "./foresight-board.js";
 import { validHook } from "./foresight-defensive-board-words.js";
 import type { Dictionary } from "./dictionary.js";
-import type { DefensiveForesightContext } from "./foresight-defensive-input.js";
+import { hookTileCount, type DefensiveForesightContext } from "./foresight-defensive-input.js";
 import { extensionCoordinate } from "./foresight-defensive-coordinates.js";
 
 export type DefensiveHookCandidate = {
@@ -23,7 +23,7 @@ export function findHookCandidates(
   const board = projectForesightBoard(context.board, move);
   for (let code = 65; code <= 90; code += 1) {
     const letter = String.fromCharCode(code);
-    const availableCount = context.bagCounts.get(letter) ?? 0;
+    const availableCount = hookTileCount(context, letter);
     if (!availableCount) continue;
     for (const [word, before] of [
       [`${letter}${move.word}`, true],

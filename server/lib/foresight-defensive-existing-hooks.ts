@@ -1,7 +1,7 @@
 import type { DefensiveForesightWarning } from "../../shared/foresight-defensive-contract.js";
 import { getPremium } from "../../shared/premiums.js";
 import type { Dictionary } from "./dictionary.js";
-import type { DefensiveForesightContext } from "./foresight-defensive-input.js";
+import { hookTileCount, type DefensiveForesightContext } from "./foresight-defensive-input.js";
 import { projectForesightBoard } from "./foresight-board.js";
 import { findBoardWords, validHook } from "./foresight-defensive-board-words.js";
 import { defensiveWarning } from "./foresight-defensive-warning.js";
@@ -23,7 +23,7 @@ export function detectExistingBoardHooks(
       if (row < 0 || row > 14 || col < 0 || col > 14 || occupied.has(square)) continue;
       for (let code = 65; code <= 90; code += 1) {
         const letter = String.fromCharCode(code);
-        const count = context.bagCounts.get(letter) ?? 0;
+        const count = hookTileCount(context, letter);
         if (!count) continue;
         const word = before ? `${letter}${line.word}` : `${line.word}${letter}`;
         if (found.has(`${word}|${square}`) || !dictionary.isWord(word)) continue;

@@ -20,7 +20,7 @@ export function detectHookExposure(
       [
         {
           source: "dictionary",
-          detail: `${route.letter} is available in ${route.availableCount} of ${context.bag.length} unseen tiles.`,
+          detail: `${route.letter} or blank in ${route.availableCount} of ${context.bag.length} unseen tiles.`,
           tiles: [route.letter],
           legalWords: [route.word],
           coordinates: [route.coordinate],

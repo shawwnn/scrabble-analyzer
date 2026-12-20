@@ -614,7 +614,9 @@ function PersistedActionGameShell({
   );
   const foresightBag =
     foresightTileState?.remainingTiles.map((tile) => tile.wildcard ? "?" : tile.letter) ?? [];
+  const defensivePool = game?.bag.map((tile) => tile.wildcard ? "?" : tile.letter) ?? [];
   const foresightPositionKey = JSON.stringify({
+    unseen: [...defensivePool].sort(),
     turn: liveTurnKey,
     board: gameAnalysisBoard,
     rack: rackSignature(analysisRack),
@@ -703,7 +705,7 @@ function PersistedActionGameShell({
           positionKey: foresightPositionKey,
           requestKey: JSON.stringify({
             analysis: foresightAnalysisCacheKey,
-            bag: [...foresightBag].sort(),
+            unseen: [...defensivePool].sort(),
             move: defensiveMove,
             evidence: defensiveEvidence,
           }),
@@ -716,7 +718,7 @@ function PersistedActionGameShell({
               createDefensiveForesightRequest(
                 position,
                 defensiveMove,
-                foresightBag,
+                defensivePool,
                 defensiveEvidence,
               ),
               { signal },

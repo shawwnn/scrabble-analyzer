@@ -13,10 +13,10 @@ const dictionary = loadDictionary("CSW2024");
 const rack = fixture.rack;
 const candidates = analyzeBoard(board, rack, dictionary, { mode: "summary" }).suggestions;
 
-function check(word: string) {
+function check(word: string, bag = ["S", "T", "J"]) {
   const pendingMove = candidates.find((move) => move.word === word)!;
   return searchDefensiveForesight(
-    { board, rack, candidates, pendingMove, dictionary: "CSW2024", bag: ["S", "T", "J"] },
+    { board, rack, candidates, pendingMove, dictionary: "CSW2024", bag },
     dictionary,
   ).candidateGroups!;
 }
@@ -31,4 +31,9 @@ it("retains the two M1 hooks and rules out MOUTHS on occupied M4", () => {
   const hooks = warnings.filter((w) => w.affectedCoordinates?.includes("M1"));
   expect(hooks.flatMap((w) => w.possibleReplies)).toEqual(expect.arrayContaining(["JIVY", "TIVY"]));
   expect(warnings.flatMap((w) => w.possibleReplies)).not.toContain("MOUTHS");
+});
+
+it("considers an unseen blank for either prefix even without natural tiles", () => {
+  const hooks = check("IVY", ["?"])[0].warnings;
+  expect(hooks.flatMap((w) => w.possibleReplies)).toEqual(expect.arrayContaining(["TIVY", "JIVY"]));
 });

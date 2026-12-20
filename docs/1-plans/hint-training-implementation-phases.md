@@ -379,11 +379,13 @@ its arrival. Physical phone memory, deployed compression and latency remain unve
 - E2.7 — Reconfirmed D19–D21 for both boards. On mobile and tablet, hold Hint for two seconds to Check.
   A completed hold checks once. Release must never advance a clue or open the recap. On desktop use a
   separate Check button. Check works before the first clue and after the last without consuming a hint.
+- E2.8 — A quick tap requests a hint. Once a hold begins, releasing before two seconds cancels it.
+  Do not reveal a clue, open the recap or run Check. Keep the current indicator and hint progress intact.
 - Planning only. In Group F update the mobile action map alongside the control and menu changes.
 
 ### E2 — Still open
 
-- Resolve Q7 and Q9–Q11, including returning from a panel, eligible turns, canceled holds, accessible Check,
+- Resolve Q7 and remaining parts of Q9–Q11, including returning from a panel, eligible turns, accessible Check,
   missing or illegal attempts, unavailable evidence and no safe clues. Confirm the tablet breakpoint.
 
 ## F — Integrate phone and tablet
@@ -391,6 +393,8 @@ its arrival. Physical phone memory, deployed compression and latency remain unve
 Depends on E. Deliver mobile controls first and verify tablet parity before desktop work.
 
 - [ ] F1 (40) Wire tap and two-second hold separately. Test cancellation, idle time and release after a hold.
+  Tune the quick-tap cutoff on touch devices. Test release at one second and just before two seconds,
+  pointer cancellation and a completed hold. Suppress any follow-up click after a canceled or completed hold.
 - [ ] F2a (40) Place the indicator above the buttons in one sticky container. Preserve the lower caption.
 - [ ] F2b (40) Restore strip content after five seconds. Test rapid retries, previews and stale timers.
 - [ ] F2c (40) Verify the hint tint, elevation, fades and restoration in light, dark and reduced-motion modes.

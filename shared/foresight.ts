@@ -137,6 +137,7 @@ export type ForesightResponse = {
   progress?: ForesightProgress;
   message?: string;
   durationMs?: number;
+  timings?: { dictionaryMs: number; placementsMs: number; continuationsMs: number };
   cacheHit?: boolean;
 };
 

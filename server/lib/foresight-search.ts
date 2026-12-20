@@ -188,10 +188,14 @@ export async function searchForesightScenariosProgressively(
   input: ForesightRequest,
   dictionary: Dictionary,
   onProgress: (response: ForesightResponse) => void,
+  dictionaryMs = 0,
 ): Promise<ForesightResponse> {
+  const generationStart = performance.now();
   const currentMoves = generateForesightCurrentMoves(input, dictionary);
   const byWord = new Map<string, ForesightCandidateGroup>();
   let incomplete = false;
+  const placementsMs = performance.now() - generationStart;
+  let continuationsMs = 0;
   const startedAt = Date.now();
   onProgress(
     responseForGroups([], "partial", {
@@ -202,22 +206,25 @@ export async function searchForesightScenariosProgressively(
   await new Promise<void>((resolve) => setImmediate(resolve));
 
   for (const [index, currentMove] of currentMoves.entries()) {
+    const start = performance.now();
     const result = searchCurrentMove(input, dictionary, currentMove);
+    continuationsMs += performance.now() - start;
     if (result.status === "partial") incomplete = true;
     updateBestWordGroup(byWord, result.candidateGroups?.[0]);
     const progress = {
       completedCurrentPlays: index + 1,
       totalCurrentPlays: currentMoves.length,
     };
-    onProgress(
-      responseForGroups(
+    onProgress({
+      timings: { dictionaryMs, placementsMs, continuationsMs },
+      ...responseForGroups(
         topWordGroups(byWord),
         "partial",
         progress,
         undefined,
         Date.now() - startedAt,
       ),
-    );
+    });
     await new Promise<void>((resolve) => setImmediate(resolve));
   }
 
@@ -226,7 +233,7 @@ export async function searchForesightScenariosProgressively(
     byWord.size > MAX_RESULT_WORDS
       ? `Searched ${currentMoves.length} legal plays; showing the five highest-ranked words.`
       : undefined;
-  return responseForGroups(
+  const final = responseForGroups(
     groups,
     groups.length ? (incomplete ? "partial" : "ready") : "unavailable",
     {
@@ -236,4 +243,5 @@ export async function searchForesightScenariosProgressively(
     message,
     Date.now() - startedAt,
   );
+  return { ...final, timings: { dictionaryMs, placementsMs, continuationsMs } };
 }

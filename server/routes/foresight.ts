@@ -114,11 +114,13 @@ export const handleForesight: RequestHandler = async (req, res) => {
       },
     });
     await new Promise<void>((resolve) => setImmediate(resolve));
+    const loading = performance.now();
     const dictionary = loadDictionary(input.dictionary);
     const result = await searchForesightScenariosProgressively(
       input,
       dictionary,
       (response) => sendEvent(res, { type: "progress", response }),
+      performance.now() - loading,
     );
     const complete = {
       ...result,

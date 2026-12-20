@@ -28,7 +28,15 @@ describe("DefensiveForesightCandidateGroupSummary", () => {
       createElement(DefensiveForesightCandidateGroupSummary, {
         group: {
           id: "ivy-m2",
-          currentMove: null,
+          currentMove: {
+            word: "IVY", row: 1, col: 12, direction: "vertical", tiles: [], score: 9,
+            rackTilesUsed: 3, bingo: false, leftoverRack: [],
+            wordLength: 3, firstTile: null, hooks: [], boardTilesUsed: [], bingoBonus: 0, crosswords: [],
+          },
+          access: {
+            before: { rowOne: 1, seven: 7, columns: Array(15).fill(1) },
+            after: { rowOne: 0, seven: 6, columns: Array(15).fill(0) },
+          },
           warnings,
           threatGroups: groupDefensiveWarnings(warnings),
         },
@@ -37,6 +45,7 @@ describe("DefensiveForesightCandidateGroupSummary", () => {
         onOpenChange: () => undefined,
       }),
     );
+    expect(markup).toContain("Seven tiles down column M · 1 → 0");
     expect(markup.match(/Watch for/g)).toHaveLength(1);
     expect(markup).toContain("Show 2 more routes");
     expect(markup).toContain(">EIVY</strong>");

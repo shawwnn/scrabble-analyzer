@@ -33,6 +33,7 @@ export default function DefensiveForesightCandidateGroupSummary({
   onOpenChange,
 }: Props) {
   const move = group.currentMove;
+  const { access } = group;
   const existing = group.warnings.filter((warning) => warning.existingRisk);
   const current = group.warnings.filter((warning) => !warning.existingRisk);
   const threatGroups = groupDefensiveWarnings(current);
@@ -72,6 +73,20 @@ export default function DefensiveForesightCandidateGroupSummary({
         </span>
       </summary>
       <div className="space-y-2 border-t border-amber-500/30 p-2">
+        {access && move && (
+          <div className="space-y-1 text-xs">
+            <strong>Possible lanes before → after {move.word}</strong>
+            <p>Row 1 across a triple word · {access.before.rowOne} → {access.after.rowOne}</p>
+            <p>Seven tiles anywhere · {access.before.seven} → {access.after.seven}</p>
+            {move.direction === "vertical" && (
+              <p>
+                Seven tiles down column {String.fromCharCode(65 + move.col)} ·{" "}
+                {access.before.columns[move.col]} → {access.after.columns[move.col]}
+              </p>
+            )}
+            <p>Each span counts once if a word fits using unseen tiles. The opponent’s rack is unknown.</p>
+          </div>
+        )}
         {first && (
           <p className="break-words text-sm">
             Watch for <strong>{first.possibleReplies?.[0]}</strong> at {first.affectedCoordinates?.[0]}.

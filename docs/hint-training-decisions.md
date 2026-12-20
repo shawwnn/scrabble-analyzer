@@ -3,7 +3,7 @@
 Started 2026-12-20 on `feature/hint-training` from `main` at `6c5ba2d`.
 
 **Current stage** — Planning only. No feature code or board actions have changed.
-Resume with Q6b (conflicting edits), then Q3a and Q4.
+Resume with Q3a and Q4.
 
 **Goal** — Let a player try to find a competitive move independently before seeing the answers. Measure success by how little help the player needs.
 
@@ -34,6 +34,7 @@ Resume with Q6b (conflicting edits), then Q3a and Q4.
 | D21 | Desktop follow-up — provide a separate Check button. | Use the same check action as the compact layouts. Desktop Hint has no hold gesture. Defer layout and implementation until after mobile. |
 | D22 | Q6 resolved. Detect Manual Board attempts automatically by tile source. | Rack tiles form a tentative move. Alphabet editor tiles are permanent board edits. Check uses the board and full rack from before the first tentative tile, even if the player never pressed Hint. No training toggle is required. |
 | D23 | Q6a resolved. Keep tentative tiles in place during nonconflicting permanent edits. | Apply the edit to the underlying board, reset hints and refresh the challenge through shared Analyze. Evaluate the draft against the revised board and full rack, excluding tentative tiles from the underlying board. |
+| D24 | Q6b closed. Preserve existing occupied-square behavior. | Leave unrelated board editing behavior unchanged. Hint adds no replacement gesture, automatic swap or confirmation prompt. |
 
 ## How Hint should follow future Analyze changes
 
@@ -82,7 +83,6 @@ Record each answer here, promote confirmed choices to the decision table, and ap
 | --- | --- | --- | --- |
 | Q3a | Computation | What counts as success with only one or two distinct words? | Accept legal scores at or above the last qualifying score. Avoid unsupported rank claims. |
 | Q4 | Computation | How should Hint choose clues among the three eligible moves? | Start with shared clues and narrow consistently. |
-| Q6b | Computation | What if a permanent edit targets a square occupied by a tentative tile? | Block the edit and ask the player to move the tentative tile first. Leave the draft and hint progress intact. |
 | Q7 | Mobile review | After another panel closes, should tapping Hint recap the previous clues or advance? | Resume at the next clue until the recap limit in D15. |
 | Q8 | Mobile review | Where do both buttons go? What happens when hints compete with last move, placement arrows or a warning? | Inspect narrow screens together before choosing priority, expansion and dismissal. |
 | Q9 | Mobile review | Should Hint appear on opponent, historical, completed or read-only turns? | Start with playable user turns and Manual Board. Keep existing Analyze access. |
@@ -93,7 +93,7 @@ Record each answer here, promote confirmed choices to the decision table, and ap
 
 ### 1. Shared computation
 
-- [ ] Trace the initial response in both modes. Resolve Q3a, Q4 and Q6b.
+- [ ] Trace the initial response in both modes. Resolve Q3a and Q4.
 - [ ] From TRAINER, place TRAIN by tap or drag before requesting a hint. Check against the original board and TRAINER, leaving TRAIN and the remaining ER intact. Repeat with a moved tile, assigned blank, undo and a full rack play. Verify alphabet placements change the source position.
 - [ ] With TRAIN still tentative, add a permanent tile on another square. Verify TRAIN stays put, ER remains visible, old clues clear and Check uses the edited board without TRAIN plus the full TRAINER rack. Ignore stale results from before the edit.
 - [ ] Change Analyze’s dictionary configuration in a test. Verify Hint follows it in both modes and both button orders without changes to Hint.
@@ -141,3 +141,4 @@ Record each answer here, promote confirmed choices to the decision table, and ap
 | 2026-12-20 | Recorded unaided checks (D19), mobile and tablet hold (D20), and the separate desktop button (D21). Q6 now covers Manual draft handling. |
 | 2026-12-20 | Confirmed automatic Manual Board detection in D22. Q6a covers a setup edit during a tentative move. |
 | 2026-12-20 | Confirmed option B for nonconflicting edits in D23. Q6b covers an occupied square. |
+| 2026-12-20 | Closed Q6b as out of scope for Hint. D24 preserves the existing editor behavior. |

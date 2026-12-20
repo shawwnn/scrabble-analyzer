@@ -5,7 +5,7 @@ import { useTileHotkeys } from "@/hooks/useTileHotkeys";
 import { tilePoints } from "@shared/tiles";
 import { reorderRack } from "@/lib/rack";
 
-export function useBoardEditor(trackEdits = false) {
+export function useBoardEditor(trackEdits = false, fromRack?: (tile: BoardTile) => BoardTile) {
   type PlacementAction = { key: string; previous?: BoardTile; returnedRackLetter?: string };
   type EditSnapshot = { board: Record<string, BoardTile>; rack: string; editableKeys: Set<string> };
   type EditorDragSource = { kind: "rack"; index: number } | { kind: "board"; key: string };
@@ -117,7 +117,9 @@ export function useBoardEditor(trackEdits = false) {
     if (board[key]) return;
     rememberEdit();
     rememberPlacement(key, board[key], rackIndex !== null ? letter : undefined);
-    setBoard((current) => ({ ...current, [key]: { letter, points: tilePoints[letter] ?? 0, ...(letter === "?" ? { wildcard: true } : {}) } }));
+    const tile = { letter, points: tilePoints[letter] ?? 0, ...(letter === "?" ? { wildcard: true } : {}) };
+    const placed = fromRack ? fromRack(tile) : tile;
+    setBoard((current) => ({ ...current, [key]: placed }));
     setEditableBoardKeys((current) => new Set(current).add(key));
     setRack((current) => `${current.slice(0, rackIndex)}${current.slice(rackIndex + 1)}`);
     setDraggedRackIndex(null);

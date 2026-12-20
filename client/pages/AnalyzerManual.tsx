@@ -1,3 +1,4 @@
+import { markRackDraft } from "@/lib/manual-hint-position";
 import { initialAnalysis, loadInitialAnalysis } from "@/lib/initial-analysis";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -151,7 +152,7 @@ type SelectedForesightPreview = {
 export default function AnalyzerManual() {
   const location = useLocation();
   const navigate = useNavigate();
-  const editor = useBoardEditor();
+  const editor = useBoardEditor(false, markRackDraft);
   const analysis = useManualAnalysis(editor.board, editor.rack);
   const foresightPositionRef = useRef(analysis.position);
   const isCompact = useIsMobile(1024);

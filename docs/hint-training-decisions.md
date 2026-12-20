@@ -3,7 +3,7 @@
 Started 2026-12-20 on `feature/hint-training` from `main` at `6c5ba2d`.
 
 **Current stage** — Planning only. No feature code or board actions have changed.
-Resume with Q3a and Q4.
+Resume with Q4.
 
 **Goal** — Let a player try to find a competitive move independently before seeing the answers. Measure success by how little help the player needs.
 
@@ -13,7 +13,7 @@ Resume with Q3a and Q4.
 | --- | --- | --- |
 | D1 | Support Manual Board and Game. | Both use the same clue logic. Design for mobile first. Desktop comes later. |
 | D2 | Keep Hint and Analyze available as distinct actions. | A player can ask for help, open full analysis whenever they choose, then return to hints. Hint alone must never open results or preview an answer. |
-| D3 | Use the three highest-scoring distinct words from the initial Analyze results. | Analyze owns the search. Hint reads its output. No hint-specific query, endpoint, placement lookup, or second search. |
+| D3 | Use up to three highest-scoring distinct words from the initial Analyze results. | Analyze owns the search. Hint reads its output. No hint-specific query, endpoint, placement lookup, or second search. |
 | D4 | Preserve revealed clues for the same challenge. | Opening Analyze midway must preserve progress. Once all available hints are revealed, every further Hint tap shows the complete set again, even after switching controls. |
 | D5 | Reuse the strip above the board for mobile hints. | Inspect existing status, last move and placement navigation behavior before settling the layout. Flag overlap and ask for a decision before changing or hiding controls. |
 | D6 | Work in stages. | Computation first, then mobile UI inspection and decisions, then integration in both modes. Defer desktop work. |
@@ -35,6 +35,7 @@ Resume with Q3a and Q4.
 | D22 | Q6 resolved. Detect Manual Board attempts automatically by tile source. | Rack tiles form a tentative move. Alphabet editor tiles are permanent board edits. Check uses the board and full rack from before the first tentative tile, even if the player never pressed Hint. No training toggle is required. |
 | D23 | Q6a resolved. Keep tentative tiles in place during nonconflicting permanent edits. | Apply the edit to the underlying board, reset hints and refresh the challenge through shared Analyze. Evaluate the draft against the revised board and full rack, excluding tentative tiles from the underlying board. |
 | D24 | Q6b closed. Preserve existing occupied-square behavior. | Leave unrelated board editing behavior unchanged. Hint adds no replacement gesture, automatic swap or confirmation prompt. |
+| D25 | Q3a resolved. Use all available words up to three. | With two distinct words, use both. With one, use that word alone. Apply the score cutoff to the last available qualifying word. If Analyze succeeds with no playable words, show “No playable words found.” Skip clues and score comparisons. |
 
 ## How Hint should follow future Analyze changes
 
@@ -81,8 +82,7 @@ Record each answer here, promote confirmed choices to the decision table, and ap
 
 | ID | Ask at | Question | Suggested starting point |
 | --- | --- | --- | --- |
-| Q3a | Computation | What counts as success with only one or two distinct words? | Accept legal scores at or above the last qualifying score. Avoid unsupported rank claims. |
-| Q4 | Computation | How should Hint choose clues among the three eligible moves? | Start with shared clues and narrow consistently. |
+| Q4 | Computation | How should Hint choose clues among the available moves? | Start with shared clues and narrow consistently. |
 | Q7 | Mobile review | After another panel closes, should tapping Hint recap the previous clues or advance? | Resume at the next clue until the recap limit in D15. |
 | Q8 | Mobile review | Where do both buttons go? What happens when hints compete with last move, placement arrows or a warning? | Inspect narrow screens together before choosing priority, expansion and dismissal. |
 | Q9 | Mobile review | Should Hint appear on opponent, historical, completed or read-only turns? | Start with playable user turns and Manual Board. Keep existing Analyze access. |
@@ -93,7 +93,7 @@ Record each answer here, promote confirmed choices to the decision table, and ap
 
 ### 1. Shared computation
 
-- [ ] Trace the initial response in both modes. Resolve Q3a and Q4.
+- [ ] Trace the initial response in both modes. Resolve Q4.
 - [ ] From TRAINER, place TRAIN by tap or drag before requesting a hint. Check against the original board and TRAINER, leaving TRAIN and the remaining ER intact. Repeat with a moved tile, assigned blank, undo and a full rack play. Verify alphabet placements change the source position.
 - [ ] With TRAIN still tentative, add a permanent tile on another square. Verify TRAIN stays put, ER remains visible, old clues clear and Check uses the edited board without TRAIN plus the full TRAINER rack. Ignore stale results from before the edit.
 - [ ] Change Analyze’s dictionary configuration in a test. Verify Hint follows it in both modes and both button orders without changes to Hint.
@@ -142,3 +142,4 @@ Record each answer here, promote confirmed choices to the decision table, and ap
 | 2026-12-20 | Confirmed automatic Manual Board detection in D22. Q6a covers a setup edit during a tentative move. |
 | 2026-12-20 | Confirmed option B for nonconflicting edits in D23. Q6b covers an occupied square. |
 | 2026-12-20 | Closed Q6b as out of scope for Hint. D24 preserves the existing editor behavior. |
+| 2026-12-20 | Confirmed D25 for fewer than three distinct words. Q4 remains open for clue selection. |

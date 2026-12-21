@@ -150,3 +150,13 @@ it("stops without giving away the only answer when all clues would expose it", (
   const only = play({ word: "WORD", wordLength: 4, tiles: [tile(7, 6), tile(7, 7), tile(7, 8), tile(7, 9)] });
   expect(buildHintClues([], [{ move: only }])).toEqual([]);
 });
+
+it("labels a clue only when all compatible results share an exclusive dictionary", () => {
+  const tiles = [..."CATS"].map((letter, i) => tile(7, 6 + i, letter));
+  const move = play({ word: "CATS", wordLength: 4, tiles });
+  const exclusive = { move, label: "CSW2024 only" };
+  expect(buildHintClues([], [exclusive])).toEqual(["Think of a 4-letter word. · CSW2024 only"]);
+  const shared = { move: { ...move, word: "CAST" }, label: null };
+  expect(buildHintClues([], [exclusive, shared])).toEqual(["Think of a 4-letter word."]);
+  expect(buildHintClues([], [shared])).toEqual(["Think of a 4-letter word."]);
+});

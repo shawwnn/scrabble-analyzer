@@ -105,7 +105,10 @@ export function sequenceClues(candidates: string[][][]): string[] {
 }
 
 /** Candidates are already ranked by Analyze. Only the selected clue text leaves this function. */
-export function buildHintClues(board: BoardTileInput[], candidates: ReadonlyArray<{ move: Move }>): string[] {
+export function buildHintClues(
+  board: BoardTileInput[],
+  candidates: ReadonlyArray<{ move: Move; label?: string | null }>,
+): string[] {
   // Even a fixed phrase like “horizontal play” can spell out a candidate.
   const answers = new Set(candidates.map(({ move }) => move.word.toUpperCase()));
   const safe = (clue: string) => !clue.toUpperCase().split(/[^A-Z]+/).some(word => answers.has(word));
@@ -118,7 +121,14 @@ export function buildHintClues(board: BoardTileInput[], candidates: ReadonlyArra
     ].filter(safe),
     wordClues(move).filter(safe),
   ]);
-  return sequenceClues(tiers);
+  let compatible = candidates.map((candidate, i) => ({ label: candidate.label, clues: tiers[i].flat() }));
+  return sequenceClues(tiers).map(clue => {
+    compatible = compatible.filter(candidate => candidate.clues.includes(clue));
+    const label = compatible[0]?.label;
+    return label && safe(label) && compatible.every(candidate => candidate.label === label)
+      ? `${clue} · ${label}`
+      : clue;
+  });
 }
 
 /** One intentional Hint tap. Checking a placement never calls this function. */

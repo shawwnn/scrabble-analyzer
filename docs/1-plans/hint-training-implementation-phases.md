@@ -626,7 +626,7 @@ The H2 report commit follows the guest fix. No push, merge or deployment. Group 
 ### Signed-in review and approved integration before Group I
 
 The user approved option B. Verify signed-in flows, integrate origin/main, rerun checks, merge and push main.
-Keep Group I separate. The live dictionary warning requires a fix before integrating.
+Group I remains separate. S1–S3.1 resolved the live dictionary warning and refresh issues.
 
 - S1 (45) Share Analyze's board dictionary warning detection. Test mixed and unrelated errors.
 - S2 (45) Let Hint and Check retry after explicit approval without exposing results.
@@ -634,6 +634,22 @@ Keep Group I separate. The live dictionary warning requires a fix before integra
 - S3.1 (40) Retain progress for the identical warning position while waiting for renewed approval.
 - S4 (0) Verify the signed-in session and record the integration checks. Use a local opponent fixture
   if there is no saved opponent turn. Leave saved games unchanged.
+
+### S4 — Signed-in verification and integration evidence
+
+- After H2, the local app reused the in-app browser's signed-in session. Manual Check worked before
+  results. Restoring TRAINER after reload opened the unlocked recap. Analyze showed both dictionaries.
+- On a saved live turn, previously unrecognized board words forced the player to open Analyze.
+  S1 `ba99470`, S2 `22a4241` and S3 `d8aae25` share the warning without revealing solutions.
+  Verified cancellation, Check before clue one and a dictionary-specific clue with results closed.
+  S3.1 `0d68878` preserved all four clues through reloads and renewed approval on that same position.
+- No account game was on an opponent turn. In the signed-in app, a temporary browser-local practice
+  fixture verified disabled controls before entry, a JOIN clue, two-second Check and 22-point Analyze.
+  Removed the fixture and test page. No saved turns changed. A server-backed opponent turn remains untested.
+- Fetched `origin/main` at `6c5ba2d`. Already included in the feature branch. After the fixes,
+  `pnpm vitest --run` passed 527 tests in 102 files. `pnpm typecheck`, `pnpm build` and
+  `git diff --check origin/main..HEAD` passed. The integration uses a fast-forward and a normal push.
+  The local-only notes above describe earlier checkpoints. The approved push covers main only.
 
 ## I — Historical turns and completed games (next pipeline)
 

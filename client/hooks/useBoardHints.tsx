@@ -1,3 +1,5 @@
+import { CircleCheck, Lightbulb, LoaderCircle } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { useCallback, useRef } from "react";
 import { HintButton } from "@/components/HintButton";
 import { HintRecap, HintStrip } from "@/components/HintNotice";
@@ -10,17 +12,41 @@ export function useBoardHints(scope: string, position: HintPosition | null, widt
   const tap = useCallback(() => void run(false), [run]);
   const check = useCallback(() => void run(true), [run]);
 
+  const recap = notice?.recap && (
+    <HintRecap clues={notice.recap} dismiss={dismiss}
+      restoreFocus={() => buttonRef.current?.focus({ preventScroll: true })} />
+  );
+
   return {
     reset,
+    desktop(disabled: boolean, analyzing: boolean) {
+      const loading = busy || analyzing;
+      const common = {
+        disabled: disabled || !position,
+        "aria-disabled": disabled || !position || loading,
+        "aria-busy": loading,
+        className: "rounded-xl font-semibold aria-disabled:opacity-50",
+      };
+      return (
+        <div className="flex gap-2">
+          <Button {...common} ref={buttonRef} type="button" variant="outline" data-action-id="hint"
+            onClick={() => { if (!loading) tap(); }}>
+            {loading ? <LoaderCircle className="animate-spin" /> : <Lightbulb />} Hint
+          </Button>
+          <Button {...common} type="button" variant="outline" data-action-id="check"
+            onClick={() => { if (!loading) check(); }}>
+            <CircleCheck /> Check
+          </Button>
+          {recap}
+        </div>
+      );
+    },
     button(disabled: boolean, analyzing = false) {
       return (
         <>
           <HintButton buttonRef={buttonRef} tap={tap} check={check} disabled={!position || disabled}
             busy={busy || analyzing} width={width} />
-          {notice?.recap && (
-            <HintRecap clues={notice.recap} dismiss={dismiss}
-              restoreFocus={() => buttonRef.current?.focus({ preventScroll: true })} />
-          )}
+          {recap}
         </>
       );
     },

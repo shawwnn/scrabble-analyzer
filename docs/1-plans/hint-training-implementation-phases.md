@@ -1,6 +1,6 @@
 # Hint training implementation phases
 
-Branch `feature/hint-training` · Planning baseline `bb637c0` · Group H verification in progress.
+Branch `feature/hint-training` · Planning baseline `bb637c0` · Groups A–H complete. Paused for review before I.
 Use [the decision log](../hint-training-decisions.md) for D1–D26. D26 settles the older Q4 row.
 Leave that document unchanged. Record future phase results here or in the corresponding local commit.
 
@@ -574,7 +574,7 @@ Exit when desktop Check works before clue one and mobile and tablet still use th
 Depends on G. Deliver a local regression report. Give any fixes their own numbered, tested commits.
 
 - [x] H1 (0) Run pnpm vitest --run, pnpm typecheck and pnpm build. Record commands and outcomes.
-- [ ] H2 (0) Verify Manual Board and both live turns across sizes, network reuse, refresh and errors.
+- [x] H2 (0) Verify Manual Board and both live turns across sizes, network reuse, refresh and errors.
   Check action map coverage and confirm that past turns and completed games have no training controls.
 
 Exit with a local commit inventory, unresolved risks and verification evidence. Stop for review.
@@ -587,6 +587,41 @@ Exit with a local commit inventory, unresolved risks and verification evidence. 
   Browserslist reported stale browser data. npm warned about the environment settings
   `verify-deps-before-run` and `_jsr-registry`. Dependency and bundling changes are outside this verification.
 - The working tree remained clean after the build. The original decision log is unchanged from `bb637c0`.
+
+### H2 — Final regression report
+
+- H2.1 `607baf6` fixed first-visit guest progress. Manual previously saved the first clue under a
+  fallback ID before AppShell started the guest session. Both now use the same guest session helper.
+  Added a test for ID reuse and expiry. The full repeat of H1 passed 525 tests in 102 files,
+  TypeScript and both production bundles. The same warnings remain (client 1,008.74 kB, 292.63 kB gzip).
+- In isolated Chrome practice sessions, forced one HTTP 503 on each board and live turn. Hint recovered
+  on retry. Manual TRAINER and opponent JOIN used one successful search each across Hint, Check and
+  Analyze. Checking JOIN succeeded before the first clue. The observed play still required confirmation.
+- After a same-tab refresh, restoring TRAINER in Manual yielded clue two. Manual opens with an empty
+  rack on reload. Only progress is stored by Hint. The saved practice game restored the next clue on
+  your turn and shared one new search after the reload. The response cache lives in memory.
+- Checked the action map for eligibility, icons, gestures, menus, loading and return paths. Verified
+  active controls across 360, 375, 1024 and 1280 px. Historical and completed practice games contained
+  neither Hint nor Check at 375, 1024 and 1280 px. Only disposable guest fixtures were used.
+- Limits. Signed-in interaction, real phone safe areas and physical touch behavior remain unverified.
+  Compact Check still requires holding Hint. See E2.15 for the deferred alternative.
+
+### Local commit inventory
+
+Ranges include both endpoints. Run `git log --reverse --oneline bb637c0..HEAD` for the individual steps.
+
+| Work | First | Last |
+| --- | --- | --- |
+| Plan and candidate selection | `a997568` | `27ab66d` |
+| Adaptive clues | `a399e52` | `a06f110` |
+| Check | `3d50827` | `9422669` |
+| Shared analysis and sessions | `d120cb7` | `0409d6a` |
+| Layout review | `dd9ed0d` | `32b4eb6` |
+| Compact implementation | `392a653` | `f622c84` |
+| Desktop implementation | `7aa7a36` | `fdba387` |
+| Regression and guest fix | `ea2c53e` | `607baf6` |
+
+The H2 report commit follows the guest fix. No push, merge or deployment. Group I awaits separate approval.
 
 ## I — Historical turns and completed games (next pipeline)
 

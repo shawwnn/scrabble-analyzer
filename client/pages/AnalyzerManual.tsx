@@ -1,4 +1,5 @@
-import { markRackDraft } from "@/lib/manual-hint-position";
+import { manualHintPosition, markRackDraft } from "@/lib/manual-hint-position";
+import { analysisPositionKey } from "@/lib/shared-analysis-cache";
 import { initialAnalysis, loadInitialAnalysis } from "@/lib/initial-analysis";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -209,7 +210,15 @@ export default function AnalyzerManual() {
     () => getAnalysisWarnings(analyses),
     [analyses],
   );
-  useAnalyzerWarmup(hasRack);
+  const original = isCompact ? manualHintPosition(editor.board, editor.rack) : null;
+  const challengeKey = original ? analysisPositionKey(original.turn, original.request) : "";
+  const [overrideKey, setOverrideKey] = useState("");
+  useEffect(() => setOverrideKey(""), [challengeKey]);
+  const challenge = original && challengeKey === overrideKey
+    ? manualHintPosition(editor.board, editor.rack, true)
+    : original;
+  const canAnalyzeRack = hasRack || Boolean(challenge);
+  useAnalyzerWarmup(canAnalyzeRack);
   const [error, setError] = useState("");
   const [status, setStatus] = useState("");
   const [analyzing, setAnalyzing] = useState(false);
@@ -638,7 +647,7 @@ export default function AnalyzerManual() {
         ...(tile.wildcard ? { blank: true } : {}),
       };
     });
-    if (!rack.length) {
+    if (!canAnalyzeRack) {
       setError("Enter your rack before analyzing.");
       if (isCompact) openRackEditor();
       return null;
@@ -651,9 +660,14 @@ export default function AnalyzerManual() {
     analysis.reset();
     const stillCurrent = analysis.capture();
     try {
-      const result = await loadInitialAnalysis(initialAnalysis(board, rack, allowInvalidBoardWords));
+      const request = challenge
+        ? initialAnalysis(challenge.request.board, challenge.request.rack,
+            allowInvalidBoardWords || challenge.request.allowInvalidBoardWords)
+        : initialAnalysis(board, rack, allowInvalidBoardWords);
+      const result = await loadInitialAnalysis(request);
       if (!stillCurrent()) return null;
       setDictionaryOverrideIssues([]);
+      if (challenge && allowInvalidBoardWords) setOverrideKey(challengeKey);
       analysis.accept(result);
       setAnalysisOpen(true);
       return result;
@@ -917,7 +931,7 @@ export default function AnalyzerManual() {
               ? `Selected ${editor.selectedLetter} · tap a square`
               : data
                 ? "Choose a word from results."
-                : hasRack
+                : canAnalyzeRack
                   ? "Analyze to find a play."
                   : "Add a rack to analyze this board."
         }
@@ -1397,20 +1411,20 @@ export default function AnalyzerManual() {
         indicator={isCompact && manualIndicator}
         sticky
         primary={{
-          id: data ? "manual-results" : hasRack ? "analyze" : "edit-rack",
+          id: data ? "manual-results" : canAnalyzeRack ? "analyze" : "edit-rack",
           label: data
             ? "Results"
-            : hasRack
+            : canAnalyzeRack
               ? error
                 ? "Retry"
                 : "Analyze"
               : "Add rack",
-          tone: hasRack ? "analysis" : undefined,
+          tone: canAnalyzeRack ? "analysis" : undefined,
           busy: analyzing,
           busyLabel: "Analyzing…",
           disabled: analyzing,
-          icon: data ? ArrowLeft : hasRack ? Sparkles : Keyboard,
-          onClick: hasRack ? () => void analyzeCurrentBoard() : openRackEditor,
+          icon: data ? ArrowLeft : canAnalyzeRack ? Sparkles : Keyboard,
+          onClick: canAnalyzeRack ? () => void analyzeCurrentBoard() : openRackEditor,
         }}
         secondary={{
           id: "load-json",

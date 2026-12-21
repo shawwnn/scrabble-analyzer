@@ -211,12 +211,15 @@ export default function AnalyzerManual() {
     () => getAnalysisWarnings(analyses),
     [analyses],
   );
-  const original = manualHintPosition(editor.board, editor.rack);
+  const previewTiles = displayedPreviewMove?.tiles;
+  const original = selectedPreviewIsStale
+    ? null
+    : manualHintPosition(editor.board, editor.rack, false, previewTiles);
   const challengeKey = original ? analysisPositionKey(original.turn, original.request) : "";
   const [overrideKey, setOverrideKey] = useState("");
   useEffect(() => setOverrideKey(""), [challengeKey]);
   const challenge = original && challengeKey === overrideKey
-    ? manualHintPosition(editor.board, editor.rack, true)
+    ? manualHintPosition(editor.board, editor.rack, true, previewTiles)
     : original;
   const hints = useBoardHints("manual", challenge, 1024, setOverrideKey);
   const canAnalyzeRack = hasRack || Boolean(challenge);

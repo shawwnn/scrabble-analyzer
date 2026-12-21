@@ -1,3 +1,4 @@
+import type { PlacedTile } from "@shared/api";
 import { boardToAnalysisInput } from "./analysis-input";
 import { initialAnalysis } from "./initial-analysis";
 import type { HintPosition } from "./hint-session";
@@ -20,6 +21,7 @@ export function manualHintPosition(
   board: Record<string, BoardTile>,
   rack: string,
   override = false,
+  previewTiles?: PlacedTile[],
 ): HintPosition | null {
   const source: Record<string, BoardTile> = {};
   const pending: Record<string, BoardTile> = {};
@@ -31,5 +33,6 @@ export function manualHintPosition(
   const letters = [...normalizeRack(rack), ...tiles.map(tile => tile.blank ? "?" : tile.letter)];
   if (!letters.length || letters.length > 7) return null;
   const request = initialAnalysis(boardToAnalysisInput(source), letters, override);
-  return { turn: "manual", request, tiles };
+  // A preview replaces only the attempt. The original rack still includes the hidden draft.
+  return { turn: "manual", request, tiles: previewTiles ?? tiles };
 }

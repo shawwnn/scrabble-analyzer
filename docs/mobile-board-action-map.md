@@ -235,6 +235,10 @@ Use click, Enter or Space. Holding Hint has no Check gesture. Both need a usable
 analysis with a spinner. Check works before any clue. Feedback replaces the strip for five seconds.
 The shared recap returns focus to Hint on dismissal. Changing layout preserves progress.
 
+Manual Check uses the placement currently displayed, including the selected Analyze preview and its
+cycled alternatives. Clearing a preview returns Check to the rack draft. A stale Foresight preview
+disables training until cleared. The original rack and Analyze request stay unchanged during previews.
+
 Manual Analyze uses the original board and full rack during a tentative play, including when the final
 tile is on the board. It keeps the draft intact. Accepted dictionary overrides apply to that position only.
 

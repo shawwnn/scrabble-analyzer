@@ -1,3 +1,4 @@
+import { manualHintPosition, markRackDraft } from "../../client/lib/manual-hint-position";
 import type { Request, Response } from "express";
 import { expect, it, vi } from "vitest";
 import type { AnalyzeResponse } from "@shared/api";
@@ -36,5 +37,30 @@ it("checks RAIN and RIAN against the same unfiltered TRAINER summary", () => {
   expect(advanceHint(clues, recap.unlocked)).toEqual(recap);
   expect(checkHintAttempt(data, candidates[2].move.tiles).status).toBe("success");
   expect({ data, draft }).toEqual(original);
+  expect(send).toHaveBeenCalledOnce();
+});
+
+it("checks REJOINS down H2–H8 as a preview or an unsubmitted JOINERS rack play", () => {
+  const tiles = [..."REJOINS"].map((letter, i) => ({ row: 1 + i, col: 7, letter }));
+  const draft = Object.fromEntries(tiles.map(({ row, letter }) =>
+    [`${row},7`, markRackDraft({ letter, points: letter === "J" ? 8 : 1 })],
+  ));
+  const empty = manualHintPosition({}, "JOINERS");
+  const preview = manualHintPosition({}, "JOINERS", false, tiles);
+  const played = manualHintPosition(draft, "");
+  expect(preview.request).toEqual(empty.request);
+  const send = vi.fn();
+  const response = { setHeader: vi.fn(), type: vi.fn().mockReturnThis(), send };
+  handleAnalyze({ body: empty.request } as Request, response as unknown as Response, vi.fn());
+  const data: AnalyzeResponse = JSON.parse(send.mock.calls[0][0]);
+  expect(checkHintAttempt(data, empty.tiles).status).toBe("empty");
+  for (const attempt of [played, preview]) {
+    expect(checkHintAttempt(data, attempt.tiles)).toMatchObject({
+      status: "success", message: "REJOINS · 94 pts · Top 3 ✓",
+    });
+  }
+  const other = [{ row: 7, col: 7, letter: "J" }];
+  expect(manualHintPosition(draft, "", false, other).tiles).toEqual(other);
+  expect(manualHintPosition(draft, "").tiles).toEqual(tiles);
   expect(send).toHaveBeenCalledOnce();
 });

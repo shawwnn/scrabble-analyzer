@@ -89,7 +89,7 @@ export function sequenceClues(candidates: string[][][]): string[] {
   for (let tier = 0; tier < (candidates[0]?.length ?? 0); tier++) {
     const options = new Set(remaining.flatMap(candidate => candidate[tier]));
     for (const prior of selected) options.delete(prior);
-    while (options.size) {
+    if (options.size) {
       let best = "";
       let support: typeof remaining = [];
       for (const clue of options) {
@@ -99,10 +99,8 @@ export function sequenceClues(candidates: string[][][]): string[] {
           support = matches;
         }
       }
-      if (!support.length) break;
       selected.push(best);
       if (selected.length === maxHints) return selected;
-      options.delete(best);
       remaining = support;
     }
   }
@@ -117,15 +115,16 @@ export function buildHintClues(
   // Even a fixed phrase like “horizontal play” can spell out a candidate.
   const answers = new Set(candidates.map(({ move }) => move.word.toUpperCase()));
   const safe = (clue: string) => !clue.toUpperCase().split(/[^A-Z]+/).some(word => answers.has(word));
-  const tiers = candidates.map(({ move }) => [
-    [
-      ...crosswordClues(move, board),
-      ...hookClues(move, board),
-      ...premiumClues(move, board),
-      ...locationClues(move, board),
-    ].filter(safe),
-    wordClues(move).filter(safe),
-  ]);
+  const tiers = candidates.map(({ move }) => {
+    const cross = crosswordClues(move, board);
+    const words = wordClues(move);
+    return [
+      [...cross.slice(0, 1), ...locationClues(move, board)],
+      [...hookClues(move, board), ...cross.slice(1), ...premiumClues(move, board)],
+      words.slice(0, 1),
+      words.slice(1),
+    ].map(options => options.filter(safe));
+  });
   let compatible = candidates.map((candidate, i) => ({ label: candidate.label, clues: tiers[i].flat() }));
   return sequenceClues(tiers).map(clue => {
     compatible = compatible.filter(candidate => candidate.clues.includes(clue));

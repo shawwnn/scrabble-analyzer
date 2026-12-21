@@ -95,7 +95,7 @@ it("prefers shared clues and keeps a common placement across tiers", () => {
     [["cross", "premium"], ["right"], ["Z"]],
     [["cross"], ["left"], ["K"]],
   ];
-  expect(sequenceClues(candidates)).toEqual(["cross", "premium", "right", "Z"]);
+  expect(sequenceClues(candidates)).toEqual(["cross", "right", "Z"]);
 });
 
 it("combines compatible clues only once and handles empty tiers", () => {
@@ -122,7 +122,7 @@ it("puts tactics before specific word details", () => {
 });
 
 it("unlocks at most four clues and repeats the recap without advancing", () => {
-  const clues = sequenceClues([[["one", "two"], ["three", "four", "five"]]]);
+  const clues = sequenceClues([[["one"], ["two"], ["three"], ["four"], ["five"]]]);
   expect(clues).toEqual(["one", "two", "three", "four"]);
   expect(advanceHint(clues, 0)).toEqual({ unlocked: 1, messages: ["one"] });
   expect(advanceHint(clues, 3)).toEqual({ unlocked: 4, messages: ["four"] });
@@ -167,4 +167,15 @@ it("distinguishes triple bonuses and counts the main word once", () => {
   const move = play({ tiles: [tile(0, 0), tile(1, 5)], crosswords: ["AT", "IN", "TO"] });
   expect(premiumClues(move, board)).toEqual(["Can you reach a triple word?", "Can you reach a triple letter?"]);
   expect(crosswordClues(move, board)[0]).toBe("Can you form 4 words at once?");
+});
+
+it("leaves room for a bingo even when the board supports four tactics", () => {
+  const move = play({
+    word: "JOINERS", wordLength: 7, bingo: true, crosswords: ["AT", "IN"],
+    tiles: [..."JOINERS"].map((letter, i) => tile(6, 3 + i, letter)),
+  });
+  const clues = buildHintClues([tile(7, 6), tile(7, 7)], [{ move }]);
+  expect(clues).toEqual([
+    "Can you form 3 words at once?", "Play alongside an existing word.", "Can you use all seven tiles?",
+  ]);
 });

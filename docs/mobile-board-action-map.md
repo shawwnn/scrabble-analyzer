@@ -34,7 +34,9 @@ the primary action is the largest rectangular button and visibly says exactly
 On your live turn the square actions are Menu, Hint, Analyze or Results, and Tile Bag.
 Hint (`hint`, Lightbulb) follows the Manual tap, hold, feedback and recap behavior.
 It follows Analyze eligibility, spins while loading and is hidden on read-only, historical or completed turns.
-On the opponent's turn the fourth square is Type tiles (Keyboard).
+On the live opponent turn Hint uses only entered matched tiles, including pending placements.
+Hint and Analyze stay disabled until letters are available. Type tiles occupies the primary slot
+until then. With letters, Submit replaces it and normal validation applies.
 While the user's rack needs tiles, the green
 primary action remains `Add N tiles` (`Keyboard`); Tile Bag remains available
 for checking the live inventory.
@@ -348,7 +350,7 @@ Contextual mobile actions:
 Menu  Hint disabled  Analyze disabled              Add N tiles ⌨   Tile Bag 📦 (user rack needs tiles)
 Menu  Hint  Analyze ✨ / ← Results         Draw N ⌨       Tile Bag 📦 (valid play needs replacements)
 Menu  Hint  Analyze ✨ / ← Results         Submit          Tile Bag 📦 (user turn)
-Menu       Analyze ✨ / ← Results         Submit          Type tiles ⌨  Tile Bag 📦 (opponent)
+Menu  Hint  Analyze ✨ / ← Results         Type tiles or Submit   Tile Bag 📦 (opponent)
 
 Menu → Rack actions:
   Shuffle 🔀
@@ -403,8 +405,9 @@ Menu → Rack actions:
   only placements of that word and are disabled while a turn action is
   blocked. Clearing or editing the preview, advancing the turn, or entering
   replay restores the last-play strip. Use **Back to results** to switch words.
-- **Type tiles** (`observed-opponent-tiles`, `Keyboard`) is the fourth square
-  action on the opponent's turn. It checks unseen tiles as letters are typed,
+- **Type tiles** (`observed-opponent-tiles`) is a text primary action before entry and remains
+  under Menu → Rack actions (`Keyboard`) for corrections. Disabled while the turn is blocked.
+  It checks unseen tiles as letters are typed,
   and returns to the board when the sheet closes. **Tile Bag** remains the
   far-right fifth action.
   The sheet identifies **Opponent’s turn** and **Opponent’s played tiles**.

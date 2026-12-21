@@ -1929,6 +1929,16 @@ function PersistedActionGameShell({
             : "Your turn · Analyze the current board → submit your move."
           : "Choose a turn action to continue.";
 
+  const opponentEntry = !isCompleted && !navigation.isHistorical && currentPlayer?.role === "opponent"
+    ? {
+        id: "observed-opponent-tiles",
+        label: "Type tiles",
+        icon: Keyboard,
+        hideIcon: true,
+        disabled: !canAct,
+        onClick: () => openTypedRack("opponent-tiles"),
+      }
+    : null;
   const mobileActionGroups: MobileBoardActionGroup[] = [
     {
       id: "move",
@@ -1978,6 +1988,7 @@ function PersistedActionGameShell({
       description: "Reorder your rack or swap tiles before submitting.",
       icon: Shuffle,
       actions: [
+        ...(opponentEntry ? [{ ...opponentEntry, onSelect: opponentEntry.onClick }] : []),
         {
           id: "shuffle-rack",
           label: "Shuffle",
@@ -2140,20 +2151,6 @@ function PersistedActionGameShell({
   ];
 
   const compactForesight = usesAnalysisOverlay && currentPlayer?.role === "user";
-  const mobileOpponentRackAction =
-    currentPlayer?.role === "opponent"
-      ? {
-          id: "observed-opponent-tiles",
-          label: "Type tiles",
-          shortLabel: "Type",
-          showLabelOnDark: true,
-          icon: Keyboard,
-          tone: "opponent" as const,
-          title: "Type opponent tiles",
-          disabled: !canAct,
-          onClick: () => openTypedRack("opponent-tiles"),
-        }
-      : undefined;
   const mobileTileBagAction = currentPlayer
     ? {
         id: "tile-bag",
@@ -2735,7 +2732,7 @@ function PersistedActionGameShell({
       <MobileBoardActionBar
         mobileBreakpoint="xl"
         sticky={!isCompleted && !navigation.isHistorical}
-        hint={usesAnalysisOverlay && training && currentPlayer.role === "user" && hints.button(!canPlay, analysisBusy)}
+        hint={usesAnalysisOverlay && training && hints.button(!canPlay, analysisBusy)}
         indicator={usesAnalysisOverlay && !isCompleted && !navigation.isHistorical && (hints.strip ?? (
           <LastMoveIndicator status={gameStatusMessage} className="h-11 min-h-11" preview={placementControls} />
         ))}
@@ -2755,6 +2752,7 @@ function PersistedActionGameShell({
             : undefined
         }
         primary={
+          opponentEntry && !analysisRack.length ? opponentEntry :
           userNeedsRackTiles && !isCompleted && !navigation.isHistorical
             ? {
                 id: "pick-user-rack",
@@ -2781,13 +2779,6 @@ function PersistedActionGameShell({
                 hideIcon: !playNeedsDraw,
                 onClick: submitPlay,
               }
-        }
-        trailing={
-          !isCompleted && !navigation.isHistorical
-            ? currentPlayer?.role === "opponent"
-              ? mobileOpponentRackAction
-              : undefined
-            : undefined
         }
         trailingActions={
           !isCompleted && !navigation.isHistorical && mobileTileBagAction

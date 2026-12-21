@@ -47,7 +47,7 @@ Historical, completed and read-only games omit both actions. Hold to Check appli
 The Ongoing Game mobile action bar is a single persistent row. On both turns,
 the primary action is the largest rectangular button and visibly says exactly
 **Submit** when a play can be recorded, with no icon in that state.
-On your live turn the square actions are Menu, Hint, Analyze or Results, and Tile Bag.
+On your live turn the row contains Menu, Hint, Analyze or Results, the primary action, Foresight, and Tile Bag.
 Hint (`hint`, Lightbulb) follows the Manual tap, hold, feedback and recap behavior.
 It follows Analyze eligibility, spins while loading and is hidden on read-only, historical or completed turns.
 On the live opponent turn Hint uses only entered matched tiles, including pending placements.
@@ -56,15 +56,14 @@ until then. With letters, Submit replaces it and normal validation applies.
 While the user's rack needs tiles, the green
 primary action remains `Add N tiles` (`Keyboard`); Tile Bag remains available
 for checking the live inventory.
-`Analyze` uses the blue treatment with `Sparkles` or `ArrowLeft`. `Foresight`
-uses the Telescope in Menu → Build your move on both compact turns.
+`Analyze` and `Results` use text with the blue treatment. Submit and Draw N
+use text. Foresight uses the Telescope immediately before Tile Bag on both compact turns.
 
 `Shuffle` and the user's contextual `Type tiles`/`Tile swap` action live under
 the `Rack actions` group inside the hamburger menu. Labels truncate within
 their flex slots so the row does not overflow on narrow screens.
 
-In tight five-button rows, the primary action keeps its text and drops its icon.
-Enlarged labels can wrap. The menu action for Foresight shows a spinner while busy.
+In tight rows, the primary action uses text without an icon. Foresight shows a spinner while busy.
 
 Guest scope rules:
 
@@ -121,7 +120,7 @@ Icons are rendered as SVGs through `lucide-react`. The icon should communicate t
 ## Manual Board
 
 On mobile and tablet, Manual Board uses a sticky single-row action bar below
-the rack. The row contains Menu, Load JSON, Hint, Add rack or Analyze or Results, and Tile Bag.
+the rack. The row contains Menu, Load JSON, Hint, Add Rack or Analyze or Results, Foresight, and Tile Bag.
 **Hint** (`hint`, Lightbulb) uses the full underlying rack and the same analysis as Analyze.
 It is disabled without a usable rack or when rack and tentative tiles exceed seven.
 A same-tab reload retains the unlocked count for the same guest or account when the same position
@@ -145,7 +144,7 @@ Tile Bag opens the read-only unseen/seen inventory while keeping the board and
 rack visible behind the drawer.
 
 Foresight uses an inline panel on desktop. The compact Manual Board and
-Ongoing Game menus open results in a drawer. The mode selector keeps
+Ongoing Game action buttons open results in a drawer. The mode selector keeps
 Offensive and Defensive results separate. Offensive starts with up to five
 Analyze placements, selected placement first, using only tiles kept after each play.
 The quick result never assumes that a predicted draw is already on the rack.
@@ -219,7 +218,7 @@ Edit rack (beside current rack)
 ↓
 Status, placement preview or training feedback
 ↓
-Menu / Load JSON / Hint / Add rack, Analyze, or Results / Tile Bag
+Menu / Load JSON / Hint / Add Rack, Analyze, or Results / Foresight / Tile Bag
 ```
 
 The compact placement strip stays directly above the sticky buttons. Desktop keeps it above the board.
@@ -264,6 +263,7 @@ tile is on the board. It keeps the draft intact. Accepted dictionary overrides a
 | `load-json`                            | `Clipboard`, action bar button                                                                                          | Opens the JSON drawer for review before applying a position.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | `tile-bag`                             | `PackageOpen`, rightmost action bar button and desktop sidebar                                                          | Opens read-only unseen/seen inventory.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | `fixture`                              | `FolderOpen`, Menu → Load position                                                                                      | Opens the standard drawer for choosing a reviewed fixture. A populated board or rack requires confirmation. A failed load keeps the selection and shows retry in the drawer. If no fixtures are available, **Load JSON** opens the standard drawer and **Open Single-Turn References** navigates to Single-Turn References.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| `hook-detector` | `Anchor`, Manual Board and Ongoing Game Menu → Board tools (Manual Board) or Build your move (Ongoing Game), plus desktop controls | Requires board tiles; disabled during a Manual preview or a pending game move. Opens a standard mobile drawer or desktop right sheet. Choose CSW 2024 or NWL 2023 to scan. Loading shows “Checking open lines…”, errors offer Retry, and an empty result explains no matches. Select a horizontal or vertical example to return to the board with open squares in cyan and existing hooks in violet. Change reopens the results; Clear hook line removes the highlight. Board edits invalidate results. Dismiss the surface to return to the board. Read-only inspection never places tiles. |
 | `keyboard`                             | `Keyboard`, Menu → Board tools                                                                                          | Opens the standard drawer and returns to the board on dismissal.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | `refresh-app`                          | `RefreshCw`, pull from the upper half of the Manual Board viewport on mobile/tablet or use the desktop header button    | At the top of the page, pull down from anywhere in the upper half of the viewport, including the header, preview strip, or non-tile board cells. A gesture that starts on an editable rack or board tile belongs to direct manipulation and must not trigger refresh, including rack-to-board placement. A tap on the navigation button still opens navigation, and a tap on a board cell still selects it. Lift your finger when **Release to refresh** appears. An empty position shows a spinner and reloads. With board tiles, a rack, or a JSON draft, **Cancel** keeps your work and **Refresh app** reloads. If a standalone PWA keeps the same document alive after the reload request, the pull gesture re-arms automatically. The gesture is disabled while Board actions, a drawer, sheet, picker, warning, or confirmation is open. Desktop's inline Foresight panel does not disable refresh.                       |
 | `board-focus-zoom`                     | `ZoomIn` / `ZoomOut`, board viewport and its accessible **Zoom board** / **Show full board** control                    | Available on editable and read-only shared boards; fixed at `1.7×`, with no loading or disabled state. Double-tap any board point to focus there, or use the accessible control to toggle the current mode. While focused, swipe up/left/down/right to crawl across the board; clamping keeps the board inside its viewport. Empty cells and read-only placed tiles are touch surfaces. It remains active through ordinary board actions and returns to full board when the board page is left or refreshed. A second board double-tap or **Show full board** returns to the same board context; no drawer or nested confirmation is opened.                                                                                                                                                                                                                                                                             |
@@ -388,9 +388,9 @@ Contextual mobile actions:
 
 ```text
 Menu  Hint disabled  Analyze disabled              Add N tiles ⌨   Tile Bag 📦 (user rack needs tiles)
-Menu  Hint  Analyze ✨ / ← Results         Draw N ⌨       Tile Bag 📦 (valid play needs replacements)
-Menu  Hint  Analyze ✨ / ← Results         Submit          Tile Bag 📦 (user turn)
-Menu  Hint  Analyze ✨ / ← Results         Type tiles or Submit   Tile Bag 📦 (opponent)
+Menu  Hint  Analyze / Results  Draw N    Foresight  Tile Bag (valid play needs replacements)
+Menu  Hint  Analyze / Results  Submit    Foresight  Tile Bag (user turn)
+Menu  Hint  Analyze / Results  Type tiles or Submit  Foresight  Tile Bag (opponent)
 
 Menu → Rack actions:
   Shuffle 🔀
@@ -413,7 +413,7 @@ Menu → Rack actions:
   while replenishment is pending, when the rack is empty, or while the user
   still needs to add available tiles. It is hidden on historical or completed
   turns. Dismiss the drawer or sheet to return to the board.
-- `Foresight` (`foresight`, `Telescope`) is inside Menu → Build your move on both compact turns.
+- `Foresight` (`foresight`, `Telescope`) sits immediately before Tile Bag on both compact turns.
   Its results drawer contains the Offensive /
   Defensive mode selector. Offensive reuses the current deep-analysis path.
   Defensive requires a completed Analyze result; on the user's turn it also

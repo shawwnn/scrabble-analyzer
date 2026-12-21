@@ -37,6 +37,8 @@ type Props = {
   shouldSuppressClick?: () => boolean;
   validationStatus?: "unchanged" | "valid" | "invalid";
   affectedKeys?: string[];
+  hookOpenKeys?: string[];
+  hookTileKeys?: string[];
   moveScore?: number;
   dragState?: DragState | null;
 };
@@ -60,12 +62,16 @@ export default function ScrabbleBoard({
   shouldSuppressClick,
   validationStatus = "unchanged",
   affectedKeys = [],
+  hookOpenKeys = [],
+  hookTileKeys = [],
   moveScore = 0,
   dragState = null,
 }: Props) {
   const hasCoarsePointer = useHasCoarsePointer();
   const directManipulationEnabled = !hasCoarsePointer;
   const affectedKeySet = new Set(affectedKeys);
+  const hookOpenSet = new Set(hookOpenKeys);
+  const hookTileSet = new Set(hookTileKeys);
   const columns = Array.from({ length: 15 }, (_, index) =>
     String.fromCharCode(65 + index),
   );
@@ -178,6 +184,9 @@ export default function ScrabbleBoard({
                       {tile.points}
                     </small>
                   </span>
+                )}
+                {(hookOpenSet.has(key) || hookTileSet.has(key)) && (
+                  <span aria-hidden="true" className={`pointer-events-none absolute inset-0 z-10 rounded-[var(--scrabble-board-cell-radius)] ${hookOpenSet.has(key) ? "bg-cyan-400/30 ring-2 ring-inset ring-cyan-500" : "ring-2 ring-inset ring-violet-500"}`} />
                 )}
                 {isPending &&
                   scoreAnchor &&

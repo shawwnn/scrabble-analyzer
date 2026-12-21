@@ -2,6 +2,7 @@
 import "dotenv/config";
 import express from "express";
 import cors from "cors";
+import { handleHookDetector } from "./routes/hook-detector.js";
 import { handleDemo } from "./routes/demo.js";
 import { handleFutureWords } from "./routes/future-words.js";
 import { handleAnalyze, handleAnalyzePlacements, handleImageAnalyze } from "./routes/analyze.js";
@@ -37,6 +38,7 @@ export function createServer() {
 
   app.get("/api/demo", handleDemo);
   app.post("/api/analyze", handleAnalyze);
+  app.post("/api/hook-detector", handleHookDetector);
   app.post("/api/analyze/future-words", handleFutureWords);
   app.post("/api/foresight", handleForesight);
   app.post("/api/foresight/defensive", handleDefensiveForesight);

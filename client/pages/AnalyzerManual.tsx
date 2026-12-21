@@ -1,9 +1,13 @@
+import { useHookDetector } from "@/hooks/useHookDetector";
+import { HookDetectorSelection, HookDetectorSurface, HookDetectorTrigger } from "@/components/analyzer/HookDetector";
+import { boardToAnalysisInput } from "@/lib/analysis-input";
 import { useBoardHints } from "@/hooks/useBoardHints";
 import { manualHintPosition, markRackDraft } from "@/lib/manual-hint-position";
 import { analysisPositionKey } from "@/lib/shared-analysis-cache";
 import { initialAnalysis, loadInitialAnalysis } from "@/lib/initial-analysis";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
+  Anchor,
   ArrowLeft,
   Clipboard,
   FolderOpen,
@@ -157,6 +161,7 @@ export default function AnalyzerManual() {
   const navigate = useNavigate();
   const editor = useBoardEditor(false, markRackDraft);
   const analysis = useManualAnalysis(editor.board, editor.rack);
+  const hookDetector = useHookDetector(boardToAnalysisInput(editor.board));
   const foresightPositionRef = useRef(analysis.position);
   const belowDesktop = useIsMobile(1024);
   const isTablet = useIsTablet();
@@ -828,15 +833,6 @@ export default function AnalyzerManual() {
       icon: Hand,
       actions: [
         {
-          id: "foresight",
-          label: foresightMode === "defensive" ? "Defensive Foresight" : "Foresight",
-          icon: isForesightBusy(foresightStage) ? LoaderCircle : Telescope,
-          busy: isForesightBusy(foresightStage),
-          description: isForesightBusy(foresightStage) ? "Working…" : undefined,
-          disabled: !foresightEligible,
-          onSelect: runSelectedForesight,
-        },
-        {
           id: "quick-place",
           label: "Pick a tile",
           description: editor.selectedLetter
@@ -895,6 +891,14 @@ export default function AnalyzerManual() {
       description: "Adjust input and tile-selection helpers.",
       icon: Keyboard,
       actions: [
+        {
+          id: "hook-detector",
+          label: "Hook Detector",
+          description: "Find straight bingo hooks on the board.",
+          icon: Anchor,
+          disabled: !hasBoardTiles || hasDisplayedPreview,
+          onSelect: () => hookDetector.setOpen(true),
+        },
         {
           id: "keyboard",
           label: "Keyboard controls",
@@ -1015,6 +1019,7 @@ export default function AnalyzerManual() {
                 : "Enter your letters first, then analyze this board position."}
             </p>
           </div>
+          <HookDetectorTrigger detector={hookDetector} disabled={!hasBoardTiles || hasDisplayedPreview} />
           <form
             onSubmit={(event) => {
               event.preventDefault();
@@ -1283,6 +1288,8 @@ export default function AnalyzerManual() {
             <div className="w-full min-w-0">
               <ScrabbleBoard
                 board={projected?.board ?? editor.board}
+                hookOpenKeys={!hasDisplayedPreview ? hookDetector.selected?.openSquares.map(({ row, col }) => `${row},${col}`) : undefined}
+                hookTileKeys={!hasDisplayedPreview ? hookDetector.selected?.hooks.map(({ row, col }) => `${row},${col}`) : undefined}
                 affectedKeys={displayedPreviewMove?.tiles.map(
                   (tile) => `${tile.row},${tile.col}`,
                 )}
@@ -1335,6 +1342,7 @@ export default function AnalyzerManual() {
                 }}
               />
             </section>
+            {!hasDisplayedPreview && <HookDetectorSelection detector={hookDetector} />}
             {data && (
               <div className="hidden min-w-0 flex-wrap gap-2 manualWide:flex">
                 <button
@@ -1425,6 +1433,7 @@ export default function AnalyzerManual() {
           </DrawerContent>
         </Drawer>
       </div>
+      <HookDetectorSurface detector={hookDetector} compact={isCompact} />
       <MobileBoardActionBar
         mobileBreakpoint="lg"
         compactOnTablet
@@ -1441,12 +1450,13 @@ export default function AnalyzerManual() {
               ? error
                 ? "Retry"
                 : "Analyze"
-              : "Add rack",
+              : "Add Rack",
           tone: canAnalyzeRack ? "analysis" : undefined,
           busy: analyzing,
           busyLabel: "Analyzing…",
           disabled: analyzing,
           icon: data ? ArrowLeft : canAnalyzeRack ? Sparkles : Keyboard,
+          hideIcon: true,
           onClick: canAnalyzeRack ? () => void analyzeCurrentBoard() : openRackEditor,
         }}
         secondary={{
@@ -1457,6 +1467,14 @@ export default function AnalyzerManual() {
           onClick: () => setJsonOpen(true),
         }}
         trailingActions={[
+          {
+            id: "foresight",
+            label: foresightMode === "defensive" ? "Defensive Foresight" : "Foresight",
+            icon: isForesightBusy(foresightStage) ? LoaderCircle : Telescope,
+            busy: isForesightBusy(foresightStage),
+            disabled: !foresightEligible,
+            onClick: runSelectedForesight,
+          },
           {
             id: "tile-bag",
             label: "Tile Bag",

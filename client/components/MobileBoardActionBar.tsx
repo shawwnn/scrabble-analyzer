@@ -43,6 +43,7 @@ type MobileBoardTrailingAction = {
   showLabelOnDark?: boolean;
   icon: LucideIcon;
   iconNode?: ReactNode;
+  busy?: boolean;
   onClick: () => void;
   disabled?: boolean;
   tone?: "default" | "opponent" | "analysis";
@@ -56,6 +57,7 @@ type Props = {
   sticky?: boolean;
   mobileLayout?: "stacked" | "single-row" | "compact-row";
   primaryFirst?: boolean;
+  hintBeforeSecondary?: boolean;
   secondaryActions?: Array<{
     id: string;
     label: string;
@@ -70,6 +72,7 @@ type Props = {
     label: string;
     shortLabel?: string;
     iconOnly?: boolean;
+    textOnly?: boolean;
     icon: LucideIcon;
     onClick: () => void;
     disabled?: boolean;
@@ -103,6 +106,7 @@ export default function MobileBoardActionBar({
   sticky = false,
   mobileLayout = "stacked",
   primaryFirst = false,
+  hintBeforeSecondary = false,
   secondaryActions = [],
   secondary,
   trailing,
@@ -127,7 +131,7 @@ export default function MobileBoardActionBar({
   const isSingleRow = mobileLayout !== "stacked";
   const isCompactRow = mobileLayout === "compact-row";
   const rowIconButtonClass = isSingleRow
-    ? "h-12 w-12 shrink-0 flex-none rounded-lg max-[360px]:h-10 max-[360px]:w-10"
+    ? "h-12 w-12 shrink-0 flex-none rounded-lg max-[380px]:h-9 max-[380px]:w-9"
     : "min-w-0 basis-0 flex-[1]";
   const mobileOnlyClass =
     compactOnTablet && isTablet
@@ -179,6 +183,7 @@ export default function MobileBoardActionBar({
         onClick={action.onClick}
         disabled={action.disabled}
         data-action-id={action.id}
+        aria-busy={action.busy}
         aria-label={action.label}
         title={action.title ?? action.label}
         className={cn(
@@ -201,6 +206,7 @@ export default function MobileBoardActionBar({
           <TrailingIcon
             className={cn(
               "h-5 w-5",
+              action.busy && "animate-spin",
               action.showLabelOnDark && "dark:h-4 dark:w-4",
             )}
             aria-hidden="true"
@@ -261,6 +267,7 @@ export default function MobileBoardActionBar({
                 ? "gap-1.5 max-[360px]:gap-1"
                 : "gap-2 max-[360px]:gap-1",
               isSingleRow && "min-w-0 overflow-hidden",
+              isCompactRow && "max-[380px]:[&_[data-action-id=hint]]:!h-9 max-[380px]:[&_[data-action-id=hint]]:!w-9",
             )}
           >
             <button
@@ -278,7 +285,7 @@ export default function MobileBoardActionBar({
               <Menu className="h-5 w-5" aria-hidden="true" />
               {!isSingleRow && <span>Menu</span>}
             </button>
-            {!isCompactRow && hint}
+            {(!isCompactRow || hintBeforeSecondary) && hint}
             {secondary && SecondaryIcon && (
               <button
                 type="button"
@@ -292,7 +299,9 @@ export default function MobileBoardActionBar({
                   isSingleRow && "min-w-0 overflow-hidden",
                   !isSingleRow && "shrink-0",
                   isSingleRow && secondary.iconOnly
-                    ? "h-12 w-12 shrink-0 flex-none rounded-lg px-0 max-[360px]:h-10 max-[360px]:w-10"
+                    ? "h-12 w-12 shrink-0 flex-none rounded-lg px-0 max-[380px]:h-9 max-[380px]:w-9"
+                    : isSingleRow && secondary.textOnly
+                      ? "shrink-0 px-1.5"
                     : isSingleRow && !isCompactRow
                       ? "basis-0 flex-[2]"
                       : isCompactRow
@@ -307,10 +316,10 @@ export default function MobileBoardActionBar({
                       : "border-border bg-background text-foreground hover:bg-muted",
                 )}
               >
-                <SecondaryIcon
+                {!secondary.textOnly && <SecondaryIcon
                   className="h-4 w-4 shrink-0"
                   aria-hidden="true"
-                />
+                />}
                 {!secondary.iconOnly && (
                   <span className="min-w-0 truncate">
                     {secondary.shortLabel ?? secondary.label}
@@ -318,7 +327,7 @@ export default function MobileBoardActionBar({
                 )}
               </button>
             )}
-            {isCompactRow && hint}
+            {isCompactRow && !hintBeforeSecondary && hint}
             <button
               type="button"
               onClick={primary.onClick}

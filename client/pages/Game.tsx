@@ -1,3 +1,6 @@
+import { Anchor } from "lucide-react";
+import { useHookDetector } from "@/hooks/useHookDetector";
+import { HookDetectorSelection, HookDetectorSurface, HookDetectorTrigger } from "@/components/analyzer/HookDetector";
 import { useBoardHints } from "@/hooks/useBoardHints";
 import { gameHintPosition } from "@/lib/game-hint-position";
 import { analysisPositionKey } from "@/lib/shared-analysis-cache";
@@ -599,6 +602,8 @@ function PersistedActionGameShell({
     game && navigation.isCurrent
       ? game.board
       : (orderedTurns[navigation.position]?.boardAfter ?? {});
+  const hookDetector = useHookDetector(boardToAnalysisInput(displayedBoard));
+  const hookDetectorEnabled = Object.keys(displayedBoard).length > 0 && Object.keys(pending).length === 0;
   const validation = useMemo(
     () => validateMove(displayedBoard, pending),
     [displayedBoard, pending],
@@ -1964,15 +1969,14 @@ function PersistedActionGameShell({
       description: "Choose tiles, adjust the draft, or get a move suggestion.",
       icon: Hand,
       actions: [
-        ...(currentPlayer && !isCompleted && !navigation.isHistorical ? [{
-          id: "foresight",
-          label: foresightMode === "defensive" ? "Defensive Foresight" : "Foresight",
-          icon: isForesightBusy(foresightStage) ? LoaderCircle : Telescope,
-          busy: isForesightBusy(foresightStage),
-          description: isForesightBusy(foresightStage) ? "Working…" : undefined,
-          disabled: !canPlay || !analysisRack.length,
-          onSelect: runSelectedForesight,
-        }] : []),
+        {
+          id: "hook-detector",
+          label: "Hook Detector",
+          description: "Find straight bingo hooks on the board.",
+          icon: Anchor,
+          disabled: !hookDetectorEnabled,
+          onSelect: () => hookDetector.setOpen(true),
+        },
         {
           id: "quick-place",
           label: "Pick a tile",
@@ -2322,6 +2326,8 @@ function PersistedActionGameShell({
         <div ref={boardRef} className="relative">
           <ScrabbleBoard
             board={displayedBoard}
+            hookOpenKeys={hookDetectorEnabled ? hookDetector.selected?.openSquares.map(({ row, col }) => `${row},${col}`) : undefined}
+            hookTileKeys={hookDetectorEnabled ? hookDetector.selected?.hooks.map(({ row, col }) => `${row},${col}`) : undefined}
             pending={pending}
             onCellClick={
               isCompleted || navigation.isHistorical || readOnly
@@ -2472,6 +2478,11 @@ function PersistedActionGameShell({
             </GameForesightSurface>
           )}
       </section>
+      {hookDetectorEnabled && <HookDetectorSelection detector={hookDetector} />}
+      <div className="hidden xl:block">
+        <HookDetectorTrigger detector={hookDetector} disabled={!hookDetectorEnabled} />
+      </div>
+      <HookDetectorSurface detector={hookDetector} compact={usesAnalysisOverlay} />
       {rackCelebration && (
         <section
           className="rounded-2xl border border-primary/30 bg-primary/5 p-3 shadow-sm sm:p-4"
@@ -2786,14 +2797,15 @@ function PersistedActionGameShell({
           )
         )}
         menuAsDrawer={isMobile}
-        mobileLayout="single-row"
+        mobileLayout="compact-row"
+        hintBeforeSecondary
         secondary={
           !isCompleted && !navigation.isHistorical && currentPlayer
             ? {
                 id: "analyze-turn",
                 label: hasCurrentAnalysisResults ? "Results" : "Analyze",
                 icon: hasCurrentAnalysisResults ? ArrowLeft : Sparkles,
-                iconOnly: true,
+                textOnly: true,
                 tone: "analysis",
                 disabled: !canPlay || !analysisRack.length,
                 onClick: () => setAnalysisOpen(true),
@@ -2810,6 +2822,7 @@ function PersistedActionGameShell({
                 busyLabel: "Saving…",
                 disabled: !canAct,
                 icon: Keyboard,
+                hideIcon: true,
                 onClick: () => openTypedRack("user-rack"),
               }
             : {
@@ -2825,13 +2838,23 @@ function PersistedActionGameShell({
                 disabled: !canSubmitPlay,
                 icon: playNeedsDraw ? Keyboard : Check,
                 iconOnly: false,
-                hideIcon: !playNeedsDraw,
+                hideIcon: true,
                 onClick: submitPlay,
               }
         }
         trailingActions={
           !isCompleted && !navigation.isHistorical && mobileTileBagAction
-            ? [mobileTileBagAction]
+            ? [
+                {
+                  id: "foresight",
+                  label: foresightMode === "defensive" ? "Defensive Foresight" : "Foresight",
+                  icon: isForesightBusy(foresightStage) ? LoaderCircle : Telescope,
+                  busy: isForesightBusy(foresightStage),
+                  disabled: !canPlay || !analysisRack.length,
+                  onClick: runSelectedForesight,
+                },
+                mobileTileBagAction,
+              ]
             : []
         }
         groups={mobileActionGroups}

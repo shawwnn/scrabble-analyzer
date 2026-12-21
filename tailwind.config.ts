@@ -1,4 +1,5 @@
 import type { Config } from "tailwindcss";
+import plugin from "tailwindcss/plugin";
 
 export default {
   darkMode: ["class"],
@@ -103,5 +104,13 @@ export default {
       },
     },
   },
-  plugins: [require("tailwindcss-animate")],
+  plugins: [
+    require("tailwindcss-animate"),
+    plugin(({ addVariant }) => {
+      addVariant(
+        "manualWide",
+        "@media (min-width: 1024px) and (pointer: fine), (min-width: 1024px) and (pointer: none), (min-width: 1280px)",
+      );
+    }),
+  ],
 } satisfies Config;

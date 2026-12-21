@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Check, Play, Users } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -6,11 +6,13 @@ import { Input } from "@/components/ui/input";
 import ScrabbleBoard from "@/components/ScrabbleBoard";
 import { createPersistedGame } from "@/lib/game-api";
 import { useAuth } from "@/auth/AuthProvider";
+import { useIsTablet } from "@/hooks/use-tablet";
 import type { FirstPlayerRole } from "@shared/game";
 
 export default function GameSetup() {
   const navigate = useNavigate();
   const { user } = useAuth();
+  const isTablet = useIsTablet();
   const [opponentName, setOpponentName] = useState("Opponent");
   const [firstPlayer, setFirstPlayer] = useState<FirstPlayerRole>("user");
   const [creating, setCreating] = useState(false);
@@ -37,8 +39,9 @@ export default function GameSetup() {
   };
 
   return (
-    <div className="grid gap-5 pb-4 sm:gap-6 xl:grid-cols-[minmax(19rem,24rem)_minmax(0,1fr)]">
+    <div className={`grid gap-5 pb-4 sm:gap-6 xl:grid-cols-[minmax(19rem,24rem)_minmax(0,1fr)] ${isTablet ? "tablet-game-setup" : ""}`}>
       <section className="space-y-3 px-3 sm:px-0 xl:col-start-1 xl:row-start-1">
+        <GameSetupControls tablet={isTablet}>
         <div className="hidden grid-cols-2 gap-2 md:grid md:gap-3">
           <PlayerPreview
             label="You"
@@ -113,6 +116,7 @@ export default function GameSetup() {
             </fieldset>
           </div>
         </div>
+        </GameSetupControls>
       </section>
 
       <section
@@ -154,6 +158,16 @@ export default function GameSetup() {
         </Button>
       </div>
     </div>
+  );
+}
+
+function GameSetupControls({ tablet, children }: { tablet: boolean; children: ReactNode }) {
+  if (!tablet) return <>{children}</>;
+  return (
+    <details className="rounded-2xl border border-border bg-card p-3 shadow-sm">
+      <summary className="cursor-pointer text-sm font-bold">Game setup</summary>
+      <div className="mt-3 space-y-3">{children}</div>
+    </details>
   );
 }
 

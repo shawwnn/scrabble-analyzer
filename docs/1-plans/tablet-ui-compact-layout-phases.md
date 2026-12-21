@@ -56,20 +56,22 @@ Group 1 implementation uses a coarse pointer and the tablet width range. Large t
 
 ### 3.1 — Manual Board
 
-- [ ] Keep the board first and the rack directly below it.
-- [ ] Fit board size to available width and height while preserving zoom.
-- [ ] Reuse the compact action bar and drawers for secondary tools.
+- [x] Keep the board first and the rack directly below it on touch tablets.
+- [x] Cap board width using available viewport height while preserving zoom.
+- [x] Reuse the compact action bar and drawers for secondary tools.
 
 ### 3.2 — Game and Setup
 
-- [ ] Keep game scores compact above the board and turn actions reachable.
-- [ ] Place New Game setup in a compact expandable surface when needed.
+- [x] Keep game scores above the board and reuse compact turn actions.
+- [x] Place New Game setup in an expandable surface with a landscape split.
 - [ ] Preserve live, historical, read-only, and confirmation states.
 
 ### 3.3 — Board Action Map
 
-- [ ] Update `docs/mobile-board-action-map.md` with any changed action surfaces or nesting.
-- [ ] Preserve stable action IDs, icons, disabled and loading states, and return paths.
+- [x] Update `docs/mobile-board-action-map.md` with tablet action surfaces.
+- [x] Preserve stable action IDs, icons, disabled and loading states, and return paths.
+
+Simulated tablet previews covered Manual Board and New Game. The board reserves 320px for surrounding controls. Physical touch and populated Game screens still need review.
 
 ## Phase 4 — Analysis and References
 

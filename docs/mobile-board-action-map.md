@@ -34,6 +34,8 @@ position only. Full results stay closed until Analyze. Other request failures ne
 | Analysis Results | Existing responsive controls                                             | No shared action bar yet                             | Below board                                      |
 | Single-Turn References | Existing responsive controls                                             | No shared action bar yet                             | Below board when a fixture is loaded             |
 
+Touch tablets from 768px to 1279px use the Manual Board compact action bar and drawers, including at 1024px and above. The board and rack remain together. Game dialogs use the compact drawer on touch tablets. Existing action IDs, nesting, and confirmation paths remain unchanged.
+
 At 1280 px and above, both active Game turns use separate Hint (`hint`, Lightbulb) and Check
 (`check`, CircleCheck) beside the last move. Both support keyboard activation and require playable
 tiles. On the opponent turn use only observed tiles. While analysis runs, actions pause with a spinner.

@@ -104,6 +104,7 @@ import ReplayStateBanner from "@/components/game/ReplayStateBanner";
 import TurnPager from "@/components/game/TurnPager";
 import { usePointerDragDrop } from "@/hooks/usePointerDragDrop";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { useIsTablet } from "@/hooks/use-tablet";
 import { useAnalyzerWarmup } from "@/hooks/useAnalyzerWarmup";
 import { useTileHotkeys, type TileHotkey } from "@/hooks/useTileHotkeys";
 import { useTileSelectionPreview } from "@/hooks/useTileSelectionPreview";
@@ -275,7 +276,7 @@ function PersistedGameShell({ gameId }: { gameId: string }) {
           side="end"
         />
       </ScoreStrip>
-      <section className="rounded-2xl border-0 bg-transparent p-0 shadow-none sm:rounded-2xl sm:border sm:border-border sm:bg-card sm:p-4 sm:shadow-sm">
+      <section className="game-board-workspace rounded-2xl border-0 bg-transparent p-0 shadow-none sm:rounded-2xl sm:border sm:border-border sm:bg-card sm:p-4 sm:shadow-sm">
         <div className="hidden items-center justify-between gap-2 px-1 sm:flex sm:mb-3">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
@@ -394,7 +395,9 @@ function PersistedActionGameShell({
   const navigate = useNavigate();
   const location = useLocation();
   const { setPageTitle } = useOutletContext<AppShellOutletContext>();
-  const isMobile = useIsMobile();
+  const belowMobile = useIsMobile();
+  const isTablet = useIsTablet();
+  const isMobile = belowMobile || isTablet;
   const usesAnalysisOverlay = useIsMobile(1280);
   const [game, setGame] = useState<PersistedGame | null>(null);
   const [loading, setLoading] = useState(true);
@@ -2273,7 +2276,7 @@ function PersistedActionGameShell({
           side="end"
         />
       </ScoreStrip>
-      <section className="rounded-2xl border-0 bg-transparent p-0 shadow-none sm:rounded-2xl sm:border sm:border-border sm:bg-card sm:p-4 sm:shadow-sm">
+      <section className="game-board-workspace rounded-2xl border-0 bg-transparent p-0 shadow-none sm:rounded-2xl sm:border sm:border-border sm:bg-card sm:p-4 sm:shadow-sm">
         <div className="hidden items-center justify-between gap-2 px-1 sm:flex sm:mb-3">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">

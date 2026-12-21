@@ -15,6 +15,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
+import { useIsTablet } from "@/hooks/use-tablet";
 
 export type MobileBoardAction = {
   id: string;
@@ -50,6 +51,7 @@ type MobileBoardTrailingAction = {
 
 type Props = {
   mobileBreakpoint?: "md" | "lg" | "xl";
+  compactOnTablet?: boolean;
   menuAsDrawer?: boolean;
   sticky?: boolean;
   mobileLayout?: "stacked" | "single-row" | "compact-row";
@@ -96,6 +98,7 @@ type Props = {
 
 export default function MobileBoardActionBar({
   mobileBreakpoint = "md",
+  compactOnTablet = false,
   menuAsDrawer = false,
   sticky = false,
   mobileLayout = "stacked",
@@ -110,6 +113,7 @@ export default function MobileBoardActionBar({
   hint,
   status,
 }: Props) {
+  const isTablet = useIsTablet();
   const [menuOpen, setMenuOpen] = useState(false);
   const [menuGroup, setMenuGroup] = useState<string | null>(null);
   const menuLevel = groups.find(group => group.id === menuGroup);
@@ -126,7 +130,9 @@ export default function MobileBoardActionBar({
     ? "h-12 w-12 shrink-0 flex-none rounded-lg max-[360px]:h-10 max-[360px]:w-10"
     : "min-w-0 basis-0 flex-[1]";
   const mobileOnlyClass =
-    mobileBreakpoint === "xl"
+    compactOnTablet && isTablet
+      ? ""
+      : mobileBreakpoint === "xl"
       ? "xl:hidden"
       : mobileBreakpoint === "lg"
         ? "lg:hidden"

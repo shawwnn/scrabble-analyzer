@@ -1077,3 +1077,43 @@
 .tablet-shell .app-nav-backdrop {
   display: block;
 }
+
+/* Keep board workspaces within the available tablet height. */
+.tablet-shell .manual-analyzer,
+.tablet-shell .game-board-workspace,
+.tablet-shell .tablet-game-setup {
+  --scrabble-board-width: min(640px, max(320px, calc(100dvh - 320px)));
+}
+
+.tablet-shell .game-board-workspace > div:first-child {
+  display: none;
+}
+
+.tablet-shell .tablet-game-setup > div:last-child {
+  position: sticky;
+  bottom: 0;
+  z-index: 20;
+  padding: 0.5rem;
+  background: hsl(var(--background));
+}
+
+@media (min-width: 1000px) and (orientation: landscape) {
+  .tablet-shell .tablet-game-setup {
+    grid-template-columns: minmax(250px, 0.8fr) minmax(0, 1.2fr);
+    grid-template-rows: auto 1fr;
+    align-items: start;
+  }
+
+  .tablet-shell .tablet-game-setup > section:nth-child(2) {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+
+  .tablet-shell .tablet-game-setup > div:last-child {
+    position: static;
+    grid-column: 1;
+    grid-row: 2;
+    padding: 0;
+    background: transparent;
+  }
+}

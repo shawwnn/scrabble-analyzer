@@ -42,6 +42,7 @@ import { useManualAnalysis } from "@/hooks/useManualAnalysis";
 import { useExpandedForesight } from "@/hooks/useExpandedForesight";
 import { useForesightModes } from "@/hooks/useSequentialForesightQueue";
 import { useHasCoarsePointer, useIsMobile } from "@/hooks/use-mobile";
+import { useIsTablet } from "@/hooks/use-tablet";
 import { loadWordPlacements } from "@/lib/analyzer-analysis";
 import { manualPreviewPosition } from "@/lib/manual-analysis";
 import type { BoardTile } from "@/lib/game-data";
@@ -157,7 +158,9 @@ export default function AnalyzerManual() {
   const editor = useBoardEditor(false, markRackDraft);
   const analysis = useManualAnalysis(editor.board, editor.rack);
   const foresightPositionRef = useRef(analysis.position);
-  const isCompact = useIsMobile(1024);
+  const belowDesktop = useIsMobile(1024);
+  const isTablet = useIsTablet();
+  const isCompact = belowDesktop || isTablet;
   const hasCoarsePointer = useHasCoarsePointer();
   const [analysisOpen, setAnalysisOpen] = useState(false);
   const [foresightOpen, setForesightOpen] = useState(false);
@@ -955,10 +958,10 @@ export default function AnalyzerManual() {
   return (
     <section
       ref={manualSectionRef}
-      className="manual-analyzer relative min-w-0 space-y-3 max-md:flex max-md:flex-1 max-md:flex-col lg:space-y-6"
+      className="manual-analyzer relative min-w-0 space-y-3 max-md:flex max-md:flex-1 max-md:flex-col manualWide:space-y-6"
     >
       <div
-        className={`pointer-events-none flex shrink-0 overflow-hidden lg:hidden ${pullRefreshState === "idle" || pullRefreshState === "refreshing" ? "motion-safe:transition-[height] motion-safe:duration-150 motion-safe:ease-out" : ""}`}
+        className={`pointer-events-none flex shrink-0 overflow-hidden manualWide:hidden ${pullRefreshState === "idle" || pullRefreshState === "refreshing" ? "motion-safe:transition-[height] motion-safe:duration-150 motion-safe:ease-out" : ""}`}
         style={{ height: `${pullDistance}px` }}
         data-pull-refresh-state={pullRefreshState}
         role="status"
@@ -987,10 +990,10 @@ export default function AnalyzerManual() {
       <div
         className={[
           "grid min-w-0 gap-6 max-md:flex-1 max-md:content-start",
-          "lg:grid-cols-[minmax(300px,360px)_minmax(0,1fr)] lg:items-start",
+          "manualWide:grid-cols-[minmax(300px,360px)_minmax(0,1fr)] manualWide:items-start",
         ].join(" ")}
       >
-        <aside className="order-first hidden h-fit space-y-4 rounded-2xl border-2 border-primary/20 bg-card p-4 shadow-sm shadow-primary/5 lg:sticky lg:top-24 lg:block">
+        <aside className="order-first hidden h-fit space-y-4 rounded-2xl border-2 border-primary/20 bg-card p-4 shadow-sm shadow-primary/5 manualWide:sticky manualWide:top-24 manualWide:block">
           <JsonBoardLoader
             onLoad={(board, rack) => {
               loadPosition(board, rack);
@@ -1036,7 +1039,7 @@ export default function AnalyzerManual() {
                 analyzing || Object.keys(editor.board).length === 0
               }
             />
-            {!isCompact && <div className="hidden lg:block">
+            {!isCompact && <div className="hidden manualWide:block">
               <ForesightModeSelector
                 mode={foresightMode}
                 onChange={changeForesightMode}
@@ -1117,7 +1120,7 @@ export default function AnalyzerManual() {
               }
             }}
           />
-          <div className="hidden lg:block">
+          <div className="hidden manualWide:block">
             <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               Letter palette
             </p>
@@ -1140,7 +1143,7 @@ export default function AnalyzerManual() {
         </aside>
         <div className="order-last flex min-w-0 justify-center">
           <div className="scrabble-board-width flex min-w-0 flex-col gap-[8px]">
-            <div className="hidden lg:block">
+            <div className="hidden manualWide:block">
               <KeyboardTileStatus
                 enabled={editor.keyboardHotkeysEnabled}
                 armed={editor.keyboardBoardArmed}
@@ -1148,7 +1151,7 @@ export default function AnalyzerManual() {
                 onToggle={editor.toggleKeyboardHotkeys}
               />
             </div>
-            <div className="hidden lg:block">
+            <div className="hidden manualWide:block">
               <MobileTilePicker
                 selectedLetter={editor.selectedLetter}
                 canUndo={editor.canUndo}
@@ -1160,7 +1163,7 @@ export default function AnalyzerManual() {
                 onUndo={editor.undoLastPlacement}
               />
             </div>
-            <div className="hidden lg:block">
+            <div className="hidden manualWide:block">
               <section
                 className="space-y-1.5 rounded-xl border border-primary/20 bg-primary/5 p-2"
                 aria-label="Load fixture controls"
@@ -1299,7 +1302,7 @@ export default function AnalyzerManual() {
                 dragState={editor.dragState}
               />
             </div>
-            <section className="min-w-0 lg:hidden">
+            <section className="min-w-0 manualWide:hidden">
               <div className="flex min-h-8 items-center justify-between gap-2 px-1 max-[360px]:min-h-6">
                 <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                   {hasDisplayedPreview ? "Remaining rack" : "Current rack"}
@@ -1333,12 +1336,12 @@ export default function AnalyzerManual() {
               />
             </section>
             {data && (
-              <div className="hidden min-w-0 flex-wrap gap-2 lg:flex">
+              <div className="hidden min-w-0 flex-wrap gap-2 manualWide:flex">
                 <button
                   type="button"
                   data-action-id="manual-results"
                   onClick={() => setAnalysisOpen(true)}
-                  className="hidden min-h-10 rounded-lg border border-border bg-background px-3 text-xs font-semibold text-primary lg:inline-flex"
+                  className="hidden min-h-10 rounded-lg border border-border bg-background px-3 text-xs font-semibold text-primary manualWide:inline-flex"
                 >
                   Back to results
                 </button>
@@ -1357,7 +1360,7 @@ export default function AnalyzerManual() {
           </div>
         </div>
       </div>
-      <div className="lg:hidden">
+      <div className="manualWide:hidden">
         <Drawer
           open={isCompact && foresightOpen}
           onOpenChange={setForesightOpen}
@@ -1424,6 +1427,7 @@ export default function AnalyzerManual() {
       </div>
       <MobileBoardActionBar
         mobileBreakpoint="lg"
+        compactOnTablet
         menuAsDrawer
         mobileLayout="compact-row"
         indicator={isCompact && (hints.strip() ?? manualIndicator)}
@@ -1787,7 +1791,7 @@ export default function AnalyzerManual() {
       {error && (
         <p
           role="alert"
-          className="scrabble-board-width mx-auto hidden break-words rounded-lg bg-rose-50 p-3 text-sm font-semibold leading-5 text-rose-700 lg:block"
+          className="scrabble-board-width mx-auto hidden break-words rounded-lg bg-rose-50 p-3 text-sm font-semibold leading-5 text-rose-700 manualWide:block"
         >
           {error}
         </p>

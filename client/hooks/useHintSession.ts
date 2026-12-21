@@ -1,5 +1,5 @@
 import { useAuth } from "@/auth/AuthProvider";
-import { loadGuestPracticeSession } from "@/lib/guest-practice-store";
+import { ensureGuestPracticeSession } from "@/lib/guest-practice-store";
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { HintSession, type HintPosition } from "@/lib/hint-session";
 import { analysisPositionKey } from "@/lib/shared-analysis-cache";
@@ -8,15 +8,17 @@ import { useHintFeedback } from "./useHintFeedback";
 
 export function useHintSession(scope: string, position: HintPosition | null) {
   const { user } = useAuth();
-  const owner = useMemo(() => {
-    if (user) return user.id;
+  const [guestId, setGuestId] = useState<string>();
+  useLayoutEffect(() => {
+    if (user) return;
     try {
-      return loadGuestPracticeSession()?.id ?? "guest";
+      setGuestId(ensureGuestPracticeSession().id);
     } catch {
-      return "guest";
+      setGuestId(undefined);
     }
   }, [user]);
-  const session = useMemo(() => new HintSession(owner + ":" + scope), [owner, scope]);
+  const owner = user?.id ?? guestId;
+  const session = useMemo(() => new HintSession(owner && owner + ":" + scope), [owner, scope]);
   const key = position ? analysisPositionKey(position.turn, position.request) : "";
   const { publish, ...feedback } = useHintFeedback(JSON.stringify([owner, scope, key]));
   const [busy, setBusy] = useState(false);

@@ -114,6 +114,8 @@ On mobile and tablet, Manual Board uses a sticky single-row action bar below
 the rack. The row contains Menu, Load JSON, Hint, Add rack or Analyze or Results, and Tile Bag.
 **Hint** (`hint`, Lightbulb) uses the full underlying rack and the same analysis as Analyze.
 It is disabled without a usable rack or when rack and tentative tiles exceed seven.
+A same-tab reload retains the unlocked count for the same guest or account when the same position
+is restored. Hint does not save the board or rack for you.
 Clearing the board resets clue progress. Hint spins while loading. Tap to show the next clue for five seconds
 in place of the status and arrows. Swipe to read long text. The current preview or label returns automatically.
 An exclusive dictionary badge appears only when all remaining matching results have the same label.

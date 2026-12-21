@@ -28,6 +28,10 @@ export function startGuestPracticeSession(now = Date.now(), storage = browserSto
   write(session, storage);
   return session;
 }
+export function ensureGuestPracticeSession(now = Date.now(), storage = browserStorage()) {
+  return loadGuestPracticeSession(now, storage) ?? startGuestPracticeSession(now, storage);
+}
+
 export function touchGuestPracticeSession(now = Date.now(), storage = browserStorage()) {
   const session = loadGuestPracticeSession(now, storage);
   if (!session) return null;

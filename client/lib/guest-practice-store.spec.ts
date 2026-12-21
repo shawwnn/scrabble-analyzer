@@ -40,3 +40,12 @@ it("clears malformed session storage", () => {
   expect(store.loadGuestPracticeSession(Date.now(), storage)).toBeNull();
   expect(values.size).toBe(0);
 });
+
+it("shares a new guest ID between the first board, shell and reload until expiry", () => {
+  store.clearGuestPracticeSession(storage);
+  const first = store.ensureGuestPracticeSession(100, storage);
+  expect(store.ensureGuestPracticeSession(101, storage).id).toBe(first.id);
+  expect(store.loadGuestPracticeSession(102, storage)?.id).toBe(first.id);
+  expect(store.ensureGuestPracticeSession(100 + store.GUEST_IDLE_MS, storage).id).not.toBe(first.id);
+  store.clearGuestPracticeSession(storage);
+});

@@ -6,8 +6,7 @@ import GuestModeNotice from "@/components/GuestModeNotice";
 import { useAuth } from "@/auth/AuthProvider";
 import BrandLockup from "@/components/BrandLockup";
 import {
-  loadGuestPracticeSession,
-  startGuestPracticeSession,
+  ensureGuestPracticeSession,
   touchGuestPracticeSession,
 } from "@/lib/guest-practice-store";
 
@@ -103,7 +102,7 @@ export default function AppShell() {
 
   useEffect(() => {
     if (user) return;
-    loadGuestPracticeSession() ?? startGuestPracticeSession();
+    ensureGuestPracticeSession();
     const touch = () => {
       if (document.visibilityState === "visible") touchGuestPracticeSession();
     };

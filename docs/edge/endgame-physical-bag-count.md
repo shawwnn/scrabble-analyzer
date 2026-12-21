@@ -71,4 +71,6 @@ Physical bag and opponent rack counts now drive tracked games. Initial rack entr
 
 The three fixtures replay through the mocked action API. Tests cover both last-tile turn orders, legacy reconciliation, count transitions and ending rules. The full Vitest suite and TypeScript validation pass locally.
 
-On 2026-12-22, the tile-state migration was applied to the configured Supabase production project. A read-only schema check confirmed the `tile_state` column and service-role execution permission on the new RPC. A browser session against the deployed application remains unverified.
+On 2026-12-22, the tile-state migration was applied to the configured Supabase production project. A read-only schema check confirmed the `tile_state` column and service-role execution permission on the new RPC.
+
+The committed implementation was subsequently deployed to [Vercel Production](https://scrabble-analyzer.vercel.app). The application loaded and `/api/ping` returned `{"message":"ping"}`. Authenticated endgame play against production has not been exercised.

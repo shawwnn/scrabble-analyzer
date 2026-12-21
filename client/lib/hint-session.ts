@@ -32,7 +32,11 @@ export class HintSession {
     if (this.key === key) return;
     this.key = key;
     this.version++;
-    this.unlocked = key && this.scope ? restoreHintProgress(this.scope, key) : 0;
+    // A fresh page must ask again before using a saved dictionary override.
+    const awaitingApproval = position && !position.request.allowInvalidBoardWords
+      ? analysisPositionKey(position.turn, { ...position.request, allowInvalidBoardWords: true })
+      : undefined;
+    this.unlocked = key && this.scope ? restoreHintProgress(this.scope, key, awaitingApproval) : 0;
   }
 
   async analyze() {

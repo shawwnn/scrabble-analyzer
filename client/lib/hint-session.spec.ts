@@ -157,3 +157,26 @@ for (const mode of ["manual", "game"]) {
     }
   });
 }
+
+it("keeps progress private until the identical dictionary override is approved again", async () => {
+  const records = new Map<string, string>();
+  vi.stubGlobal("sessionStorage", {
+    getItem: records.get.bind(records), setItem: records.set.bind(records), removeItem: records.delete.bind(records),
+  });
+  try {
+    const accepted = { ...position, request: initialAnalysis([], rack, true) };
+    const first = new HintSession("live");
+    first.update(accepted);
+    await first.hint();
+    const reload = new HintSession("live");
+    reload.update(position);
+    expect(reload.unlockedCount).toBe(0);
+    reload.update(accepted);
+    expect(reload.unlockedCount).toBe(1);
+    reload.update({ ...position, turn: "next" });
+    reload.update(accepted);
+    expect(reload.unlockedCount).toBe(0);
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});

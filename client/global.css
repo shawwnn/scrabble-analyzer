@@ -1054,3 +1054,26 @@
     line-height: 1.1;
   }
 }
+
+/* Touch tablets use the existing navigation drawer at every tablet width. */
+.tablet-shell .app-sidebar {
+  transform: translateX(-100%);
+  visibility: hidden;
+}
+
+.tablet-shell .app-sidebar[data-open="true"] {
+  transform: translateX(0);
+  visibility: visible;
+}
+
+.tablet-shell .app-shell-content {
+  padding-left: 0;
+}
+
+.tablet-shell .app-nav-toggle {
+  display: inline-flex;
+}
+
+.tablet-shell .app-nav-backdrop {
+  display: block;
+}

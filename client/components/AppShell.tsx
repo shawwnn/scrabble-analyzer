@@ -1,10 +1,11 @@
 import { Menu, RefreshCw } from "lucide-react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import AuthButton from "@/components/auth/AuthButton";
 import GuestModeNotice from "@/components/GuestModeNotice";
 import { useAuth } from "@/auth/AuthProvider";
 import BrandLockup from "@/components/BrandLockup";
+import { useIsTablet } from "@/hooks/use-tablet";
 import {
   ensureGuestPracticeSession,
   touchGuestPracticeSession,
@@ -66,6 +67,8 @@ function getPageTitle(pathname: string, isOwner: boolean): string {
 }
 
 export default function AppShell() {
+  const isTablet = useIsTablet();
+  const navigationButtonRef = useRef<HTMLButtonElement>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [pageTitleOverride, setPageTitleOverride] = useState<{
@@ -101,6 +104,17 @@ export default function AppShell() {
   }, [pageTitle]);
 
   useEffect(() => {
+    if (!isTablet || !mobileOpen) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setMobileOpen(false);
+      navigationButtonRef.current?.focus();
+    };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [isTablet, mobileOpen]);
+
+  useEffect(() => {
     if (user) return;
     ensureGuestPracticeSession();
     const touch = () => {
@@ -119,12 +133,14 @@ export default function AppShell() {
 
   return (
     <div
-      className={`min-h-screen bg-background text-foreground ${isManualAnalyzer ? "max-md:min-h-dvh" : ""}`}
+      className={`min-h-screen bg-background text-foreground ${isTablet ? "tablet-shell" : ""} ${isManualAnalyzer ? "max-md:min-h-dvh" : ""}`}
     >
       <aside
+        id="app-sidebar"
         aria-label="Sidebar navigation"
+        data-open={mobileOpen}
         className={[
-          "fixed inset-y-0 left-0 z-50 flex w-[min(16rem,calc(100vw-1rem))]",
+          "app-sidebar fixed inset-y-0 left-0 z-50 flex w-[min(16rem,calc(100vw-1rem))]",
           "flex-col bg-sidebar text-sidebar-foreground transition-transform lg:translate-x-0",
           mobileOpen ? "translate-x-0" : "-translate-x-full",
         ].join(" ")}
@@ -132,7 +148,7 @@ export default function AppShell() {
         <div className="flex h-20 items-center justify-between border-b border-sidebar-border px-7">
           <BrandLockup onClick={() => setMobileOpen(false)} />
         </div>
-        <nav className="flex-1 px-4 py-7" aria-label="Primary navigation">
+        <nav className="min-h-0 flex-1 overflow-y-auto px-4 py-7" aria-label="Primary navigation">
           <div className="space-y-2">
             {(user ? authenticatedAnalyzerNav : analyzerNav).map(
               ({ to, label, end }) => (
@@ -217,12 +233,12 @@ export default function AppShell() {
       </aside>
       {mobileOpen && (
         <button
-          className="fixed inset-0 z-40 bg-black/30 lg:hidden"
+          className="app-nav-backdrop fixed inset-0 z-40 bg-black/30 lg:hidden"
           aria-label="Close navigation"
           onClick={() => setMobileOpen(false)}
         />
       )}
-      <div className="min-w-0 lg:pl-64">
+      <div className="app-shell-content min-w-0 lg:pl-64">
         <main
           className={`app-shell-main mx-auto w-full min-w-0 max-w-[1500px] ${isManualAnalyzer ? "max-md:flex max-md:min-h-dvh max-md:flex-col" : ""}`}
         >
@@ -233,10 +249,13 @@ export default function AppShell() {
             className="mb-2 flex items-center gap-3 md:mb-6"
           >
             <button
+              ref={navigationButtonRef}
               type="button"
               aria-label="Open navigation"
+              aria-controls="app-sidebar"
+              aria-expanded={mobileOpen}
               onClick={() => setMobileOpen(true)}
-              className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground shadow-sm hover:bg-muted hover:text-foreground ${mobileBreakpoint}`}
+              className={`app-nav-toggle inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground shadow-sm hover:bg-muted hover:text-foreground ${mobileBreakpoint}`}
             >
               <Menu className="h-5 w-5" />
             </button>

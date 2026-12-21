@@ -623,6 +623,17 @@ Ranges include both endpoints. Run `git log --reverse --oneline bb637c0..HEAD` f
 
 The H2 report commit follows the guest fix. No push, merge or deployment. Group I awaits separate approval.
 
+### Signed-in review and approved integration before Group I
+
+The user approved option B. Verify signed-in flows, integrate origin/main, rerun checks, merge and push main.
+Keep Group I separate. The live dictionary warning requires a fix before integrating.
+
+- S1 (45) Share Analyze's board dictionary warning detection. Test mixed and unrelated errors.
+- S2 (45) Let Hint and Check retry after explicit approval without exposing results.
+- S3 (45) Scope approval to the current position and share it with both Analyze surfaces.
+- S4 (0) Verify the signed-in session and record the integration checks. Use a local opponent fixture
+  if there is no saved opponent turn. Leave saved games unchanged.
+
 ## I — Historical turns and completed games (next pipeline)
 
 Start after Groups A–H are implemented, verified and accepted. Keep these questions deferred until then.

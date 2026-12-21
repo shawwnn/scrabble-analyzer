@@ -1,3 +1,4 @@
+import { useCompactHints } from "@/hooks/useCompactHints";
 import { manualHintPosition, markRackDraft } from "@/lib/manual-hint-position";
 import { analysisPositionKey } from "@/lib/shared-analysis-cache";
 import { initialAnalysis, loadInitialAnalysis } from "@/lib/initial-analysis";
@@ -217,6 +218,7 @@ export default function AnalyzerManual() {
   const challenge = original && challengeKey === overrideKey
     ? manualHintPosition(editor.board, editor.rack, true)
     : original;
+  const hints = useCompactHints("manual", challenge, 1024);
   const canAnalyzeRack = hasRack || Boolean(challenge);
   useAnalyzerWarmup(canAnalyzeRack);
   const [error, setError] = useState("");
@@ -823,6 +825,14 @@ export default function AnalyzerManual() {
       icon: Hand,
       actions: [
         {
+          id: "foresight",
+          label: foresightMode === "defensive" ? "Defensive Foresight" : "Foresight",
+          icon: isForesightBusy(foresightStage) ? LoaderCircle : Telescope,
+          description: isForesightBusy(foresightStage) ? "Working…" : undefined,
+          disabled: !foresightEligible,
+          onSelect: runSelectedForesight,
+        },
+        {
           id: "quick-place",
           label: "Pick a tile",
           description: editor.selectedLetter
@@ -1408,7 +1418,8 @@ export default function AnalyzerManual() {
         mobileBreakpoint="lg"
         menuAsDrawer
         mobileLayout="compact-row"
-        indicator={isCompact && manualIndicator}
+        indicator={isCompact && (hints.strip ?? manualIndicator)}
+        hint={isCompact && hints.button(false, analyzing)}
         sticky
         primary={{
           id: data ? "manual-results" : canAnalyzeRack ? "analyze" : "edit-rack",
@@ -1432,20 +1443,6 @@ export default function AnalyzerManual() {
           iconOnly: true,
           icon: Clipboard,
           onClick: () => setJsonOpen(true),
-        }}
-        trailing={{
-          id: "foresight",
-          label:
-            foresightMode === "defensive" ? "Defensive Foresight" : "Foresight",
-          shortLabel: foresightMode === "defensive" ? "Defensive" : "Foresight",
-          showLabelOnDark: true,
-          icon: Telescope,
-          iconNode: isForesightBusy(foresightStage) ? (
-            <LoaderCircle className="h-5 w-5 animate-spin" aria-hidden="true" />
-          ) : undefined,
-          tone: "analysis",
-          onClick: runSelectedForesight,
-          disabled: !foresightEligible,
         }}
         trailingActions={[
           {

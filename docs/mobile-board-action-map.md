@@ -1,7 +1,7 @@
 # Mobile Board Action Map
 
 Status: active UI source of truth  
-Last updated: 2026-12-18
+Last updated: 2026-12-21
 Scope: mobile and tablet board interactions for Manual Board and Ongoing Game, plus the related board pages.
 
 ## Why this document exists
@@ -99,10 +99,13 @@ Icons are rendered as SVGs through `lucide-react`. The icon should communicate t
 ## Manual Board
 
 On mobile and tablet, Manual Board uses a sticky single-row action bar below
-the rack. From left to right it shows square icon actions for **Menu**, **Load
-JSON**, and **Tile Bag**, with **Analyze**/**Results** and **Foresight** using
-the remaining flexible space. The row compresses secondary and trailing
-actions on narrow screens; accessible labels and titles remain available.
+the rack. The row contains Menu, Load JSON, Hint, Add rack or Analyze or Results, and Tile Bag.
+**Hint** (`hint`, Lightbulb) uses the full underlying rack and the same analysis as Analyze.
+It is disabled without a usable rack and spins while loading. Tap to show the next clue for five seconds
+in place of the status and arrows. Swipe to read long text. The current preview or label returns automatically.
+After the final clue, tap again for the full recap. Dismiss or choose Return to board to resume.
+Hold for two seconds to Check even before the first clue. Releasing a hold early cancels silently.
+Check shows feedback in the same strip without advancing, revealing results or editing the draft.
 **Pick tile** stays inside Menu → Build this position. **Edit rack** stays beside
 the current seven-tile rack and is not duplicated in the primary action row.
 Tile Bag opens the read-only unseen/seen inventory while keeping the board and
@@ -175,15 +178,15 @@ their own gestures.
 ```text
 Manual board title
 ↓
-Placement preview (one 44 px row: word and score · previous · position count · next)
-↓
 Board
 ↓
 Seven rack slots (Current rack or Remaining rack)
 ↓
 Edit rack (beside current rack)
 ↓
-Menu (20%) / Load JSON (30%) / Add rack, Analyze, or Results (30%) / Tile Bag (20%)
+Status, placement preview or training feedback
+↓
+Menu / Load JSON / Hint / Add rack, Analyze, or Results / Tile Bag
 ```
 
 The compact placement strip stays directly above the sticky buttons. Desktop keeps it above the board.
@@ -211,7 +214,7 @@ tile is on the board. It keeps the draft intact. Accepted dictionary overrides a
 | `quick-place`                          | `Hand`, Menu → Build this position                                                                                      | Opens the standard Manual Board drawer with A–Z, blanks, typing, undo, and clear selection. Undo requires a placement, and Clear requires a selected tile. Pick a tile to return to the board, then tap a square. Tap or swipe down on the handle to dismiss.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | `clear-board`                          | `RotateCcw`, Menu → Build this position and desktop sidebar                                                             | Disabled without board tiles or while analyzing. Confirm or cancel. Confirmation clears the board and keeps the source rack.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | `analyze`                              | `Sparkles`, action bar and desktop sidebar                                                                              | A nonempty rack is required. Opens compact points-first results on mobile/tablet and a right sheet on desktop. Analysis shows a spinner. A dictionary warning offers **Analyze anyway** or **Go back**. A result with no plays offers **Edit rack** on mobile.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| `foresight` | `Telescope` on the bar and desktop | Opens the selected mode as described above. |
+| `foresight` | `Telescope` in Menu → Build this position and desktop | Requires results. Reopen while busy. |
 | `manual-results`                       | `ArrowLeft`, primary action bar and Menu                                                                                | Reopens saved results; dismiss returns to board.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | `previous-placement`, `next-placement` | `ChevronLeft`, `ChevronRight`, placement strip                                                                          | Available when multiple placements are loaded. Same-board return with updated placement, score, and remaining rack.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | `clear-placement-preview`              | `X` and **Clear** in the action bar; **Clear preview** on desktop                                                       | Available during a preview, including loading, error, and single-placement states. Returns to the source board and rack while keeping cached results.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |

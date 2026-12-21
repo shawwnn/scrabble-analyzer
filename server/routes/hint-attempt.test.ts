@@ -53,6 +53,10 @@ it("checks REJOINS down H2–H8 as a preview or an unsubmitted JOINERS rack play
   const response = { setHeader: vi.fn(), type: vi.fn().mockReturnThis(), send };
   handleAnalyze({ body: empty.request } as Request, response as unknown as Response, vi.fn());
   const data: AnalyzeResponse = JSON.parse(send.mock.calls[0][0]);
+  const { candidates } = selectHintCandidates(data);
+  expect(buildHintClues(data.board, candidates)).toEqual([
+    "Can you reach a double letter?", "Can you use all seven tiles?", "Can you double your J?",
+  ]);
   expect(checkHintAttempt(data, empty.tiles).status).toBe("empty");
   for (const attempt of [played, preview]) {
     expect(checkHintAttempt(data, attempt.tiles)).toMatchObject({

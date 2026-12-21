@@ -127,6 +127,7 @@ in place of the status and arrows. Swipe to read long text. The current preview 
 An exclusive dictionary badge appears only when all remaining matching results have the same label.
 Clues can identify a bonus type, total words formed or which end of a word to extend.
 Each tap covers a different detail. Board and scoring clues leave room for word and rack clues.
+The last clue may name a played rack tile and its letter bonus. Skip blanks, single-tile plays and short words.
 After the final clue, tap again for the full recap. Dismiss or choose Return to board to refocus Hint.
 Hold for two seconds to Check even before the first clue. Releasing a hold early cancels silently.
 A ring fills around the bulb during the hold on both compact boards. Reduced motion shows a static ring.

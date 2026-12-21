@@ -1,7 +1,8 @@
 import type { Move } from "@shared/api";
 import { expect, it } from "vitest";
 import {
-  advanceHint, buildHintClues, crosswordClues, hookClues, locationClues, premiumClues, sequenceClues, wordClues,
+  advanceHint, buildHintClues, crosswordClues, hookClues, locationClues, premiumClues, sequenceClues,
+  tileBonusClues, wordClues,
 } from "./hint-clues";
 
 const tile = (row: number, col: number, letter = "A") => ({ row, col, letter });
@@ -177,5 +178,14 @@ it("leaves room for a bingo even when the board supports four tactics", () => {
   const clues = buildHintClues([tile(7, 6), tile(7, 7)], [{ move }]);
   expect(clues).toEqual([
     "Can you form 3 words at once?", "Play alongside an existing word.", "Can you use all seven tiles?",
+    "Can you double your N?",
   ]);
+});
+
+it("only names real rack tiles on unused letter bonuses and protects short answers", () => {
+  const tiles = [tile(1, 5, "J"), { ...tile(6, 6, "X"), blank: true }, tile(8, 8, "Z")];
+  const move = play({ word: "JAZZ", wordLength: 4, tiles });
+  expect(tileBonusClues(move, [tiles[2]])).toEqual(["Can you triple your J?"]);
+  expect(tileBonusClues(play({ tiles }), [])).toEqual([]);
+  expect(tileBonusClues({ ...move, tiles: [tiles[0]] }, [])).toEqual([]);
 });

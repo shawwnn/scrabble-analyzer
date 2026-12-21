@@ -82,6 +82,19 @@ export function wordClues(move: Move): string[] {
   return clues;
 }
 
+export function tileBonusClues(move: Move, board: BoardTileInput[]): string[] {
+  if (move.wordLength < 4 || move.tiles.length < 2) return [];
+  const clues: string[] = [];
+  const ranked = [...move.tiles].sort((a, b) => tilePoints[b.letter] - tilePoints[a.letter]);
+  for (const { row, col, letter, blank } of ranked) {
+    if (blank || !tilePoints[letter] || occupied(board, row, col)) continue;
+    const bonus = getPremium(row, col);
+    if (bonus === "dl") clues.push(`Can you double your ${letter}?`);
+    if (bonus === "tl") clues.push(`Can you triple your ${letter}?`);
+  }
+  return clues;
+}
+
 /** Each candidate supplies the same sequence of tiers, from broad to specific. */
 export function sequenceClues(candidates: string[][][]): string[] {
   let remaining = candidates;
@@ -122,7 +135,7 @@ export function buildHintClues(
       [...cross.slice(0, 1), ...locationClues(move, board)],
       [...hookClues(move, board), ...cross.slice(1), ...premiumClues(move, board)],
       words.slice(0, 1),
-      words.slice(1),
+      [...tileBonusClues(move, board), ...words.slice(1)],
     ].map(options => options.filter(safe));
   });
   let compatible = candidates.map((candidate, i) => ({ label: candidate.label, clues: tiers[i].flat() }));

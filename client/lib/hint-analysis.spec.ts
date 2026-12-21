@@ -2,7 +2,9 @@ import { expect, it } from "vitest";
 import { analyzeBoard } from "../../server/lib/analyze";
 import { createDictionary } from "../../server/lib/dictionary";
 import { selectHintCandidates } from "./hint-candidates";
-import { buildHintClues, crosswordClues, hookClues, locationClues, premiumClues, wordClues } from "./hint-clues";
+import {
+  buildHintClues, crosswordClues, hookClues, locationClues, premiumClues, tileBonusClues, wordClues,
+} from "./hint-clues";
 
 it("builds a consistent sequence from an Analyze summary without leaking the ranked words", () => {
   const board = [{ row: 7, col: 7, letter: "A" }, { row: 7, col: 8, letter: "T" }];
@@ -23,7 +25,7 @@ it("builds a consistent sequence from an Analyze summary without leaking the ran
   const consistent = selection.candidates.some(({ move }) => {
     const supported = [
       ...crosswordClues(move, board), ...hookClues(move, board), ...premiumClues(move, board),
-      ...locationClues(move, board), ...wordClues(move),
+      ...locationClues(move, board), ...wordClues(move), ...tileBonusClues(move, board),
     ];
     return clues.every(clue => supported.includes(clue));
   });

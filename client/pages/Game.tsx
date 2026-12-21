@@ -2733,9 +2733,11 @@ function PersistedActionGameShell({
         mobileBreakpoint="xl"
         sticky={!isCompleted && !navigation.isHistorical}
         hint={usesAnalysisOverlay && training && hints.button(!canPlay, analysisBusy)}
-        indicator={usesAnalysisOverlay && !isCompleted && !navigation.isHistorical && (hints.strip ?? (
-          <LastMoveIndicator status={gameStatusMessage} className="h-11 min-h-11" preview={placementControls} />
-        ))}
+        indicator={usesAnalysisOverlay && !isCompleted && !navigation.isHistorical && (
+          hints.strip(Boolean(placementControls)) ?? (
+            <LastMoveIndicator status={gameStatusMessage} className="h-11 min-h-11" preview={placementControls} />
+          )
+        )}
         menuAsDrawer={isMobile}
         mobileLayout="single-row"
         secondary={

@@ -19,8 +19,8 @@ export function useCompactHints(scope: string, position: HintPosition | null, wi
         </>
       );
     },
-    strip: notice && !notice.recap
-      ? <HintStrip key={sequence} notice={notice} height={width === 1024 ? "h-7" : "h-11"} />
+    strip: (preview = false) => notice && !notice.recap
+      ? <HintStrip key={sequence} notice={notice} height={preview || width === 1024 ? "h-7" : "h-11"} />
       : null,
   };
 }

@@ -397,7 +397,8 @@ Menu → Rack actions:
   `Analyze`.
 - **Previous placement** (`previous-placement`, `ChevronLeft`) and **Next
   placement** (`next-placement`, `ChevronRight`) use the last-play strip above
-  the sticky action row during compact live turns. The instruction stays below the buttons.
+  the sticky action row during compact live turns.
+  Hint preserves the current strip height (28 px in preview, 44 px otherwise). The instruction stays below the buttons.
   Historical turns retain their existing status above the scores. On desktop the arrows sit beside the
   last-play strip. Selecting a word with multiple placements returns from
   Analyze to the board and shows its score and placement count. The strip shows

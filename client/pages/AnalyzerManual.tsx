@@ -1418,7 +1418,7 @@ export default function AnalyzerManual() {
         mobileBreakpoint="lg"
         menuAsDrawer
         mobileLayout="compact-row"
-        indicator={isCompact && (hints.strip ?? manualIndicator)}
+        indicator={isCompact && (hints.strip() ?? manualIndicator)}
         hint={isCompact && hints.button(false, analyzing)}
         sticky
         primary={{

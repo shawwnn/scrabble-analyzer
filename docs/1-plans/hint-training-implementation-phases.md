@@ -710,3 +710,25 @@ Clue revisions and hold animations remain separate proposals.
 - V2 (45) Separate board, scoring, word and rack clues so one kind cannot use all four taps.
 - V3 (45) Add a final scoring question based on a real rack tile. Test JOINERS against shared Analyze.
 - V4 (0) Record the updated clue table, mobile verification and tests. Leave the original decision log intact.
+
+### V4 revised clue table and verification
+
+Option B approved for the final tile question. Name the tile directly while keeping the answer and coordinates hidden.
+Each stage offers at most one clue. Skip unsupported stages and keep only compatible placements for later clues.
+Check still uses the original cutoff. These rules refine D13 and D26 for both modes.
+
+| Stage | Example | Selection |
+| --- | --- | --- |
+| Board | Can you form 3 words at once? | Count the main word and crosses, or suggest a region or direction. |
+| Tactic | Can you reach a double letter? | Identify the premium, extension end or parallel opportunity. |
+| Word | Can you use all seven tiles? | Suggest a verified bingo or the full word length. |
+| Detail | Can you double your J? | Prefer a specific tile bonus on equal support. Allow rack or length details. |
+
+On an empty board with JOINERS, the board stage is skipped. The next three examples above appear in order.
+All three top plays double J. Two also use all seven tiles. The fourth tap recaps the three clues.
+With CAT across H8–J8 and JOINERS, the clues instead suggest the right half, a back extension and all seven tiles.
+
+- V1 `85d0101`, V2 `3a36edc`, V3 `350ff19`. Typecheck and 532 tests passed.
+- Local guest Chrome at 360 × 800 verified the JOINERS sequence and recap on Manual and the live opponent turn.
+  Each fresh page made one Analyze request. All three clues fit without scrolling.
+- No physical device or production testing. Group I remains deferred.

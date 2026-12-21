@@ -661,7 +661,7 @@ function PersistedActionGameShell({
   const [analysisBusy, setAnalysisBusy] = useState(false);
   const [overrideKey, setOverrideKey] = useState("");
   const training = game?.status === "ongoing" && !navigation.isHistorical && !readOnly && currentPlayer;
-  const source = training && usesAnalysisOverlay
+  const source = training
     ? gameHintPosition(liveTurnKey, game.board, workingRack, pending)
     : null;
   const challenge = source && overrideKey === analysisPositionKey(source.turn, source.request)
@@ -2230,19 +2230,24 @@ function PersistedActionGameShell({
         />
       )}
       {!isCompleted && (!usesAnalysisOverlay || navigation.isHistorical) && (
-        <div className="grid gap-2 xl:grid-cols-[minmax(0,1fr)_auto]">
-          <LastMoveIndicator
-            status={gameStatusMessage}
-            className="h-11 min-h-11"
-            preview={usesAnalysisOverlay ? placementControls : undefined}
-          />
-          {!usesAnalysisOverlay && placementControls && (
-            <LastMoveIndicator
-              status={gameStatusMessage}
-              className="h-11 min-h-11"
-              preview={placementControls}
-            />
+        <div className="grid items-center gap-2 xl:grid-cols-[minmax(0,1fr)_auto]">
+          {hints.strip() ?? (
+            <div className="grid gap-2 xl:grid-cols-[minmax(0,1fr)_auto]">
+              <LastMoveIndicator
+                status={gameStatusMessage}
+                className="h-11 min-h-11"
+                preview={usesAnalysisOverlay ? placementControls : undefined}
+              />
+              {!usesAnalysisOverlay && placementControls && (
+                <LastMoveIndicator
+                  status={gameStatusMessage}
+                  className="h-11 min-h-11"
+                  preview={placementControls}
+                />
+              )}
+            </div>
           )}
+          {training && hints.desktop(!canPlay, analysisBusy)}
         </div>
       )}
       <ScoreStrip>
@@ -2377,6 +2382,7 @@ function PersistedActionGameShell({
               onMoveChosen={selectAnalysisPlacement}
               activePlacement={activePlacementPreview ?? undefined}
               onResultsChange={updateAnalysisResults}
+              onBusyChange={setAnalysisBusy}
             />
           )}
         {!isCompleted &&

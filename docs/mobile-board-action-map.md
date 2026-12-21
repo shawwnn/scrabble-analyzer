@@ -28,6 +28,12 @@ This is a design and implementation map, not a replacement for automated tests. 
 | Analysis Results | Existing responsive controls                                             | No shared action bar yet                             | Below board                                      |
 | Single-Turn References | Existing responsive controls                                             | No shared action bar yet                             | Below board when a fixture is loaded             |
 
+At 1280 px and above, both active Game turns use separate Hint (`hint`, Lightbulb) and Check
+(`check`, CircleCheck) beside the last move. Both support keyboard activation and require playable
+tiles. On the opponent turn use only observed tiles. While analysis runs, actions pause with a spinner.
+Feedback replaces the last move and preview for five seconds. Dismiss recap to return focus to Hint.
+Historical, completed and read-only games omit both actions. Hold to Check applies only below 1280 px.
+
 The Ongoing Game mobile action bar is a single persistent row. On both turns,
 the primary action is the largest rectangular button and visibly says exactly
 **Submit** when a play can be recorded, with no icon in that state.

@@ -55,18 +55,18 @@ The [draw audit](./endgame-fixtures/draw-audit.json) projects the current count 
 - Game 3, turn 33 misses the empty-rack ending because one unseen opponent tile remains.
 - Short-rack entry can also be requested after physical exhaustion.
 
-The characterization tests demonstrate the expected failures of the desired behavior using the current helpers. The existing mocked API tests pass. This audit models the UI and server formulas and does not constitute a browser or API replay of the full fixtures.
+This historical audit models the pre-fix UI and server formulas. The regression tests now assert the corrected behavior.
 
-Run `node --import tsx scripts/audit-endgame-draws.ts` to regenerate the report. Run `node node_modules/vitest/vitest.mjs run server/game/endgame-inventory-characterization.test.ts` to check the characterization tests. The `it.fails` cases document currently unmet expectations.
+Run `node --import tsx scripts/audit-endgame-draws.ts` to regenerate the report. Run `node node_modules/vitest/vitest.mjs run server/game/endgame-inventory-characterization.test.ts` to check the draw regressions.
 
 ### Phase 2 — Establish the source of truth (design documented)
 
-The [bag state design](./endgame-bag-state-design.md) specifies separate physical and opponent rack counts, initial rack reserves, turn transitions, legacy reconciliation and atomic persistence. Implementation remains pending.
+The [bag state design](./endgame-bag-state-design.md) specifies separate physical and opponent rack counts, initial rack reserves, turn transitions, legacy reconciliation and atomic persistence.
 
-### Phase 3 — Implement consistent behavior
+### Phase 3 — Implement consistent behavior (completed)
 
-Apply the chosen state model to user and opponent turns, draw limits, rack-entry prompts, preview counts and endgame detection. Keep server validation and guest-practice behavior aligned. Preserve the existing confirmation flow and compatibility with saved games.
+Physical bag and opponent rack counts now drive tracked games. Initial rack entry, draw limits, previews, short racks, exchanges and game endings use the shared transitions. Legacy games with unknown counts require reconciliation before another turn. Apply `supabase/migrations/20261222_annotated_game_tile_state.sql` before deploying the updated server. The migration adds the state column and an atomic RPC overload. Guest practice uses the same transitions locally.
 
-### Phase 4 — Verify end to end
+### Phase 4 — Verify end to end (local verification completed)
 
-Replay the three fixtures through the application and API. Add focused one-tile tests for both turn orders, empty-rack termination, reloads and legacy games. Replace the expected-failure characterization cases with passing regression assertions once the fix is in place.
+The three fixtures replay through the mocked action API. Tests cover both last-tile turn orders, legacy reconciliation, count transitions and ending rules. The full Vitest suite and TypeScript validation pass locally. The SQL migration has not been applied to a live database, and a browser session against a deployed database remains unverified.

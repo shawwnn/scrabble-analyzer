@@ -507,6 +507,14 @@ Menu → Rack actions:
   opponent tiles remain visible as unseen inventory but cannot be drawn by the
   user; the user may reopen the bag if the observation was incorrect. The
   action is disabled while saving, during replay, and after the game ends.
+- `physical-bag-count` (`PackageOpen`, Menu → Tiles & bag) opens the
+  Set physical bag count dialog. A legacy-game notice also opens this dialog.
+  It is disabled while saving and on read-only or historical boards. Enter a
+  whole number within the unseen inventory and rack reserves. Save count
+  reconciles the state and returns to the board. Cancel keeps the current
+  state and returns to the board. Reopening an empty tracked bag opens this
+  dialog. The Tile Bag count shows physical tiles for tracked games, while
+  its inventory continues to show unseen tiles.
 - `Tile swap` (`tile-swap`) opens the exchange dialog from the mobile/tablet
   `Rack actions` menu during the user's turn; disabled while a move is pending
   or the rack is empty. The desktop Turn actions panel remains unchanged.

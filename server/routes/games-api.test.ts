@@ -1,4 +1,5 @@
 import { once } from "node:events";
+import { readFileSync } from "node:fs";
 import type { AddressInfo } from "node:net";
 import type { Server } from "node:http";
 import express from "express";
@@ -117,7 +118,10 @@ function queryFor(table: keyof FakeState) {
       query._in = [...(query._in ?? []), [column, values]];
       return query;
     },
-    order: () => query,
+    order: (column: string, options?: { ascending?: boolean }) => {
+      query._order = { column, ascending: options?.ascending !== false };
+      return query;
+    },
     limit: (count: number) => {
       query._limit = count;
       return query;
@@ -164,7 +168,12 @@ function queryFor(table: keyof FakeState) {
   }
 
   function executeSelect() {
-    return filteredRows().slice(0, query._limit ?? Infinity);
+    const rows = filteredRows();
+    if (query._order) {
+      const { column, ascending } = query._order;
+      rows.sort((a, b) => (a[column] < b[column] ? -1 : a[column] > b[column] ? 1 : 0) * (ascending ? 1 : -1));
+    }
+    return rows.slice(0, query._limit ?? Infinity);
   }
 
   function executeMutation() {
@@ -255,6 +264,12 @@ function fakeSupabase() {
     )
       return { data: null, error: { message: "turn_conflict" } };
 
+    if ("p_tile_state" in args) {
+      if (JSON.stringify(game.tile_state ?? null) !== JSON.stringify(args.p_expected_tile_state))
+        return { data: null, error: { message: "game_state_conflict" } };
+      game.tile_state = args.p_tile_state;
+      game.bag_empty_confirmed = args.p_tile_state.physicalBagCount === 0;
+    }
     Object.assign(game, {
       status: args.p_status,
       board: args.p_board,
@@ -651,6 +666,83 @@ describe("private annotated game routes", () => {
       { id: "rack-t", letter: "T", points: 1 },
     ]);
     expect(state.turns).toHaveLength(1);
+  });
+
+  it("requires reconciliation for an untracked saved game and persists the count", async () => {
+    state.games[0].tile_state = null;
+    state.games[0].bag = Array.from({ length: 8 }, (_, i) => ({ id: "unseen-" + i, letter: "E", points: 1 }));
+    state.turns.push({ id: "old-turn", game_id: gameId, player_id: opponentPlayerId,
+      turn_number: 1, action_type: "pass", move: [], words: [], score: 0,
+      board_after: {}, pass_streak_after: 1, created_at: "2026-12-21T00:00:00Z" });
+    const blocked = await request("/api/games/" + gameId + "/actions", { type: "pass", playerId: userPlayerId });
+    expect(blocked.status).toBe(409);
+    const reconciled = await request("/api/games/" + gameId + "/bag-state", {
+      playerId: userPlayerId, bagEmptyConfirmed: false, physicalBagCount: 1, expectedLastTurnNumber: 1,
+    }, "PATCH");
+    expect(reconciled.status).toBe(200);
+    expect((await reconciled.json()).tileState).toEqual({ physicalBagCount: 1, opponentRackCount: 7, initialUserSlots: 0 });
+    expect(state.turns).toHaveLength(1);
+  });
+
+  it.each([1, 2, 3])("replays endgame fixture %i through the action API", async (index) => {
+    const fixture = JSON.parse(readFileSync("docs/edge/endgame-fixtures/game-" + index + ".json", "utf8"));
+    const snapshot = fixture.snapshot;
+    state.games[0].board = Object.fromEntries(snapshot.board.map((t: any) => [
+      t.row + "," + t.col, { letter: t.assignedLetter, points: t.points, ...(t.letter === "?" ? { wildcard: true } : {}) },
+    ]));
+    state.games[0].bag = [...snapshot.bag, ...snapshot.racks.opponent];
+    state.games[0].tile_state = { physicalBagCount: 7, opponentRackCount: snapshot.racks.opponent.length, initialUserSlots: 0 };
+    state.games[0].current_player_id = snapshot.nextPlayer === "user" ? userPlayerId : opponentPlayerId;
+    state.gamePlayers[0].rack = snapshot.racks.user;
+    for (const turn of fixture.turns.filter((t: any) => t.turnNumber >= snapshot.turnNumber)) {
+      const response = await request("/api/games/" + gameId + "/actions", {
+        type: "play", playerId: turn.player === "user" ? userPlayerId : opponentPlayerId,
+        manualRack: turn.player === "user", allowUnknownWords: true,
+        ...(turn.player === "user" ? { replacementTileIds: turn.drawn.map((t: any) => t.id) } : {}),
+        observedRackEmpty: turn.player === "opponent" && turn.opponentRackCount === 0,
+        placements: turn.placements.map((t: any) => ({
+          row: t.row, col: t.col, tileId: t.id, letter: t.assignedLetter, wildcard: t.letter === "?",
+        })),
+      });
+      expect(response.status, "turn " + turn.turnNumber).toBe(200);
+      const body = await response.json();
+      expect(body.tileState.physicalBagCount).toBe(turn.bagAfter);
+      expect(body.tileState.opponentRackCount).toBe(turn.opponentRackCount);
+      expect(body.bag.length).toBe(turn.unseenCount);
+      expect(body.players.find((p: any) => p.role === "user").rack.length).toBe(turn.userRackCount);
+    }
+  });
+
+  it.each(["user", "opponent"] as const)("tracks the last physical tile when %s plays first", async (first) => {
+    const tile = (id: string, letter: string) => ({ id, letter, points: 1 });
+    const userRack = [tile("u-a", "A"), tile("u-t", "T"), ...Array.from({ length: 5 }, (_, i) => tile("u-" + i, "E"))];
+    const unseen = [tile("o-a", "A"), tile("o-t", "T"), ...Array.from({ length: 6 }, (_, i) => tile("o-" + i, "E"))];
+    state.games[0].bag = unseen;
+    state.games[0].tile_state = { physicalBagCount: 1, opponentRackCount: 7, initialUserSlots: 0 };
+    state.games[0].current_player_id = first === "user" ? userPlayerId : opponentPlayerId;
+    state.gamePlayers[0].rack = userRack;
+    const firstTiles = first === "user" ? userRack : unseen;
+    const response = await request("/api/games/" + gameId + "/actions", {
+      type: "play", playerId: state.games[0].current_player_id,
+      manualRack: first === "user", allowUnknownWords: true,
+      ...(first === "user" ? { replacementTileIds: ["o-0"] } : {}),
+      placements: firstTiles.slice(0, 2).map((t, i) => ({ row: 7, col: 7 + i, tileId: t.id, letter: t.letter })),
+    });
+    expect(response.status).toBe(200);
+    expect(state.games[0].tile_state).toEqual({
+      physicalBagCount: 0, opponentRackCount: first === "user" ? 7 : 6, initialUserSlots: 0,
+    });
+    expect(state.games[0].bag_empty_confirmed).toBe(true);
+    const nextPlayer = first === "user" ? opponentPlayerId : userPlayerId;
+    const nextTile = first === "user" ? unseen[1] : userRack[2];
+    const next = await request("/api/games/" + gameId + "/actions", {
+      type: "play", playerId: nextPlayer, manualRack: first !== "user", allowUnknownWords: true,
+      placements: [{ row: 7, col: 9, tileId: nextTile.id, letter: nextTile.letter }],
+    });
+    expect(next.status).toBe(200);
+    const reloaded = await (await request("/api/games/" + gameId)).json();
+    expect(reloaded.tileState.physicalBagCount).toBe(0);
+    expect(reloaded.bagEmptyConfirmed).toBe(true);
   });
 
   it("rejects duplicate or foreign rack tiles without changing state", async () => {

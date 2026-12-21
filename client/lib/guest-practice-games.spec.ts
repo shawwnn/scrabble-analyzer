@@ -28,7 +28,7 @@ function updateStoredGame(
   >[];
   values.set(
     gamesKey,
-    JSON.stringify(games.map((game) => (game.id === id ? update(game) : game))),
+    JSON.stringify(games.map((game) => (game.id === id ? update({ ...game, tileState: null }) : game))),
   );
 }
 
@@ -78,7 +78,7 @@ describe("guest practice games", () => {
     const ready = setGuestPracticeGameRack(
       game.id,
       game.players[0].id,
-      tiles.map(({ id }) => id),
+      game.bag.slice(0, 7).map(({ id }) => id),
     );
     const nextGame = submitGuestPracticeAction(game.id, {
       type: "play",
@@ -104,6 +104,7 @@ describe("guest practice games", () => {
       game.players[0].id,
       tiles.map(({ id }) => id),
     );
+    updateStoredGame(game.id, (current) => ({ ...current, bag: current.bag.slice(0, 7), bagCount: 7 }));
     const empty = setGuestPracticeGameBagState(game.id, {
       playerId: ready.players[0].id,
       bagEmptyConfirmed: true,
@@ -142,6 +143,7 @@ describe("guest practice games", () => {
       ...current,
       bag: [],
       bagCount: 0,
+      bagEmptyConfirmed: true,
     }));
     const first = submitGuestPracticeAction(game.id, {
       type: "pass",
@@ -208,7 +210,7 @@ describe("guest practice games", () => {
     const ready = setGuestPracticeGameRack(
       game.id,
       game.players[0].id,
-      tiles.map(({ id }) => id),
+      game.bag.slice(0, 7).map(({ id }) => id),
     );
     const opening = submitGuestPracticeAction(game.id, {
       type: "play",

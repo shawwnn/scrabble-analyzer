@@ -10,6 +10,7 @@ import {
   passWouldEndGame,
   playEndsWithEmptyRack,
 } from "@shared/game-action-rules";
+import { advanceTileState, enterInitialUserTiles, newGameTileState, reconcileTileState, validTileState } from "@shared/game-tile-state";
 import { settleGameEnd } from "@shared/game-settlement";
 import { standardTileDistribution, tilePoints } from "@shared/tiles";
 import type { PersistedGame } from "./game-api";
@@ -87,7 +88,9 @@ function finalResultFor(
       id: opponent.id,
       score:
         override?.playerId === opponent.id ? override.score : opponent.score,
-      rack: override?.playerId === opponent.id ? override.rack : opponent.rack,
+      rack: override?.playerId === opponent.id ? override.rack :
+        game.tileState?.physicalBagCount === 0 && game.tileState.initialUserSlots === 0
+          ? game.bag : opponent.rack,
     },
   }).result;
 }
@@ -117,6 +120,7 @@ export function createGuestPracticeGame(input: CreateGameInput): PersistedGame {
     opponentName,
     currentPlayerId: first,
     bagEmptyConfirmed: false,
+    tileState: newGameTileState(),
     passStreak: 0,
     endedReason: null,
     endedBy: null,
@@ -150,7 +154,9 @@ export function createGuestPracticeGame(input: CreateGameInput): PersistedGame {
 export function loadGuestPracticeGame(id: string) {
   if (!loadGuestPracticeSession()) return null;
   const game = readGames().find((candidate) => candidate.id === id);
-  return game ? { ...game, finalResult: game.finalResult ?? null } : null;
+  return game ? { ...game, finalResult: game.finalResult ?? null,
+    ...( !game.tileState && !game.bagEmptyConfirmed && game.turns.length > 0
+      ? { needsTileStateReconciliation: true } : {}) } : null;
 }
 
 export function listGuestPracticeGames(
@@ -204,6 +210,8 @@ export function setGuestPracticeGameRack(
   if (!game || !player) throw new Error("Practice game not found or expired.");
   if (game.currentPlayerId !== playerId || player.role !== "user")
     throw new Error("It is not this player's turn.");
+  if (game.tileState && tileIds.length > game.tileState.initialUserSlots + game.tileState.physicalBagCount)
+    throw new Error("No more tiles are available for your rack.");
   const selected = tileIds.map((tileId) =>
     game.bag.find((tile) => tile.id === tileId),
   );
@@ -217,6 +225,7 @@ export function setGuestPracticeGameRack(
     ...game,
     bag: game.bag.filter((tile) => !selectedIds.has(tile.id)),
     bagCount: game.bag.length - tiles.length,
+    tileState: game.tileState ? enterInitialUserTiles(game.tileState, tiles.length) : null,
     players: game.players.map((candidate) =>
       candidate.id === playerId
         ? { ...candidate, rack: [...(candidate.rack ?? []), ...tiles] }
@@ -250,9 +259,17 @@ export function setGuestPracticeGameBagState(
   )
     throw new Error("The current turn has changed.");
 
+  const initialSlots = game.tileState?.initialUserSlots ??
+    (game.turns.length === 0 ? Math.max(0, 7 - (game.players.find(p => p.role === "user")?.rack?.length ?? 0)) : 0);
+  const count = input.physicalBagCount ?? (game.tileState && input.bagEmptyConfirmed ? 0 : null);
+  const tileState = count === null ? null : reconcileTileState(game.bag.length, count, initialSlots);
+  if ((count !== null && !tileState) || (game.tileState && count === null))
+    throw new Error("The physical count does not match the unseen inventory and rack reserves.");
   const nextGame = {
     ...game,
-    bagEmptyConfirmed: input.bagEmptyConfirmed,
+    tileState: tileState ?? game.tileState,
+    needsTileStateReconciliation: false,
+    bagEmptyConfirmed: tileState ? tileState.physicalBagCount === 0 : input.bagEmptyConfirmed,
   };
   saveGuestPracticeGame(id, nextGame);
   return nextGame;
@@ -267,11 +284,14 @@ export function submitGuestPracticeAction(
     (candidate) => candidate.id === input.playerId,
   );
   if (!game || !player) throw new Error("Practice game not found or expired.");
+  if (game.currentPlayerId !== player.id) throw new Error("It is not this player's turn.");
+  if (game.needsTileStateReconciliation && input.type !== "resign")
+    throw new Error("Set the physical bag count before recording another turn.");
   if (input.type === "pass") {
     const passStreak = nextPassStreak(game.passStreak);
     const ended = passWouldEndGame(
       game.passStreak,
-      drawableBagCount(game.bag.length, game.bagEmptyConfirmed),
+      drawableBagCount(game.bag.length, game.bagEmptyConfirmed, game.tileState?.physicalBagCount),
     );
     if (ended && !input.confirmEnd) {
       const error = Object.assign(
@@ -348,7 +368,7 @@ export function submitGuestPracticeAction(
       throw new Error(
         "Every exchanged tile must come from the acting player's rack.",
       );
-    if (drawableBagCount(game.bag.length, game.bagEmptyConfirmed) < 7)
+    if (drawableBagCount(game.bag.length, game.bagEmptyConfirmed, game.tileState?.physicalBagCount) < 7)
       throw new Error(
         "There must be at least seven tiles in the bag to exchange.",
       );
@@ -401,6 +421,8 @@ export function submitGuestPracticeAction(
   if (input.type !== "play") throw new Error("Unsupported practice action.");
   if (player.role === "user" && !player.rack)
     throw new Error("Practice play currently requires your known rack.");
+  if (player.role === "user" && game.tileState?.initialUserSlots)
+    throw new Error("Enter your starting rack before playing.");
   const placements = input.placements ?? [];
   const pending = Object.fromEntries(
     placements.map(({ row, col, letter, wildcard }) => [
@@ -414,15 +436,21 @@ export function submitGuestPracticeAction(
   const validation = validateMove(game.board, pending);
   if (validation.status !== "valid") throw new Error(validation.reason);
   const used = new Set(placements.map((placement) => placement.tileId));
-  const drawableBag = game.bagEmptyConfirmed ? [] : game.bag;
+  const physicalCount = drawableBagCount(game.bag.length, game.bagEmptyConfirmed, game.tileState?.physicalBagCount);
+  if (game.tileState && player.role === "opponent" && used.size > game.tileState.opponentRackCount)
+    throw new Error("Observed play exceeds the tracked opponent rack.");
+  const drawableBag = physicalCount ? game.bag : [];
   const drawIds =
     player.role === "user" &&
     !game.bagEmptyConfirmed &&
     input.replacementTileIds?.length
       ? input.replacementTileIds
       : player.role === "user"
-        ? drawableBag.slice(0, used.size).map((tile) => tile.id)
+        ? drawableBag.slice(0, Math.min(used.size, physicalCount)).map((tile) => tile.id)
         : [];
+  if (player.role === "user" && (drawIds.length !== Math.min(used.size, physicalCount) ||
+    new Set(drawIds).size !== drawIds.length || drawIds.some(id => !drawableBag.some(t => t.id === id))))
+    throw new Error("Choose the correct number of replacement tiles.");
   const consumedIds = player.role === "user" ? drawIds : [...used];
   const replacements = drawableBag.filter((tile) => drawIds.includes(tile.id));
   const boardAfter = { ...game.board, ...pending };
@@ -434,17 +462,21 @@ export function submitGuestPracticeAction(
           ...replacements,
         ]
       : null;
+  const tileState = game.tileState ? advanceTileState(game.tileState, player.role, placements.length) : null;
+  if (tileState && !validTileState(tileState, bagAfter.length))
+    throw new Error("The tile state no longer matches the unseen inventory.");
   const ended = playEndsWithEmptyRack(
-    drawableBagCount(bagAfter.length, game.bagEmptyConfirmed),
+    tileState?.physicalBagCount ?? drawableBagCount(bagAfter.length, game.bagEmptyConfirmed),
     player.role === "user" ? rackAfter.length : null,
-    input.observedRackEmpty === true,
+    player.role === "opponent" && tileState
+      ? tileState.opponentRackCount === 0 : input.observedRackEmpty === true,
   );
   const finalResult = ended
     ? finalResultFor(game, "normal", {
         playerId: player.id,
         score: player.score + validation.score,
         rack:
-          player.role === "opponent" && input.observedRackEmpty
+          player.role === "opponent"
             ? []
             : rackAfter,
       })
@@ -454,6 +486,8 @@ export function submitGuestPracticeAction(
     board: boardAfter,
     bag: bagAfter,
     bagCount: bagAfter.length,
+    tileState,
+    bagEmptyConfirmed: tileState ? tileState.physicalBagCount === 0 : game.bagEmptyConfirmed,
     status: ended ? ("completed" as const) : game.status,
     currentPlayerId: ended
       ? null

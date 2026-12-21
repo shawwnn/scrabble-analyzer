@@ -26,6 +26,7 @@ import {
   playEndsWithEmptyRack,
 } from "../game/action-rules.js";
 import { createTileBag, drawTiles, shuffleTiles } from "../game/tile-bag.js";
+import { advanceTileState, enterInitialUserTiles, newGameTileState, reconcileTileState, validTileState, type GameTileState } from "../../shared/game-tile-state.js";
 import { settleGameEnd } from "../../shared/game-settlement.js";
 
 const router: Router = Router();
@@ -50,6 +51,7 @@ type GameRow = {
   ended_at: string | null;
   final_result: GameFinalResult | null;
   bag_empty_confirmed?: boolean | null;
+  tile_state?: GameTileState | null;
 };
 type GamePlayerRow = {
   player_id: string;
@@ -101,7 +103,9 @@ function createFinalResult(
       id: opponent.id,
       score:
         override?.playerId === opponent.id ? override.score : opponent.score,
-      rack: override?.playerId === opponent.id ? override.rack : opponent.rack,
+      rack: override?.playerId === opponent.id ? override.rack :
+        game.tileState?.physicalBagCount === 0 && game.tileState.initialUserSlots === 0
+          ? game.bag : opponent.rack,
     },
   }).result;
 }
@@ -280,6 +284,7 @@ async function cleanupCreatedGame(gameId: string, playerIds: string[]) {
 async function loadGame(gameId: string, currentOwnerId?: string) {
   let includeFinalResult = true;
   let includeBagEmptyConfirmed = true;
+  let includeTileState = true;
   const readGame = () => {
     let gameQuery = getSupabase()
       .from("games")
@@ -287,7 +292,8 @@ async function loadGame(gameId: string, currentOwnerId?: string) {
         "id,status,dictionary,opponent_name,current_player_id,board,bag," +
           "pass_streak,ended_reason,ended_by,ended_at" +
           (includeFinalResult ? ",final_result" : "") +
-          (includeBagEmptyConfirmed ? ",bag_empty_confirmed" : ""),
+          (includeBagEmptyConfirmed ? ",bag_empty_confirmed" : "") +
+          (includeTileState ? ",tile_state" : ""),
       )
       .eq("id", gameId);
     if (currentOwnerId) gameQuery = gameQuery.eq("owner_id", currentOwnerId);
@@ -295,7 +301,7 @@ async function loadGame(gameId: string, currentOwnerId?: string) {
   };
 
   let gameResult = await readGame();
-  for (let attempt = 0; gameResult.error && attempt < 2; attempt += 1) {
+  for (let attempt = 0; gameResult.error && attempt < 3; attempt += 1) {
     if (
       includeFinalResult &&
       isMissingColumnError(gameResult.error, "games", "final_result")
@@ -306,6 +312,8 @@ async function loadGame(gameId: string, currentOwnerId?: string) {
       isMissingColumnError(gameResult.error, "games", "bag_empty_confirmed")
     ) {
       includeBagEmptyConfirmed = false;
+    } else if (includeTileState && isMissingColumnError(gameResult.error, "games", "tile_state")) {
+      includeTileState = false;
     } else {
       break;
     }
@@ -349,6 +357,9 @@ async function loadGame(gameId: string, currentOwnerId?: string) {
     dictionary: game.dictionary,
     currentPlayerId: game.current_player_id,
     bagEmptyConfirmed: Boolean(game.bag_empty_confirmed),
+    tileState: game.tile_state ?? null,
+    needsTileStateReconciliation: includeTileState && Object.prototype.hasOwnProperty.call(game, "tile_state") &&
+      !game.tile_state && !game.bag_empty_confirmed && turns.length > 0,
     passStreak: game.pass_streak,
     endedReason: game.ended_reason,
     endedBy: game.ended_by,
@@ -582,6 +593,7 @@ router.post("/", async (req, res) => {
       board: {},
       bag: remainingBag,
       bag_empty_confirmed: false,
+      tile_state: newGameTileState(),
     });
     if (gameError) {
       await cleanupCreatedGame(gameId, [userPlayerId, opponentPlayerId]);
@@ -689,7 +701,8 @@ router.post("/:gameId/rack", async (req, res) => {
 
     const currentRack = player.rack ?? [];
     const tileIds = input.tileIds.map(String);
-    const remainingSlots = 7 - currentRack.length;
+    const remainingSlots = Math.min(7 - currentRack.length,
+      game.tileState ? game.tileState.initialUserSlots + game.tileState.physicalBagCount : 7 - currentRack.length);
     if (!tileIds.length || tileIds.length > remainingSlots)
       return res.status(422).json({
         error: `Choose between one and ${Math.max(1, remainingSlots)} tiles.`,
@@ -762,6 +775,27 @@ router.patch("/:gameId/bag-state", async (req, res) => {
       input.expectedLastTurnNumber !== (game.turns[0]?.turnNumber ?? 0)
     )
       return res.status(409).json({ error: "The current turn has changed." });
+
+    if (input.physicalBagCount !== undefined || game.tileState) {
+      const user = game.players.find((p) => p.role === "user");
+      const initialSlots = game.tileState?.initialUserSlots ??
+        (game.turns.length === 0 ? Math.max(0, 7 - (user?.rack?.length ?? 0)) : 0);
+      const count = input.physicalBagCount ?? (input.bagEmptyConfirmed ? 0 : null);
+      if (count !== null) {
+        const reconciled = reconcileTileState(game.bag.length, count, initialSlots);
+        if (!reconciled || (input.bagEmptyConfirmed && count !== 0))
+          return res.status(422).json({ error: "The physical count does not match the unseen inventory and rack reserves." });
+        const player = game.players.find((p) => p.id === input.playerId);
+        await recordActionWithRpc({
+          game, player, owner: currentOwnerId, actionType: null, move: [], words: [], hook: null,
+          score: 0, boardAfter: game.board, bagAfter: game.bag, rackAfter: null, updateRack: false,
+          passStreak: game.passStreak, nextPlayerId: game.currentPlayerId, endedReason: null,
+          now: new Date().toISOString(), turnNumber: 0, tileStateOverride: reconciled,
+        });
+        return res.json(await loadGame(game.id, currentOwnerId));
+      }
+      return res.status(422).json({ error: "Enter the physical bag count to reopen the bag." });
+    }
 
     const { error } = await getSupabase()
       .from("games")
@@ -872,6 +906,8 @@ router.post("/:gameId/actions", async (req, res) => {
       return res.status(409).json({ error: "This game is already completed." });
 
     const input = (req.body ?? {}) as Partial<GameActionInput>;
+    if (game.needsTileStateReconciliation && input.type !== "resign")
+      return res.status(409).json({ error: "Set the physical bag count before recording another turn." });
     if (!input.playerId || !input.type)
       return res
         .status(422)
@@ -905,7 +941,8 @@ router.post("/:gameId/actions", async (req, res) => {
     const bag = Array.isArray(gameState.bag)
       ? (gameState.bag as RackTile[]).filter(isRackTile)
       : [];
-    const drawableBag = game.bagEmptyConfirmed ? [] : bag;
+    const physicalCount = drawableBagCount(bag.length, game.bagEmptyConfirmed, game.tileState?.physicalBagCount);
+    const drawableBag = physicalCount > 0 ? bag : [];
     const nextPlayer =
       game.players.find(
         (candidate) => candidate.turnOrder !== player.turnOrder,
@@ -946,7 +983,7 @@ router.post("/:gameId/actions", async (req, res) => {
       const passStreak = nextPassStreak(game.passStreak);
       const endsGame = passWouldEndGame(
         game.passStreak,
-        drawableBagCount(drawableBag.length, game.bagEmptyConfirmed),
+        physicalCount,
       );
       if (endsGame && input.confirmEnd !== true) {
         return res.status(409).json({
@@ -988,7 +1025,7 @@ router.post("/:gameId/actions", async (req, res) => {
         return res
           .status(422)
           .json({ error: "Exchange between one and seven tiles." });
-      if (drawableBag.length < 7)
+      if (physicalCount < 7)
         return res.status(409).json({
           error: "There must be at least seven tiles in the bag to exchange.",
         });
@@ -1018,7 +1055,7 @@ router.post("/:gameId/actions", async (req, res) => {
         if (manualRack) {
           const replacementCount = Math.min(
             returned.length,
-            drawableBag.length,
+            physicalCount,
           );
           if (replacementTileIds.length !== replacementCount)
             return res.status(409).json({
@@ -1194,6 +1231,9 @@ router.post("/:gameId/actions", async (req, res) => {
         error: `These words were not found in NWL or CSW: ${dictionary.invalidWords.join(", ")}.`,
       });
 
+    if (game.tileState && player.role === "opponent" &&
+      (normalizedPlacements.length > game.tileState.opponentRackCount || usedTileIds.size !== normalizedPlacements.length))
+      return res.status(422).json({ error: "Observed play exceeds the tracked opponent rack." });
     const boardAfter = normalizeBoard({ ...game.board, ...pending });
     const hook = serializeHookWords(
       game.board,
@@ -1209,7 +1249,7 @@ router.post("/:gameId/actions", async (req, res) => {
     let rackAfter: RackTile[] | null = null;
     if (knownRack) {
       if (manualRack) {
-        const replacementCount = Math.min(usedTileIds.size, drawableBag.length);
+        const replacementCount = Math.min(usedTileIds.size, physicalCount);
         if (replacementTileIds.length !== replacementCount)
           return res.status(409).json({
             code: "replenishment_required",
@@ -1237,7 +1277,7 @@ router.post("/:gameId/actions", async (req, res) => {
         ];
         bagAfter = bag.filter((tile) => !replacementTileIds.includes(tile.id));
       } else {
-        const draw = drawTiles(drawableBag, usedTileIds.size);
+        const draw = drawTiles(drawableBag, Math.min(usedTileIds.size, physicalCount));
         rackAfter = [
           ...knownRack.filter((tile) => !usedTileIds.has(tile.id)),
           ...draw.drawn,
@@ -1247,10 +1287,13 @@ router.post("/:gameId/actions", async (req, res) => {
     } else if (usedTileIds.size) {
       bagAfter = bag.filter((tile) => !usedTileIds.has(tile.id));
     }
+    const nextTileState = game.tileState
+      ? advanceTileState(game.tileState, player.role, normalizedPlacements.length) : null;
     const endsGame = playEndsWithEmptyRack(
-      drawableBagCount(bagAfter.length, game.bagEmptyConfirmed),
+      nextTileState?.physicalBagCount ?? drawableBagCount(bagAfter.length, game.bagEmptyConfirmed),
       rackAfter?.length ?? null,
-      input.observedRackEmpty === true,
+      player.role === "opponent" && nextTileState
+        ? nextTileState.opponentRackCount === 0 : input.observedRackEmpty === true,
     );
     return persistTurnAction({
       res,
@@ -1276,7 +1319,7 @@ router.post("/:gameId/actions", async (req, res) => {
             playerId: player.id,
             score: player.score + validation.score,
             rack:
-              player.role === "opponent" && input.observedRackEmpty
+              player.role === "opponent"
                 ? []
                 : rackAfter,
           })
@@ -1416,6 +1459,7 @@ async function recordActionWithRpc({
   now,
   turnNumber,
   finalResult,
+  tileStateOverride,
 }: {
   game: Awaited<ReturnType<typeof loadGame>> & object;
   player: NonNullable<Awaited<ReturnType<typeof loadGame>>>["players"][number];
@@ -1435,6 +1479,7 @@ async function recordActionWithRpc({
   now: string;
   turnNumber: number;
   finalResult?: GameFinalResult | null;
+  tileStateOverride?: GameTileState;
 }) {
   const completed = Boolean(endedReason);
   const rpcArgs = {
@@ -1463,6 +1508,20 @@ async function recordActionWithRpc({
     p_final_result: finalResult ?? null,
   };
   const supabase = getSupabase();
+  if (game.tileState || tileStateOverride) {
+    const nextState = tileStateOverride ?? (actionType === "play"
+      ? advanceTileState(game.tileState, player.role, Array.isArray(move) ? move.length : 0)
+      : actionType === null && updateRack && rackAfter
+        ? enterInitialUserTiles(game.tileState, rackAfter.length - (player.rack?.length ?? 0))
+        : game.tileState);
+    if (!validTileState(nextState, bagAfter.length))
+      throw new Error("The tile state no longer matches the unseen inventory.");
+    const result = await supabase.rpc("record_annotated_game_action", {
+      ...rpcArgs, p_tile_state: nextState, p_expected_tile_state: game.tileState ?? null,
+    });
+    if (result.error) throw result.error;
+    return;
+  }
   const result = await supabase.rpc("record_annotated_game_action", rpcArgs);
   if (!result.error) return;
   if (isMissingResultRpcError(result.error)) {
@@ -1514,6 +1573,9 @@ router.post("/:gameId/moves", async (req, res) => {
     if (!game) return res.status(404).json({ error: "Game not found." });
     if (game.status !== "ongoing")
       return res.status(409).json({ error: "This game is not active." });
+
+    if (game.tileState)
+      return res.status(409).json({ error: "Use the turn actions endpoint for tracked games." });
 
     const { playerId, placements } = req.body as {
       playerId?: string;

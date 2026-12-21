@@ -433,6 +433,8 @@ function PersistedActionGameShell({
   const [bagSelection, setBagSelection] = useState<string[]>([]);
   const [tileBagOpen, setTileBagOpen] = useState(false);
   const [bagStateLoading, setBagStateLoading] = useState(false);
+  const [bagCountDialogOpen, setBagCountDialogOpen] = useState(false);
+  const [physicalBagInput, setPhysicalBagInput] = useState("");
   const [bagEmptyConfirmationOpen, setBagEmptyConfirmationOpen] =
     useState(false);
   const [tileBagSnapPoint, setTileBagSnapPoint] = useState<
@@ -535,21 +537,23 @@ function PersistedActionGameShell({
   const knownUserRack =
     game?.players.find((player) => player.role === "user")?.rack ?? [];
   const availableBagCount = game
-    ? drawableBagCount(game.bag.length, game.bagEmptyConfirmed)
+    ? drawableBagCount(game.bag.length, game.bagEmptyConfirmed, game.tileState?.physicalBagCount)
     : 0;
   const knownOpponentRackCount =
     currentPlayer?.role === "opponent" &&
     (workingRack.length > 0 || Object.keys(pending).length > 0)
       ? workingRack.length + Object.keys(pending).length
       : undefined;
-  const tileBagPreviewCount = getTileBagPreviewCount({
+  const tileBagPreviewCount = game?.tileState ? availableBagCount : getTileBagPreviewCount({
     candidateCount: availableBagCount,
     activeRole: currentPlayer?.role ?? null,
     opponentRackCount: knownOpponentRackCount,
   });
   const userRackSlots =
     currentPlayer?.role === "user" ? Math.max(0, 7 - knownUserRack.length) : 0;
-  const userRackDrawLimit = Math.min(userRackSlots, availableBagCount);
+  const userRackDrawLimit = game?.tileState
+    ? Math.min(userRackSlots, game.tileState.initialUserSlots)
+    : Math.min(userRackSlots, availableBagCount);
   const userNeedsRackTiles = userRackDrawLimit > 0;
   const playReplacementCount =
     currentPlayer?.role === "user"
@@ -1315,7 +1319,7 @@ function PersistedActionGameShell({
     setTileBagOpen(true);
   };
 
-  const updatePhysicalBagState = async (bagEmptyConfirmed: boolean) => {
+  const updatePhysicalBagState = async (bagEmptyConfirmed: boolean, physicalBagCount?: number) => {
     if (!game || !currentPlayer || bagStateLoading || actionLoading) return;
     setBagStateLoading(true);
     setFeedback("");
@@ -1323,10 +1327,12 @@ function PersistedActionGameShell({
       const nextGame = await setPersistedGameBagState(gameId, {
         playerId: currentPlayer.id,
         bagEmptyConfirmed,
+        ...(physicalBagCount === undefined ? {} : { physicalBagCount }),
         expectedLastTurnNumber: lastTurnNumber,
       });
       setGame(nextGame);
       setBagEmptyConfirmationOpen(false);
+      setBagCountDialogOpen(false);
       setFeedback(
         bagEmptyConfirmed
           ? "Physical bag marked empty. You may continue with a short rack."
@@ -1343,9 +1349,15 @@ function PersistedActionGameShell({
     }
   };
 
+  const openPhysicalBagCount = () => {
+    setPhysicalBagInput(game?.tileState ? String(game.tileState.physicalBagCount) : "");
+    setBagCountDialogOpen(true);
+  };
+
   const requestPhysicalBagStateToggle = () => {
     if (!game || bagStateLoading || actionLoading) return;
     if (game.bagEmptyConfirmed) {
+      if (game.tileState) { openPhysicalBagCount(); return; }
       void updatePhysicalBagState(false);
     } else {
       setBagEmptyConfirmationOpen(true);
@@ -1411,6 +1423,7 @@ function PersistedActionGameShell({
         bag: latest.bag,
         bagCount: latest.bagCount,
         bagEmptyConfirmed: latest.bagEmptyConfirmed,
+        tileState: latest.tileState,
       });
       const available = new Set(latest.bag.map((tile) => tile.id));
       setBagSelection((ids) => ids.filter((id) => available.has(id)));
@@ -2075,6 +2088,14 @@ function PersistedActionGameShell({
           onSelect: requestPhysicalBagStateToggle,
         },
         {
+          id: "physical-bag-count",
+          label: "Set physical bag count",
+          description: "Reconcile the physical tile count with the unseen inventory.",
+          icon: PackageOpen,
+          disabled: !canAct || bagStateLoading,
+          onSelect: openPhysicalBagCount,
+        },
+        {
           id: "replacement-tiles",
           label: "Type replacement tiles",
           description:
@@ -2290,6 +2311,14 @@ function PersistedActionGameShell({
             {game.turns.length} turns saved
           </span>
         </div>
+        {game.needsTileStateReconciliation && canAct && !navigation.isHistorical && (
+          <div className="mb-3 rounded-lg border bg-muted/50 p-3 text-sm">
+            The physical bag count is unknown for this saved game. Set it to enable accurate draws.
+            <Button variant="outline" size="sm" className="ml-2" onClick={openPhysicalBagCount}>
+              Set physical bag count
+            </Button>
+          </div>
+        )}
         <div ref={boardRef} className="relative">
           <ScrabbleBoard
             board={displayedBoard}
@@ -2536,14 +2565,18 @@ function PersistedActionGameShell({
             >
               Pick observed tiles from the bag
             </Button>
-            <label className="mt-3 flex items-center gap-2 text-xs font-semibold text-muted-foreground">
+            {game.tileState ? (
+              <p className="mt-3 text-xs text-muted-foreground">
+                Tracked opponent rack · {game.tileState.opponentRackCount} tiles
+              </p>
+            ) : <label className="mt-3 flex items-center gap-2 text-xs font-semibold text-muted-foreground">
               <input
                 type="checkbox"
                 checked={observedRackEmpty}
                 onChange={(event) => setObservedRackEmpty(event.target.checked)}
               />{" "}
               The observed rack is empty after this play
-            </label>
+            </label>}
           </section>
         )}
       {!isCompleted && !navigation.isHistorical && (
@@ -2557,7 +2590,7 @@ function PersistedActionGameShell({
               </p>
               <p className="text-sm text-muted-foreground">
                 {workingRack.length} tiles available · {tileBagPreviewCount}
-                unseen inventory
+                {game.tileState ? " physical bag tiles" : " unseen inventory"}
               </p>
             </div>
             <div className="flex items-center gap-2">
@@ -2820,16 +2853,18 @@ function PersistedActionGameShell({
           <SheetHeader className="pr-10 text-left">
             <SheetTitle>Tile bag</SheetTitle>
             <SheetDescription>
-              {tileBagPreviewCount} unseen tile
-              {tileBagPreviewCount === 1 ? "" : "s"} remain
+              {game.bag.length} unseen tile
+              {game.bag.length === 1 ? "" : "s"} remain
               in the saved inventory. Full-color tiles are unseen; muted tiles
               have already been seen on the board or in your rack.
             </SheetDescription>
             <div className="space-y-2 text-left">
               <p className="text-xs leading-5 text-muted-foreground">
-                {game.bagEmptyConfirmed
-                  ? "Physical bag confirmed empty. Unseen tiles may belong to the opponent's hidden rack."
-                  : "If the real bag is empty, confirm it here so hidden opponent tiles are not offered as draws."}
+                {game.tileState
+                  ? "Physical bag: " + availableBagCount + " tiles. Unseen inventory includes the opponent's rack."
+                  : game.bagEmptyConfirmed
+                    ? "Physical bag confirmed empty. Unseen tiles may belong to the opponent's hidden rack."
+                    : "If the real bag is empty, confirm it here so hidden opponent tiles are not offered as draws."}
               </p>
               <Button
                 type="button"
@@ -2883,16 +2918,18 @@ function PersistedActionGameShell({
           <DrawerHeader className="shrink-0 px-0 pb-0 text-left">
             <DrawerTitle>Tile bag</DrawerTitle>
             <DrawerDescription>
-              {tileBagPreviewCount} unseen tile
-              {tileBagPreviewCount === 1 ? "" : "s"} remain
+              {game.bag.length} unseen tile
+              {game.bag.length === 1 ? "" : "s"} remain
               in the saved inventory. Full-color tiles are unseen; muted tiles
               have already been seen on the board or in your rack.
             </DrawerDescription>
             <div className="space-y-2 text-left">
               <p className="text-xs leading-5 text-muted-foreground">
-                {game.bagEmptyConfirmed
-                  ? "Physical bag confirmed empty. Unseen tiles may belong to the opponent's hidden rack."
-                  : "If the real bag is empty, confirm it here so hidden opponent tiles are not offered as draws."}
+                {game.tileState
+                  ? "Physical bag: " + availableBagCount + " tiles. Unseen inventory includes the opponent's rack."
+                  : game.bagEmptyConfirmed
+                    ? "Physical bag confirmed empty. Unseen tiles may belong to the opponent's hidden rack."
+                    : "If the real bag is empty, confirm it here so hidden opponent tiles are not offered as draws."}
               </p>
               <Button
                 type="button"
@@ -3161,7 +3198,7 @@ function PersistedActionGameShell({
             <DialogDescription className="hidden md:block">
               {bagPickerMode === "opponent-tiles"
                 ? "Select the opponent's current rack. A new selection replaces the previous observed rack. Only tiles placed on the board are removed from the bag."
-                : `${availableBagCount} unseen tiles remain in the inventory.`}
+                : `${game.bag.length} unseen tiles remain in the inventory.`}
             </DialogDescription>
           </DialogHeader>
           <div className="hidden h-px bg-border md:block" />
@@ -3202,7 +3239,7 @@ function PersistedActionGameShell({
               {feedback}
             </p>
           )}
-          {bagPickerMode === "opponent-tiles" && (
+          {bagPickerMode === "opponent-tiles" && !game.tileState && (
             <label className="hidden items-center gap-2 text-sm font-semibold text-muted-foreground md:flex">
               <input
                 type="checkbox"
@@ -3269,6 +3306,35 @@ function PersistedActionGameShell({
           {replenishmentPickerContent}
         </DialogContent>
       </Dialog>
+      <AlertDialog open={bagCountDialogOpen} onOpenChange={setBagCountDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Set physical bag count</AlertDialogTitle>
+            <AlertDialogDescription>
+              Enter the number of tiles physically left to draw. The remaining unseen tiles
+              must fit the opponent's rack and any unentered starting tiles.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <label className="grid gap-2 text-sm font-semibold">
+            Physical tiles
+            <input type="number" min={0} max={game.bag.length} step={1}
+              className="rounded-md border bg-background px-3 py-2"
+              value={physicalBagInput} onChange={(event) => setPhysicalBagInput(event.target.value)} />
+          </label>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              disabled={bagStateLoading || physicalBagInput.trim() === "" ||
+                !Number.isInteger(Number(physicalBagInput)) || Number(physicalBagInput) < 0 ||
+                Number(physicalBagInput) > game.bag.length}
+              onClick={(event) => {
+                event.preventDefault();
+                void updatePhysicalBagState(Number(physicalBagInput) === 0, Number(physicalBagInput));
+              }}
+            >Save count</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
       <AlertDialog
         open={bagEmptyConfirmationOpen}
         onOpenChange={setBagEmptyConfirmationOpen}

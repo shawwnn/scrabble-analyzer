@@ -14,8 +14,9 @@ export function nextPassStreak(currentPassStreak: number): number {
 export function drawableBagCount(
   unseenInventoryCount: number,
   bagEmptyConfirmed: boolean,
+  physicalBagCount?: number,
 ): number {
-  return bagEmptyConfirmed ? 0 : Math.max(0, unseenInventoryCount);
+  return bagEmptyConfirmed ? 0 : Math.max(0, physicalBagCount ?? unseenInventoryCount);
 }
 
 export function passWouldEndGame(

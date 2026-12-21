@@ -1,3 +1,5 @@
+import type { GameTileState } from "./game-tile-state";
+
 export type GameParticipantRole = "user" | "opponent";
 
 export type GameTurnAction = "play" | "exchange" | "pass";
@@ -29,6 +31,7 @@ export type GameActionInput = {
 export type GameBagStateInput = {
   playerId: string;
   bagEmptyConfirmed: boolean;
+  physicalBagCount?: number;
   expectedLastTurnNumber?: number;
 };
 

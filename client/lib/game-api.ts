@@ -39,6 +39,8 @@ export const isPracticeGameId = (gameId: string) =>
   gameId.startsWith("practice_");
 
 export type PersistedGame = {
+  tileState?: import("@shared/game-tile-state").GameTileState | null;
+  needsTileStateReconciliation?: boolean;
   id: string;
   status: GameStatus;
   dictionary: string;

@@ -30,7 +30,7 @@ it("omits direction when a single tile plays both ways", () => {
 });
 
 it("counts a letter premium once and ignores occupied bonuses and the center star", () => {
-  expect(premiumClues(play({}), board)).toEqual(["Try multiplying a letter’s value."]);
+  expect(premiumClues(play({}), board)).toEqual(["Can you reach a double letter?"]);
   expect(premiumClues(play({}), [tile(6, 6), tile(6, 8)])).toEqual([]);
   expect(premiumClues(play({ tiles: board }), [])).toEqual([]);
 });
@@ -38,12 +38,12 @@ it("counts a letter premium once and ignores occupied bonuses and the center sta
 it("a blank can activate a word multiplier but earns no letter bonus", () => {
   const blank = (n: number) => ({ ...tile(n, n), blank: true });
   expect(premiumClues(play({ tiles: [blank(6)] }), board)).toEqual([]);
-  expect(premiumClues(play({ tiles: [blank(4)] }), board)).toEqual(["Look for a word multiplier."]);
+  expect(premiumClues(play({ tiles: [blank(4)] }), board)).toEqual(["Can you reach a double word?"]);
 });
 
 it("requires adjacent tiles on the same side before suggesting a parallel play", () => {
   const move = play({ crosswords: ["CA", "AT"] });
-  const general = "Try forming multiple words in one play.";
+  const general = "Can you form 3 words at once?";
   expect(crosswordClues(play({}), board)).toEqual([]);
   expect(crosswordClues(move, [tile(7, 6), tile(5, 7)])).toEqual([general]);
   expect(crosswordClues(move, [tile(7, 6), tile(7, 7)])).toEqual([general, "Play alongside an existing word."]);
@@ -58,9 +58,11 @@ it("recognizes vertical parallel plays but skips separated rack tiles", () => {
 
 it("detects front, back and perpendicular extensions", () => {
   const existing = [tile(7, 7), tile(7, 8, "T")];
-  const clue = ["Try extending an existing word."];
+  const clue = ["Can you extend a word at the front?"];
   expect(hookClues(play({ tiles: [tile(7, 6, "C")] }), existing)).toEqual(clue);
-  expect(hookClues(play({ tiles: [tile(7, 9, "E")] }), existing)).toEqual(clue);
+  expect(hookClues(play({ tiles: [tile(7, 9, "E")] }), existing)).toEqual([
+    "Can you extend a word at the end?",
+  ]);
   const down = [tile(7, 7), tile(8, 7, "T")];
   expect(hookClues(play({ tiles: [tile(6, 7, "C")], crosswords: ["CAT"] }), down)).toEqual(clue);
 });
@@ -107,7 +109,7 @@ it("starts with a shared region before a premium that only one play covers", () 
   const candidates = [{ move: first }, { move: second }];
   const clues = buildHintClues(board, candidates);
   expect(clues[0]).toBe("Explore the upper half of the board.");
-  expect(clues).toContain("Try multiplying a letter’s value.");
+  expect(clues).toContain("Can you reach a double letter?");
   expect(clues).not.toContain("Look for a vertical play.");
   expect(buildHintClues(board, candidates)).toEqual(clues);
 });
@@ -115,7 +117,7 @@ it("starts with a shared region before a premium that only one play covers", () 
 it("puts tactics before specific word details", () => {
   const move = play({ word: "CATS", wordLength: 4, crosswords: ["AT"], tiles: [tile(7, 8)] });
   const clues = buildHintClues(board, [{ move }]);
-  expect(clues[0]).toBe("Try forming multiple words in one play.");
+  expect(clues[0]).toBe("Can you form 2 words at once?");
   expect(clues[clues.length - 1]).toBe("Think of a 4-letter word.");
 });
 
@@ -159,4 +161,10 @@ it("labels a clue only when all compatible results share an exclusive dictionary
   const shared = { move: { ...move, word: "CAST" }, label: null };
   expect(buildHintClues([], [exclusive, shared])).toEqual(["Think of a 4-letter word."]);
   expect(buildHintClues([], [shared])).toEqual(["Think of a 4-letter word."]);
+});
+
+it("distinguishes triple bonuses and counts the main word once", () => {
+  const move = play({ tiles: [tile(0, 0), tile(1, 5)], crosswords: ["AT", "IN", "TO"] });
+  expect(premiumClues(move, board)).toEqual(["Can you reach a triple word?", "Can you reach a triple letter?"]);
+  expect(crosswordClues(move, board)[0]).toBe("Can you form 4 words at once?");
 });

@@ -27,15 +27,17 @@ export function premiumClues(move: Move, board: BoardTileInput[]): string[] {
   for (const { row, col, blank } of move.tiles) {
     if (occupied(board, row, col)) continue;
     const bonus = getPremium(row, col);
-    if (bonus === "dw" || bonus === "tw") clues.add("Look for a word multiplier.");
-    if (!blank && (bonus === "dl" || bonus === "tl")) clues.add("Try multiplying a letter’s value.");
+    if (bonus === "dw") clues.add("Can you reach a double word?");
+    if (bonus === "tw") clues.add("Can you reach a triple word?");
+    if (!blank && bonus === "tl") clues.add("Can you reach a triple letter?");
+    if (!blank && bonus === "dl") clues.add("Can you reach a double letter?");
   }
   return [...clues];
 }
 
 export function crosswordClues(move: Move, board: BoardTileInput[]): string[] {
   if (!move.crosswords.length) return [];
-  const clues = ["Try forming multiple words in one play."];
+  const clues = [`Can you form ${move.crosswords.length + 1} words at once?`];
   if (move.crosswords.length < 2) return clues;
 
   const horizontal = move.direction === "horizontal";
@@ -56,12 +58,15 @@ const steps = [[0, 1], [0, -1], [1, 0], [-1, 0]];
 
 export function hookClues(move: Move, board: BoardTileInput[]): string[] {
   // Analyze's hooks also include single letters crossed by the main word.
-  const extendsWord = move.tiles.some(({ row, col }) =>
-    steps.some(([dr, dc]) =>
-      occupied(board, row + dr, col + dc) && occupied(board, row + 2 * dr, col + 2 * dc),
-    ),
-  );
-  return extendsWord ? ["Try extending an existing word."] : [];
+  for (const { row, col } of move.tiles) {
+    for (const [dr, dc] of steps) {
+      if (occupied(board, row + dr, col + dc) && occupied(board, row + 2 * dr, col + 2 * dc)) {
+        const end = dr + dc > 0 ? "front" : "end";
+        return [`Can you extend a word at the ${end}?`];
+      }
+    }
+  }
+  return [];
 }
 
 export function wordClues(move: Move): string[] {

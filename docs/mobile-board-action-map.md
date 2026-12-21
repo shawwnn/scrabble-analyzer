@@ -125,6 +125,7 @@ is restored. Hint does not save the board or rack for you.
 Clearing the board resets clue progress. Hint spins while loading. Tap to show the next clue for five seconds
 in place of the status and arrows. Swipe to read long text. The current preview or label returns automatically.
 An exclusive dictionary badge appears only when all remaining matching results have the same label.
+Clues can identify a bonus type, total words formed or which end of a word to extend.
 After the final clue, tap again for the full recap. Dismiss or choose Return to board to refocus Hint.
 Hold for two seconds to Check even before the first clue. Releasing a hold early cancels silently.
 A ring fills around the bulb during the hold on both compact boards. Reduced motion shows a static ring.

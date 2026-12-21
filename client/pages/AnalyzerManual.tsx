@@ -880,6 +880,28 @@ export default function AnalyzerManual() {
     },
   ];
 
+  const placementControls = preview
+    ? {
+        word: preview.move.word,
+        score: preview.move.score,
+        position: preview.index + 1,
+        total: preview.placements?.length,
+        failed: preview.failed,
+        disabled: analyzing,
+        onCycle: analysis.cycle,
+        onRetry: analysis.retryPlacements,
+      }
+    : selectedForesightPreview
+      ? {
+          word: selectedForesightPreview.move.word,
+          score: selectedForesightPreview.move.score,
+          position: 1,
+          total: 1,
+          disabled: true,
+          onCycle: () => undefined,
+        }
+      : undefined;
+
   return (
     <section
       ref={manualSectionRef}
@@ -1200,29 +1222,7 @@ export default function AnalyzerManual() {
                           ? "Analyze to find a play."
                           : "Add a rack to analyze this board."
                 }
-                preview={
-                  preview
-                    ? {
-                        word: preview.move.word,
-                        score: preview.move.score,
-                        position: preview.index + 1,
-                        total: preview.placements?.length,
-                        failed: preview.failed,
-                        disabled: analyzing,
-                        onCycle: analysis.cycle,
-                        onRetry: analysis.retryPlacements,
-                      }
-                    : selectedForesightPreview
-                      ? {
-                          word: selectedForesightPreview.move.word,
-                          score: selectedForesightPreview.move.score,
-                          position: 1,
-                          total: 1,
-                          disabled: true,
-                          onCycle: () => undefined,
-                        }
-                      : undefined
-                }
+                preview={placementControls}
               />
             </div>
             {selectedForesightPreview && (

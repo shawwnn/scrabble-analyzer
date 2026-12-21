@@ -485,7 +485,8 @@ its arrival. Physical phone memory, deployed compression and latency remain unve
 Depends on E. Deliver mobile controls first and verify tablet parity before desktop work.
 
 Each child below has a maximum of 50 changed source and test lines. Record results in local commits.
-F1.1 covers gesture timing, F1.2 pointer handling. F2a.1 adds bar slots, F2a.2 moves Manual status,
+F1.1 covers gesture timing, F1.2 pointer handling. F2a.1 adds bar slots, F2a.2i extracts Manual preview props,
+F2a.2ii moves Manual status,
 F2a.3 moves live Game status. F2b.1 handles timed feedback, F2c.1 colors and motion, F2d.1 recap.
 F2e.1 distinguishes validation failures. F2e.2 formats results. F2e.3 binds a session to the position.
 F2e.4 connects feedback and gestures. F3.1 aligns Manual requests, F3.2 moves Foresight and adds Hint.

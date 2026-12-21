@@ -18,14 +18,14 @@ it("checks RAIN and RIAN against the same unfiltered TRAINER summary", () => {
   expect(displayed).not.toContain("RAIN");
   expect(data.foresightCandidates?.some(move => move.word === "RAIN")).toBe(false);
   expect(validateHintAttempt(data, attempt("RAIN"))).toEqual({ status: "valid", score: 8 });
-  expect(validateHintAttempt(data, attempt("RIAN"))).toEqual({ status: "invalid" });
+  expect(validateHintAttempt(data, attempt("RIAN"))).toEqual({ status: "invalid-word" });
 
   const draft = attempt("RAIN");
   const original = structuredClone({ data, draft });
   const { candidates, cutoff } = selectHintCandidates(data);
   const before = checkHintAttempt(data, draft);
   expect(before).toMatchObject({ status: "short", gap: cutoff - 8 });
-  expect(checkHintAttempt(data, attempt("RIAN"))).toEqual({ status: "invalid" });
+  expect(checkHintAttempt(data, attempt("RIAN"))).toEqual({ status: "invalid-word" });
 
   const clues = buildHintClues(data.board, candidates);
   expect(clues.length).toBeGreaterThan(0);

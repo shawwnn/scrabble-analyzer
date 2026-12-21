@@ -511,6 +511,7 @@ Use focused browser checks for component interactions and record any additional 
 - [ ] F4c.2 (35) Isolate progress by player and clear it on deliberate resets. Check oversized Manual drafts.
 - [ ] F4c.3 (45) Apply D10 only when the remaining clue candidates agree on the exclusive dictionary.
 - [ ] F4c.4 (40) Check hold cancellation, menu busy states and narrow type sizes.
+- [x] F4c.5 (25) Verify the invalid-word status against the real Analyze response for RIAN.
 - [ ] F5 (0) Inspect narrow phones and tablets in both orientations. Record clipping, control reach and focus.
 
 At 320 × 568 and 375 × 667, verify the final board row and all rack tiles can scroll clear of the sticky

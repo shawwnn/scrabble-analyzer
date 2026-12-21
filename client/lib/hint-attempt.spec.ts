@@ -37,10 +37,10 @@ const across = [..."CAT"].map((letter, i) => ({ letter, row: 6, col: 5 + i }));
 
 it("requires CAT and its crossword TA to be legal together in an active dictionary", () => {
   const playableWords = { CSW2024: ["CAT"], NWL2023: ["TA"] };
-  expect(validateHintAttempt({ ...position, playableWords }, across).status).toBe("word");
+  expect(validateHintAttempt({ ...position, playableWords }, across).status).toBe("invalid-word");
   playableWords.NWL2023.push("CAT");
   expect(validateHintAttempt({ ...position, playableWords }, across).status).toBe("valid");
-  expect(validateHintAttempt({ ...position, comparisons: [], playableWords }, across).status).toBe("word");
+  expect(validateHintAttempt({ ...position, comparisons: [], playableWords }, across).status).toBe("invalid-word");
 });
 
 it("distinguishes missing dictionary evidence from illegal and empty plays", () => {

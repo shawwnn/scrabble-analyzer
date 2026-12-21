@@ -10,7 +10,7 @@ it("recaps even a single clue only on the next tap", () => {
 });
 
 it("shows distinct warnings without naming the invalid word", () => {
-  expect(checkNotice({ status: "word" }).text).toBe("One or more words are invalid.");
+  expect(checkNotice({ status: "invalid-word" }).text).toBe("One or more words are invalid.");
   expect(checkNotice({ status: "blank" }).text).toBe("Assign your blank tile first.");
   expect(checkNotice({ status: "invalid" }).text).toBe("Check your tile placement.");
 });

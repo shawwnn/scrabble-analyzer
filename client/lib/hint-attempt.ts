@@ -29,7 +29,7 @@ export function validateHintAttempt(data: AnalyzeResponse, tiles: PlacedTile[]) 
   const lists = getAnalysisComparisons(data).map(({ dictionary }) => data.playableWords?.[dictionary]);
   if (lists.some(words => !words)) return { status: "unverified" } as const;
   if (!lists.some(words => draft.words.every(word => words.includes(word)))) {
-    return { status: "word" } as const;
+    return { status: "invalid-word" } as const;
   }
   return { status: "valid", score: draft.score } as const;
 }

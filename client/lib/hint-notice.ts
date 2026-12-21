@@ -11,7 +11,7 @@ export function checkNotice(result: NonNullable<Awaited<ReturnType<HintSession["
     empty: "Place a move first.",
     blank: "Assign your blank tile first.",
     invalid: "Check your tile placement.",
-    word: "One or more words are invalid.",
+    "invalid-word": "One or more words are invalid.",
     unverified: "Unable to verify this move.",
   }[result.status]);
 }

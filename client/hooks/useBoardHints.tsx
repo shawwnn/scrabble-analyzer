@@ -4,7 +4,7 @@ import { HintRecap, HintStrip } from "@/components/HintNotice";
 import type { HintPosition } from "@/lib/hint-session";
 import { useHintSession } from "./useHintSession";
 
-export function useCompactHints(scope: string, position: HintPosition | null, width: 1024 | 1280) {
+export function useBoardHints(scope: string, position: HintPosition | null, width: 1024 | 1280) {
   const { notice, sequence, dismiss, busy, run, reset } = useHintSession(scope, position);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const tap = useCallback(() => void run(false), [run]);

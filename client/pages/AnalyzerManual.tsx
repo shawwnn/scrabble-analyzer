@@ -1,4 +1,4 @@
-import { useCompactHints } from "@/hooks/useCompactHints";
+import { useBoardHints } from "@/hooks/useBoardHints";
 import { manualHintPosition, markRackDraft } from "@/lib/manual-hint-position";
 import { analysisPositionKey } from "@/lib/shared-analysis-cache";
 import { initialAnalysis, loadInitialAnalysis } from "@/lib/initial-analysis";
@@ -218,7 +218,7 @@ export default function AnalyzerManual() {
   const challenge = original && challengeKey === overrideKey
     ? manualHintPosition(editor.board, editor.rack, true)
     : original;
-  const hints = useCompactHints("manual", challenge, 1024);
+  const hints = useBoardHints("manual", challenge, 1024);
   const canAnalyzeRack = hasRack || Boolean(challenge);
   useAnalyzerWarmup(canAnalyzeRack);
   const [error, setError] = useState("");

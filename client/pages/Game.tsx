@@ -1,4 +1,4 @@
-import { useCompactHints } from "@/hooks/useCompactHints";
+import { useBoardHints } from "@/hooks/useBoardHints";
 import { gameHintPosition } from "@/lib/game-hint-position";
 import { analysisPositionKey } from "@/lib/shared-analysis-cache";
 import { initialAnalysis } from "@/lib/initial-analysis";
@@ -667,7 +667,7 @@ function PersistedActionGameShell({
   const challenge = source && overrideKey === analysisPositionKey(source.turn, source.request)
     ? { ...source, request: { ...source.request, allowInvalidBoardWords: true } }
     : source;
-  const hints = useCompactHints("game:" + game?.id, challenge, 1280);
+  const hints = useBoardHints("game:" + game?.id, challenge, 1280);
 
   const updateAnalysisResults = useCallback(
     (hasResults: boolean, queryRackSignature = "", acceptedKey = "") => {

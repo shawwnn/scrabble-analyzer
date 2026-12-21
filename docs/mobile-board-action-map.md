@@ -41,7 +41,7 @@ While the user's rack needs tiles, the green
 primary action remains `Add N tiles` (`Keyboard`); Tile Bag remains available
 for checking the live inventory.
 `Analyze` uses the blue treatment with `Sparkles` or `ArrowLeft`. `Foresight`
-uses the Telescope in Menu → Build your move on your compact turn.
+uses the Telescope in Menu → Build your move on both compact turns.
 
 `Shuffle` and the user's contextual `Type tiles`/`Tile swap` action live under
 the `Rack actions` group inside the hamburger menu. Labels truncate within
@@ -115,7 +115,7 @@ Tile Bag opens the read-only unseen/seen inventory while keeping the board and
 rack visible behind the drawer.
 
 Foresight uses an inline panel on desktop. The compact Manual Board and
-Ongoing Game user-turn action bars open results in a drawer. The mode selector keeps
+Ongoing Game menus open results in a drawer. The mode selector keeps
 Offensive and Defensive results separate. Offensive starts with up to five
 Analyze placements, selected placement first, using only tiles kept after each play.
 The quick result never assumes that a predicted draw is already on the rack.
@@ -373,7 +373,7 @@ Menu → Rack actions:
   while replenishment is pending, when the rack is empty, or while the user
   still needs to add available tiles. It is hidden on historical or completed
   turns. Dismiss the drawer or sheet to return to the board.
-- `Foresight` (`foresight`, `Telescope`) is inside Menu → Build your move on your compact turn.
+- `Foresight` (`foresight`, `Telescope`) is inside Menu → Build your move on both compact turns.
   Its results drawer contains the Offensive /
   Defensive mode selector. Offensive reuses the current deep-analysis path.
   Defensive requires a completed Analyze result; on the user's turn it also
@@ -442,7 +442,7 @@ Menu → Rack actions:
 - Ongoing Game uses the same stable `foresight` action ID as Manual Board.
   Its action icon spins while the selected mode is queued or processing and
   remains tappable to reopen the saved result. Switching modes runs each check
-  independently. The user-turn compact action opens a scrollable results drawer,
+  independently. The compact action opens a scrollable results drawer,
   with the mode selector inside. Dismiss to keep the board unchanged or select
   a play to stage it and return to the rack. A staged result enables Defense
   even without a placement carousel. Editing staged tiles invalidates it.

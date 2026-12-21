@@ -1946,7 +1946,7 @@ function PersistedActionGameShell({
       description: "Choose tiles, adjust the draft, or get a move suggestion.",
       icon: Hand,
       actions: [
-        ...(currentPlayer?.role === "user" && !isCompleted && !navigation.isHistorical ? [{
+        ...(currentPlayer && !isCompleted && !navigation.isHistorical ? [{
           id: "foresight",
           label: foresightMode === "defensive" ? "Defensive Foresight" : "Foresight",
           icon: isForesightBusy(foresightStage) ? LoaderCircle : Telescope,
@@ -2150,7 +2150,7 @@ function PersistedActionGameShell({
     },
   ];
 
-  const compactForesight = usesAnalysisOverlay && currentPlayer?.role === "user";
+  const compactForesight = usesAnalysisOverlay;
   const mobileTileBagAction = currentPlayer
     ? {
         id: "tile-bag",

@@ -507,6 +507,10 @@ Use focused browser checks for component interactions and record any additional 
 - [ ] F4b.1 (45) Apply E2.12. Verify both primary actions, Menu corrections and placing the last tile.
 - [ ] F4b.2 (40) Connect the opponent’s live turn. Test a partial rack, pending tiles and one shared search.
   Check must leave the bag and observed play intact. Verify progress resets when the active player changes.
+- [ ] F4c.1 (25) Match the 28 px Game preview height during feedback. Recheck for button movement.
+- [ ] F4c.2 (35) Isolate progress by player and clear it on deliberate resets. Check oversized Manual drafts.
+- [ ] F4c.3 (45) Apply D10 only when the remaining clue candidates agree on the exclusive dictionary.
+- [ ] F4c.4 (40) Check hold cancellation, menu busy states and narrow type sizes.
 - [ ] F5 (0) Inspect narrow phones and tablets in both orientations. Record clipping, control reach and focus.
 
 At 320 × 568 and 375 × 667, verify the final board row and all rack tiles can scroll clear of the sticky

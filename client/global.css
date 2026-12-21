@@ -1025,3 +1025,14 @@
     color: #2e2d38;
   }
 }
+
+.hint-notice {
+  box-shadow: 0 3px 10px color-mix(in srgb, var(--hint-edge) 23%, transparent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hint-notice { animation: hint-emphasis 5s ease-in-out; }
+  @keyframes hint-emphasis {
+    0%, 100% { opacity: 0; }
+    8%, 90% { opacity: 1; }
+  }
+}

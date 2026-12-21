@@ -1,0 +1,22 @@
+import { CircleCheck, Lightbulb, TriangleAlert } from "lucide-react";
+import type { HintNotice } from "@/hooks/useHintFeedback";
+
+const palette = {
+  hint: "bg-[#D7F7EF] [--hint-edge:#59BBA9] text-[#075F53] " +
+    "dark:bg-[#263311] dark:[--hint-edge:#789C29] dark:text-[#D3FC77]",
+  warning: "bg-[#FFF3D3] [--hint-edge:#E6B351] text-[#82420A] " +
+    "dark:bg-[#36290E] dark:[--hint-edge:#A77924] dark:text-[#FFDA82]",
+  success: "bg-[#DCF8E2] [--hint-edge:#6BCC8E] text-[#135D32] " +
+    "dark:bg-[#103524] dark:[--hint-edge:#348E62] dark:text-[#83EDB1]",
+};
+
+export function HintStrip({ notice, height }: { notice: HintNotice; height: string }) {
+  const Icon = { hint: Lightbulb, warning: TriangleAlert, success: CircleCheck }[notice.tone];
+  return (
+    <div role="status" className={`hint-notice flex min-w-0 items-center gap-2 overflow-x-auto whitespace-nowrap
+      rounded-xl border border-[color:var(--hint-edge)] px-3 text-xs font-semibold ${height} ${palette[notice.tone]}`}>
+      <Icon className="size-4 shrink-0" aria-hidden="true" />
+      {notice.text}
+    </div>
+  );
+}

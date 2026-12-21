@@ -83,3 +83,9 @@ export async function requestWordPlacements(
     measurement.end();
   }
 }
+
+export function boardDictionaryIssues(reason: unknown): string[] {
+  if (!(reason instanceof AnalysisRequestError)) return [];
+  const { issues } = reason;
+  return issues.every(issue => issue.includes("on the board is not in the word list.")) ? issues : [];
+}

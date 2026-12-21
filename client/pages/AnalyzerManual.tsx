@@ -57,7 +57,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import ScrabbleBoard from "@/components/ScrabbleBoard";
 import { useBoardEditor } from "@/hooks/useBoardEditor";
 import { useAnalyzerWarmup } from "@/hooks/useAnalyzerWarmup";
-import { AnalysisRequestError } from "@/lib/analyze-api";
+import { boardDictionaryIssues } from "@/lib/analyze-api";
 import { requestSharedAnalysis } from "@/lib/shared-analysis-cache";
 import {
   requestDefensiveForesight,
@@ -676,17 +676,12 @@ export default function AnalyzerManual() {
       return result;
     } catch (reason) {
       if (!stillCurrent()) return;
-      const isDictionaryMismatch =
-        reason instanceof AnalysisRequestError &&
-        reason.issues.length > 0 &&
-        reason.issues.every((issue) =>
-          issue.includes("on the board is not in the word list."),
-        );
-      if (isDictionaryMismatch && !allowInvalidBoardWords) {
+      const issues = boardDictionaryIssues(reason);
+      if (issues.length && !allowInvalidBoardWords) {
         setError(
           "Some existing board words are not recognized by the selected dictionary.",
         );
-        setDictionaryOverrideIssues(reason.issues);
+        setDictionaryOverrideIssues(issues);
       } else {
         setDictionaryOverrideIssues([]);
         setError(reason instanceof Error ? reason.message : "Analysis failed.");

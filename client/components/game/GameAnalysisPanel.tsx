@@ -10,7 +10,7 @@ import AnalysisSuggestions, {
 } from "@/components/analyzer/AnalysisSuggestions";
 import DictionaryWarningDialog from "@/components/DictionaryWarningDialog";
 import { Button } from "@/components/ui/button";
-import { AnalysisRequestError } from "@/lib/analyze-api";
+import { boardDictionaryIssues } from "@/lib/analyze-api";
 import { loadWordPlacements } from "@/lib/analyzer-analysis";
 import { analysisPositionKey, requestSharedAnalysis } from "@/lib/shared-analysis-cache";
 import { boardToAnalysisInput } from "@/lib/analysis-input";
@@ -50,15 +50,6 @@ type CachedAnalysisState = {
 };
 
 let cachedAnalysis: CachedAnalysisState | null = null;
-
-function dictionaryMismatch(issues: string[]): boolean {
-  return (
-    issues.length > 0 &&
-    issues.every((issue) =>
-      issue.includes("on the board is not in the word list."),
-    )
-  );
-}
 
 function rackSignature(value: string): string {
   return [...normalizeRack(value)].sort().join("");
@@ -197,9 +188,8 @@ export default function GameAnalysisPanel({
         onMoveSelectedRef.current?.(nextRecommendation);
       } catch (reason) {
         if (currentRequestId !== requestId.current) return;
-        const issues =
-          reason instanceof AnalysisRequestError ? reason.issues : [];
-        if (dictionaryMismatch(issues) && !allowInvalidBoardWords) {
+        const issues = boardDictionaryIssues(reason);
+        if (issues.length && !allowInvalidBoardWords) {
           setError(
             "Some existing board words are not recognized by the selected dictionaries.",
           );

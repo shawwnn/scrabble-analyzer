@@ -211,7 +211,7 @@ export default function AnalyzerManual() {
     () => getAnalysisWarnings(analyses),
     [analyses],
   );
-  const original = isCompact ? manualHintPosition(editor.board, editor.rack) : null;
+  const original = manualHintPosition(editor.board, editor.rack);
   const challengeKey = original ? analysisPositionKey(original.turn, original.request) : "";
   const [overrideKey, setOverrideKey] = useState("");
   useEffect(() => setOverrideKey(""), [challengeKey]);
@@ -938,7 +938,7 @@ export default function AnalyzerManual() {
     >
       <PlacementCycler
         message={
-          isCompact && hasRack && !challenge
+          hasRack && !challenge
             ? "Use seven or fewer tiles including your draft."
             : analyzing
             ? "Analyzing board…"
@@ -1256,7 +1256,12 @@ export default function AnalyzerManual() {
                 )}
               </section>
             </div>
-            {!isCompact && manualIndicator}
+            {!isCompact && (
+              <div className="grid min-w-0 grid-cols-1 items-center gap-2 xl:grid-cols-[minmax(0,1fr)_auto]">
+                {hints.strip() ?? manualIndicator}
+                {hints.desktop(false, analyzing)}
+              </div>
+            )}
             {selectedForesightPreview && (
               <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-primary/30 bg-primary/5 px-3 py-2 text-xs">
                 <p role="status" className="text-muted-foreground">

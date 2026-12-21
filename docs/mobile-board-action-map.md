@@ -213,7 +213,13 @@ alone does not. Desktop uses its existing sidebar and wide results sheet.
 
 ### Manual Board actions
 
-Compact Analyze uses the original board and full rack during a tentative play, including when the final
+At 1024 px and above, Hint (`hint`, Lightbulb) and Check (`check`, CircleCheck) sit by the board status.
+They sit below the strip until 1280 px to leave room for placement arrows.
+Use click, Enter or Space. Holding Hint has no Check gesture. Both need a usable rack and pause during
+analysis with a spinner. Check works before any clue. Feedback replaces the strip for five seconds.
+The shared recap returns focus to Hint on dismissal. Changing layout preserves progress.
+
+Manual Analyze uses the original board and full rack during a tentative play, including when the final
 tile is on the board. It keeps the draft intact. Accepted dictionary overrides apply to that position only.
 
 | Action ID                              | Icon and surface                                                                                                        | Availability, nested flow, and return                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |

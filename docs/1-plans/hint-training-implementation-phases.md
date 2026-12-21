@@ -693,3 +693,13 @@ Clue revisions and hold animations remain separate proposals.
 
 - R1 (45) Add progress around the compact bulb using the Check timer. Test taps, cancellation and completion.
 - R2 (0) Verify compact Manual and Game layouts, reduced motion and desktop separation. Record evidence.
+
+### R2 verification
+
+- R1 `56a1d3e` passed six timer tests and typecheck. The progress ring shares the two-second Check duration.
+- Local Chrome at 360 × 800 in light mode showed a half-filled ring after about one second on Manual.
+  Early release cleared it silently. A complete hold checked REJOINS for 94 points in the Top 3.
+  A following tap gave the first clue. The button stayed in place.
+- At 768 × 1024 on the dark opponent turn, sliding out canceled progress and reduced motion showed
+  a steady ring. At 1320 px the separate desktop Check remained visible.
+- Browser simulation only. No physical device or production checks. Clue revisions remain pending.

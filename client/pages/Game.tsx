@@ -1936,6 +1936,14 @@ function PersistedActionGameShell({
       description: "Choose tiles, adjust the draft, or get a move suggestion.",
       icon: Hand,
       actions: [
+        ...(currentPlayer?.role === "user" && !isCompleted && !navigation.isHistorical ? [{
+          id: "foresight",
+          label: foresightMode === "defensive" ? "Defensive Foresight" : "Foresight",
+          icon: isForesightBusy(foresightStage) ? LoaderCircle : Telescope,
+          description: isForesightBusy(foresightStage) ? "Working…" : undefined,
+          disabled: !canPlay || !analysisRack.length,
+          onSelect: runSelectedForesight,
+        }] : []),
         {
           id: "quick-place",
           label: "Pick a tile",
@@ -2132,23 +2140,6 @@ function PersistedActionGameShell({
   ];
 
   const compactForesight = usesAnalysisOverlay && currentPlayer?.role === "user";
-  const mobileForesightAction =
-    currentPlayer?.role === "user"
-      ? {
-          id: "foresight",
-          label:
-            foresightMode === "defensive" ? "Defensive Foresight" : "Foresight",
-          shortLabel: foresightMode === "defensive" ? "Defense" : "Foresight",
-          icon: Telescope,
-          iconNode: isForesightBusy(foresightStage) ? (
-            <LoaderCircle className="h-5 w-5 animate-spin" aria-hidden="true" />
-          ) : undefined,
-          tone: "analysis" as const,
-          title: "Run selected Foresight mode",
-          disabled: !canAct || !analysisRack.length || userNeedsRackTiles,
-          onClick: runSelectedForesight,
-        }
-      : undefined;
   const mobileOpponentRackAction =
     currentPlayer?.role === "opponent"
       ? {
@@ -2744,9 +2735,10 @@ function PersistedActionGameShell({
       <MobileBoardActionBar
         mobileBreakpoint="xl"
         sticky={!isCompleted && !navigation.isHistorical}
-        indicator={usesAnalysisOverlay && !isCompleted && !navigation.isHistorical && (
+        hint={usesAnalysisOverlay && training && currentPlayer.role === "user" && hints.button(!canPlay, analysisBusy)}
+        indicator={usesAnalysisOverlay && !isCompleted && !navigation.isHistorical && (hints.strip ?? (
           <LastMoveIndicator status={gameStatusMessage} className="h-11 min-h-11" preview={placementControls} />
-        )}
+        ))}
         menuAsDrawer={isMobile}
         mobileLayout="single-row"
         secondary={
@@ -2794,7 +2786,7 @@ function PersistedActionGameShell({
           !isCompleted && !navigation.isHistorical
             ? currentPlayer?.role === "opponent"
               ? mobileOpponentRackAction
-              : mobileForesightAction
+              : undefined
             : undefined
         }
         trailingActions={

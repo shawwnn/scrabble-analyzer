@@ -31,14 +31,15 @@ This is a design and implementation map, not a replacement for automated tests. 
 The Ongoing Game mobile action bar is a single persistent row. On both turns,
 the primary action is the largest rectangular button and visibly says exactly
 **Submit** when a play can be recorded, with no icon in that state.
-`Menu`, `Analyze`/`Results`, `Tile Bag`, and `Foresight` are compact square
-icon actions, with **Submit** in the middle and **Tile Bag** at the far right
-on both turns. On the opponent's turn, the fourth square is **Type tiles**
-(`Keyboard`) instead of Foresight. While the user's rack needs tiles, the green
+On your live turn the square actions are Menu, Hint, Analyze or Results, and Tile Bag.
+Hint (`hint`, Lightbulb) follows the Manual tap, hold, feedback and recap behavior.
+It follows Analyze eligibility, spins while loading and is hidden on read-only, historical or completed turns.
+On the opponent's turn the fourth square is Type tiles (Keyboard).
+While the user's rack needs tiles, the green
 primary action remains `Add N tiles` (`Keyboard`); Tile Bag remains available
 for checking the live inventory.
 `Analyze` uses the blue treatment with `Sparkles` or `ArrowLeft`. `Foresight`
-uses the blue treatment and `Telescope` icon across mobile, tablet, and desktop.
+uses the Telescope in Menu → Build your move on your compact turn.
 
 `Shuffle` and the user's contextual `Type tiles`/`Tile swap` action live under
 the `Rack actions` group inside the hamburger menu. Labels truncate within
@@ -344,9 +345,9 @@ Submit play
 Contextual mobile actions:
 
 ```text
-Menu       Analyze disabled              Add N tiles ⌨   Tile Bag 📦 (user rack needs tiles)
-Menu       Analyze ✨ / ← Results         Draw N ⌨       Tile Bag 📦 (valid play needs replacements)
-Menu       Analyze ✨ / ← Results         Submit          Foresight 🔭  Tile Bag 📦 (user turn)
+Menu  Hint disabled  Analyze disabled              Add N tiles ⌨   Tile Bag 📦 (user rack needs tiles)
+Menu  Hint  Analyze ✨ / ← Results         Draw N ⌨       Tile Bag 📦 (valid play needs replacements)
+Menu  Hint  Analyze ✨ / ← Results         Submit          Tile Bag 📦 (user turn)
 Menu       Analyze ✨ / ← Results         Submit          Type tiles ⌨  Tile Bag 📦 (opponent)
 
 Menu → Rack actions:
@@ -370,8 +371,8 @@ Menu → Rack actions:
   while replenishment is pending, when the rack is empty, or while the user
   still needs to add available tiles. It is hidden on historical or completed
   turns. Dismiss the drawer or sheet to return to the board.
-- `Foresight` (`foresight`, `Telescope`) is the blue square trailing action at
-  the far right beside the primary turn action. Its inline panel contains the Offensive /
+- `Foresight` (`foresight`, `Telescope`) is inside Menu → Build your move on your compact turn.
+  Its results drawer contains the Offensive /
   Defensive mode selector. Offensive reuses the current deep-analysis path.
   Defensive requires a completed Analyze result; on the user's turn it also
   requires a selected analyzed placement, while an opponent turn requires a
@@ -502,10 +503,6 @@ These actions are part of the board/rack interaction rather than the grouped men
   navigable.
 - Shuffle is adjacent to Exchange in desktop Turn actions and appears under
   **Rack actions** on mobile and tablet.
-- Foresight is also available beside the primary turn action on the ongoing
-  mobile/tablet bar. It invokes the selected mode and returns to the board
-  with the inline result panel expanded.
-
 ### Ongoing Game dialogs and return paths
 
 | Flow                          | Nested actions                                                                                                                                                                                                         | Return path                                                                                                                                        |

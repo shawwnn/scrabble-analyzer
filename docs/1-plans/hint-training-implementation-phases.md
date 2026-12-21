@@ -1,6 +1,6 @@
 # Hint training implementation phases
 
-Branch `feature/hint-training` · Planning baseline `bb637c0` · Group F approved and in progress.
+Branch `feature/hint-training` · Planning baseline `bb637c0` · Group F complete. Paused for mobile review before G.
 Use [the decision log](../hint-training-decisions.md) for D1–D26. D26 settles the older Q4 row.
 Leave that document unchanged. Record future phase results here or in the corresponding local commit.
 
@@ -486,40 +486,64 @@ Depends on E. Deliver mobile controls first and verify tablet parity before desk
 
 Each child below has a maximum of 50 changed source and test lines. Record results in local commits.
 F1.1 covers gesture timing, F1.2 pointer handling. F2a.1 adds bar slots, F2a.2i extracts Manual preview props,
-F2a.2ii moves Manual status,
-F2a.3 moves live Game status. F2b.1 handles timed feedback, F2c.1 colors and motion, F2d.1 recap.
+F2a.2ii moves Manual status, F2a.3 moves live Game status.
+F2b.1 handles timed feedback, F2c.1 colors and motion, F2d.1 recap.
 F2e.1 distinguishes validation failures. F2e.2 formats results. F2e.3 binds a session to the position.
 F2e.4 connects feedback and gestures. F3.1 aligns Manual requests, F3.2 moves Foresight and adds Hint.
 F4a.1 connects Game training, F4a.2 moves Foresight. F4b.1 covers opponent input and F4b.2 verifies play.
 Use focused browser checks for component interactions and record any additional splits before editing.
 
-- [ ] F1 (40) Wire tap and two-second hold separately. Test cancellation, idle time and release after a hold.
+- [x] F1 (40) Wire tap and two-second hold separately. Test cancellation, idle time and release after a hold.
   Tune the quick-tap cutoff on touch devices. Test release at one second and just before two seconds,
   pointer cancellation and a completed hold. Suppress any follow-up click after a canceled or completed hold.
-- [ ] F2a (40) Place the indicator above the buttons in one sticky container. Preserve the lower caption.
-- [ ] F2b (40) Restore strip content after five seconds. Test rapid retries, previews and stale timers.
-- [ ] F2c (40) Verify the hint tint, elevation, fades and restoration in light, dark and reduced-motion modes.
-- [ ] F2d (35) Verify recap stays open past five seconds, dismisses manually and reopens on the next tap.
-- [ ] F2e (45) Distinguish blank, placement and dictionary failures in the existing validation path.
-  Test the E2.9 messages and unchanged progress. The current invalid status combines these failures.
-- [ ] F3 (40) Connect Manual Board. Verify unaided Check, Hint, Analyze and recap without editing the draft.
-- [ ] F4a (40) Connect your live turn. Verify turn changes and unchanged submission behavior.
-- [ ] F4b.1 (45) Apply E2.12. Verify both primary actions, Menu corrections and placing the last tile.
-- [ ] F4b.2 (40) Connect the opponent’s live turn. Test a partial rack, pending tiles and one shared search.
+- [x] F2a (40) Place the indicator above the buttons in one sticky container. Preserve the lower caption.
+- [x] F2b (40) Restore strip content after five seconds. Test rapid retries, previews and stale timers.
+- [x] F2c (40) Verify the hint tint, elevation, fades and restoration in light, dark and reduced-motion modes.
+- [x] F2d (35) Verify recap stays open past five seconds, dismisses manually and reopens on the next tap.
+- [x] F2e (45) Distinguish blank, placement and dictionary failures in the existing validation path.
+  Test the E2.9 messages and unchanged progress. Verify separate placement and invalid-word statuses.
+- [x] F3 (40) Connect Manual Board. Verify unaided Check, Hint, Analyze and recap without editing the draft.
+- [x] F4a (40) Connect your live turn. Verify turn changes and unchanged submission behavior.
+- [x] F4b.1 (45) Apply E2.12. Verify both primary actions, Menu corrections and placing the last tile.
+- [x] F4b.2 (40) Connect the opponent’s live turn. Test a partial rack, pending tiles and one shared search.
   Check must leave the bag and observed play intact. Verify progress resets when the active player changes.
-- [ ] F4c.1 (25) Match the 28 px Game preview height during feedback. Recheck for button movement.
-- [ ] F4c.2 (35) Isolate progress by player and clear it on deliberate resets. Check oversized Manual drafts.
-- [ ] F4c.3 (45) Apply D10 only when the remaining clue candidates agree on the exclusive dictionary.
-- [ ] F4c.4 (40) Check hold cancellation, menu busy states and narrow type sizes.
+- [x] F4c.1 (25) Match the 28 px Game preview height during feedback. Recheck for button movement.
+- [x] F4c.2 (35) Isolate progress by player and clear it on deliberate resets. Check oversized Manual drafts.
+- [x] F4c.3 (45) Apply D10 only when the remaining clue candidates agree on the exclusive dictionary.
+- [x] F4c.4 (40) Check hold cancellation, menu busy states and narrow type sizes.
 - [x] F4c.5 (25) Verify the invalid-word status against the real Analyze response for RIAN.
-- [ ] F4c.6 (25) Restore focus to Hint after closing a recap. The first browser pass returned focus to body.
-- [ ] F5 (0) Inspect narrow phones and tablets in both orientations. Record clipping, control reach and focus.
+- [x] F4c.6 (25) Restore focus to Hint after closing a recap. The first browser pass returned focus to body.
+- [x] F5 (0) Inspect narrow phones and tablets in both orientations. Record clipping, control reach and focus.
 
 At 320 × 568 and 375 × 667, verify the final board row and all rack tiles can scroll clear of the sticky
 area. Check safe-area insets, text enlargement, long clues, preview arrows and a wrapping Game instruction.
 Verify the compact indicator appears once and the desktop layout stays unchanged.
 
 Exit when both boards preserve rack placement, navigation, feedback and hidden answers. Pause for mobile review.
+
+### F5 — Local verification and handoff
+
+- F0–F4c.6 span `392a653` through `93fee06`. Run `git log --oneline 32b4eb6..93fee06` for each phase ID,
+  commit and change. Each implementation commit is within 50 changed source and test lines.
+- Passed TypeScript and 168 tests across 22 files. Used the Group D focused command above with
+  `client/lib/game-` covering all Game suites. The route suite required local listener access.
+- Isolated Chrome guest sessions exercised Manual, your live turn and the opponent turn. Checked widths
+  320, 360, 361, 375, 390, 430, 568, 667, 768, 1023, 1024, 1279 and 1280 CSS px in 39 combinations.
+  No page or compact row overflow. Five direct actions on compact layouts. Verified rack clearance after
+  scrolling at 320 × 568 and 375 × 667, wrapping instructions and the two different desktop boundaries.
+- At 320 px with 125% root text, primary labels initially clipped. F4c.4 fixed all three rows. At 150%
+  the long clue scrolled horizontally. Checked light, dark, five-second animation and reduced motion.
+  The 350 ms quick-tap cutoff is an implementation choice. A one-second hold and touch cancellation
+  revealed nothing. A two-second hold checked before clue one. Unit tests cover release at 1999 ms.
+- Manual and Game restored TRAINER placement 2 of 14 with no movement after F4c.1. A newer clue
+  survived the prior timeout. The recap stayed open beyond five seconds, reopened and returned focus.
+  Reloading the practice game restored progress. Reopening the menu did not consume a clue.
+- Manual and opponent JOIN tests kept the draft after Check and reused one Analyze search, including
+  after placing all tiles. Confirmed a simulated opponent play using the existing guest confirmation.
+  The next player saw fresh feedback. No authenticated game or remote data was changed.
+- Limitations. Signed-in interaction, physical devices and nonzero safe-area insets were not exercised.
+  Chrome emulation used a zero inset. Keyboard and screen reader alternatives remain deferred per E2.15.
+  Group G adds desktop controls after approval. Group H covers the full suite and production build.
 
 ## G — Add desktop Check
 

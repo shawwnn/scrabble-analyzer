@@ -667,3 +667,14 @@ Start after Groups A–H are implemented, verified and accepted. Keep these ques
 - Should the original move and score stay hidden until the player checks an attempt or requests a reveal?
 - Should a completed game open at a selected turn or offer a sequence of challenges?
 - Should replay progress resume per game and turn or restart each time?
+
+## P — Check the visible placement before submission
+
+Approved after production review. Work locally on `codex/check-visible-placement` before Group I.
+Clue revisions and hold animations remain separate proposals.
+
+- P1 (45) Show the verified main word, actual score and target result. Check the full REJOINS message
+  in the rendered strip and retain the exact gap below the cutoff.
+- P2 (45) Check the current Manual preview when displayed, otherwise the unsubmitted rack draft.
+  Test JOINERS played down H2–H8, an empty attempt and restoration of the previous draft.
+- P3 (0) Verify both paths in the compact UI and record test evidence.

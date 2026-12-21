@@ -25,13 +25,13 @@ export default function GameSummaryRow({
   return (
     <article
       className={cn(
-        "group relative flex items-center gap-3 p-3 transition",
+        "tablet-game-row group relative flex items-center gap-3 p-3 transition",
         "hover:bg-muted/35 sm:gap-4 sm:px-4 sm:py-3.5",
       )}
     >
       <Link
         to={href}
-        className="flex min-w-0 flex-1 items-center gap-3 pr-20 sm:gap-4 sm:pr-24"
+        className="tablet-game-link flex min-w-0 flex-1 items-center gap-3 pr-20 sm:gap-4 sm:pr-24"
       >
         <div
           className={cn(
@@ -63,7 +63,7 @@ export default function GameSummaryRow({
         />
       </Link>
       {actions && (
-        <div className="absolute right-3 top-2 flex items-center gap-1 sm:right-4 sm:top-3">
+        <div className="tablet-game-actions absolute right-3 top-2 flex items-center gap-1 sm:right-4 sm:top-3">
           {actions}
         </div>
       )}

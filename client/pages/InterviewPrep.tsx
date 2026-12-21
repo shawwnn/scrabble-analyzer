@@ -10,6 +10,7 @@ import { useState } from "react";
 import { useAuth } from "@/auth/AuthProvider";
 import { Button } from "@/components/ui/button";
 import PageHeader from "@/components/PageHeader";
+import TabletDisclosure from "@/components/TabletDisclosure";
 import {
   randomInterviewQuestion,
   type InterviewQuestion,
@@ -164,7 +165,7 @@ export default function InterviewPrep() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="tablet-interview space-y-6">
       <PageHeader
         eyebrow="Interview Prep"
         title="Explain the code with confidence"
@@ -177,7 +178,7 @@ export default function InterviewPrep() {
         }
       />
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(17rem,0.38fr)]">
+      <div className="tablet-interview-layout grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(17rem,0.38fr)]">
         <div className="space-y-6">
           <QuestionCard
             question={question}
@@ -187,46 +188,48 @@ export default function InterviewPrep() {
             onOptionChange={setSelectedOption}
           />
 
-          <section className="rounded-2xl border border-amber-200 bg-amber-50/70 p-5 dark:border-amber-900/70 dark:bg-amber-950/20 md:p-6">
-            <div className="flex items-start gap-3">
-              <Lightbulb
-                className="mt-0.5 h-5 w-5 shrink-0 text-amber-600 dark:text-amber-400"
-                aria-hidden="true"
-              />
-              <div className="min-w-0">
-                <h2 className="font-bold">Build the answer first</h2>
-                <p className="mt-1 text-sm leading-6 text-muted-foreground">
-                  Hints point you toward the relevant concept or file. They do
-                  not state the answer for you.
-                </p>
-                <div className="mt-4 space-y-2" aria-live="polite">
-                  {question.hints.slice(0, hintCount).map((hint, index) => (
-                    <p
-                      key={hint}
-                      className="flex gap-2 text-sm leading-6 text-foreground"
+          <TabletDisclosure title="Hints and guidance">
+            <section className="rounded-2xl border border-amber-200 bg-amber-50/70 p-5 dark:border-amber-900/70 dark:bg-amber-950/20 md:p-6">
+              <div className="flex items-start gap-3">
+                <Lightbulb
+                  className="mt-0.5 h-5 w-5 shrink-0 text-amber-600 dark:text-amber-400"
+                  aria-hidden="true"
+                />
+                <div className="min-w-0">
+                  <h2 className="font-bold">Build the answer first</h2>
+                  <p className="mt-1 text-sm leading-6 text-muted-foreground">
+                    Hints point you toward the relevant concept or file. They do
+                    not state the answer for you.
+                  </p>
+                  <div className="mt-4 space-y-2" aria-live="polite">
+                    {question.hints.slice(0, hintCount).map((hint, index) => (
+                      <p
+                        key={hint}
+                        className="flex gap-2 text-sm leading-6 text-foreground"
+                      >
+                        <span className="font-bold text-amber-700 dark:text-amber-300">
+                          {index + 1}.
+                        </span>
+                        <span>{hint}</span>
+                      </p>
+                    ))}
+                  </div>
+                  {hintCount < question.hints.length && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="mt-4 border-amber-300 bg-transparent dark:border-amber-800"
+                      onClick={() => setHintCount((count) => count + 1)}
                     >
-                      <span className="font-bold text-amber-700 dark:text-amber-300">
-                        {index + 1}.
-                      </span>
-                      <span>{hint}</span>
-                    </p>
-                  ))}
+                      <Lightbulb aria-hidden="true" />
+                      Reveal next hint
+                    </Button>
+                  )}
                 </div>
-                {hintCount < question.hints.length && (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    className="mt-4 border-amber-300 bg-transparent dark:border-amber-800"
-                    onClick={() => setHintCount((count) => count + 1)}
-                  >
-                    <Lightbulb aria-hidden="true" />
-                    Reveal next hint
-                  </Button>
-                )}
               </div>
-            </div>
-          </section>
+            </section>
+          </TabletDisclosure>
 
           <div className="flex flex-wrap items-center gap-3">
             <Button
@@ -257,37 +260,39 @@ export default function InterviewPrep() {
           )}
         </div>
 
-        <aside className="h-fit rounded-2xl border border-border bg-card p-5 shadow-sm md:p-6">
-          <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-            Repository anchors
-          </p>
-          <p className="mt-2 text-sm leading-6 text-muted-foreground">
-            Use these files to verify your explanation after you have tried to
-            answer.
-          </p>
-          <ul className="mt-4 space-y-3">
-            {question.repositoryAnchors.map((anchor) => (
-              <li key={anchor} className="flex items-start gap-2 text-xs">
-                <FileCode2
-                  className="mt-0.5 h-4 w-4 shrink-0 text-primary"
-                  aria-hidden="true"
-                />
-                <code className="break-all text-muted-foreground">
-                  {anchor}
-                </code>
-              </li>
-            ))}
-          </ul>
-          <Button
-            type="button"
-            variant="ghost"
-            className="mt-5 w-full justify-between"
-            onClick={nextQuestion}
-          >
-            Try another question
-            <ChevronRight aria-hidden="true" />
-          </Button>
-        </aside>
+        <TabletDisclosure title="Repository references">
+          <aside className="h-fit rounded-2xl border border-border bg-card p-5 shadow-sm md:p-6">
+            <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+              Repository anchors
+            </p>
+            <p className="mt-2 text-sm leading-6 text-muted-foreground">
+              Use these files to verify your explanation after you have tried to
+              answer.
+            </p>
+            <ul className="mt-4 space-y-3">
+              {question.repositoryAnchors.map((anchor) => (
+                <li key={anchor} className="flex items-start gap-2 text-xs">
+                  <FileCode2
+                    className="mt-0.5 h-4 w-4 shrink-0 text-primary"
+                    aria-hidden="true"
+                  />
+                  <code className="break-all text-muted-foreground">
+                    {anchor}
+                  </code>
+                </li>
+              ))}
+            </ul>
+            <Button
+              type="button"
+              variant="ghost"
+              className="mt-5 w-full justify-between"
+              onClick={nextQuestion}
+            >
+              Try another question
+              <ChevronRight aria-hidden="true" />
+            </Button>
+          </aside>
+        </TabletDisclosure>
       </div>
     </div>
   );

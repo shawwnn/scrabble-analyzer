@@ -1281,3 +1281,106 @@
     overflow-y: auto;
   }
 }
+
+/* Supporting pages retain their normal layouts outside touch tablets. */
+.tablet-shell .tablet-dashboard-intro {
+  padding: 1.25rem;
+}
+
+.tablet-shell .tablet-dashboard-card {
+  padding: 1rem;
+}
+
+.tablet-shell .tablet-dashboard-card h3 {
+  margin-top: 0.75rem;
+}
+
+.tablet-shell .tablet-dashboard-card > span:last-child {
+  margin-top: 0.75rem;
+}
+
+.tablet-shell .tablet-game-list {
+  max-height: max(200px, calc(100dvh - 300px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.tablet-shell .tablet-game-row {
+  gap: 0.75rem;
+  padding: 0.5rem 0.75rem;
+}
+
+.tablet-shell .tablet-game-link {
+  padding-right: 0;
+}
+
+.tablet-shell .tablet-game-actions {
+  position: static;
+  flex-shrink: 0;
+}
+
+.tablet-shell .tablet-game-actions button {
+  width: 2.5rem;
+  height: 2.5rem;
+}
+
+.tablet-shell .tablet-upload section,
+.tablet-shell .tablet-status-page > section {
+  padding: 1rem;
+  gap: 1rem;
+}
+
+.tablet-shell .tablet-upload section > img {
+  width: 5rem;
+  height: 4rem;
+}
+
+.tablet-shell .tablet-upload section > div {
+  margin-top: 0.75rem;
+  gap: 0.75rem;
+}
+
+.tablet-shell .tablet-upload section > div > div {
+  padding: 1rem;
+}
+
+.tablet-shell .tablet-upload section button {
+  padding: 0.75rem 1.5rem;
+  font-size: 1rem;
+}
+
+.tablet-shell .tablet-status-page section ol > li {
+  padding-bottom: 0.75rem;
+  gap: 0.75rem;
+}
+
+.tablet-shell .tablet-status-page section ol > li:last-child {
+  padding-bottom: 0;
+}
+
+.tablet-shell .tablet-status-page section ol > li > [aria-hidden="true"] {
+  display: none;
+}
+
+.tablet-shell .tablet-settings {
+  max-width: 52rem;
+}
+
+.tablet-shell .tablet-settings > section {
+  padding: 1.25rem;
+}
+
+.tablet-shell .tablet-interview .tablet-interview-layout {
+  gap: 1rem;
+}
+
+.tablet-shell .tablet-interview-layout section {
+  padding: 1rem;
+}
+
+@media (min-width: 1000px) and (orientation: landscape) {
+  .tablet-shell .tablet-interview-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(230px, 0.4fr);
+    align-items: start;
+  }
+}

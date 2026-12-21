@@ -2,6 +2,7 @@ import { Clock3, Pin, PinOff, Plus, Search, Trash2, Users } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/auth/AuthProvider";
+import { useIsTablet } from "@/hooks/use-tablet";
 import DeleteGameDialog from "@/components/DeleteGameDialog";
 import GameSummaryRow from "@/components/GameSummaryRow";
 import PageHeader from "@/components/PageHeader";
@@ -20,6 +21,7 @@ type GameFilter = "all" | "user" | "opponent";
 
 export default function OngoingGames() {
   const { user } = useAuth();
+  const isTablet = useIsTablet();
   const [games, setGames] = useState<UserGameSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -195,7 +197,9 @@ export default function OngoingGames() {
       {!loading && !error && !games.length && <EmptyState />}
       {!loading && !error && visibleGames.length > 0 && (
         <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
-          <div className="divide-y divide-border">
+          <div className="tablet-game-list divide-y divide-border"
+            role={isTablet ? "region" : undefined} aria-label={isTablet ? "Ongoing games list" : undefined}
+            tabIndex={isTablet ? 0 : undefined}>
             {visibleGames.map((game) => {
               const pinLabel = `${game.isPinned ? "Unpin" : "Pin"} game against ${game.opponentName}`;
               return (

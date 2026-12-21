@@ -37,7 +37,7 @@ export default function AnalyzerUpload() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="tablet-upload space-y-6">
       <PageHeader
         eyebrow="Screenshot analysis"
         title="Upload a board"

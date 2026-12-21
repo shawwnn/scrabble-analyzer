@@ -1,6 +1,7 @@
 import { CalendarDays, Search, Trash2, Trophy } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/auth/AuthProvider";
+import { useIsTablet } from "@/hooks/use-tablet";
 import DeleteGameDialog from "@/components/DeleteGameDialog";
 import GameSummaryRow from "@/components/GameSummaryRow";
 import { Button } from "@/components/ui/button";
@@ -14,6 +15,7 @@ import type { UserGameSummary } from "@shared/game";
 
 export default function History() {
   const { user } = useAuth();
+  const isTablet = useIsTablet();
   const [games, setGames] = useState<UserGameSummary[]>([]);
   const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(true);
@@ -123,7 +125,9 @@ export default function History() {
           </div>
         )}
         {!loading && !error && (
-          <div className="divide-y divide-border">
+          <div className="tablet-game-list divide-y divide-border"
+            role={isTablet ? "region" : undefined} aria-label={isTablet ? "Game history list" : undefined}
+            tabIndex={isTablet ? 0 : undefined}>
             {filtered.map((game) => (
               <GameSummaryRow
                 key={game.id}

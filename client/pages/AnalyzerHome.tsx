@@ -25,8 +25,8 @@ const actions = [
 
 export default function AnalyzerHome() {
   return (
-    <section className="space-y-6">
-      <div className="rounded-2xl border border-border bg-card p-6 shadow-sm md:p-8">
+    <section className="tablet-dashboard space-y-6">
+      <div className="tablet-dashboard-intro rounded-2xl border border-border bg-card p-6 shadow-sm md:p-8">
         <div className="flex items-start gap-3">
           <span className="grid h-10 w-10 place-items-center rounded-xl bg-primary text-primary-foreground">
             <ScanLine className="h-5 w-5" />
@@ -51,7 +51,7 @@ export default function AnalyzerHome() {
             key={to}
             to={to}
             className={cn(
-              "group rounded-2xl border border-border bg-card p-5 shadow-sm transition",
+              "tablet-dashboard-card group rounded-2xl border border-border bg-card p-5 shadow-sm transition",
               "hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-md",
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
             )}

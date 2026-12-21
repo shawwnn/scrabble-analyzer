@@ -6,7 +6,7 @@ export default function Settings() {
   const { theme, setTheme } = useTheme();
 
   return (
-    <div className="mx-auto max-w-3xl space-y-8">
+    <div className="tablet-settings mx-auto max-w-3xl space-y-8">
       <PageHeader
         eyebrow="Preferences"
         title="Choose your theme"

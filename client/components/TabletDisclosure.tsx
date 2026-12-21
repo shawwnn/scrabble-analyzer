@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { useIsTablet } from "@/hooks/use-tablet";
 
-export default function TabletReferenceDetails({
+export default function TabletDisclosure({
   title,
   children,
 }: {

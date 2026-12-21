@@ -97,21 +97,23 @@ Decision points for Phases 3–4
 
 ### 5.1 — Lists and Dashboard
 
-- [ ] Keep Dashboard cards in a row when labels fit.
-- [ ] Compact game and history rows while retaining search and detail access.
-- [ ] Let long lists scroll naturally with a clear route back to the list.
+- [x] Keep Dashboard cards in a row when labels fit.
+- [x] Compact game and history rows while retaining search and detail access.
+- [x] Give long lists a bounded, keyboard-accessible scrolling area.
 
 ### 5.2 — Upload and Status
 
-- [ ] Reduce excess upload spacing on short tablet screens.
-- [ ] Keep processing progress, errors, and retry actions visible.
-- [ ] Review loading, empty, and Not Found states using shared components.
+- [x] Reduce upload spacing on tablets.
+- [x] Compact processing progress, errors, and retry surfaces.
+- [x] Review shared loading, empty, and Not Found surfaces.
 
 ### 5.3 — Settings and Interview Prep
 
-- [ ] Keep theme options compact and readable.
-- [ ] Show question navigation alongside the answer when space permits.
-- [ ] Collapse supporting references when they push the main task below the fold.
+- [x] Keep theme options compact and readable.
+- [x] Place supporting material beside the question in wider landscape layouts.
+- [x] Collapse hints and repository references on tablets.
+
+Guest previews at 768 × 1024 and 1024 × 768 fit without horizontal overflow. Populated lists and signed-in Interview Prep still need review.
 
 Decision points for Phase 5
 

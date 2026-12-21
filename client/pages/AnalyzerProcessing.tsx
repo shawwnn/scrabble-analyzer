@@ -10,7 +10,7 @@ export default function AnalyzerProcessing() {
   const total = PROCESSING_STAGES.length;
 
   return (
-    <div className="space-y-6">
+    <div className="tablet-status-page space-y-6">
       <PageHeader
         eyebrow="Screenshot analysis"
         title="Processing screenshot"

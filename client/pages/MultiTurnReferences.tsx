@@ -20,7 +20,7 @@ import { formatCoordinate, parseCoordinate } from "@shared/coordinates";
 import { tilePoints } from "@shared/tiles";
 import type { ReferenceNotes } from "@shared/reference-notes";
 import ReferenceMobileActions from "@/components/ReferenceMobileActions";
-import TabletReferenceDetails from "@/components/TabletReferenceDetails";
+import TabletDisclosure from "@/components/TabletDisclosure";
 import ReferenceQuickEditor, { type ReferencePanel } from "@/components/ReferenceQuickEditor";
 import { ArrowLeft, ArrowRight, Download, FileText, ListPlus, Pencil,
   RotateCcw, ShieldCheck, Trash2, Type } from "lucide-react";
@@ -824,40 +824,40 @@ export default function MultiTurnReferences() {
                 )}
               </div>
             </div>
-            <TabletReferenceDetails title="View recorded alternatives">
-            <section className="min-w-0 overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
-              <div className="border-b border-border p-4">
-                <h2 className="text-lg font-bold">Recorded alternatives</h2>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  Evidence shown in the captured reference UI; not yet an engine
-                  comparison.
-                </p>
-              </div>
-              <div className="divide-y divide-border">
-                {turn.alternatives.map((alternative) => (
-                  <div
-                    key={`${alternative.rank}-${alternative.word}-${alternative.score}`}
-                    className={`grid grid-cols-[3rem_minmax(0,1fr)_5rem] items-center gap-3 p-4 ${alternative.played ? "bg-primary/5" : ""}`}
-                  >
-                    <span className="text-sm font-semibold text-muted-foreground">
-                      #{alternative.rank}
-                    </span>
-                    <span className="font-bold">
-                      {alternative.word}
-                      {alternative.played && (
-                        <span className="ml-2 rounded bg-primary/10 px-2 py-0.5 text-[10px] font-bold text-primary">
-                          PLAYED
-                        </span>
-                      )}
-                    </span>
-                    <span className="text-right font-extrabold text-primary">
-                      {alternative.score}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </section>
-            </TabletReferenceDetails>
+            <TabletDisclosure title="View recorded alternatives">
+              <section className="min-w-0 overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
+                <div className="border-b border-border p-4">
+                  <h2 className="text-lg font-bold">Recorded alternatives</h2>
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    Evidence shown in the captured reference UI; not yet an engine
+                    comparison.
+                  </p>
+                </div>
+                <div className="divide-y divide-border">
+                  {turn.alternatives.map((alternative) => (
+                    <div
+                      key={`${alternative.rank}-${alternative.word}-${alternative.score}`}
+                      className={`grid grid-cols-[3rem_minmax(0,1fr)_5rem] items-center gap-3 p-4 ${alternative.played ? "bg-primary/5" : ""}`}
+                    >
+                      <span className="text-sm font-semibold text-muted-foreground">
+                        #{alternative.rank}
+                      </span>
+                      <span className="font-bold">
+                        {alternative.word}
+                        {alternative.played && (
+                          <span className="ml-2 rounded bg-primary/10 px-2 py-0.5 text-[10px] font-bold text-primary">
+                            PLAYED
+                          </span>
+                        )}
+                      </span>
+                      <span className="text-right font-extrabold text-primary">
+                        {alternative.score}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            </TabletDisclosure>
           </div>
 
           <TurnPager

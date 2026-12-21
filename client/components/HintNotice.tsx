@@ -27,7 +27,7 @@ export function HintStrip({ notice, height }: { notice: HintNotice; height: stri
     <div role="status" className={`hint-notice flex min-w-0 items-center gap-2 overflow-x-auto whitespace-nowrap
       rounded-xl border border-[color:var(--hint-edge)] px-3 text-xs font-semibold ${height} ${palette[notice.tone]}`}>
       <Icon className="size-4 shrink-0" aria-hidden="true" />
-      <ClueText text={notice.text} />
+      {notice.tone === "hint" ? <ClueText text={notice.text} /> : notice.text}
     </div>
   );
 }

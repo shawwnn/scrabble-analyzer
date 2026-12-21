@@ -127,7 +127,9 @@ in place of the status and arrows. Swipe to read long text. The current preview 
 An exclusive dictionary badge appears only when all remaining matching results have the same label.
 After the final clue, tap again for the full recap. Dismiss or choose Return to board to refocus Hint.
 Hold for two seconds to Check even before the first clue. Releasing a hold early cancels silently.
-Check shows feedback in the same strip without advancing, revealing results or editing the draft.
+Check verifies the tentative move before submission. It shows the main word, points and target result,
+for example **REJOINS · 94 pts · Top 3 ✓**. Top 3 includes ties at the third score. Below target,
+show the exact shortfall. Check never submits, advances a clue, opens results or edits the draft.
 **Pick tile** stays inside Menu → Build this position. **Edit rack** stays beside
 the current seven-tile rack and is not duplicated in the primary action row.
 Tile Bag opens the read-only unseen/seen inventory while keeping the board and

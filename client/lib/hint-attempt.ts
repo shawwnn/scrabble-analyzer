@@ -31,7 +31,7 @@ export function validateHintAttempt(data: AnalyzeResponse, tiles: PlacedTile[]) 
   if (!lists.some(words => draft.words.every(word => words.includes(word)))) {
     return { status: "invalid-word" } as const;
   }
-  return { status: "valid", score: draft.score } as const;
+  return { status: "valid", score: draft.score, word: draft.words[0] } as const;
 }
 
 /** Use the original cutoff, even after the clues have narrowed to one placement. */
@@ -55,5 +55,10 @@ export function checkHintAttempt(data: AnalyzeResponse, tiles: PlacedTile[]) {
   }
   const attempt = validateHintAttempt(data, tiles);
   if (attempt.status !== "valid") return attempt;
-  return compareHintScore(attempt.score, cutoff, candidates.length);
+  const result = compareHintScore(attempt.score, cutoff, candidates.length);
+  if (result.status === "no-plays") return result;
+  const target = candidates.length === 3 ? "Top 3 ✓" : "Target ✓";
+  const outcome = result.status === "success" ? target : result.message;
+  const message = `${attempt.word} · ${attempt.score} pts · ${outcome}`;
+  return { ...result, message };
 }

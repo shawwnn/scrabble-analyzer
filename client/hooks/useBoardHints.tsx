@@ -1,3 +1,4 @@
+import DictionaryWarningDialog from "@/components/DictionaryWarningDialog";
 import { CircleCheck, Lightbulb, LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useCallback, useRef } from "react";
@@ -6,13 +7,22 @@ import { HintRecap, HintStrip } from "@/components/HintNotice";
 import type { HintPosition } from "@/lib/hint-session";
 import { useHintSession } from "./useHintSession";
 
-export function useBoardHints(scope: string, position: HintPosition | null, width: 1024 | 1280) {
-  const { notice, sequence, dismiss, busy, run, reset } = useHintSession(scope, position);
+export function useBoardHints(scope: string, position: HintPosition | null, width: 1024 | 1280,
+  setOverride?: (value: string) => void,
+) {
+  const { notice, sequence, dismiss, busy, run, reset, prompt, approve, cancel } = useHintSession(scope, position);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const tap = useCallback(() => void run(false), [run]);
   const check = useCallback(() => void run(true), [run]);
 
-  const recap = notice?.recap && (
+  const recap = prompt && setOverride ? (
+    <DictionaryWarningDialog open issues={prompt.issues}
+      description="Some board words are missing from the selected dictionaries. Analysis may miss plays."
+      continueLabel={prompt.check ? "Check anyway" : "Show hint anyway"}
+      onOpenChange={open => { if (!open) cancel(); }}
+      onContinue={() => approve(setOverride)}
+    />
+  ) : notice?.recap && (
     <HintRecap clues={notice.recap} dismiss={dismiss}
       restoreFocus={() => buttonRef.current?.focus({ preventScroll: true })} />
   );

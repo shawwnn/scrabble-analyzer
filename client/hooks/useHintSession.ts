@@ -1,3 +1,4 @@
+import { boardDictionaryIssues } from "@/lib/analyze-api";
 import { useAuth } from "@/auth/AuthProvider";
 import { ensureGuestPracticeSession } from "@/lib/guest-practice-store";
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -22,10 +23,13 @@ export function useHintSession(scope: string, position: HintPosition | null) {
   const key = position ? analysisPositionKey(position.turn, position.request) : "";
   const { publish, ...feedback } = useHintFeedback(JSON.stringify([owner, scope, key]));
   const [busy, setBusy] = useState(false);
+  const [prompt, setPrompt] = useState<{ issues: string[]; check: boolean } | null>(null);
+  const retry = useRef<{ key: string; check: boolean }>();
   const pending = useRef<symbol>();
 
   useLayoutEffect(() => {
     setBusy(false);
+    setPrompt(null);
     return () => {
       pending.current = undefined;
       session.update(null);
@@ -46,8 +50,11 @@ export function useHintSession(scope: string, position: HintPosition | null) {
         const result = await session.hint();
         if (result && pending.current === token) publish(clueNotice(result, count));
       }
-    } catch {
-      if (pending.current === token) publish(warning("Unable to verify this move."));
+    } catch (reason) {
+      if (pending.current !== token) return;
+      const issues = boardDictionaryIssues(reason);
+      if (issues.length && !position?.request.allowInvalidBoardWords) setPrompt({ issues, check });
+      else publish(warning("Unable to verify this move."));
     } finally {
       if (pending.current === token) {
         pending.current = undefined;
@@ -56,11 +63,24 @@ export function useHintSession(scope: string, position: HintPosition | null) {
     }
   }, [session, publish, key]);
 
+  useLayoutEffect(() => {
+    const next = retry.current;
+    retry.current = undefined;
+    if (next?.key === key) void run(next.check);
+  }, [key, run]);
+
+  function approve(setOverride: (value: string) => void) {
+    if (!prompt || !position) return;
+    const request = { ...position.request, allowInvalidBoardWords: true };
+    retry.current = { key: analysisPositionKey(position.turn, request), check: prompt.check };
+    setOverride(key);
+  }
+
   function reset() {
     session.reset();
     pending.current = undefined;
     setBusy(false);
     feedback.dismiss();
   }
-  return { ...feedback, busy, run, reset };
+  return { ...feedback, busy, run, reset, prompt, approve, cancel: () => setPrompt(null) };
 }

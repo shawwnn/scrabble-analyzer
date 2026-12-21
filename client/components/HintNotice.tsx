@@ -1,3 +1,4 @@
+import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerDescription } from "@/components/ui/drawer";
 import { CircleCheck, Lightbulb, TriangleAlert } from "lucide-react";
 import type { HintNotice } from "@/hooks/useHintFeedback";
 
@@ -18,5 +19,24 @@ export function HintStrip({ notice, height }: { notice: HintNotice; height: stri
       <Icon className="size-4 shrink-0" aria-hidden="true" />
       {notice.text}
     </div>
+  );
+}
+
+export function HintRecap({ clues, dismiss }: { clues: string[]; dismiss: () => void }) {
+  return (
+    <Drawer open onOpenChange={open => { if (!open) dismiss(); }}>
+      <DrawerContent standard className="px-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
+        <DrawerHeader>
+          <DrawerTitle>Unlocked hints</DrawerTitle>
+          <DrawerDescription>Review your clues for this position.</DrawerDescription>
+        </DrawerHeader>
+        <ol className="list-decimal space-y-3 overflow-y-auto pl-6 text-sm" data-vaul-no-drag="">
+          {clues.map((clue, index) => <li key={index}>{clue}</li>)}
+        </ol>
+        <button type="button" className="mt-4 min-h-11 rounded-xl bg-muted font-bold" onClick={dismiss}>
+          Return to board
+        </button>
+      </DrawerContent>
+    </Drawer>
   );
 }

@@ -388,7 +388,8 @@ Menu → Rack actions:
   `Analyze`.
 - **Previous placement** (`previous-placement`, `ChevronLeft`) and **Next
   placement** (`next-placement`, `ChevronRight`) use the last-play strip above
-  the player scores on phones and tablets. On desktop they sit beside the
+  the sticky action row during compact live turns. The instruction stays below the buttons.
+  Historical turns retain their existing status above the scores. On desktop the arrows sit beside the
   last-play strip. Selecting a word with multiple placements returns from
   Analyze to the board and shows its score and placement count. The strip shows
   loading or unavailable status until the list is ready. The controls cycle

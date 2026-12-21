@@ -2224,7 +2224,7 @@ function PersistedActionGameShell({
           opponent={opponent}
         />
       )}
-      {!isCompleted && (
+      {!isCompleted && (!usesAnalysisOverlay || navigation.isHistorical) && (
         <div className="grid gap-2 xl:grid-cols-[minmax(0,1fr)_auto]">
           <LastMoveIndicator
             status={gameStatusMessage}
@@ -2727,6 +2727,10 @@ function PersistedActionGameShell({
       </section>
       <MobileBoardActionBar
         mobileBreakpoint="xl"
+        sticky={!isCompleted && !navigation.isHistorical}
+        indicator={usesAnalysisOverlay && !isCompleted && !navigation.isHistorical && (
+          <LastMoveIndicator status={gameStatusMessage} className="h-11 min-h-11" preview={placementControls} />
+        )}
         menuAsDrawer={isMobile}
         mobileLayout="single-row"
         secondary={

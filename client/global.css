@@ -1036,3 +1036,16 @@
     8%, 90% { opacity: 1; }
   }
 }
+
+.hint-actions { container-type: inline-size; }
+@container (max-width: 22rem) {
+  .hint-actions > button:not([data-primary]) {
+    max-width: clamp(40px, 13cqi, 48px);
+  }
+  .hint-actions > [data-primary] { padding-inline: 4px; }
+  .hint-actions > [data-primary] > svg { display: none; }
+  .hint-actions > [data-primary] > span:not([aria-hidden]) {
+    white-space: normal;
+    line-height: 1.1;
+  }
+}

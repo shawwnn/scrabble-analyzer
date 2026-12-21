@@ -1950,6 +1950,7 @@ function PersistedActionGameShell({
           id: "foresight",
           label: foresightMode === "defensive" ? "Defensive Foresight" : "Foresight",
           icon: isForesightBusy(foresightStage) ? LoaderCircle : Telescope,
+          busy: isForesightBusy(foresightStage),
           description: isForesightBusy(foresightStage) ? "Working…" : undefined,
           disabled: !canPlay || !analysisRack.length,
           onSelect: runSelectedForesight,

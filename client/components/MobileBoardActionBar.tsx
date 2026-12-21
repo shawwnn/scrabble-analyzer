@@ -23,6 +23,7 @@ export type MobileBoardAction = {
   icon: LucideIcon;
   disabled?: boolean;
   destructive?: boolean;
+  busy?: boolean;
   onSelect: () => void;
 };
 
@@ -93,12 +94,6 @@ type Props = {
   status?: ReactNode;
 };
 
-type MenuLevel = {
-  title: string;
-  description: string;
-  actions: MobileBoardAction[];
-};
-
 export default function MobileBoardActionBar({
   mobileBreakpoint = "md",
   menuAsDrawer = false,
@@ -116,7 +111,8 @@ export default function MobileBoardActionBar({
   status,
 }: Props) {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [menuLevel, setMenuLevel] = useState<MenuLevel | null>(null);
+  const [menuGroup, setMenuGroup] = useState<string | null>(null);
+  const menuLevel = groups.find(group => group.id === menuGroup);
   const PrimaryIcon = primary.icon;
   const SecondaryIcon = secondary?.icon;
   const MenuRoot = menuAsDrawer ? Drawer : Sheet;
@@ -137,7 +133,7 @@ export default function MobileBoardActionBar({
         : "md:hidden";
 
   useEffect(() => {
-    if (!menuOpen) setMenuLevel(null);
+    if (!menuOpen) setMenuGroup(null);
   }, [menuOpen]);
 
   const secondLevelActions = secondaryActions.slice(0, 4);
@@ -254,6 +250,7 @@ export default function MobileBoardActionBar({
           <div
             className={cn(
               "flex items-center",
+              hint && "hint-actions",
               isCompactRow
                 ? "gap-1.5 max-[360px]:gap-1"
                 : "gap-2 max-[360px]:gap-1",
@@ -319,6 +316,7 @@ export default function MobileBoardActionBar({
             <button
               type="button"
               onClick={primary.onClick}
+              data-primary=""
               data-action-id={primary.id}
               aria-label={primary.label}
               disabled={primary.disabled || primary.busy}
@@ -375,7 +373,7 @@ export default function MobileBoardActionBar({
         open={menuOpen}
         onOpenChange={(open) => {
           setMenuOpen(open);
-          if (!open) setMenuLevel(null);
+          if (!open) setMenuGroup(null);
         }}
       >
         <MenuContent
@@ -402,14 +400,14 @@ export default function MobileBoardActionBar({
               {menuLevel && (
                 <button
                   type="button"
-                  onClick={() => setMenuLevel(null)}
+                  onClick={() => setMenuGroup(null)}
                   className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-border bg-background text-muted-foreground hover:bg-muted hover:text-foreground"
                   aria-label="Back to all board actions"
                 >
                   <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                 </button>
               )}
-              {menuLevel?.title ?? "Board actions"}
+              {menuLevel?.label ?? "Board actions"}
             </MenuTitle>
             <MenuDescription>
               {menuLevel?.description ??
@@ -433,6 +431,8 @@ export default function MobileBoardActionBar({
                     <button
                       type="button"
                       key={action.id}
+                      data-action-id={action.id}
+                      aria-busy={action.busy}
                       onClick={() => selectAction(action)}
                       disabled={action.disabled}
                       className={cn(
@@ -448,7 +448,7 @@ export default function MobileBoardActionBar({
                             "bg-destructive/10 text-destructive",
                         )}
                       >
-                        <Icon className="h-4 w-4" aria-hidden="true" />
+                        <Icon className={cn("h-4 w-4", action.busy && "animate-spin")} aria-hidden="true" />
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="block text-sm font-bold">
@@ -472,13 +472,7 @@ export default function MobileBoardActionBar({
                     <button
                       type="button"
                       key={group.id}
-                      onClick={() =>
-                        setMenuLevel({
-                          title: group.label,
-                          description: group.description,
-                          actions: group.actions,
-                        })
-                      }
+                      onClick={() => setMenuGroup(group.id)}
                       className="flex min-h-16 w-full items-center gap-3 rounded-2xl border border-border bg-background px-4 py-3 text-left transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                     >
                       <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">

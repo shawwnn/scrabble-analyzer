@@ -47,6 +47,9 @@ uses the Telescope in Menu → Build your move on both compact turns.
 the `Rack actions` group inside the hamburger menu. Labels truncate within
 their flex slots so the row does not overflow on narrow screens.
 
+In tight five-button rows, the primary action keeps its text and drops its icon.
+Enlarged labels can wrap. The menu action for Foresight shows a spinner while busy.
+
 Guest scope rules:
 
 - Practice Game IDs keep the existing action groups. Rack selection, play,
@@ -368,7 +371,7 @@ Menu → Rack actions:
   action to continue to its existing flow, or use `Return to board` to close
   the menu.
 - `Analyze` (`analyze-turn`, `Sparkles`) is the compact blue icon action beside
-  the menu. Its accessible label remains **Analyze** and it opens `Analyze this
+  Hint. Its accessible label remains **Analyze** and it opens `Analyze this
   turn`, starting analysis on the same tap. Under 768px it uses the same shared
   bottom drawer and compact header spacing as `Tile Bag`. From 768px to 1279px
   it opens the analysis sheet. It is disabled while a turn action is saving,
@@ -381,8 +384,7 @@ Menu → Rack actions:
   Defensive requires a completed Analyze result; on the user's turn it also
   requires a selected analyzed placement, while an opponent turn requires a
   valid observed play. The action is disabled with an explanation until its
-  prerequisites are met. Results open in the inline collapsible panel and
-  collapsing returns focus to the board without discarding the saved result.
+  prerequisites are met. Dismiss the drawer to return to the board without discarding the saved result.
   While the search runs, the action icon spins and remains tappable to reopen
   the active result. Repeating it after completion reuses the saved result
   until the board, rack, bag, or Analyze inputs change.

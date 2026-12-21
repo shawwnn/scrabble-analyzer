@@ -1,6 +1,6 @@
 # Hint training implementation phases
 
-Branch `feature/hint-training` · Planning baseline `bb637c0` · Group F complete. Paused for mobile review before G.
+Branch `feature/hint-training` · Planning baseline `bb637c0` · Group G approved and in progress.
 Use [the decision log](../hint-training-decisions.md) for D1–D26. D26 settles the older Q4 row.
 Leave that document unchanged. Record future phase results here or in the corresponding local commit.
 
@@ -549,6 +549,8 @@ Exit when both boards preserve rack placement, navigation, feedback and hidden a
 
 Depends on F and mobile acceptance. Deliver separate desktop Hint and Check controls.
 
+- [ ] G1.1 (45) Share board controls and recap focus. Typecheck and run gesture and session tests.
+- [ ] G1.2 (25) Place desktop actions beside Manual status. Check keyboard, pointer and layout changes.
 - [ ] G1 (40) Add the dedicated Check action in Manual Board. Verify keyboard use and no hold activation.
 - [ ] G2 (40) Reuse it on both live turns. Verify feedback, progress and unchanged compact controls.
 

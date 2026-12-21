@@ -1,6 +1,6 @@
 # Hint training implementation phases
 
-Branch `feature/hint-training` · Planning baseline `bb637c0` · Group G approved and in progress.
+Branch `feature/hint-training` · Planning baseline `bb637c0` · Group G complete. Paused before H.
 Use [the decision log](../hint-training-decisions.md) for D1–D26. D26 settles the older Q4 row.
 Leave that document unchanged. Record future phase results here or in the corresponding local commit.
 
@@ -549,12 +549,25 @@ Exit when both boards preserve rack placement, navigation, feedback and hidden a
 
 Depends on F and mobile acceptance. Deliver separate desktop Hint and Check controls.
 
-- [ ] G1.1 (45) Share board controls and recap focus. Typecheck and run gesture and session tests.
-- [ ] G1.2 (25) Place desktop actions beside Manual status. Check keyboard, pointer and layout changes.
-- [ ] G1 (40) Add the dedicated Check action in Manual Board. Verify keyboard use and no hold activation.
-- [ ] G2 (40) Reuse it on both live turns. Verify feedback, progress and unchanged compact controls.
+- [x] G1.1 (45) Share board controls and recap focus. Typecheck and run gesture and session tests.
+- [x] G1.2 (25) Place desktop actions beside Manual status. Check keyboard, pointer and layout changes.
+- [x] G1 (40) Add the dedicated Check action in Manual Board. Verify keyboard use and no hold activation.
+- [x] G2 (40) Reuse it on both live turns. Verify feedback, progress and unchanged compact controls.
 
 Exit when desktop Check works before clue one and mobile and tablet still use the hold gesture.
+
+### G — Desktop verification
+
+- G0 `7aa7a36` recorded the split. G1.1a `de0046f` renamed the hook. G1.1b `2959846` shared keyboard
+  controls and recap focus. G1.2 `8d80a37` connected Manual. G2 `bb7de1d` connected both live turns.
+- In Chrome guest mode, Enter checked an empty draft before clue one. Space revealed one TRAINER clue.
+  Holding Hint for 2.15 seconds on desktop triggered no Check. Release produced a normal click.
+  Recap returned focus to Hint. Compact hold still checked at 1279 px in Game.
+- Manual controls sit below the status at 1024–1279 px and beside it from 1280 px. The strip fit at
+  1024 px. Progress survived resizing across 1023/1024 and 1279/1280. Game controls sit by the last move.
+- The opponent JOIN attempt succeeded before the first clue. Hint and Analyze reused the same request.
+  Verified one Manual search too. Passed 168 focused tests in 22 files, TypeScript and diff checks.
+  Signed-in use and physical devices remain unverified. Stop before Group H for approval.
 
 ## H — Verify the whole feature
 

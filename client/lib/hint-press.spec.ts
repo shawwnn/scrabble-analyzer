@@ -8,13 +8,16 @@ it.each([
   vi.useFakeTimers();
   try {
     const tap = vi.fn(), check = vi.fn();
-    const press = hintPress(tap, check);
+    const holding = vi.fn();
+    const press = hintPress(tap, check, holding);
     vi.advanceTimersByTime(3000);
     press.begin();
     vi.advanceTimersByTime(ms);
+    expect(holding).toHaveBeenLastCalledWith(ms < 2000);
     if (cancel) press.cancel();
     press.release();
     vi.runAllTimers();
+    expect(holding.mock.calls).toEqual([[true], [false]]);
     expect(tap).toHaveBeenCalledTimes(taps);
     expect(check).toHaveBeenCalledTimes(checks);
   } finally {

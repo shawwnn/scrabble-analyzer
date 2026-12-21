@@ -127,6 +127,8 @@ in place of the status and arrows. Swipe to read long text. The current preview 
 An exclusive dictionary badge appears only when all remaining matching results have the same label.
 After the final clue, tap again for the full recap. Dismiss or choose Return to board to refocus Hint.
 Hold for two seconds to Check even before the first clue. Releasing a hold early cancels silently.
+A ring fills around the bulb during the hold on both compact boards. Reduced motion shows a static ring.
+Releasing, sliding away, losing focus or completing Check clears the ring. The spinner indicates analysis only.
 Check verifies the tentative move before submission. It shows the main word, points and target result,
 for example **REJOINS · 94 pts · Top 3 ✓**. Top 3 includes ties at the third score. Below target,
 show the exact shortfall. Check never submits, advances a clue, opens results or edits the draft.

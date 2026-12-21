@@ -1030,6 +1030,11 @@
   box-shadow: 0 3px 10px color-mix(in srgb, var(--hint-edge) 23%, transparent);
 }
 @media (prefers-reduced-motion: no-preference) {
+  .hint-hold { animation: hint-fill linear both; }
+  @keyframes hint-fill {
+    from { stroke-dashoffset: 1; }
+    to { stroke-dashoffset: 0; }
+  }
   .hint-notice { animation: hint-emphasis 5s ease-in-out; }
   @keyframes hint-emphasis {
     0%, 100% { opacity: 0; }

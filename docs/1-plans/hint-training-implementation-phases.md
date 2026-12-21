@@ -678,3 +678,13 @@ Clue revisions and hold animations remain separate proposals.
 - P2 (45) Check the current Manual preview when displayed, otherwise the unsubmitted rack draft.
   Test JOINERS played down H2–H8, an empty attempt and restoration of the previous draft.
 - P3 (0) Verify both paths in the compact UI and record test evidence.
+
+### P3 verification
+
+- P1 `19557ff` preserved the entire Check message. P2 `14cc353` connected the visible Manual placement.
+- In local guest Chrome at 360 × 800, held Hint for two seconds with JOINERS played as REJOINS
+  down H2–H8. Both the unsubmitted rack draft and Analyze preview showed
+  **REJOINS · 94 pts · Top 3 ✓** on one line with an empty rack. Neither required Submit.
+- The preview restored its score and 1 of 14 controls after five seconds. Check reused the preview
+  analysis. The separate draft run made one Analyze request from a fresh page.
+- Typecheck and all 529 tests passed. No physical phone or production verification. Paused before Group I.

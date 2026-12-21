@@ -1,0 +1,531 @@
+{
+  "model": "Projects current UI count functions and server draw formula onto the correct simulated history. Assumes bagEmptyConfirmed=false and no persisted opponent rack. After each turn the reference history is advanced with the correct physical draw, so later rows are independent checks.",
+  "results": [
+    {
+      "game": 1,
+      "seed": 4102,
+      "findings": [
+        {
+          "turnNumber": 25,
+          "issue": "preview-differs-from-physical",
+          "actual": 14,
+          "expected": 7
+        },
+        {
+          "turnNumber": 27,
+          "issue": "excess-user-draw",
+          "actual": 2,
+          "expected": 0
+        },
+        {
+          "turnNumber": 27,
+          "issue": "preview-differs-from-physical",
+          "actual": 7,
+          "expected": 0
+        },
+        {
+          "turnNumber": 29,
+          "issue": "excess-user-draw",
+          "actual": 3,
+          "expected": 0
+        },
+        {
+          "turnNumber": 29,
+          "issue": "unnecessary-rack-entry",
+          "actual": 2,
+          "expected": 0
+        },
+        {
+          "turnNumber": 29,
+          "issue": "preview-differs-from-physical",
+          "actual": 5,
+          "expected": 0
+        },
+        {
+          "turnNumber": 31,
+          "issue": "excess-user-draw",
+          "actual": 1,
+          "expected": 0
+        },
+        {
+          "turnNumber": 31,
+          "issue": "unnecessary-rack-entry",
+          "actual": 3,
+          "expected": 0
+        },
+        {
+          "turnNumber": 31,
+          "issue": "preview-differs-from-physical",
+          "actual": 3,
+          "expected": 0
+        }
+      ],
+      "turns": [
+        {
+          "turnNumber": 25,
+          "player": "user",
+          "tilesPlayed": 4,
+          "physicalBagBefore": 7,
+          "unseenBefore": 14,
+          "opponentRackBefore": 7,
+          "currentPreview": 14,
+          "expectedDraw": 4,
+          "currentUserDraw": 4,
+          "currentUserRackEntryLimit": 0,
+          "expectedEnd": false,
+          "currentEnd": false
+        },
+        {
+          "turnNumber": 26,
+          "player": "opponent",
+          "tilesPlayed": 3,
+          "physicalBagBefore": 3,
+          "unseenBefore": 10,
+          "opponentRackBefore": 7,
+          "currentPreview": 3,
+          "expectedDraw": 3,
+          "currentUserDraw": null,
+          "currentUserRackEntryLimit": 0,
+          "expectedEnd": false,
+          "currentEnd": false
+        },
+        {
+          "turnNumber": 27,
+          "player": "user",
+          "tilesPlayed": 2,
+          "physicalBagBefore": 0,
+          "unseenBefore": 7,
+          "opponentRackBefore": 7,
+          "currentPreview": 7,
+          "expectedDraw": 0,
+          "currentUserDraw": 2,
+          "currentUserRackEntryLimit": 0,
+          "expectedEnd": false,
+          "currentEnd": false
+        },
+        {
+          "turnNumber": 28,
+          "player": "opponent",
+          "tilesPlayed": 2,
+          "physicalBagBefore": 0,
+          "unseenBefore": 7,
+          "opponentRackBefore": 7,
+          "currentPreview": 0,
+          "expectedDraw": 0,
+          "currentUserDraw": null,
+          "currentUserRackEntryLimit": 0,
+          "expectedEnd": false,
+          "currentEnd": false
+        },
+        {
+          "turnNumber": 29,
+          "player": "user",
+          "tilesPlayed": 3,
+          "physicalBagBefore": 0,
+          "unseenBefore": 5,
+          "opponentRackBefore": 5,
+          "currentPreview": 5,
+          "expectedDraw": 0,
+          "currentUserDraw": 3,
+          "currentUserRackEntryLimit": 2,
+          "expectedEnd": false,
+          "currentEnd": false
+        },
+        {
+          "turnNumber": 30,
+          "player": "opponent",
+          "tilesPlayed": 2,
+          "physicalBagBefore": 0,
+          "unseenBefore": 5,
+          "opponentRackBefore": 5,
+          "currentPreview": 0,
+          "expectedDraw": 0,
+          "currentUserDraw": null,
+          "currentUserRackEntryLimit": 0,
+          "expectedEnd": false,
+          "currentEnd": false
+        },
+        {
+          "turnNumber": 31,
+          "player": "user",
+          "tilesPlayed": 1,
+          "physicalBagBefore": 0,
+          "unseenBefore": 3,
+          "opponentRackBefore": 3,
+          "currentPreview": 3,
+          "expectedDraw": 0,
+          "currentUserDraw": 1,
+          "currentUserRackEntryLimit": 3,
+          "expectedEnd": false,
+          "currentEnd": false
+        },
+        {
+          "turnNumber": 32,
+          "player": "opponent",
+          "tilesPlayed": 1,
+          "physicalBagBefore": 0,
+          "unseenBefore": 3,
+          "opponentRackBefore": 3,
+          "currentPreview": 0,
+          "expectedDraw": 0,
+          "currentUserDraw": null,
+          "currentUserRackEntryLimit": 0,
+          "expectedEnd": false,
+          "currentEnd": false
+        }
+      ]
+    },
+    {
+      "game": 2,
+      "seed": 4103,
+      "findings": [
+        {
+          "turnNumber": 23,
+          "issue": "excess-user-draw",
+          "actual": 4,
+          "expected": 2
+        },
+        {
+          "turnNumber": 23,
+          "issue": "preview-differs-from-physical",
+          "actual": 9,
+          "expected": 2
+        },
+        {
+          "turnNumber": 25,
+          "issue": "excess-user-draw",
+          "actual": 2,
+          "expected": 0
+        },
+        {
+          "turnNumber": 25,
+          "issue": "unnecessary-rack-entry",
+          "actual": 2,
+          "expected": 0
+        },
+        {
+          "turnNumber": 25,
+          "issue": "preview-differs-from-physical",
+          "actual": 4,
+          "expected": 0
+        },
+        {
+          "turnNumber": 27,
+          "issue": "excess-user-draw",
+          "actual": 1,
+          "expected": 0
+        },
+        {
+          "turnNumber": 27,
+          "issue": "unnecessary-rack-entry",
+          "actual": 2,
+          "expected": 0
+        },
+        {
+          "turnNumber": 27,
+          "issue": "preview-differs-from-physical",
+          "actual": 2,
+          "expected": 0
+        },
+        {
+          "turnNumber": 29,
+          "issue": "excess-user-draw",
+          "actual": 1,
+          "expected": 0
+        },
+        {
+          "turnNumber": 29,
+          "issue": "unnecessary-rack-entry",
+          "actual": 1,
+          "expected": 0
+        },
+        {
+          "turnNumber": 29,
+          "issue": "preview-differs-from-physical",
+          "actual": 1,
+          "expected": 0
+        }
+      ],
+      "turns": [
+        {
+          "turnNumber": 22,
+          "player": "opponent",
+          "tilesPlayed": 5,
+          "physicalBagBefore": 7,
+          "unseenBefore": 14,
+          "opponentRackBefore": 7,
+          "currentPreview": 7,
+          "expectedDraw": 5,
+          "currentUserDraw": null,
+          "currentUserRackEntryLimit": 0,
+          "expectedEnd": false,
+          "currentEnd": false
+        },
+        {
+          "turnNumber": 23,
+          "player": "user",
+          "tilesPlayed": 4,
+          "physicalBagBefore": 2,
+          "unseenBefore": 9,
+          "opponentRackBefore": 7,
+          "currentPreview": 9,
+          "expectedDraw": 2,
+          "currentUserDraw": 4,
+          "currentUserRackEntryLimit": 0,
+          "expectedEnd": false,
+          "currentEnd": false
+        },
+        {
+          "turnNumber": 24,
+          "player": "opponent",
+          "tilesPlayed": 3,
+          "physicalBagBefore": 0,
+          "unseenBefore": 7,
+          "opponentRackBefore": 7,
+          "currentPreview": 0,
+          "expectedDraw": 0,
+          "currentUserDraw": null,
+          "currentUserRackEntryLimit": 0,
+          "expectedEnd": false,
+          "currentEnd": false
+        },
+        {
+          "turnNumber": 25,
+          "player": "user",
+          "tilesPlayed": 2,
+          "physicalBagBefore": 0,
+          "unseenBefore": 4,
+          "opponentRackBefore": 4,
+          "currentPreview": 4,
+          "expectedDraw": 0,
+          "currentUserDraw": 2,
+          "currentUserRackEntryLimit": 2,
+          "expectedEnd": false,
+          "currentEnd": false
+        },
+        {
+          "turnNumber": 26,
+          "player": "opponent",
+          "tilesPlayed": 2,
+          "physicalBagBefore": 0,
+          "unseenBefore": 4,
+          "opponentRackBefore": 4,
+          "currentPreview": 0,
+          "expectedDraw": 0,
+          "currentUserDraw": null,
+          "currentUserRackEntryLimit": 0,
+          "expectedEnd": false,
+          "currentEnd": false
+        },
+        {
+          "turnNumber": 27,
+          "player": "user",
+          "tilesPlayed": 1,
+          "physicalBagBefore": 0,
+          "unseenBefore": 2,
+          "opponentRackBefore": 2,
+          "currentPreview": 2,
+          "expectedDraw": 0,
+          "currentUserDraw": 1,
+          "currentUserRackEntryLimit": 2,
+          "expectedEnd": false,
+          "currentEnd": false
+        },
+        {
+          "turnNumber": 28,
+          "player": "opponent",
+          "tilesPlayed": 1,
+          "physicalBagBefore": 0,
+          "unseenBefore": 2,
+          "opponentRackBefore": 2,
+          "currentPreview": 0,
+          "expectedDraw": 0,
+          "currentUserDraw": null,
+          "currentUserRackEntryLimit": 0,
+          "expectedEnd": false,
+          "currentEnd": false
+        },
+        {
+          "turnNumber": 29,
+          "player": "user",
+          "tilesPlayed": 1,
+          "physicalBagBefore": 0,
+          "unseenBefore": 1,
+          "opponentRackBefore": 1,
+          "currentPreview": 1,
+          "expectedDraw": 0,
+          "currentUserDraw": 1,
+          "currentUserRackEntryLimit": 1,
+          "expectedEnd": false,
+          "currentEnd": false
+        }
+      ]
+    },
+    {
+      "game": 3,
+      "seed": 4104,
+      "findings": [
+        {
+          "turnNumber": 27,
+          "issue": "preview-differs-from-physical",
+          "actual": 14,
+          "expected": 7
+        },
+        {
+          "turnNumber": 29,
+          "issue": "excess-user-draw",
+          "actual": 4,
+          "expected": 0
+        },
+        {
+          "turnNumber": 29,
+          "issue": "preview-differs-from-physical",
+          "actual": 5,
+          "expected": 0
+        },
+        {
+          "turnNumber": 31,
+          "issue": "excess-user-draw",
+          "actual": 2,
+          "expected": 0
+        },
+        {
+          "turnNumber": 31,
+          "issue": "unnecessary-rack-entry",
+          "actual": 3,
+          "expected": 0
+        },
+        {
+          "turnNumber": 31,
+          "issue": "preview-differs-from-physical",
+          "actual": 3,
+          "expected": 0
+        },
+        {
+          "turnNumber": 33,
+          "issue": "excess-user-draw",
+          "actual": 1,
+          "expected": 0
+        },
+        {
+          "turnNumber": 33,
+          "issue": "unnecessary-rack-entry",
+          "actual": 1,
+          "expected": 0
+        },
+        {
+          "turnNumber": 33,
+          "issue": "preview-differs-from-physical",
+          "actual": 1,
+          "expected": 0
+        },
+        {
+          "turnNumber": 33,
+          "issue": "missed-game-end",
+          "actual": false,
+          "expected": true
+        }
+      ],
+      "turns": [
+        {
+          "turnNumber": 27,
+          "player": "user",
+          "tilesPlayed": 4,
+          "physicalBagBefore": 7,
+          "unseenBefore": 14,
+          "opponentRackBefore": 7,
+          "currentPreview": 14,
+          "expectedDraw": 4,
+          "currentUserDraw": 4,
+          "currentUserRackEntryLimit": 0,
+          "expectedEnd": false,
+          "currentEnd": false
+        },
+        {
+          "turnNumber": 28,
+          "player": "opponent",
+          "tilesPlayed": 5,
+          "physicalBagBefore": 3,
+          "unseenBefore": 10,
+          "opponentRackBefore": 7,
+          "currentPreview": 3,
+          "expectedDraw": 3,
+          "currentUserDraw": null,
+          "currentUserRackEntryLimit": 0,
+          "expectedEnd": false,
+          "currentEnd": false
+        },
+        {
+          "turnNumber": 29,
+          "player": "user",
+          "tilesPlayed": 4,
+          "physicalBagBefore": 0,
+          "unseenBefore": 5,
+          "opponentRackBefore": 5,
+          "currentPreview": 5,
+          "expectedDraw": 0,
+          "currentUserDraw": 4,
+          "currentUserRackEntryLimit": 0,
+          "expectedEnd": false,
+          "currentEnd": false
+        },
+        {
+          "turnNumber": 30,
+          "player": "opponent",
+          "tilesPlayed": 2,
+          "physicalBagBefore": 0,
+          "unseenBefore": 5,
+          "opponentRackBefore": 5,
+          "currentPreview": 0,
+          "expectedDraw": 0,
+          "currentUserDraw": null,
+          "currentUserRackEntryLimit": 0,
+          "expectedEnd": false,
+          "currentEnd": false
+        },
+        {
+          "turnNumber": 31,
+          "player": "user",
+          "tilesPlayed": 2,
+          "physicalBagBefore": 0,
+          "unseenBefore": 3,
+          "opponentRackBefore": 3,
+          "currentPreview": 3,
+          "expectedDraw": 0,
+          "currentUserDraw": 2,
+          "currentUserRackEntryLimit": 3,
+          "expectedEnd": false,
+          "currentEnd": false
+        },
+        {
+          "turnNumber": 32,
+          "player": "opponent",
+          "tilesPlayed": 2,
+          "physicalBagBefore": 0,
+          "unseenBefore": 3,
+          "opponentRackBefore": 3,
+          "currentPreview": 0,
+          "expectedDraw": 0,
+          "currentUserDraw": null,
+          "currentUserRackEntryLimit": 0,
+          "expectedEnd": false,
+          "currentEnd": false
+        },
+        {
+          "turnNumber": 33,
+          "player": "user",
+          "tilesPlayed": 1,
+          "physicalBagBefore": 0,
+          "unseenBefore": 1,
+          "opponentRackBefore": 1,
+          "currentPreview": 1,
+          "expectedDraw": 0,
+          "currentUserDraw": 1,
+          "currentUserRackEntryLimit": 1,
+          "expectedEnd": true,
+          "currentEnd": false
+        }
+      ]
+    }
+  ]
+}

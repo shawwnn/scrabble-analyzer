@@ -1,0 +1,3418 @@
+{
+  "seed": 4104,
+  "dictionary": "NWL2023",
+  "coordinateConvention": "row and col are zero-based; coordinate uses A-O and 1-15",
+  "scope": "Seeded simulated legal plays. Snapshot is immediately before the next turn with seven physical tiles left.",
+  "initialBagOrder": [
+    {
+      "id": "R-5",
+      "letter": "R",
+      "points": 1
+    },
+    {
+      "id": "B-1",
+      "letter": "B",
+      "points": 3
+    },
+    {
+      "id": "A-4",
+      "letter": "A",
+      "points": 1
+    },
+    {
+      "id": "P-0",
+      "letter": "P",
+      "points": 3
+    },
+    {
+      "id": "R-1",
+      "letter": "R",
+      "points": 1
+    },
+    {
+      "id": "S-1",
+      "letter": "S",
+      "points": 1
+    },
+    {
+      "id": "D-2",
+      "letter": "D",
+      "points": 2
+    },
+    {
+      "id": "E-0",
+      "letter": "E",
+      "points": 1
+    },
+    {
+      "id": "Y-1",
+      "letter": "Y",
+      "points": 4
+    },
+    {
+      "id": "G-2",
+      "letter": "G",
+      "points": 2
+    },
+    {
+      "id": "E-6",
+      "letter": "E",
+      "points": 1
+    },
+    {
+      "id": "O-7",
+      "letter": "O",
+      "points": 1
+    },
+    {
+      "id": "D-3",
+      "letter": "D",
+      "points": 2
+    },
+    {
+      "id": "F-0",
+      "letter": "F",
+      "points": 4
+    },
+    {
+      "id": "T-5",
+      "letter": "T",
+      "points": 1
+    },
+    {
+      "id": "E-2",
+      "letter": "E",
+      "points": 1
+    },
+    {
+      "id": "C-0",
+      "letter": "C",
+      "points": 3
+    },
+    {
+      "id": "G-1",
+      "letter": "G",
+      "points": 2
+    },
+    {
+      "id": "I-1",
+      "letter": "I",
+      "points": 1
+    },
+    {
+      "id": "E-9",
+      "letter": "E",
+      "points": 1
+    },
+    {
+      "id": "M-0",
+      "letter": "M",
+      "points": 3
+    },
+    {
+      "id": "B-0",
+      "letter": "B",
+      "points": 3
+    },
+    {
+      "id": "A-1",
+      "letter": "A",
+      "points": 1
+    },
+    {
+      "id": "I-4",
+      "letter": "I",
+      "points": 1
+    },
+    {
+      "id": "S-2",
+      "letter": "S",
+      "points": 1
+    },
+    {
+      "id": "I-6",
+      "letter": "I",
+      "points": 1
+    },
+    {
+      "id": "P-1",
+      "letter": "P",
+      "points": 3
+    },
+    {
+      "id": "A-8",
+      "letter": "A",
+      "points": 1
+    },
+    {
+      "id": "R-3",
+      "letter": "R",
+      "points": 1
+    },
+    {
+      "id": "U-3",
+      "letter": "U",
+      "points": 1
+    },
+    {
+      "id": "A-3",
+      "letter": "A",
+      "points": 1
+    },
+    {
+      "id": "I-3",
+      "letter": "I",
+      "points": 1
+    },
+    {
+      "id": "Z-0",
+      "letter": "Z",
+      "points": 10
+    },
+    {
+      "id": "O-3",
+      "letter": "O",
+      "points": 1
+    },
+    {
+      "id": "V-1",
+      "letter": "V",
+      "points": 4
+    },
+    {
+      "id": "E-5",
+      "letter": "E",
+      "points": 1
+    },
+    {
+      "id": "I-0",
+      "letter": "I",
+      "points": 1
+    },
+    {
+      "id": "K-0",
+      "letter": "K",
+      "points": 5
+    },
+    {
+      "id": "E-11",
+      "letter": "E",
+      "points": 1
+    },
+    {
+      "id": "Q-0",
+      "letter": "Q",
+      "points": 10
+    },
+    {
+      "id": "?-1",
+      "letter": "?",
+      "points": 0
+    },
+    {
+      "id": "R-2",
+      "letter": "R",
+      "points": 1
+    },
+    {
+      "id": "D-1",
+      "letter": "D",
+      "points": 2
+    },
+    {
+      "id": "W-0",
+      "letter": "W",
+      "points": 4
+    },
+    {
+      "id": "L-0",
+      "letter": "L",
+      "points": 1
+    },
+    {
+      "id": "?-0",
+      "letter": "?",
+      "points": 0
+    },
+    {
+      "id": "D-0",
+      "letter": "D",
+      "points": 2
+    },
+    {
+      "id": "L-1",
+      "letter": "L",
+      "points": 1
+    },
+    {
+      "id": "I-7",
+      "letter": "I",
+      "points": 1
+    },
+    {
+      "id": "T-3",
+      "letter": "T",
+      "points": 1
+    },
+    {
+      "id": "H-1",
+      "letter": "H",
+      "points": 4
+    },
+    {
+      "id": "O-5",
+      "letter": "O",
+      "points": 1
+    },
+    {
+      "id": "E-3",
+      "letter": "E",
+      "points": 1
+    },
+    {
+      "id": "U-2",
+      "letter": "U",
+      "points": 1
+    },
+    {
+      "id": "E-10",
+      "letter": "E",
+      "points": 1
+    },
+    {
+      "id": "R-4",
+      "letter": "R",
+      "points": 1
+    },
+    {
+      "id": "N-2",
+      "letter": "N",
+      "points": 1
+    },
+    {
+      "id": "N-5",
+      "letter": "N",
+      "points": 1
+    },
+    {
+      "id": "A-7",
+      "letter": "A",
+      "points": 1
+    },
+    {
+      "id": "E-7",
+      "letter": "E",
+      "points": 1
+    },
+    {
+      "id": "O-6",
+      "letter": "O",
+      "points": 1
+    },
+    {
+      "id": "U-0",
+      "letter": "U",
+      "points": 1
+    },
+    {
+      "id": "R-0",
+      "letter": "R",
+      "points": 1
+    },
+    {
+      "id": "T-1",
+      "letter": "T",
+      "points": 1
+    },
+    {
+      "id": "I-2",
+      "letter": "I",
+      "points": 1
+    },
+    {
+      "id": "Y-0",
+      "letter": "Y",
+      "points": 4
+    },
+    {
+      "id": "A-0",
+      "letter": "A",
+      "points": 1
+    },
+    {
+      "id": "N-1",
+      "letter": "N",
+      "points": 1
+    },
+    {
+      "id": "I-8",
+      "letter": "I",
+      "points": 1
+    },
+    {
+      "id": "O-1",
+      "letter": "O",
+      "points": 1
+    },
+    {
+      "id": "S-0",
+      "letter": "S",
+      "points": 1
+    },
+    {
+      "id": "A-6",
+      "letter": "A",
+      "points": 1
+    },
+    {
+      "id": "L-3",
+      "letter": "L",
+      "points": 1
+    },
+    {
+      "id": "J-0",
+      "letter": "J",
+      "points": 8
+    },
+    {
+      "id": "H-0",
+      "letter": "H",
+      "points": 4
+    },
+    {
+      "id": "O-2",
+      "letter": "O",
+      "points": 1
+    },
+    {
+      "id": "I-5",
+      "letter": "I",
+      "points": 1
+    },
+    {
+      "id": "A-2",
+      "letter": "A",
+      "points": 1
+    },
+    {
+      "id": "W-1",
+      "letter": "W",
+      "points": 4
+    },
+    {
+      "id": "O-0",
+      "letter": "O",
+      "points": 1
+    },
+    {
+      "id": "T-0",
+      "letter": "T",
+      "points": 1
+    },
+    {
+      "id": "O-4",
+      "letter": "O",
+      "points": 1
+    },
+    {
+      "id": "U-1",
+      "letter": "U",
+      "points": 1
+    },
+    {
+      "id": "X-0",
+      "letter": "X",
+      "points": 8
+    },
+    {
+      "id": "V-0",
+      "letter": "V",
+      "points": 4
+    },
+    {
+      "id": "A-5",
+      "letter": "A",
+      "points": 1
+    },
+    {
+      "id": "C-1",
+      "letter": "C",
+      "points": 3
+    },
+    {
+      "id": "N-4",
+      "letter": "N",
+      "points": 1
+    },
+    {
+      "id": "E-1",
+      "letter": "E",
+      "points": 1
+    },
+    {
+      "id": "S-3",
+      "letter": "S",
+      "points": 1
+    },
+    {
+      "id": "G-0",
+      "letter": "G",
+      "points": 2
+    },
+    {
+      "id": "E-8",
+      "letter": "E",
+      "points": 1
+    },
+    {
+      "id": "L-2",
+      "letter": "L",
+      "points": 1
+    },
+    {
+      "id": "F-1",
+      "letter": "F",
+      "points": 4
+    },
+    {
+      "id": "E-4",
+      "letter": "E",
+      "points": 1
+    },
+    {
+      "id": "N-0",
+      "letter": "N",
+      "points": 1
+    },
+    {
+      "id": "N-3",
+      "letter": "N",
+      "points": 1
+    },
+    {
+      "id": "T-4",
+      "letter": "T",
+      "points": 1
+    },
+    {
+      "id": "M-1",
+      "letter": "M",
+      "points": 3
+    },
+    {
+      "id": "T-2",
+      "letter": "T",
+      "points": 1
+    }
+  ],
+  "initialRacks": {
+    "user": [
+      {
+        "id": "R-5",
+        "letter": "R",
+        "points": 1
+      },
+      {
+        "id": "B-1",
+        "letter": "B",
+        "points": 3
+      },
+      {
+        "id": "A-4",
+        "letter": "A",
+        "points": 1
+      },
+      {
+        "id": "P-0",
+        "letter": "P",
+        "points": 3
+      },
+      {
+        "id": "R-1",
+        "letter": "R",
+        "points": 1
+      },
+      {
+        "id": "S-1",
+        "letter": "S",
+        "points": 1
+      },
+      {
+        "id": "D-2",
+        "letter": "D",
+        "points": 2
+      }
+    ],
+    "opponent": [
+      {
+        "id": "E-0",
+        "letter": "E",
+        "points": 1
+      },
+      {
+        "id": "Y-1",
+        "letter": "Y",
+        "points": 4
+      },
+      {
+        "id": "G-2",
+        "letter": "G",
+        "points": 2
+      },
+      {
+        "id": "E-6",
+        "letter": "E",
+        "points": 1
+      },
+      {
+        "id": "O-7",
+        "letter": "O",
+        "points": 1
+      },
+      {
+        "id": "D-3",
+        "letter": "D",
+        "points": 2
+      },
+      {
+        "id": "F-0",
+        "letter": "F",
+        "points": 4
+      }
+    ]
+  },
+  "snapshot": {
+    "turnNumber": 27,
+    "nextPlayer": "user",
+    "board": [
+      {
+        "id": "P-0",
+        "letter": "P",
+        "points": 3,
+        "row": 7,
+        "col": 3,
+        "assignedLetter": "P",
+        "coordinate": "D8"
+      },
+      {
+        "id": "A-4",
+        "letter": "A",
+        "points": 1,
+        "row": 7,
+        "col": 4,
+        "assignedLetter": "A",
+        "coordinate": "E8"
+      },
+      {
+        "id": "R-5",
+        "letter": "R",
+        "points": 1,
+        "row": 7,
+        "col": 5,
+        "assignedLetter": "R",
+        "coordinate": "F8"
+      },
+      {
+        "id": "D-2",
+        "letter": "D",
+        "points": 2,
+        "row": 7,
+        "col": 6,
+        "assignedLetter": "D",
+        "coordinate": "G8"
+      },
+      {
+        "id": "S-1",
+        "letter": "S",
+        "points": 1,
+        "row": 7,
+        "col": 7,
+        "assignedLetter": "S",
+        "coordinate": "H8"
+      },
+      {
+        "id": "O-7",
+        "letter": "O",
+        "points": 1,
+        "row": 8,
+        "col": 3,
+        "assignedLetter": "O",
+        "coordinate": "D9"
+      },
+      {
+        "id": "G-2",
+        "letter": "G",
+        "points": 2,
+        "row": 9,
+        "col": 3,
+        "assignedLetter": "G",
+        "coordinate": "D10"
+      },
+      {
+        "id": "E-0",
+        "letter": "E",
+        "points": 1,
+        "row": 10,
+        "col": 3,
+        "assignedLetter": "E",
+        "coordinate": "D11"
+      },
+      {
+        "id": "Y-1",
+        "letter": "Y",
+        "points": 4,
+        "row": 11,
+        "col": 3,
+        "assignedLetter": "Y",
+        "coordinate": "D12"
+      },
+      {
+        "id": "R-1",
+        "letter": "R",
+        "points": 1,
+        "row": 10,
+        "col": 4,
+        "assignedLetter": "R",
+        "coordinate": "E11"
+      },
+      {
+        "id": "E-2",
+        "letter": "E",
+        "points": 1,
+        "row": 11,
+        "col": 4,
+        "assignedLetter": "E",
+        "coordinate": "E12"
+      },
+      {
+        "id": "B-1",
+        "letter": "B",
+        "points": 3,
+        "row": 12,
+        "col": 4,
+        "assignedLetter": "B",
+        "coordinate": "E13"
+      },
+      {
+        "id": "F-0",
+        "letter": "F",
+        "points": 4,
+        "row": 10,
+        "col": 2,
+        "assignedLetter": "F",
+        "coordinate": "C11"
+      },
+      {
+        "id": "E-6",
+        "letter": "E",
+        "points": 1,
+        "row": 11,
+        "col": 2,
+        "assignedLetter": "E",
+        "coordinate": "C12"
+      },
+      {
+        "id": "M-0",
+        "letter": "M",
+        "points": 3,
+        "row": 12,
+        "col": 2,
+        "assignedLetter": "M",
+        "coordinate": "C13"
+      },
+      {
+        "id": "E-9",
+        "letter": "E",
+        "points": 1,
+        "row": 13,
+        "col": 2,
+        "assignedLetter": "E",
+        "coordinate": "C14"
+      },
+      {
+        "id": "S-2",
+        "letter": "S",
+        "points": 1,
+        "row": 11,
+        "col": 5,
+        "assignedLetter": "S",
+        "coordinate": "F12"
+      },
+      {
+        "id": "I-1",
+        "letter": "I",
+        "points": 1,
+        "row": 12,
+        "col": 5,
+        "assignedLetter": "I",
+        "coordinate": "F13"
+      },
+      {
+        "id": "G-1",
+        "letter": "G",
+        "points": 2,
+        "row": 13,
+        "col": 5,
+        "assignedLetter": "G",
+        "coordinate": "F14"
+      },
+      {
+        "id": "P-1",
+        "letter": "P",
+        "points": 3,
+        "row": 5,
+        "col": 5,
+        "assignedLetter": "P",
+        "coordinate": "F6"
+      },
+      {
+        "id": "A-1",
+        "letter": "A",
+        "points": 1,
+        "row": 6,
+        "col": 5,
+        "assignedLetter": "A",
+        "coordinate": "F7"
+      },
+      {
+        "id": "D-3",
+        "letter": "D",
+        "points": 2,
+        "row": 8,
+        "col": 5,
+        "assignedLetter": "D",
+        "coordinate": "F9"
+      },
+      {
+        "id": "Z-0",
+        "letter": "Z",
+        "points": 10,
+        "row": 4,
+        "col": 6,
+        "assignedLetter": "Z",
+        "coordinate": "G5"
+      },
+      {
+        "id": "A-3",
+        "letter": "A",
+        "points": 1,
+        "row": 5,
+        "col": 6,
+        "assignedLetter": "A",
+        "coordinate": "G6"
+      },
+      {
+        "id": "A-8",
+        "letter": "A",
+        "points": 1,
+        "row": 12,
+        "col": 1,
+        "assignedLetter": "A",
+        "coordinate": "B13"
+      },
+      {
+        "id": "B-0",
+        "letter": "B",
+        "points": 3,
+        "row": 13,
+        "col": 1,
+        "assignedLetter": "B",
+        "coordinate": "B14"
+      },
+      {
+        "id": "I-4",
+        "letter": "I",
+        "points": 1,
+        "row": 9,
+        "col": 5,
+        "assignedLetter": "I",
+        "coordinate": "F10"
+      },
+      {
+        "id": "E-5",
+        "letter": "E",
+        "points": 1,
+        "row": 4,
+        "col": 7,
+        "assignedLetter": "E",
+        "coordinate": "H5"
+      },
+      {
+        "id": "E-11",
+        "letter": "E",
+        "points": 1,
+        "row": 4,
+        "col": 8,
+        "assignedLetter": "E",
+        "coordinate": "I5"
+      },
+      {
+        "id": "?-1",
+        "letter": "?",
+        "points": 0,
+        "row": 14,
+        "col": 5,
+        "assignedLetter": "S",
+        "coordinate": "F15"
+      },
+      {
+        "id": "T-5",
+        "letter": "T",
+        "points": 1,
+        "row": 14,
+        "col": 6,
+        "assignedLetter": "T",
+        "coordinate": "G15"
+      },
+      {
+        "id": "I-6",
+        "letter": "I",
+        "points": 1,
+        "row": 14,
+        "col": 7,
+        "assignedLetter": "I",
+        "coordinate": "H15"
+      },
+      {
+        "id": "C-0",
+        "letter": "C",
+        "points": 3,
+        "row": 14,
+        "col": 8,
+        "assignedLetter": "C",
+        "coordinate": "I15"
+      },
+      {
+        "id": "K-0",
+        "letter": "K",
+        "points": 5,
+        "row": 14,
+        "col": 9,
+        "assignedLetter": "K",
+        "coordinate": "J15"
+      },
+      {
+        "id": "D-1",
+        "letter": "D",
+        "points": 2,
+        "row": 12,
+        "col": 0,
+        "assignedLetter": "D",
+        "coordinate": "A13"
+      },
+      {
+        "id": "O-3",
+        "letter": "O",
+        "points": 1,
+        "row": 13,
+        "col": 0,
+        "assignedLetter": "O",
+        "coordinate": "A14"
+      },
+      {
+        "id": "L-0",
+        "letter": "L",
+        "points": 1,
+        "row": 0,
+        "col": 7,
+        "assignedLetter": "L",
+        "coordinate": "H1"
+      },
+      {
+        "id": "I-3",
+        "letter": "I",
+        "points": 1,
+        "row": 1,
+        "col": 7,
+        "assignedLetter": "I",
+        "coordinate": "H2"
+      },
+      {
+        "id": "L-1",
+        "letter": "L",
+        "points": 1,
+        "row": 2,
+        "col": 7,
+        "assignedLetter": "L",
+        "coordinate": "H3"
+      },
+      {
+        "id": "I-0",
+        "letter": "I",
+        "points": 1,
+        "row": 3,
+        "col": 7,
+        "assignedLetter": "I",
+        "coordinate": "H4"
+      },
+      {
+        "id": "D-0",
+        "letter": "D",
+        "points": 2,
+        "row": 5,
+        "col": 7,
+        "assignedLetter": "D",
+        "coordinate": "H6"
+      },
+      {
+        "id": "Q-0",
+        "letter": "Q",
+        "points": 10,
+        "row": 8,
+        "col": 7,
+        "assignedLetter": "Q",
+        "coordinate": "H9"
+      },
+      {
+        "id": "U-3",
+        "letter": "U",
+        "points": 1,
+        "row": 9,
+        "col": 7,
+        "assignedLetter": "U",
+        "coordinate": "H10"
+      },
+      {
+        "id": "I-7",
+        "letter": "I",
+        "points": 1,
+        "row": 10,
+        "col": 7,
+        "assignedLetter": "I",
+        "coordinate": "H11"
+      },
+      {
+        "id": "R-3",
+        "letter": "R",
+        "points": 1,
+        "row": 11,
+        "col": 7,
+        "assignedLetter": "R",
+        "coordinate": "H12"
+      },
+      {
+        "id": "T-3",
+        "letter": "T",
+        "points": 1,
+        "row": 12,
+        "col": 7,
+        "assignedLetter": "T",
+        "coordinate": "H13"
+      },
+      {
+        "id": "W-0",
+        "letter": "W",
+        "points": 4,
+        "row": 1,
+        "col": 5,
+        "assignedLetter": "W",
+        "coordinate": "F2"
+      },
+      {
+        "id": "E-3",
+        "letter": "E",
+        "points": 1,
+        "row": 1,
+        "col": 6,
+        "assignedLetter": "E",
+        "coordinate": "G2"
+      },
+      {
+        "id": "?-0",
+        "letter": "?",
+        "points": 0,
+        "row": 1,
+        "col": 8,
+        "assignedLetter": "G",
+        "coordinate": "I2"
+      },
+      {
+        "id": "H-1",
+        "letter": "H",
+        "points": 4,
+        "row": 1,
+        "col": 9,
+        "assignedLetter": "H",
+        "coordinate": "J2"
+      },
+      {
+        "id": "N-2",
+        "letter": "N",
+        "points": 1,
+        "row": 0,
+        "col": 4,
+        "assignedLetter": "N",
+        "coordinate": "E1"
+      },
+      {
+        "id": "A-7",
+        "letter": "A",
+        "points": 1,
+        "row": 1,
+        "col": 4,
+        "assignedLetter": "A",
+        "coordinate": "E2"
+      },
+      {
+        "id": "V-1",
+        "letter": "V",
+        "points": 4,
+        "row": 2,
+        "col": 4,
+        "assignedLetter": "V",
+        "coordinate": "E3"
+      },
+      {
+        "id": "O-5",
+        "letter": "O",
+        "points": 1,
+        "row": 12,
+        "col": 8,
+        "assignedLetter": "O",
+        "coordinate": "I13"
+      },
+      {
+        "id": "O-6",
+        "letter": "O",
+        "points": 1,
+        "row": 12,
+        "col": 9,
+        "assignedLetter": "O",
+        "coordinate": "J13"
+      },
+      {
+        "id": "T-1",
+        "letter": "T",
+        "points": 1,
+        "row": 12,
+        "col": 10,
+        "assignedLetter": "T",
+        "coordinate": "K13"
+      },
+      {
+        "id": "E-10",
+        "letter": "E",
+        "points": 1,
+        "row": 12,
+        "col": 11,
+        "assignedLetter": "E",
+        "coordinate": "L13"
+      },
+      {
+        "id": "R-0",
+        "letter": "R",
+        "points": 1,
+        "row": 12,
+        "col": 12,
+        "assignedLetter": "R",
+        "coordinate": "M13"
+      },
+      {
+        "id": "A-0",
+        "letter": "A",
+        "points": 1,
+        "row": 11,
+        "col": 11,
+        "assignedLetter": "A",
+        "coordinate": "L12"
+      },
+      {
+        "id": "E-7",
+        "letter": "E",
+        "points": 1,
+        "row": 11,
+        "col": 12,
+        "assignedLetter": "E",
+        "coordinate": "M12"
+      },
+      {
+        "id": "R-2",
+        "letter": "R",
+        "points": 1,
+        "row": 11,
+        "col": 13,
+        "assignedLetter": "R",
+        "coordinate": "N12"
+      },
+      {
+        "id": "Y-0",
+        "letter": "Y",
+        "points": 4,
+        "row": 11,
+        "col": 14,
+        "assignedLetter": "Y",
+        "coordinate": "O12"
+      },
+      {
+        "id": "I-8",
+        "letter": "I",
+        "points": 1,
+        "row": 12,
+        "col": 14,
+        "assignedLetter": "I",
+        "coordinate": "O13"
+      },
+      {
+        "id": "N-1",
+        "letter": "N",
+        "points": 1,
+        "row": 13,
+        "col": 14,
+        "assignedLetter": "N",
+        "coordinate": "O14"
+      },
+      {
+        "id": "S-0",
+        "letter": "S",
+        "points": 1,
+        "row": 14,
+        "col": 14,
+        "assignedLetter": "S",
+        "coordinate": "O15"
+      },
+      {
+        "id": "R-4",
+        "letter": "R",
+        "points": 1,
+        "row": 0,
+        "col": 0,
+        "assignedLetter": "R",
+        "coordinate": "A1"
+      },
+      {
+        "id": "O-2",
+        "letter": "O",
+        "points": 1,
+        "row": 0,
+        "col": 1,
+        "assignedLetter": "O",
+        "coordinate": "B1"
+      },
+      {
+        "id": "N-5",
+        "letter": "N",
+        "points": 1,
+        "row": 0,
+        "col": 2,
+        "assignedLetter": "N",
+        "coordinate": "C1"
+      },
+      {
+        "id": "I-2",
+        "letter": "I",
+        "points": 1,
+        "row": 0,
+        "col": 3,
+        "assignedLetter": "I",
+        "coordinate": "D1"
+      },
+      {
+        "id": "A-6",
+        "letter": "A",
+        "points": 1,
+        "row": 13,
+        "col": 12,
+        "assignedLetter": "A",
+        "coordinate": "M14"
+      },
+      {
+        "id": "W-1",
+        "letter": "W",
+        "points": 4,
+        "row": 13,
+        "col": 13,
+        "assignedLetter": "W",
+        "coordinate": "N14"
+      },
+      {
+        "id": "H-0",
+        "letter": "H",
+        "points": 4,
+        "row": 14,
+        "col": 0,
+        "assignedLetter": "H",
+        "coordinate": "A15"
+      },
+      {
+        "id": "V-0",
+        "letter": "V",
+        "points": 4,
+        "row": 9,
+        "col": 13,
+        "assignedLetter": "V",
+        "coordinate": "N10"
+      },
+      {
+        "id": "A-2",
+        "letter": "A",
+        "points": 1,
+        "row": 10,
+        "col": 13,
+        "assignedLetter": "A",
+        "coordinate": "N11"
+      },
+      {
+        "id": "T-0",
+        "letter": "T",
+        "points": 1,
+        "row": 10,
+        "col": 11,
+        "assignedLetter": "T",
+        "coordinate": "L11"
+      },
+      {
+        "id": "L-3",
+        "letter": "L",
+        "points": 1,
+        "row": 13,
+        "col": 11,
+        "assignedLetter": "L",
+        "coordinate": "L14"
+      },
+      {
+        "id": "O-1",
+        "letter": "O",
+        "points": 1,
+        "row": 2,
+        "col": 9,
+        "assignedLetter": "O",
+        "coordinate": "J3"
+      },
+      {
+        "id": "X-0",
+        "letter": "X",
+        "points": 8,
+        "row": 2,
+        "col": 10,
+        "assignedLetter": "X",
+        "coordinate": "K3"
+      },
+      {
+        "id": "J-0",
+        "letter": "J",
+        "points": 8,
+        "row": 8,
+        "col": 2,
+        "assignedLetter": "J",
+        "coordinate": "C9"
+      }
+    ],
+    "racks": {
+      "user": [
+        {
+          "id": "U-2",
+          "letter": "U",
+          "points": 1
+        },
+        {
+          "id": "U-0",
+          "letter": "U",
+          "points": 1
+        },
+        {
+          "id": "I-5",
+          "letter": "I",
+          "points": 1
+        },
+        {
+          "id": "C-1",
+          "letter": "C",
+          "points": 3
+        },
+        {
+          "id": "N-4",
+          "letter": "N",
+          "points": 1
+        },
+        {
+          "id": "G-0",
+          "letter": "G",
+          "points": 2
+        },
+        {
+          "id": "E-8",
+          "letter": "E",
+          "points": 1
+        }
+      ],
+      "opponent": [
+        {
+          "id": "O-0",
+          "letter": "O",
+          "points": 1
+        },
+        {
+          "id": "O-4",
+          "letter": "O",
+          "points": 1
+        },
+        {
+          "id": "U-1",
+          "letter": "U",
+          "points": 1
+        },
+        {
+          "id": "A-5",
+          "letter": "A",
+          "points": 1
+        },
+        {
+          "id": "E-1",
+          "letter": "E",
+          "points": 1
+        },
+        {
+          "id": "S-3",
+          "letter": "S",
+          "points": 1
+        },
+        {
+          "id": "L-2",
+          "letter": "L",
+          "points": 1
+        }
+      ]
+    },
+    "bag": [
+      {
+        "id": "F-1",
+        "letter": "F",
+        "points": 4
+      },
+      {
+        "id": "E-4",
+        "letter": "E",
+        "points": 1
+      },
+      {
+        "id": "N-0",
+        "letter": "N",
+        "points": 1
+      },
+      {
+        "id": "N-3",
+        "letter": "N",
+        "points": 1
+      },
+      {
+        "id": "T-4",
+        "letter": "T",
+        "points": 1
+      },
+      {
+        "id": "M-1",
+        "letter": "M",
+        "points": 3
+      },
+      {
+        "id": "T-2",
+        "letter": "T",
+        "points": 1
+      }
+    ],
+    "physicalBagCount": 7,
+    "unseenCount": 14
+  },
+  "turns": [
+    {
+      "turnNumber": 1,
+      "player": "user",
+      "word": "PARDS",
+      "direction": "horizontal",
+      "score": 22,
+      "words": [
+        "PARDS"
+      ],
+      "placements": [
+        {
+          "id": "P-0",
+          "letter": "P",
+          "points": 3,
+          "row": 7,
+          "col": 3,
+          "assignedLetter": "P",
+          "coordinate": "D8"
+        },
+        {
+          "id": "A-4",
+          "letter": "A",
+          "points": 1,
+          "row": 7,
+          "col": 4,
+          "assignedLetter": "A",
+          "coordinate": "E8"
+        },
+        {
+          "id": "R-5",
+          "letter": "R",
+          "points": 1,
+          "row": 7,
+          "col": 5,
+          "assignedLetter": "R",
+          "coordinate": "F8"
+        },
+        {
+          "id": "D-2",
+          "letter": "D",
+          "points": 2,
+          "row": 7,
+          "col": 6,
+          "assignedLetter": "D",
+          "coordinate": "G8"
+        },
+        {
+          "id": "S-1",
+          "letter": "S",
+          "points": 1,
+          "row": 7,
+          "col": 7,
+          "assignedLetter": "S",
+          "coordinate": "H8"
+        }
+      ],
+      "drawn": [
+        {
+          "id": "T-5",
+          "letter": "T",
+          "points": 1
+        },
+        {
+          "id": "E-2",
+          "letter": "E",
+          "points": 1
+        },
+        {
+          "id": "C-0",
+          "letter": "C",
+          "points": 3
+        },
+        {
+          "id": "G-1",
+          "letter": "G",
+          "points": 2
+        },
+        {
+          "id": "I-1",
+          "letter": "I",
+          "points": 1
+        }
+      ],
+      "expectedDraw": 5,
+      "bagBefore": 86,
+      "bagAfter": 81,
+      "userRackCount": 7,
+      "opponentRackCount": 7,
+      "unseenCount": 88
+    },
+    {
+      "turnNumber": 2,
+      "player": "opponent",
+      "word": "POGEY",
+      "direction": "vertical",
+      "score": 22,
+      "words": [
+        "POGEY"
+      ],
+      "placements": [
+        {
+          "id": "O-7",
+          "letter": "O",
+          "points": 1,
+          "row": 8,
+          "col": 3,
+          "assignedLetter": "O",
+          "coordinate": "D9"
+        },
+        {
+          "id": "G-2",
+          "letter": "G",
+          "points": 2,
+          "row": 9,
+          "col": 3,
+          "assignedLetter": "G",
+          "coordinate": "D10"
+        },
+        {
+          "id": "E-0",
+          "letter": "E",
+          "points": 1,
+          "row": 10,
+          "col": 3,
+          "assignedLetter": "E",
+          "coordinate": "D11"
+        },
+        {
+          "id": "Y-1",
+          "letter": "Y",
+          "points": 4,
+          "row": 11,
+          "col": 3,
+          "assignedLetter": "Y",
+          "coordinate": "D12"
+        }
+      ],
+      "drawn": [
+        {
+          "id": "E-9",
+          "letter": "E",
+          "points": 1
+        },
+        {
+          "id": "M-0",
+          "letter": "M",
+          "points": 3
+        },
+        {
+          "id": "B-0",
+          "letter": "B",
+          "points": 3
+        },
+        {
+          "id": "A-1",
+          "letter": "A",
+          "points": 1
+        }
+      ],
+      "expectedDraw": 4,
+      "bagBefore": 81,
+      "bagAfter": 77,
+      "userRackCount": 7,
+      "opponentRackCount": 7,
+      "unseenCount": 84
+    },
+    {
+      "turnNumber": 3,
+      "player": "user",
+      "word": "REB",
+      "direction": "vertical",
+      "score": 19,
+      "words": [
+        "REB",
+        "ER",
+        "YE"
+      ],
+      "placements": [
+        {
+          "id": "R-1",
+          "letter": "R",
+          "points": 1,
+          "row": 10,
+          "col": 4,
+          "assignedLetter": "R",
+          "coordinate": "E11"
+        },
+        {
+          "id": "E-2",
+          "letter": "E",
+          "points": 1,
+          "row": 11,
+          "col": 4,
+          "assignedLetter": "E",
+          "coordinate": "E12"
+        },
+        {
+          "id": "B-1",
+          "letter": "B",
+          "points": 3,
+          "row": 12,
+          "col": 4,
+          "assignedLetter": "B",
+          "coordinate": "E13"
+        }
+      ],
+      "drawn": [
+        {
+          "id": "I-4",
+          "letter": "I",
+          "points": 1
+        },
+        {
+          "id": "S-2",
+          "letter": "S",
+          "points": 1
+        },
+        {
+          "id": "I-6",
+          "letter": "I",
+          "points": 1
+        }
+      ],
+      "expectedDraw": 3,
+      "bagBefore": 77,
+      "bagAfter": 74,
+      "userRackCount": 7,
+      "opponentRackCount": 7,
+      "unseenCount": 81
+    },
+    {
+      "turnNumber": 4,
+      "player": "opponent",
+      "word": "FEME",
+      "direction": "vertical",
+      "score": 30,
+      "words": [
+        "FEME",
+        "FER",
+        "EYE"
+      ],
+      "placements": [
+        {
+          "id": "F-0",
+          "letter": "F",
+          "points": 4,
+          "row": 10,
+          "col": 2,
+          "assignedLetter": "F",
+          "coordinate": "C11"
+        },
+        {
+          "id": "E-6",
+          "letter": "E",
+          "points": 1,
+          "row": 11,
+          "col": 2,
+          "assignedLetter": "E",
+          "coordinate": "C12"
+        },
+        {
+          "id": "M-0",
+          "letter": "M",
+          "points": 3,
+          "row": 12,
+          "col": 2,
+          "assignedLetter": "M",
+          "coordinate": "C13"
+        },
+        {
+          "id": "E-9",
+          "letter": "E",
+          "points": 1,
+          "row": 13,
+          "col": 2,
+          "assignedLetter": "E",
+          "coordinate": "C14"
+        }
+      ],
+      "drawn": [
+        {
+          "id": "P-1",
+          "letter": "P",
+          "points": 3
+        },
+        {
+          "id": "A-8",
+          "letter": "A",
+          "points": 1
+        },
+        {
+          "id": "R-3",
+          "letter": "R",
+          "points": 1
+        },
+        {
+          "id": "U-3",
+          "letter": "U",
+          "points": 1
+        }
+      ],
+      "expectedDraw": 4,
+      "bagBefore": 74,
+      "bagAfter": 70,
+      "userRackCount": 7,
+      "opponentRackCount": 7,
+      "unseenCount": 77
+    },
+    {
+      "turnNumber": 5,
+      "player": "user",
+      "word": "SIG",
+      "direction": "vertical",
+      "score": 19,
+      "words": [
+        "SIG",
+        "EYES",
+        "BI"
+      ],
+      "placements": [
+        {
+          "id": "S-2",
+          "letter": "S",
+          "points": 1,
+          "row": 11,
+          "col": 5,
+          "assignedLetter": "S",
+          "coordinate": "F12"
+        },
+        {
+          "id": "I-1",
+          "letter": "I",
+          "points": 1,
+          "row": 12,
+          "col": 5,
+          "assignedLetter": "I",
+          "coordinate": "F13"
+        },
+        {
+          "id": "G-1",
+          "letter": "G",
+          "points": 2,
+          "row": 13,
+          "col": 5,
+          "assignedLetter": "G",
+          "coordinate": "F14"
+        }
+      ],
+      "drawn": [
+        {
+          "id": "A-3",
+          "letter": "A",
+          "points": 1
+        },
+        {
+          "id": "I-3",
+          "letter": "I",
+          "points": 1
+        },
+        {
+          "id": "Z-0",
+          "letter": "Z",
+          "points": 10
+        }
+      ],
+      "expectedDraw": 3,
+      "bagBefore": 70,
+      "bagAfter": 67,
+      "userRackCount": 7,
+      "opponentRackCount": 7,
+      "unseenCount": 74
+    },
+    {
+      "turnNumber": 6,
+      "player": "opponent",
+      "word": "PARD",
+      "direction": "vertical",
+      "score": 13,
+      "words": [
+        "PARD"
+      ],
+      "placements": [
+        {
+          "id": "P-1",
+          "letter": "P",
+          "points": 3,
+          "row": 5,
+          "col": 5,
+          "assignedLetter": "P",
+          "coordinate": "F6"
+        },
+        {
+          "id": "A-1",
+          "letter": "A",
+          "points": 1,
+          "row": 6,
+          "col": 5,
+          "assignedLetter": "A",
+          "coordinate": "F7"
+        },
+        {
+          "id": "D-3",
+          "letter": "D",
+          "points": 2,
+          "row": 8,
+          "col": 5,
+          "assignedLetter": "D",
+          "coordinate": "F9"
+        }
+      ],
+      "drawn": [
+        {
+          "id": "O-3",
+          "letter": "O",
+          "points": 1
+        },
+        {
+          "id": "V-1",
+          "letter": "V",
+          "points": 4
+        },
+        {
+          "id": "E-5",
+          "letter": "E",
+          "points": 1
+        }
+      ],
+      "expectedDraw": 3,
+      "bagBefore": 67,
+      "bagAfter": 64,
+      "userRackCount": 7,
+      "opponentRackCount": 7,
+      "unseenCount": 71
+    },
+    {
+      "turnNumber": 7,
+      "player": "user",
+      "word": "ZA",
+      "direction": "vertical",
+      "score": 15,
+      "words": [
+        "ZA",
+        "PA"
+      ],
+      "placements": [
+        {
+          "id": "Z-0",
+          "letter": "Z",
+          "points": 10,
+          "row": 4,
+          "col": 6,
+          "assignedLetter": "Z",
+          "coordinate": "G5"
+        },
+        {
+          "id": "A-3",
+          "letter": "A",
+          "points": 1,
+          "row": 5,
+          "col": 6,
+          "assignedLetter": "A",
+          "coordinate": "G6"
+        }
+      ],
+      "drawn": [
+        {
+          "id": "I-0",
+          "letter": "I",
+          "points": 1
+        },
+        {
+          "id": "K-0",
+          "letter": "K",
+          "points": 5
+        }
+      ],
+      "expectedDraw": 2,
+      "bagBefore": 64,
+      "bagAfter": 62,
+      "userRackCount": 7,
+      "opponentRackCount": 7,
+      "unseenCount": 69
+    },
+    {
+      "turnNumber": 8,
+      "player": "opponent",
+      "word": "AB",
+      "direction": "vertical",
+      "score": 20,
+      "words": [
+        "AB",
+        "AM",
+        "BE"
+      ],
+      "placements": [
+        {
+          "id": "A-8",
+          "letter": "A",
+          "points": 1,
+          "row": 12,
+          "col": 1,
+          "assignedLetter": "A",
+          "coordinate": "B13"
+        },
+        {
+          "id": "B-0",
+          "letter": "B",
+          "points": 3,
+          "row": 13,
+          "col": 1,
+          "assignedLetter": "B",
+          "coordinate": "B14"
+        }
+      ],
+      "drawn": [
+        {
+          "id": "E-11",
+          "letter": "E",
+          "points": 1
+        },
+        {
+          "id": "Q-0",
+          "letter": "Q",
+          "points": 10
+        }
+      ],
+      "expectedDraw": 2,
+      "bagBefore": 62,
+      "bagAfter": 60,
+      "userRackCount": 7,
+      "opponentRackCount": 7,
+      "unseenCount": 67
+    },
+    {
+      "turnNumber": 9,
+      "player": "user",
+      "word": "PARDI",
+      "direction": "vertical",
+      "score": 10,
+      "words": [
+        "PARDI"
+      ],
+      "placements": [
+        {
+          "id": "I-4",
+          "letter": "I",
+          "points": 1,
+          "row": 9,
+          "col": 5,
+          "assignedLetter": "I",
+          "coordinate": "F10"
+        }
+      ],
+      "drawn": [
+        {
+          "id": "?-1",
+          "letter": "?",
+          "points": 0
+        }
+      ],
+      "expectedDraw": 1,
+      "bagBefore": 60,
+      "bagAfter": 59,
+      "userRackCount": 7,
+      "opponentRackCount": 7,
+      "unseenCount": 66
+    },
+    {
+      "turnNumber": 10,
+      "player": "opponent",
+      "word": "ZEE",
+      "direction": "horizontal",
+      "score": 12,
+      "words": [
+        "ZEE"
+      ],
+      "placements": [
+        {
+          "id": "E-5",
+          "letter": "E",
+          "points": 1,
+          "row": 4,
+          "col": 7,
+          "assignedLetter": "E",
+          "coordinate": "H5"
+        },
+        {
+          "id": "E-11",
+          "letter": "E",
+          "points": 1,
+          "row": 4,
+          "col": 8,
+          "assignedLetter": "E",
+          "coordinate": "I5"
+        }
+      ],
+      "drawn": [
+        {
+          "id": "R-2",
+          "letter": "R",
+          "points": 1
+        },
+        {
+          "id": "D-1",
+          "letter": "D",
+          "points": 2
+        }
+      ],
+      "expectedDraw": 2,
+      "bagBefore": 59,
+      "bagAfter": 57,
+      "userRackCount": 7,
+      "opponentRackCount": 7,
+      "unseenCount": 64
+    },
+    {
+      "turnNumber": 11,
+      "player": "user",
+      "word": "STICK",
+      "direction": "horizontal",
+      "score": 34,
+      "words": [
+        "STICK",
+        "SIGS"
+      ],
+      "placements": [
+        {
+          "id": "?-1",
+          "letter": "?",
+          "points": 0,
+          "row": 14,
+          "col": 5,
+          "assignedLetter": "S",
+          "coordinate": "F15"
+        },
+        {
+          "id": "T-5",
+          "letter": "T",
+          "points": 1,
+          "row": 14,
+          "col": 6,
+          "assignedLetter": "T",
+          "coordinate": "G15"
+        },
+        {
+          "id": "I-6",
+          "letter": "I",
+          "points": 1,
+          "row": 14,
+          "col": 7,
+          "assignedLetter": "I",
+          "coordinate": "H15"
+        },
+        {
+          "id": "C-0",
+          "letter": "C",
+          "points": 3,
+          "row": 14,
+          "col": 8,
+          "assignedLetter": "C",
+          "coordinate": "I15"
+        },
+        {
+          "id": "K-0",
+          "letter": "K",
+          "points": 5,
+          "row": 14,
+          "col": 9,
+          "assignedLetter": "K",
+          "coordinate": "J15"
+        }
+      ],
+      "drawn": [
+        {
+          "id": "W-0",
+          "letter": "W",
+          "points": 4
+        },
+        {
+          "id": "L-0",
+          "letter": "L",
+          "points": 1
+        },
+        {
+          "id": "?-0",
+          "letter": "?",
+          "points": 0
+        },
+        {
+          "id": "D-0",
+          "letter": "D",
+          "points": 2
+        },
+        {
+          "id": "L-1",
+          "letter": "L",
+          "points": 1
+        }
+      ],
+      "expectedDraw": 5,
+      "bagBefore": 57,
+      "bagAfter": 52,
+      "userRackCount": 7,
+      "opponentRackCount": 7,
+      "unseenCount": 59
+    },
+    {
+      "turnNumber": 12,
+      "player": "opponent",
+      "word": "DO",
+      "direction": "vertical",
+      "score": 14,
+      "words": [
+        "DO",
+        "DAM",
+        "OBE"
+      ],
+      "placements": [
+        {
+          "id": "D-1",
+          "letter": "D",
+          "points": 2,
+          "row": 12,
+          "col": 0,
+          "assignedLetter": "D",
+          "coordinate": "A13"
+        },
+        {
+          "id": "O-3",
+          "letter": "O",
+          "points": 1,
+          "row": 13,
+          "col": 0,
+          "assignedLetter": "O",
+          "coordinate": "A14"
+        }
+      ],
+      "drawn": [
+        {
+          "id": "I-7",
+          "letter": "I",
+          "points": 1
+        },
+        {
+          "id": "T-3",
+          "letter": "T",
+          "points": 1
+        }
+      ],
+      "expectedDraw": 2,
+      "bagBefore": 52,
+      "bagAfter": 50,
+      "userRackCount": 7,
+      "opponentRackCount": 7,
+      "unseenCount": 57
+    },
+    {
+      "turnNumber": 13,
+      "player": "user",
+      "word": "LILIED",
+      "direction": "vertical",
+      "score": 30,
+      "words": [
+        "LILIED",
+        "PAD"
+      ],
+      "placements": [
+        {
+          "id": "L-0",
+          "letter": "L",
+          "points": 1,
+          "row": 0,
+          "col": 7,
+          "assignedLetter": "L",
+          "coordinate": "H1"
+        },
+        {
+          "id": "I-3",
+          "letter": "I",
+          "points": 1,
+          "row": 1,
+          "col": 7,
+          "assignedLetter": "I",
+          "coordinate": "H2"
+        },
+        {
+          "id": "L-1",
+          "letter": "L",
+          "points": 1,
+          "row": 2,
+          "col": 7,
+          "assignedLetter": "L",
+          "coordinate": "H3"
+        },
+        {
+          "id": "I-0",
+          "letter": "I",
+          "points": 1,
+          "row": 3,
+          "col": 7,
+          "assignedLetter": "I",
+          "coordinate": "H4"
+        },
+        {
+          "id": "D-0",
+          "letter": "D",
+          "points": 2,
+          "row": 5,
+          "col": 7,
+          "assignedLetter": "D",
+          "coordinate": "H6"
+        }
+      ],
+      "drawn": [
+        {
+          "id": "H-1",
+          "letter": "H",
+          "points": 4
+        },
+        {
+          "id": "O-5",
+          "letter": "O",
+          "points": 1
+        },
+        {
+          "id": "E-3",
+          "letter": "E",
+          "points": 1
+        },
+        {
+          "id": "U-2",
+          "letter": "U",
+          "points": 1
+        },
+        {
+          "id": "E-10",
+          "letter": "E",
+          "points": 1
+        }
+      ],
+      "expectedDraw": 5,
+      "bagBefore": 50,
+      "bagAfter": 45,
+      "userRackCount": 7,
+      "opponentRackCount": 7,
+      "unseenCount": 52
+    },
+    {
+      "turnNumber": 14,
+      "player": "opponent",
+      "word": "SQUIRT",
+      "direction": "vertical",
+      "score": 16,
+      "words": [
+        "SQUIRT"
+      ],
+      "placements": [
+        {
+          "id": "Q-0",
+          "letter": "Q",
+          "points": 10,
+          "row": 8,
+          "col": 7,
+          "assignedLetter": "Q",
+          "coordinate": "H9"
+        },
+        {
+          "id": "U-3",
+          "letter": "U",
+          "points": 1,
+          "row": 9,
+          "col": 7,
+          "assignedLetter": "U",
+          "coordinate": "H10"
+        },
+        {
+          "id": "I-7",
+          "letter": "I",
+          "points": 1,
+          "row": 10,
+          "col": 7,
+          "assignedLetter": "I",
+          "coordinate": "H11"
+        },
+        {
+          "id": "R-3",
+          "letter": "R",
+          "points": 1,
+          "row": 11,
+          "col": 7,
+          "assignedLetter": "R",
+          "coordinate": "H12"
+        },
+        {
+          "id": "T-3",
+          "letter": "T",
+          "points": 1,
+          "row": 12,
+          "col": 7,
+          "assignedLetter": "T",
+          "coordinate": "H13"
+        }
+      ],
+      "drawn": [
+        {
+          "id": "R-4",
+          "letter": "R",
+          "points": 1
+        },
+        {
+          "id": "N-2",
+          "letter": "N",
+          "points": 1
+        },
+        {
+          "id": "N-5",
+          "letter": "N",
+          "points": 1
+        },
+        {
+          "id": "A-7",
+          "letter": "A",
+          "points": 1
+        },
+        {
+          "id": "E-7",
+          "letter": "E",
+          "points": 1
+        }
+      ],
+      "expectedDraw": 5,
+      "bagBefore": 45,
+      "bagAfter": 40,
+      "userRackCount": 7,
+      "opponentRackCount": 7,
+      "unseenCount": 47
+    },
+    {
+      "turnNumber": 15,
+      "player": "user",
+      "word": "WEIGH",
+      "direction": "horizontal",
+      "score": 26,
+      "words": [
+        "WEIGH"
+      ],
+      "placements": [
+        {
+          "id": "W-0",
+          "letter": "W",
+          "points": 4,
+          "row": 1,
+          "col": 5,
+          "assignedLetter": "W",
+          "coordinate": "F2"
+        },
+        {
+          "id": "E-3",
+          "letter": "E",
+          "points": 1,
+          "row": 1,
+          "col": 6,
+          "assignedLetter": "E",
+          "coordinate": "G2"
+        },
+        {
+          "id": "?-0",
+          "letter": "?",
+          "points": 0,
+          "row": 1,
+          "col": 8,
+          "assignedLetter": "G",
+          "coordinate": "I2"
+        },
+        {
+          "id": "H-1",
+          "letter": "H",
+          "points": 4,
+          "row": 1,
+          "col": 9,
+          "assignedLetter": "H",
+          "coordinate": "J2"
+        }
+      ],
+      "drawn": [
+        {
+          "id": "O-6",
+          "letter": "O",
+          "points": 1
+        },
+        {
+          "id": "U-0",
+          "letter": "U",
+          "points": 1
+        },
+        {
+          "id": "R-0",
+          "letter": "R",
+          "points": 1
+        },
+        {
+          "id": "T-1",
+          "letter": "T",
+          "points": 1
+        }
+      ],
+      "expectedDraw": 4,
+      "bagBefore": 40,
+      "bagAfter": 36,
+      "userRackCount": 7,
+      "opponentRackCount": 7,
+      "unseenCount": 43
+    },
+    {
+      "turnNumber": 16,
+      "player": "opponent",
+      "word": "NAV",
+      "direction": "vertical",
+      "score": 17,
+      "words": [
+        "NAV",
+        "AWEIGH"
+      ],
+      "placements": [
+        {
+          "id": "N-2",
+          "letter": "N",
+          "points": 1,
+          "row": 0,
+          "col": 4,
+          "assignedLetter": "N",
+          "coordinate": "E1"
+        },
+        {
+          "id": "A-7",
+          "letter": "A",
+          "points": 1,
+          "row": 1,
+          "col": 4,
+          "assignedLetter": "A",
+          "coordinate": "E2"
+        },
+        {
+          "id": "V-1",
+          "letter": "V",
+          "points": 4,
+          "row": 2,
+          "col": 4,
+          "assignedLetter": "V",
+          "coordinate": "E3"
+        }
+      ],
+      "drawn": [
+        {
+          "id": "I-2",
+          "letter": "I",
+          "points": 1
+        },
+        {
+          "id": "Y-0",
+          "letter": "Y",
+          "points": 4
+        },
+        {
+          "id": "A-0",
+          "letter": "A",
+          "points": 1
+        }
+      ],
+      "expectedDraw": 3,
+      "bagBefore": 36,
+      "bagAfter": 33,
+      "userRackCount": 7,
+      "opponentRackCount": 7,
+      "unseenCount": 40
+    },
+    {
+      "turnNumber": 17,
+      "player": "user",
+      "word": "TOOTER",
+      "direction": "horizontal",
+      "score": 14,
+      "words": [
+        "TOOTER"
+      ],
+      "placements": [
+        {
+          "id": "O-5",
+          "letter": "O",
+          "points": 1,
+          "row": 12,
+          "col": 8,
+          "assignedLetter": "O",
+          "coordinate": "I13"
+        },
+        {
+          "id": "O-6",
+          "letter": "O",
+          "points": 1,
+          "row": 12,
+          "col": 9,
+          "assignedLetter": "O",
+          "coordinate": "J13"
+        },
+        {
+          "id": "T-1",
+          "letter": "T",
+          "points": 1,
+          "row": 12,
+          "col": 10,
+          "assignedLetter": "T",
+          "coordinate": "K13"
+        },
+        {
+          "id": "E-10",
+          "letter": "E",
+          "points": 1,
+          "row": 12,
+          "col": 11,
+          "assignedLetter": "E",
+          "coordinate": "L13"
+        },
+        {
+          "id": "R-0",
+          "letter": "R",
+          "points": 1,
+          "row": 12,
+          "col": 12,
+          "assignedLetter": "R",
+          "coordinate": "M13"
+        }
+      ],
+      "drawn": [
+        {
+          "id": "N-1",
+          "letter": "N",
+          "points": 1
+        },
+        {
+          "id": "I-8",
+          "letter": "I",
+          "points": 1
+        },
+        {
+          "id": "O-1",
+          "letter": "O",
+          "points": 1
+        },
+        {
+          "id": "S-0",
+          "letter": "S",
+          "points": 1
+        },
+        {
+          "id": "A-6",
+          "letter": "A",
+          "points": 1
+        }
+      ],
+      "expectedDraw": 5,
+      "bagBefore": 33,
+      "bagAfter": 28,
+      "userRackCount": 7,
+      "opponentRackCount": 7,
+      "unseenCount": 35
+    },
+    {
+      "turnNumber": 18,
+      "player": "opponent",
+      "word": "AERY",
+      "direction": "horizontal",
+      "score": 28,
+      "words": [
+        "AERY",
+        "AE",
+        "ER"
+      ],
+      "placements": [
+        {
+          "id": "A-0",
+          "letter": "A",
+          "points": 1,
+          "row": 11,
+          "col": 11,
+          "assignedLetter": "A",
+          "coordinate": "L12"
+        },
+        {
+          "id": "E-7",
+          "letter": "E",
+          "points": 1,
+          "row": 11,
+          "col": 12,
+          "assignedLetter": "E",
+          "coordinate": "M12"
+        },
+        {
+          "id": "R-2",
+          "letter": "R",
+          "points": 1,
+          "row": 11,
+          "col": 13,
+          "assignedLetter": "R",
+          "coordinate": "N12"
+        },
+        {
+          "id": "Y-0",
+          "letter": "Y",
+          "points": 4,
+          "row": 11,
+          "col": 14,
+          "assignedLetter": "Y",
+          "coordinate": "O12"
+        }
+      ],
+      "drawn": [
+        {
+          "id": "L-3",
+          "letter": "L",
+          "points": 1
+        },
+        {
+          "id": "J-0",
+          "letter": "J",
+          "points": 8
+        },
+        {
+          "id": "H-0",
+          "letter": "H",
+          "points": 4
+        },
+        {
+          "id": "O-2",
+          "letter": "O",
+          "points": 1
+        }
+      ],
+      "expectedDraw": 4,
+      "bagBefore": 28,
+      "bagAfter": 24,
+      "userRackCount": 7,
+      "opponentRackCount": 7,
+      "unseenCount": 31
+    },
+    {
+      "turnNumber": 19,
+      "player": "user",
+      "word": "YINS",
+      "direction": "vertical",
+      "score": 21,
+      "words": [
+        "YINS"
+      ],
+      "placements": [
+        {
+          "id": "I-8",
+          "letter": "I",
+          "points": 1,
+          "row": 12,
+          "col": 14,
+          "assignedLetter": "I",
+          "coordinate": "O13"
+        },
+        {
+          "id": "N-1",
+          "letter": "N",
+          "points": 1,
+          "row": 13,
+          "col": 14,
+          "assignedLetter": "N",
+          "coordinate": "O14"
+        },
+        {
+          "id": "S-0",
+          "letter": "S",
+          "points": 1,
+          "row": 14,
+          "col": 14,
+          "assignedLetter": "S",
+          "coordinate": "O15"
+        }
+      ],
+      "drawn": [
+        {
+          "id": "I-5",
+          "letter": "I",
+          "points": 1
+        },
+        {
+          "id": "A-2",
+          "letter": "A",
+          "points": 1
+        },
+        {
+          "id": "W-1",
+          "letter": "W",
+          "points": 4
+        }
+      ],
+      "expectedDraw": 3,
+      "bagBefore": 24,
+      "bagAfter": 21,
+      "userRackCount": 7,
+      "opponentRackCount": 7,
+      "unseenCount": 28
+    },
+    {
+      "turnNumber": 20,
+      "player": "opponent",
+      "word": "RONIN",
+      "direction": "horizontal",
+      "score": 18,
+      "words": [
+        "RONIN"
+      ],
+      "placements": [
+        {
+          "id": "R-4",
+          "letter": "R",
+          "points": 1,
+          "row": 0,
+          "col": 0,
+          "assignedLetter": "R",
+          "coordinate": "A1"
+        },
+        {
+          "id": "O-2",
+          "letter": "O",
+          "points": 1,
+          "row": 0,
+          "col": 1,
+          "assignedLetter": "O",
+          "coordinate": "B1"
+        },
+        {
+          "id": "N-5",
+          "letter": "N",
+          "points": 1,
+          "row": 0,
+          "col": 2,
+          "assignedLetter": "N",
+          "coordinate": "C1"
+        },
+        {
+          "id": "I-2",
+          "letter": "I",
+          "points": 1,
+          "row": 0,
+          "col": 3,
+          "assignedLetter": "I",
+          "coordinate": "D1"
+        }
+      ],
+      "drawn": [
+        {
+          "id": "O-0",
+          "letter": "O",
+          "points": 1
+        },
+        {
+          "id": "T-0",
+          "letter": "T",
+          "points": 1
+        },
+        {
+          "id": "O-4",
+          "letter": "O",
+          "points": 1
+        },
+        {
+          "id": "U-1",
+          "letter": "U",
+          "points": 1
+        }
+      ],
+      "expectedDraw": 4,
+      "bagBefore": 21,
+      "bagAfter": 17,
+      "userRackCount": 7,
+      "opponentRackCount": 7,
+      "unseenCount": 24
+    },
+    {
+      "turnNumber": 21,
+      "player": "user",
+      "word": "AWN",
+      "direction": "horizontal",
+      "score": 15,
+      "words": [
+        "AWN",
+        "ERA"
+      ],
+      "placements": [
+        {
+          "id": "A-6",
+          "letter": "A",
+          "points": 1,
+          "row": 13,
+          "col": 12,
+          "assignedLetter": "A",
+          "coordinate": "M14"
+        },
+        {
+          "id": "W-1",
+          "letter": "W",
+          "points": 4,
+          "row": 13,
+          "col": 13,
+          "assignedLetter": "W",
+          "coordinate": "N14"
+        }
+      ],
+      "drawn": [
+        {
+          "id": "X-0",
+          "letter": "X",
+          "points": 8
+        },
+        {
+          "id": "V-0",
+          "letter": "V",
+          "points": 4
+        }
+      ],
+      "expectedDraw": 2,
+      "bagBefore": 17,
+      "bagAfter": 15,
+      "userRackCount": 7,
+      "opponentRackCount": 7,
+      "unseenCount": 22
+    },
+    {
+      "turnNumber": 22,
+      "player": "opponent",
+      "word": "DOH",
+      "direction": "vertical",
+      "score": 21,
+      "words": [
+        "DOH"
+      ],
+      "placements": [
+        {
+          "id": "H-0",
+          "letter": "H",
+          "points": 4,
+          "row": 14,
+          "col": 0,
+          "assignedLetter": "H",
+          "coordinate": "A15"
+        }
+      ],
+      "drawn": [
+        {
+          "id": "A-5",
+          "letter": "A",
+          "points": 1
+        }
+      ],
+      "expectedDraw": 1,
+      "bagBefore": 15,
+      "bagAfter": 14,
+      "userRackCount": 7,
+      "opponentRackCount": 7,
+      "unseenCount": 21
+    },
+    {
+      "turnNumber": 23,
+      "player": "user",
+      "word": "VAR",
+      "direction": "vertical",
+      "score": 14,
+      "words": [
+        "VAR"
+      ],
+      "placements": [
+        {
+          "id": "V-0",
+          "letter": "V",
+          "points": 4,
+          "row": 9,
+          "col": 13,
+          "assignedLetter": "V",
+          "coordinate": "N10"
+        },
+        {
+          "id": "A-2",
+          "letter": "A",
+          "points": 1,
+          "row": 10,
+          "col": 13,
+          "assignedLetter": "A",
+          "coordinate": "N11"
+        }
+      ],
+      "drawn": [
+        {
+          "id": "C-1",
+          "letter": "C",
+          "points": 3
+        },
+        {
+          "id": "N-4",
+          "letter": "N",
+          "points": 1
+        }
+      ],
+      "expectedDraw": 2,
+      "bagBefore": 14,
+      "bagAfter": 12,
+      "userRackCount": 7,
+      "opponentRackCount": 7,
+      "unseenCount": 19
+    },
+    {
+      "turnNumber": 24,
+      "player": "opponent",
+      "word": "TAEL",
+      "direction": "vertical",
+      "score": 11,
+      "words": [
+        "TAEL",
+        "LAWN"
+      ],
+      "placements": [
+        {
+          "id": "T-0",
+          "letter": "T",
+          "points": 1,
+          "row": 10,
+          "col": 11,
+          "assignedLetter": "T",
+          "coordinate": "L11"
+        },
+        {
+          "id": "L-3",
+          "letter": "L",
+          "points": 1,
+          "row": 13,
+          "col": 11,
+          "assignedLetter": "L",
+          "coordinate": "L14"
+        }
+      ],
+      "drawn": [
+        {
+          "id": "E-1",
+          "letter": "E",
+          "points": 1
+        },
+        {
+          "id": "S-3",
+          "letter": "S",
+          "points": 1
+        }
+      ],
+      "expectedDraw": 2,
+      "bagBefore": 12,
+      "bagAfter": 10,
+      "userRackCount": 7,
+      "opponentRackCount": 7,
+      "unseenCount": 17
+    },
+    {
+      "turnNumber": 25,
+      "player": "user",
+      "word": "OX",
+      "direction": "horizontal",
+      "score": 14,
+      "words": [
+        "OX",
+        "HO"
+      ],
+      "placements": [
+        {
+          "id": "O-1",
+          "letter": "O",
+          "points": 1,
+          "row": 2,
+          "col": 9,
+          "assignedLetter": "O",
+          "coordinate": "J3"
+        },
+        {
+          "id": "X-0",
+          "letter": "X",
+          "points": 8,
+          "row": 2,
+          "col": 10,
+          "assignedLetter": "X",
+          "coordinate": "K3"
+        }
+      ],
+      "drawn": [
+        {
+          "id": "G-0",
+          "letter": "G",
+          "points": 2
+        },
+        {
+          "id": "E-8",
+          "letter": "E",
+          "points": 1
+        }
+      ],
+      "expectedDraw": 2,
+      "bagBefore": 10,
+      "bagAfter": 8,
+      "userRackCount": 7,
+      "opponentRackCount": 7,
+      "unseenCount": 15
+    },
+    {
+      "turnNumber": 26,
+      "player": "opponent",
+      "word": "JO",
+      "direction": "horizontal",
+      "score": 17,
+      "words": [
+        "JO"
+      ],
+      "placements": [
+        {
+          "id": "J-0",
+          "letter": "J",
+          "points": 8,
+          "row": 8,
+          "col": 2,
+          "assignedLetter": "J",
+          "coordinate": "C9"
+        }
+      ],
+      "drawn": [
+        {
+          "id": "L-2",
+          "letter": "L",
+          "points": 1
+        }
+      ],
+      "expectedDraw": 1,
+      "bagBefore": 8,
+      "bagAfter": 7,
+      "userRackCount": 7,
+      "opponentRackCount": 7,
+      "unseenCount": 14
+    },
+    {
+      "turnNumber": 27,
+      "player": "user",
+      "word": "UNCI",
+      "direction": "horizontal",
+      "score": 21,
+      "words": [
+        "UNCI",
+        "XU"
+      ],
+      "placements": [
+        {
+          "id": "U-2",
+          "letter": "U",
+          "points": 1,
+          "row": 3,
+          "col": 10,
+          "assignedLetter": "U",
+          "coordinate": "K4"
+        },
+        {
+          "id": "N-4",
+          "letter": "N",
+          "points": 1,
+          "row": 3,
+          "col": 11,
+          "assignedLetter": "N",
+          "coordinate": "L4"
+        },
+        {
+          "id": "C-1",
+          "letter": "C",
+          "points": 3,
+          "row": 3,
+          "col": 12,
+          "assignedLetter": "C",
+          "coordinate": "M4"
+        },
+        {
+          "id": "I-5",
+          "letter": "I",
+          "points": 1,
+          "row": 3,
+          "col": 13,
+          "assignedLetter": "I",
+          "coordinate": "N4"
+        }
+      ],
+      "drawn": [
+        {
+          "id": "F-1",
+          "letter": "F",
+          "points": 4
+        },
+        {
+          "id": "E-4",
+          "letter": "E",
+          "points": 1
+        },
+        {
+          "id": "N-0",
+          "letter": "N",
+          "points": 1
+        },
+        {
+          "id": "N-3",
+          "letter": "N",
+          "points": 1
+        }
+      ],
+      "expectedDraw": 4,
+      "bagBefore": 7,
+      "bagAfter": 3,
+      "userRackCount": 7,
+      "opponentRackCount": 7,
+      "unseenCount": 10
+    },
+    {
+      "turnNumber": 28,
+      "player": "opponent",
+      "word": "ALOES",
+      "direction": "horizontal",
+      "score": 19,
+      "words": [
+        "ALOES",
+        "NAVS"
+      ],
+      "placements": [
+        {
+          "id": "A-5",
+          "letter": "A",
+          "points": 1,
+          "row": 3,
+          "col": 0,
+          "assignedLetter": "A",
+          "coordinate": "A4"
+        },
+        {
+          "id": "L-2",
+          "letter": "L",
+          "points": 1,
+          "row": 3,
+          "col": 1,
+          "assignedLetter": "L",
+          "coordinate": "B4"
+        },
+        {
+          "id": "O-0",
+          "letter": "O",
+          "points": 1,
+          "row": 3,
+          "col": 2,
+          "assignedLetter": "O",
+          "coordinate": "C4"
+        },
+        {
+          "id": "E-1",
+          "letter": "E",
+          "points": 1,
+          "row": 3,
+          "col": 3,
+          "assignedLetter": "E",
+          "coordinate": "D4"
+        },
+        {
+          "id": "S-3",
+          "letter": "S",
+          "points": 1,
+          "row": 3,
+          "col": 4,
+          "assignedLetter": "S",
+          "coordinate": "E4"
+        }
+      ],
+      "drawn": [
+        {
+          "id": "T-4",
+          "letter": "T",
+          "points": 1
+        },
+        {
+          "id": "M-1",
+          "letter": "M",
+          "points": 3
+        },
+        {
+          "id": "T-2",
+          "letter": "T",
+          "points": 1
+        }
+      ],
+      "expectedDraw": 3,
+      "bagBefore": 3,
+      "bagAfter": 0,
+      "userRackCount": 7,
+      "opponentRackCount": 5,
+      "unseenCount": 5
+    },
+    {
+      "turnNumber": 29,
+      "player": "user",
+      "word": "FENCE",
+      "direction": "vertical",
+      "score": 20,
+      "words": [
+        "FENCE"
+      ],
+      "placements": [
+        {
+          "id": "F-1",
+          "letter": "F",
+          "points": 4,
+          "row": 0,
+          "col": 12,
+          "assignedLetter": "F",
+          "coordinate": "M1"
+        },
+        {
+          "id": "E-8",
+          "letter": "E",
+          "points": 1,
+          "row": 1,
+          "col": 12,
+          "assignedLetter": "E",
+          "coordinate": "M2"
+        },
+        {
+          "id": "N-0",
+          "letter": "N",
+          "points": 1,
+          "row": 2,
+          "col": 12,
+          "assignedLetter": "N",
+          "coordinate": "M3"
+        },
+        {
+          "id": "E-4",
+          "letter": "E",
+          "points": 1,
+          "row": 4,
+          "col": 12,
+          "assignedLetter": "E",
+          "coordinate": "M5"
+        }
+      ],
+      "drawn": [],
+      "expectedDraw": 0,
+      "bagBefore": 0,
+      "bagAfter": 0,
+      "userRackCount": 3,
+      "opponentRackCount": 5,
+      "unseenCount": 5
+    },
+    {
+      "turnNumber": 30,
+      "player": "opponent",
+      "word": "MO",
+      "direction": "horizontal",
+      "score": 12,
+      "words": [
+        "MO",
+        "MHO"
+      ],
+      "placements": [
+        {
+          "id": "M-1",
+          "letter": "M",
+          "points": 3,
+          "row": 0,
+          "col": 9,
+          "assignedLetter": "M",
+          "coordinate": "J1"
+        },
+        {
+          "id": "O-4",
+          "letter": "O",
+          "points": 1,
+          "row": 0,
+          "col": 10,
+          "assignedLetter": "O",
+          "coordinate": "K1"
+        }
+      ],
+      "drawn": [],
+      "expectedDraw": 0,
+      "bagBefore": 0,
+      "bagAfter": 0,
+      "userRackCount": 3,
+      "opponentRackCount": 3,
+      "unseenCount": 3
+    },
+    {
+      "turnNumber": 31,
+      "player": "user",
+      "word": "ENG",
+      "direction": "vertical",
+      "score": 4,
+      "words": [
+        "ENG"
+      ],
+      "placements": [
+        {
+          "id": "N-3",
+          "letter": "N",
+          "points": 1,
+          "row": 4,
+          "col": 3,
+          "assignedLetter": "N",
+          "coordinate": "D5"
+        },
+        {
+          "id": "G-0",
+          "letter": "G",
+          "points": 2,
+          "row": 5,
+          "col": 3,
+          "assignedLetter": "G",
+          "coordinate": "D6"
+        }
+      ],
+      "drawn": [],
+      "expectedDraw": 0,
+      "bagBefore": 0,
+      "bagAfter": 0,
+      "userRackCount": 1,
+      "opponentRackCount": 3,
+      "unseenCount": 3
+    },
+    {
+      "turnNumber": 32,
+      "player": "opponent",
+      "word": "TUI",
+      "direction": "vertical",
+      "score": 12,
+      "words": [
+        "TUI",
+        "ET",
+        "NU"
+      ],
+      "placements": [
+        {
+          "id": "T-4",
+          "letter": "T",
+          "points": 1,
+          "row": 1,
+          "col": 13,
+          "assignedLetter": "T",
+          "coordinate": "N2"
+        },
+        {
+          "id": "U-1",
+          "letter": "U",
+          "points": 1,
+          "row": 2,
+          "col": 13,
+          "assignedLetter": "U",
+          "coordinate": "N3"
+        }
+      ],
+      "drawn": [],
+      "expectedDraw": 0,
+      "bagBefore": 0,
+      "bagAfter": 0,
+      "userRackCount": 1,
+      "opponentRackCount": 1,
+      "unseenCount": 1
+    },
+    {
+      "turnNumber": 33,
+      "player": "user",
+      "word": "UT",
+      "direction": "horizontal",
+      "score": 4,
+      "words": [
+        "UT"
+      ],
+      "placements": [
+        {
+          "id": "U-0",
+          "letter": "U",
+          "points": 1,
+          "row": 10,
+          "col": 10,
+          "assignedLetter": "U",
+          "coordinate": "K11"
+        }
+      ],
+      "drawn": [],
+      "expectedDraw": 0,
+      "bagBefore": 0,
+      "bagAfter": 0,
+      "userRackCount": 0,
+      "opponentRackCount": 1,
+      "unseenCount": 1
+    }
+  ]
+}

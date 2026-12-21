@@ -1,0 +1,71 @@
+{
+  "description": "Count-only endgame examples for investigating physical bag and unseen inventory divergence.",
+  "scope": "Illustrative counts, not a saved game or a playable board fixture.",
+  "tileTotal": 100,
+  "rackCapacity": 7,
+  "unseenDefinition": "Physical bag plus opponent rack, from the user's perspective. Board and user rack tiles are excluded.",
+  "scenarios": [
+    {
+      "id": "user-draws-last-tile",
+      "initial": {
+        "nextPlayer": "user",
+        "boardCount": 85,
+        "userRackCount": 7,
+        "opponentRackCount": 7,
+        "physicalBagCount": 1,
+        "unseenCount": 8
+      },
+      "turns": [
+        {
+          "player": "user",
+          "tilesPlayed": 3,
+          "expectedDraw": 1,
+          "after": { "nextPlayer": "opponent", "boardCount": 88, "userRackCount": 5, "opponentRackCount": 7, "physicalBagCount": 0, "unseenCount": 7 }
+        },
+        {
+          "player": "opponent",
+          "tilesPlayed": 2,
+          "expectedDraw": 0,
+          "after": { "nextPlayer": "user", "boardCount": 90, "userRackCount": 5, "opponentRackCount": 5, "physicalBagCount": 0, "unseenCount": 5 }
+        },
+        {
+          "player": "user",
+          "tilesPlayed": 2,
+          "expectedDraw": 0,
+          "after": { "nextPlayer": "opponent", "boardCount": 92, "userRackCount": 3, "opponentRackCount": 5, "physicalBagCount": 0, "unseenCount": 5 }
+        }
+      ]
+    },
+    {
+      "id": "opponent-draws-last-tile",
+      "initial": {
+        "nextPlayer": "opponent",
+        "boardCount": 85,
+        "userRackCount": 7,
+        "opponentRackCount": 7,
+        "physicalBagCount": 1,
+        "unseenCount": 8
+      },
+      "turns": [
+        {
+          "player": "opponent",
+          "tilesPlayed": 1,
+          "expectedDraw": 1,
+          "after": { "nextPlayer": "user", "boardCount": 86, "userRackCount": 7, "opponentRackCount": 7, "physicalBagCount": 0, "unseenCount": 7 }
+        },
+        {
+          "player": "user",
+          "tilesPlayed": 3,
+          "expectedDraw": 0,
+          "after": { "nextPlayer": "opponent", "boardCount": 89, "userRackCount": 4, "opponentRackCount": 7, "physicalBagCount": 0, "unseenCount": 7 }
+        },
+        {
+          "player": "opponent",
+          "tilesPlayed": 2,
+          "expectedDraw": 0,
+          "after": { "nextPlayer": "user", "boardCount": 91, "userRackCount": 4, "opponentRackCount": 5, "physicalBagCount": 0, "unseenCount": 5 }
+        }
+      ]
+    }
+  ]
+}

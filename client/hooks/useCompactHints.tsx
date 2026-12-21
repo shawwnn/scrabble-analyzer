@@ -5,11 +5,12 @@ import type { HintPosition } from "@/lib/hint-session";
 import { useHintSession } from "./useHintSession";
 
 export function useCompactHints(scope: string, position: HintPosition | null, width: 1024 | 1280) {
-  const { notice, sequence, dismiss, busy, run } = useHintSession(scope, position);
+  const { notice, sequence, dismiss, busy, run, reset } = useHintSession(scope, position);
   const tap = useCallback(() => void run(false), [run]);
   const check = useCallback(() => void run(true), [run]);
 
   return {
+    reset,
     button(disabled: boolean, analyzing = false) {
       return (
         <>

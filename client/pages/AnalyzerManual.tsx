@@ -613,6 +613,7 @@ export default function AnalyzerManual() {
   }
 
   function setRack(value: string) {
+    if (!value && !manualHintPosition(editor.board, "")) hints.reset();
     analysis.clearPreview();
     editor.setSelectedRackIndex(null);
     editor.setRack(value);
@@ -710,6 +711,7 @@ export default function AnalyzerManual() {
   }
 
   function clearBoard(): void {
+    hints.reset();
     analysis.reset();
     setAnalysisOpen(false);
     editor.clearBoard();
@@ -935,7 +937,9 @@ export default function AnalyzerManual() {
     >
       <PlacementCycler
         message={
-          analyzing
+          isCompact && hasRack && !challenge
+            ? "Use seven or fewer tiles including your draft."
+            : analyzing
             ? "Analyzing board…"
             : editor.selectedLetter
               ? `Selected ${editor.selectedLetter} · tap a square`

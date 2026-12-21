@@ -104,7 +104,8 @@ Icons are rendered as SVGs through `lucide-react`. The icon should communicate t
 On mobile and tablet, Manual Board uses a sticky single-row action bar below
 the rack. The row contains Menu, Load JSON, Hint, Add rack or Analyze or Results, and Tile Bag.
 **Hint** (`hint`, Lightbulb) uses the full underlying rack and the same analysis as Analyze.
-It is disabled without a usable rack and spins while loading. Tap to show the next clue for five seconds
+It is disabled without a usable rack or when rack and tentative tiles exceed seven.
+Clearing the board resets clue progress. Hint spins while loading. Tap to show the next clue for five seconds
 in place of the status and arrows. Swipe to read long text. The current preview or label returns automatically.
 After the final clue, tap again for the full recap. Dismiss or choose Return to board to resume.
 Hold for two seconds to Check even before the first clue. Releasing a hold early cancels silently.

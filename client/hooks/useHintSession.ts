@@ -1,3 +1,5 @@
+import { useAuth } from "@/auth/AuthProvider";
+import { loadGuestPracticeSession } from "@/lib/guest-practice-store";
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { HintSession, type HintPosition } from "@/lib/hint-session";
 import { analysisPositionKey } from "@/lib/shared-analysis-cache";
@@ -5,9 +7,18 @@ import { checkNotice, clueNotice, warning } from "@/lib/hint-notice";
 import { useHintFeedback } from "./useHintFeedback";
 
 export function useHintSession(scope: string, position: HintPosition | null) {
-  const session = useMemo(() => new HintSession(scope), [scope]);
+  const { user } = useAuth();
+  const owner = useMemo(() => {
+    if (user) return user.id;
+    try {
+      return loadGuestPracticeSession()?.id ?? "guest";
+    } catch {
+      return "guest";
+    }
+  }, [user]);
+  const session = useMemo(() => new HintSession(owner + ":" + scope), [owner, scope]);
   const key = position ? analysisPositionKey(position.turn, position.request) : "";
-  const { publish, ...feedback } = useHintFeedback(key);
+  const { publish, ...feedback } = useHintFeedback(JSON.stringify([owner, scope, key]));
   const [busy, setBusy] = useState(false);
   const pending = useRef<symbol>();
 
@@ -43,5 +54,11 @@ export function useHintSession(scope: string, position: HintPosition | null) {
     }
   }, [session, publish, key]);
 
-  return { ...feedback, busy, run };
+  function reset() {
+    session.reset();
+    pending.current = undefined;
+    setBusy(false);
+    feedback.dismiss();
+  }
+  return { ...feedback, busy, run, reset };
 }

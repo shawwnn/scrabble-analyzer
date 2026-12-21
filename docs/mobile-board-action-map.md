@@ -186,9 +186,8 @@ Edit rack (beside current rack)
 Menu (20%) / Load JSON (30%) / Add rack, Analyze, or Results (30%) / Tile Bag (20%)
 ```
 
-The placement strip sits directly above the board at the board's width. Idle,
-loading, single-placement, failure, and multi-placement states share its 44 px
-height. Selecting a word or an expanded placement closes results and moves
+The compact placement strip stays directly above the sticky buttons. Desktop keeps it above the board.
+Selecting a word or an expanded placement closes results and moves
 focus to the strip. Previous and Next cycle within the selected word and
 dictionary, wrap in both directions, and use the loaded placements. Each step
 updates the highlighted tiles, score, count, and remaining rack together.

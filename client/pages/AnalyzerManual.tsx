@@ -902,6 +902,29 @@ export default function AnalyzerManual() {
         }
       : undefined;
 
+  const manualIndicator = (
+    <div
+      ref={previewRef}
+      tabIndex={-1}
+      className="scroll-mt-3 rounded-xl focus:outline-none"
+      data-manual-preview="true"
+    >
+      <PlacementCycler
+        message={
+          analyzing
+            ? "Analyzing board…"
+            : editor.selectedLetter
+              ? `Selected ${editor.selectedLetter} · tap a square`
+              : data
+                ? "Choose a word from results."
+                : hasRack
+                  ? "Analyze to find a play."
+                  : "Add a rack to analyze this board."
+        }
+        preview={placementControls}
+      />
+    </div>
+  );
   return (
     <section
       ref={manualSectionRef}
@@ -1204,27 +1227,7 @@ export default function AnalyzerManual() {
                 )}
               </section>
             </div>
-            <div
-              ref={previewRef}
-              tabIndex={-1}
-              className="scroll-mt-3 rounded-xl focus:outline-none"
-              data-manual-preview="true"
-            >
-              <PlacementCycler
-                message={
-                  analyzing
-                    ? "Analyzing board…"
-                    : editor.selectedLetter
-                      ? `Selected ${editor.selectedLetter} · tap a square`
-                      : data
-                        ? "Choose a word from results."
-                        : hasRack
-                          ? "Analyze to find a play."
-                          : "Add a rack to analyze this board."
-                }
-                preview={placementControls}
-              />
-            </div>
+            {!isCompact && manualIndicator}
             {selectedForesightPreview && (
               <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-primary/30 bg-primary/5 px-3 py-2 text-xs">
                 <p role="status" className="text-muted-foreground">
@@ -1391,6 +1394,7 @@ export default function AnalyzerManual() {
         mobileBreakpoint="lg"
         menuAsDrawer
         mobileLayout="compact-row"
+        indicator={isCompact && manualIndicator}
         sticky
         primary={{
           id: data ? "manual-results" : hasRack ? "analyze" : "edit-rack",

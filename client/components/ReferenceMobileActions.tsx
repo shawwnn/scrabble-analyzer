@@ -1,5 +1,6 @@
 import { FileText, Grid2X2, Plus, RotateCcw, Save, Type } from "lucide-react";
 import MobileBoardActionBar, { type MobileBoardActionGroup } from "./MobileBoardActionBar";
+import { useIsTablet } from "@/hooks/use-tablet";
 
 type Props = {
   onPick: () => void;
@@ -21,13 +22,15 @@ export default function ReferenceMobileActions({
   onPick, onNotes, onSave, onRack, onNew, onUndo, canUndo, undoAfterNew,
   groups, status, saving, saveDisabled, notesAction,
 }: Props) {
+  const isTablet = useIsTablet();
   const undo = { id: "reference-undo", label: "Undo", icon: RotateCcw,
     disabled: !canUndo, onClick: onUndo };
   const create = { id: "reference-new", label: "New", icon: Plus, onClick: onNew };
   return (
-    <div className="reference-mobile-actions lg:hidden">
+    <div className={`reference-mobile-actions ${isTablet ? "" : "lg:hidden"}`}>
       <MobileBoardActionBar
       mobileBreakpoint="lg"
+      compactOnTablet
       menuAsDrawer
       sticky
       mobileLayout="compact-row"

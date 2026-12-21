@@ -17,6 +17,7 @@ import { buildAnalyzerResultsBoard } from "@/lib/analyzer-results";
 import type { TargetedMoveFilter } from "@/lib/suggestion-filtering";
 import { setAnalysisResult } from "@/lib/analyzer-upload-store";
 import { useBoardEditor } from "@/hooks/useBoardEditor";
+import { useIsTablet } from "@/hooks/use-tablet";
 import type { Move } from "@shared/api";
 import { Pencil } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
@@ -26,6 +27,8 @@ export default function AnalyzerResults() {
   const navigate = useNavigate();
   const { data, error, isLoading } = useAnalyzerSuggestions();
   const editor = useBoardEditor();
+  const isTablet = useIsTablet();
+  const [tabletPanel, setTabletPanel] = useState<"board" | "results">("board");
   const [selected, setSelected] = useState<Move | null>(null);
   const [rackInput, setRackInput] = useState("");
   const [reanalyzing, setReanalyzing] = useState(false);
@@ -125,6 +128,7 @@ export default function AnalyzerResults() {
 
   function selectMove(move: Move): void {
     setSelected(move);
+    if (isTablet) setTabletPanel("board");
   }
 
   return (
@@ -146,9 +150,18 @@ export default function AnalyzerResults() {
 
       {data && (
         <>
-          <BoardReturnToggle boardRef={boardRef} />
-          <div className="scrabble-board-split-grid grid min-w-0 xl:items-start">
-            <div className="min-w-0 space-y-3 xl:sticky xl:top-6 xl:self-start">
+          {!isTablet && <BoardReturnToggle boardRef={boardRef} />}
+          {isTablet && (
+            <div className="tablet-results-tabs" aria-label="Analysis view">
+              <button type="button" aria-pressed={tabletPanel === "board"}
+                onClick={() => setTabletPanel("board")}>Board</button>
+              <button type="button" aria-pressed={tabletPanel === "results"}
+                onClick={() => setTabletPanel("results")}>Results</button>
+            </div>
+          )}
+          <div className="tablet-results-layout scrabble-board-split-grid grid min-w-0 xl:items-start"
+            data-panel={tabletPanel}>
+            <div className="tablet-results-board min-w-0 space-y-3 xl:sticky xl:top-6 xl:self-start">
               <div ref={boardRef} id="analyzer-board" className="relative">
                 <ScrabbleBoard
                   board={editor.board}
@@ -245,10 +258,11 @@ export default function AnalyzerResults() {
                 )}
               </div>
             </div>
-            <div className="w-full min-w-0 rounded-2xl border border-border bg-card p-3 shadow-sm">
+            <div className="tablet-results-suggestions w-full min-w-0 rounded-2xl border border-border bg-card p-3 shadow-sm">
               {data && (
                 <AnalysisSuggestions
                   data={data}
+                  compact={isTablet}
                   onSelect={selectMove}
                   onLoadPlacements={(dictionary, word) => {
                     const analysis = analyses.find(

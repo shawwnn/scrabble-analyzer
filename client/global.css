@@ -1117,3 +1117,167 @@
     background: transparent;
   }
 }
+
+/* Tablet results and reference workspaces share the board height budget. */
+.tablet-shell .tablet-results-layout,
+.tablet-shell .reference-mobile-editor {
+  --scrabble-board-width: min(640px, max(320px, calc(100dvh - 320px)));
+}
+
+.tablet-shell .tablet-results-tabs {
+  display: flex;
+  gap: 0.5rem;
+  border-bottom: 1px solid hsl(var(--border));
+  padding-bottom: 0.5rem;
+}
+
+.tablet-results-tabs button {
+  min-height: 2.5rem;
+  border-radius: 0.5rem;
+  padding: 0.5rem 1rem;
+  font-weight: 700;
+  color: hsl(var(--muted-foreground));
+}
+
+.tablet-results-tabs button[aria-pressed="true"] {
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+}
+
+.tablet-shell .tablet-results-layout {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.tablet-shell .tablet-results-board {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: min(100%, var(--scrabble-board-width));
+  margin-inline: auto;
+}
+
+.tablet-shell .tablet-results-board > * {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+.tablet-shell .tablet-results-board > :nth-child(2) {
+  order: 2;
+}
+
+.tablet-shell .tablet-results-board form {
+  width: 100%;
+  flex: 1 0 100%;
+}
+
+.tablet-shell .tablet-results-board form label {
+  min-width: 0;
+  flex: 1 1 8rem;
+}
+
+.tablet-shell .tablet-results-suggestions {
+  max-height: calc(100dvh - 180px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+@media (max-width: 999px), (orientation: portrait) {
+  .tablet-shell .tablet-results-layout[data-panel="board"] .tablet-results-suggestions,
+  .tablet-shell .tablet-results-layout[data-panel="results"] .tablet-results-board {
+    display: none;
+  }
+}
+
+.tablet-shell .reference-mobile-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding-bottom: calc(6rem + env(safe-area-inset-bottom));
+}
+
+.tablet-shell .reference-mobile-editor > * {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+.tablet-shell .reference-mobile-editor > button,
+.tablet-shell .reference-desktop-fields,
+.tablet-shell .reference-single-layout > section {
+  display: none;
+}
+
+.tablet-shell .reference-single-layout {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.tablet-shell .reference-board-stack.flex {
+  flex-direction: column;
+}
+
+.tablet-shell .reference-mobile-editor .reference-board-stack.flex > .scrabble-board-width > :nth-child(-n+3),
+.tablet-shell .reference-mobile-editor .reference-board-stack.grid > .space-y-3 > :nth-child(-n+2) {
+  display: none;
+}
+
+.tablet-shell .reference-board-stack.grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.tablet-shell .reference-board-stack.grid > .space-y-3 {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: min(100%, var(--scrabble-board-width));
+  margin-inline: auto;
+}
+
+.tablet-shell .reference-board-stack.grid > .space-y-3 > * {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+.tablet-shell .reference-board-stack.grid .rack-tile-row {
+  order: 1;
+}
+
+.tablet-shell .reference-board-stack.grid > .space-y-3 > :not(.scrabble-board-width):not(.rack-tile-row) {
+  order: 2;
+}
+
+.tablet-shell .reference-mobile-actions {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 30;
+}
+
+@media (min-width: 1000px) and (orientation: landscape) {
+  .tablet-shell .tablet-results-tabs {
+    display: none;
+  }
+
+  .tablet-shell .tablet-results-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .tablet-shell .tablet-results-layout .tablet-results-board {
+    display: flex;
+    position: sticky;
+    top: 1rem;
+  }
+
+  .tablet-shell .tablet-results-layout .tablet-results-suggestions {
+    display: block;
+  }
+
+  .tablet-shell .reference-board-stack.grid {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    align-items: start;
+  }
+
+  .tablet-shell .reference-board-stack.grid > details {
+    max-height: calc(100dvh - 180px);
+    overflow-y: auto;
+  }
+}

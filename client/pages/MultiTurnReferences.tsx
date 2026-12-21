@@ -20,6 +20,7 @@ import { formatCoordinate, parseCoordinate } from "@shared/coordinates";
 import { tilePoints } from "@shared/tiles";
 import type { ReferenceNotes } from "@shared/reference-notes";
 import ReferenceMobileActions from "@/components/ReferenceMobileActions";
+import TabletReferenceDetails from "@/components/TabletReferenceDetails";
 import ReferenceQuickEditor, { type ReferencePanel } from "@/components/ReferenceQuickEditor";
 import { ArrowLeft, ArrowRight, Download, FileText, ListPlus, Pencil,
   RotateCcw, ShieldCheck, Trash2, Type } from "lucide-react";
@@ -823,6 +824,7 @@ export default function MultiTurnReferences() {
                 )}
               </div>
             </div>
+            <TabletReferenceDetails title="View recorded alternatives">
             <section className="min-w-0 overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
               <div className="border-b border-border p-4">
                 <h2 className="text-lg font-bold">Recorded alternatives</h2>
@@ -855,6 +857,7 @@ export default function MultiTurnReferences() {
                 ))}
               </div>
             </section>
+            </TabletReferenceDetails>
           </div>
 
           <TurnPager

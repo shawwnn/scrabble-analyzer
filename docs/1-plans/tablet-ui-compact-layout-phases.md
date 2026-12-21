@@ -77,15 +77,16 @@ Simulated tablet previews covered Manual Board and New Game. The board reserves 
 
 ### 4.1 — Results
 
-- [ ] Try a board and results panel side by side when both remain usable.
-- [ ] Use tabs or a sheet in portrait when a side panel crowds the board.
-- [ ] Keep filters, suggestions, and foresight accessible within the results surface.
+- [x] Split the board and results in landscape when at least 1000px is available.
+- [x] Use Board and Results controls in portrait and narrower landscape layouts.
+- [x] Keep filters, suggestions, and foresight in the results surface.
 
 ### 4.2 — References
 
-- [ ] Reuse the board workspace for single-turn and multi-turn references.
-- [ ] Keep rack editing near the board and move long notes into an existing sheet.
-- [ ] Preserve save, undo, review, and destructive confirmation flows.
+- [x] Reuse the compact board action bar for both reference editors.
+- [x] Keep the rack below the board and use existing drawers for notes and editing.
+- [x] Preserve save, undo, review, and destructive confirmation flows.
+- [ ] Verify signed-in reference and populated results screens on a touch tablet.
 
 Decision points for Phases 3–4
 

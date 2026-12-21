@@ -59,9 +59,9 @@ The characterization tests demonstrate the expected failures of the desired beha
 
 Run `node --import tsx scripts/audit-endgame-draws.ts` to regenerate the report. Run `node node_modules/vitest/vitest.mjs run server/game/endgame-inventory-characterization.test.ts` to check the characterization tests. The `it.fails` cases document currently unmet expectations.
 
-### Phase 2 — Establish the source of truth
+### Phase 2 — Establish the source of truth (design documented)
 
-Choose how to persist physical bag count or opponent rack count, including unknown legacy games, manual rack edits, exchanges and the existing physical-empty confirmation. Specify how an opponent's unobserved draw changes the count without requiring their letters.
+The [bag state design](./endgame-bag-state-design.md) specifies separate physical and opponent rack counts, initial rack reserves, turn transitions, legacy reconciliation and atomic persistence. Implementation remains pending.
 
 ### Phase 3 — Implement consistent behavior
 

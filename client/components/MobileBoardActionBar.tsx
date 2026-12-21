@@ -88,6 +88,8 @@ type Props = {
     onClick: () => void;
   };
   groups: MobileBoardActionGroup[];
+  indicator?: ReactNode;
+  hint?: ReactNode;
   status?: ReactNode;
 };
 
@@ -109,6 +111,8 @@ export default function MobileBoardActionBar({
   trailingActions = [],
   primary,
   groups,
+  indicator,
+  hint,
   status,
 }: Props) {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -233,6 +237,7 @@ export default function MobileBoardActionBar({
         )}
       >
         <div className="mx-auto flex max-w-xl flex-col gap-2">
+          {indicator}
           {secondLevelActions.length > 0 && (
             <div className="flex items-center gap-2">
               {secondLevelActions.map(renderSecondaryAction)}
@@ -270,6 +275,7 @@ export default function MobileBoardActionBar({
               <Menu className="h-5 w-5" aria-hidden="true" />
               {!isSingleRow && <span>Menu</span>}
             </button>
+            {!isCompactRow && hint}
             {secondary && SecondaryIcon && (
               <button
                 type="button"
@@ -309,6 +315,7 @@ export default function MobileBoardActionBar({
                 )}
               </button>
             )}
+            {isCompactRow && hint}
             <button
               type="button"
               onClick={primary.onClick}

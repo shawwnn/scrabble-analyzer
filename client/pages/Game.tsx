@@ -1,3 +1,6 @@
+import { useCompactHints } from "@/hooks/useCompactHints";
+import { gameHintPosition } from "@/lib/game-hint-position";
+import { analysisPositionKey } from "@/lib/shared-analysis-cache";
 import { initialAnalysis } from "@/lib/initial-analysis";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -655,8 +658,20 @@ function PersistedActionGameShell({
     if (placementPreview && !activePlacementPreview) setPlacementPreview(null);
   }, [placementPreview, activePlacementPreview]);
 
+  const [analysisBusy, setAnalysisBusy] = useState(false);
+  const [overrideKey, setOverrideKey] = useState("");
+  const training = game?.status === "ongoing" && !navigation.isHistorical && !readOnly && currentPlayer;
+  const source = training && usesAnalysisOverlay
+    ? gameHintPosition(liveTurnKey, game.board, workingRack, pending)
+    : null;
+  const challenge = source && overrideKey === analysisPositionKey(source.turn, source.request)
+    ? { ...source, request: { ...source.request, allowInvalidBoardWords: true } }
+    : source;
+  const hints = useCompactHints("game:" + game?.id, challenge, 1280);
+
   const updateAnalysisResults = useCallback(
-    (hasResults: boolean, queryRackSignature = "") => {
+    (hasResults: boolean, queryRackSignature = "", acceptedKey = "") => {
+      setOverrideKey(acceptedKey);
       setAnalysisHasResults(hasResults);
       setAnalysisQueryRackSignature(hasResults ? queryRackSignature : "");
     },
@@ -2182,6 +2197,7 @@ function PersistedActionGameShell({
       rack={analysisRack}
       turnKey={analysisTurnKey}
       autoAnalyze
+      onBusyChange={setAnalysisBusy}
       compactResults={isMobile}
       onMoveSelected={applyAnalysisRecommendation}
       onMoveChosen={selectAnalysisPlacement}

@@ -35,7 +35,8 @@ type Props = {
   activePlacement?: ActiveSuggestionPlacement;
   autoAnalyze?: boolean;
   compactResults?: boolean;
-  onResultsChange?: (hasResults: boolean, rackSignature?: string) => void;
+  onResultsChange?: (hasResults: boolean, rackSignature?: string, overrideKey?: string) => void;
+  onBusyChange?: (busy: boolean) => void;
   futureBag?: string[];
 };
 
@@ -73,6 +74,7 @@ export default function GameAnalysisPanel({
   onMoveChosen,
   activePlacement,
   onResultsChange,
+  onBusyChange,
   futureBag,
 }: Props) {
   const currentRackLetters = normalizeRack(rack);
@@ -109,6 +111,11 @@ export default function GameAnalysisPanel({
     () => (data ? getAnalysisComparisons(data) : []),
     [data],
   );
+
+  useEffect(() => {
+    onBusyChange?.(analyzing);
+    return () => onBusyChange?.(false);
+  }, [analyzing, onBusyChange]);
 
   const updateCache = useCallback(
     (updates: Partial<Omit<CachedAnalysisState, "key">>) => {
@@ -152,8 +159,9 @@ export default function GameAnalysisPanel({
     onResultsChange?.(
       Boolean(data),
       data ? rackSignature(data.rack.join("")) : undefined,
+      analyses.some(item => item.warnings?.length) ? cacheKey : undefined,
     );
-  }, [data, onResultsChange]);
+  }, [data, analyses, cacheKey, onResultsChange]);
 
   const runAnalysis = useCallback(
     async (allowInvalidBoardWords = false): Promise<void> => {

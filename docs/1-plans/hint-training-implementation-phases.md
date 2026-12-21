@@ -703,3 +703,10 @@ Clue revisions and hold animations remain separate proposals.
 - At 768 × 1024 on the dark opponent turn, sliding out canceled progress and reduced motion showed
   a steady ring. At 1320 px the separate desktop Check remained visible.
 - Browser simulation only. No physical device or production checks. Clue revisions remain pending.
+
+## V — More specific progressive hints
+
+- V1 (40) Identify the actual bonus, cross-word count and end of an existing word. Test misleading cases.
+- V2 (45) Separate board, scoring, word and rack clues so one kind cannot use all four taps.
+- V3 (45) Add a final scoring question based on a real rack tile. Test JOINERS against shared Analyze.
+- V4 (0) Record the updated clue table, mobile verification and tests. Leave the original decision log intact.

@@ -688,3 +688,8 @@ Clue revisions and hold animations remain separate proposals.
 - The preview restored its score and 1 of 14 controls after five seconds. Check reused the preview
   analysis. The separate draft run made one Analyze request from a fresh page.
 - Typecheck and all 529 tests passed. No physical phone or production verification. Paused before Group I.
+
+## R — Two-second hold feedback
+
+- R1 (45) Add progress around the compact bulb using the Check timer. Test taps, cancellation and completion.
+- R2 (0) Verify compact Manual and Game layouts, reduced motion and desktop separation. Record evidence.

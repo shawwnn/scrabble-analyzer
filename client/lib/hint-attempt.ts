@@ -22,13 +22,14 @@ export function scoreDraft(position: Pick<AnalyzeResponse, "board" | "rack">, ti
 
 export function validateHintAttempt(data: AnalyzeResponse, tiles: PlacedTile[]) {
   if (!tiles.length) return { status: "empty" } as const;
+  if (tiles.some(tile => tile.blank && tile.letter === "?")) return { status: "blank" } as const;
   const draft = scoreDraft(data, tiles);
   if (draft?.status !== "valid") return { status: "invalid" } as const;
 
   const lists = getAnalysisComparisons(data).map(({ dictionary }) => data.playableWords?.[dictionary]);
   if (lists.some(words => !words)) return { status: "unverified" } as const;
   if (!lists.some(words => draft.words.every(word => words.includes(word)))) {
-    return { status: "invalid" } as const;
+    return { status: "word" } as const;
   }
   return { status: "valid", score: draft.score } as const;
 }

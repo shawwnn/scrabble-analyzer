@@ -37,14 +37,15 @@ const across = [..."CAT"].map((letter, i) => ({ letter, row: 6, col: 5 + i }));
 
 it("requires CAT and its crossword TA to be legal together in an active dictionary", () => {
   const playableWords = { CSW2024: ["CAT"], NWL2023: ["TA"] };
-  expect(validateHintAttempt({ ...position, playableWords }, across).status).toBe("invalid");
+  expect(validateHintAttempt({ ...position, playableWords }, across).status).toBe("word");
   playableWords.NWL2023.push("CAT");
   expect(validateHintAttempt({ ...position, playableWords }, across).status).toBe("valid");
-  expect(validateHintAttempt({ ...position, comparisons: [], playableWords }, across).status).toBe("invalid");
+  expect(validateHintAttempt({ ...position, comparisons: [], playableWords }, across).status).toBe("word");
 });
 
 it("distinguishes missing dictionary evidence from illegal and empty plays", () => {
   expect(validateHintAttempt(position, across).status).toBe("unverified");
+  expect(validateHintAttempt(position, [tile("?", 6, true)]).status).toBe("blank");
   expect(validateHintAttempt(position, []).status).toBe("empty");
   expect(validateHintAttempt(position, [tile("Z", 6)]).status).toBe("invalid");
 });

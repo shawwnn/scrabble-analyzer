@@ -1,6 +1,6 @@
 # Hint training implementation phases
 
-Branch `feature/hint-training` · Planning baseline `bb637c0` · Group G complete. Paused before H.
+Branch `feature/hint-training` · Planning baseline `bb637c0` · Group H verification in progress.
 Use [the decision log](../hint-training-decisions.md) for D1–D26. D26 settles the older Q4 row.
 Leave that document unchanged. Record future phase results here or in the corresponding local commit.
 
@@ -573,11 +573,20 @@ Exit when desktop Check works before clue one and mobile and tablet still use th
 
 Depends on G. Deliver a local regression report. Give any fixes their own numbered, tested commits.
 
-- [ ] H1 (0) Run pnpm vitest --run, pnpm typecheck and pnpm build. Record commands and outcomes.
+- [x] H1 (0) Run pnpm vitest --run, pnpm typecheck and pnpm build. Record commands and outcomes.
 - [ ] H2 (0) Verify Manual Board and both live turns across sizes, network reuse, refresh and errors.
   Check action map coverage and confirm that past turns and completed games have no training controls.
 
 Exit with a local commit inventory, unresolved risks and verification evidence. Stop for review.
+
+### H1 — Regression results at `fdba387`
+
+- `pnpm vitest --run` passed all 524 tests in 102 files. Server suites used temporary local listeners.
+- `pnpm typecheck` passed. `pnpm build` produced both the client and server bundles.
+- Nonblocking warnings. Vite flagged the 1,008.68 kB client entry chunk (292.60 kB gzip).
+  Browserslist reported stale browser data. npm warned about the environment settings
+  `verify-deps-before-run` and `_jsr-registry`. Dependency and bundling changes are outside this verification.
+- The working tree remained clean after the build. The original decision log is unchanged from `bb637c0`.
 
 ## I — Historical turns and completed games (next pipeline)
 

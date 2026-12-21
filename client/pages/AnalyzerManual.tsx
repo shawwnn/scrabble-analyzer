@@ -218,7 +218,7 @@ export default function AnalyzerManual() {
   const challenge = original && challengeKey === overrideKey
     ? manualHintPosition(editor.board, editor.rack, true)
     : original;
-  const hints = useBoardHints("manual", challenge, 1024);
+  const hints = useBoardHints("manual", challenge, 1024, setOverrideKey);
   const canAnalyzeRack = hasRack || Boolean(challenge);
   useAnalyzerWarmup(canAnalyzeRack);
   const [error, setError] = useState("");

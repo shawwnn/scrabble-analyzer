@@ -631,6 +631,7 @@ Keep Group I separate. The live dictionary warning requires a fix before integra
 - S1 (45) Share Analyze's board dictionary warning detection. Test mixed and unrelated errors.
 - S2 (45) Let Hint and Check retry after explicit approval without exposing results.
 - S3 (45) Scope approval to the current position and share it with both Analyze surfaces.
+- S3.1 (40) Retain progress for the identical warning position while waiting for renewed approval.
 - S4 (0) Verify the signed-in session and record the integration checks. Use a local opponent fixture
   if there is no saved opponent turn. Leave saved games unchanged.
 

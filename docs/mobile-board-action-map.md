@@ -18,6 +18,12 @@ The application has many board actions, and several actions open secondary sheet
 
 This is a design and implementation map, not a replacement for automated tests. The map should be updated in the same change as the UI code so the action hierarchy and the interface do not drift apart.
 
+## Dictionary warnings on both boards
+
+If the existing board triggers Analyze’s dictionary warning, Hint and Check offer the same decision.
+Go back keeps the draft and progress. Show hint anyway or Check anyway retries that action for this
+position only. Full results stay closed until Analyze. Other request failures never offer an override.
+
 ## Responsive rules
 
 | Page             | Mobile action bar                                                        | Desktop behavior                                     | Rack position                                    |

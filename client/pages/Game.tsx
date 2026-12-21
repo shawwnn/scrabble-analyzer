@@ -664,14 +664,16 @@ function PersistedActionGameShell({
   const source = training
     ? gameHintPosition(liveTurnKey, game.board, workingRack, pending)
     : null;
-  const challenge = source && overrideKey === analysisPositionKey(source.turn, source.request)
+  const sourceKey = source ? analysisPositionKey(source.turn, source.request) : "";
+  useEffect(() => setOverrideKey(""), [sourceKey]);
+  const challenge = source && overrideKey === sourceKey
     ? { ...source, request: { ...source.request, allowInvalidBoardWords: true } }
     : source;
-  const hints = useBoardHints("game:" + game?.id, challenge, 1280);
+  const hints = useBoardHints("game:" + game?.id, challenge, 1280, setOverrideKey);
 
   const updateAnalysisResults = useCallback(
     (hasResults: boolean, queryRackSignature = "", acceptedKey = "") => {
-      setOverrideKey(acceptedKey);
+      if (hasResults) setOverrideKey(acceptedKey);
       setAnalysisHasResults(hasResults);
       setAnalysisQueryRackSignature(hasResults ? queryRackSignature : "");
     },
@@ -2187,6 +2189,7 @@ function PersistedActionGameShell({
       turnKey={analysisTurnKey}
       autoAnalyze
       onBusyChange={setAnalysisBusy}
+      overrideKey={overrideKey}
       compactResults={isMobile}
       onMoveSelected={applyAnalysisRecommendation}
       onMoveChosen={selectAnalysisPlacement}
@@ -2383,6 +2386,7 @@ function PersistedActionGameShell({
               activePlacement={activePlacementPreview ?? undefined}
               onResultsChange={updateAnalysisResults}
               onBusyChange={setAnalysisBusy}
+              overrideKey={overrideKey}
             />
           )}
         {!isCompleted &&

@@ -32,10 +32,19 @@ export function HintStrip({ notice, height }: { notice: HintNotice; height: stri
   );
 }
 
-export function HintRecap({ clues, dismiss }: { clues: string[]; dismiss: () => void }) {
+export function HintRecap({ clues, dismiss, restoreFocus }: {
+  clues: string[];
+  dismiss: () => void;
+  restoreFocus: () => void;
+}) {
   return (
     <Drawer open onOpenChange={open => { if (!open) dismiss(); }}>
-      <DrawerContent standard className="px-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
+      <DrawerContent standard className="px-4 pb-[calc(1rem+env(safe-area-inset-bottom))]"
+        onCloseAutoFocus={event => {
+          event.preventDefault();
+          restoreFocus();
+        }}
+      >
         <DrawerHeader>
           <DrawerTitle>Unlocked hints</DrawerTitle>
           <DrawerDescription>Review your clues for this position.</DrawerDescription>

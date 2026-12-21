@@ -1,8 +1,9 @@
 import { Lightbulb, LoaderCircle } from "lucide-react";
-import { useLayoutEffect, useMemo } from "react";
+import { useLayoutEffect, useMemo, type Ref } from "react";
 import { hintPress } from "@/lib/hint-press";
 
-export function HintButton({ tap, check, disabled, busy, width }: {
+export function HintButton({ tap, check, disabled, busy, width, buttonRef }: {
+  buttonRef: Ref<HTMLButtonElement>;
   tap: () => void;
   check: () => void;
   disabled: boolean;
@@ -22,7 +23,8 @@ export function HintButton({ tap, check, disabled, busy, width }: {
   }, [press, width, disabled, busy]);
 
   return (
-    <button type="button" aria-label="Hint" data-action-id="hint" disabled={disabled || busy} aria-busy={busy}
+    <button ref={buttonRef}
+      type="button" aria-label="Hint" data-action-id="hint" disabled={disabled || busy} aria-busy={busy}
       className="grid h-12 w-12 shrink-0 touch-manipulation select-none place-items-center rounded-lg
         border bg-background text-foreground disabled:opacity-50 max-[360px]:h-10 max-[360px]:w-10"
       onContextMenu={event => event.preventDefault()}

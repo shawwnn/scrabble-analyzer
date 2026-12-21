@@ -111,7 +111,7 @@ It is disabled without a usable rack or when rack and tentative tiles exceed sev
 Clearing the board resets clue progress. Hint spins while loading. Tap to show the next clue for five seconds
 in place of the status and arrows. Swipe to read long text. The current preview or label returns automatically.
 An exclusive dictionary badge appears only when all remaining matching results have the same label.
-After the final clue, tap again for the full recap. Dismiss or choose Return to board to resume.
+After the final clue, tap again for the full recap. Dismiss or choose Return to board to refocus Hint.
 Hold for two seconds to Check even before the first clue. Releasing a hold early cancels silently.
 Check shows feedback in the same strip without advancing, revealing results or editing the draft.
 **Pick tile** stays inside Menu → Build this position. **Edit rack** stays beside

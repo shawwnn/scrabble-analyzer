@@ -43,12 +43,13 @@ let occupancyDifferences: OccupancyDifference[] = [];
 
 const developmentIds = new Set(splits.development);
 const holdoutIds = new Set(splits.holdout);
+const pendingIds = new Set(splits.pending);
 const jsonUrls = import.meta.glob<string>("./*-board-rack-json.json", { eager: true, query: "?url", import: "default" });
 const imageUrls = import.meta.glob<string>("./*-board-rack-screenshot.jpg", { eager: true, query: "?url", import: "default" });
 const sources = new Map(Object.entries(jsonUrls).map(([path, json]) => {
   const id = Number(/^\.\/(\d+)-board-rack-json\.json$/.exec(path)?.[1]);
   const image = imageUrls[path.replace("-json.json", "-screenshot.jpg")];
-  if (!Number.isInteger(id) || !image || (!developmentIds.has(id) && !holdoutIds.has(id))) {
+  if (!Number.isInteger(id) || !image || (!developmentIds.has(id) && !holdoutIds.has(id) && !pendingIds.has(id))) {
     throw new Error(`Incomplete or unsplit screenshot pair: ${path}`);
   }
   return [id, { json, image }] as const;
@@ -59,7 +60,7 @@ const holdoutSources = [...sources].filter(([id]) => holdoutIds.has(id)).map(([i
 caseSelect.replaceChildren(...[...sources.keys()].map((id) => {
   const option = document.createElement("option");
   option.value = String(id);
-  option.textContent = `${holdoutIds.has(id) ? "Holdout" : "Pair"} ${id}`;
+  option.textContent = `${pendingIds.has(id) ? "Pending" : holdoutIds.has(id) ? "Holdout" : "Pair"} ${id}`;
   return option;
 }));
 
@@ -220,6 +221,7 @@ async function checkAllGeometry() {
   const lines: string[] = [];
   const occupancyLines: string[] = [];
   for (const [id, source] of sources) {
+    if (pendingIds.has(id)) continue;
     const image = new Image();
     image.src = source.image;
     try {

@@ -29,3 +29,7 @@ The screenshot transcription matched the user's verified JSON on all 60 board ti
 ## Pair 23
 
 The transcription matched the user's verified JSON on all 84 board tiles, seven rack positions (`ERINAWO`), and both assigned blanks (`D10` = `R`, `D14` = `S`). Pair 23 shares all 40 tiles from pair 17 and belongs to the same game as pairs 2–4 and 17. It is a development pair and is grouped with those screenshots for game holdout evaluation.
+
+## Pending pair 25
+
+The screenshot was transcribed for review. The draft has 66 board tiles, rack `EBIURAW`, and assigned blanks `I8` = `D` and `G10` = `M`. It shares all 38 tiles with holdout pair 10. Keep it out of evaluation until the user verifies the JSON, then move it from `pending` to `holdout` and count both as one game.

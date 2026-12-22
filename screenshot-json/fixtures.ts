@@ -29,8 +29,9 @@ function splitIds(directory: string, split: "development" | "holdout"): number[]
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw new Error("Invalid fixture split manifest.");
   const development = (raw as Record<string, unknown>).development;
   const holdout = (raw as Record<string, unknown>).holdout;
-  if (!Array.isArray(development) || !Array.isArray(holdout)) throw new Error("Fixture splits must be arrays.");
-  const all = [...development, ...holdout];
+  const pending = (raw as Record<string, unknown>).pending ?? [];
+  if (!Array.isArray(development) || !Array.isArray(holdout) || !Array.isArray(pending)) throw new Error("Fixture splits must be arrays.");
+  const all = [...development, ...holdout, ...pending];
   if (!all.length || all.some((id) => !Number.isInteger(id) || id < 1) || new Set(all).size !== all.length) {
     throw new Error("Fixture split IDs must be unique positive integers.");
   }

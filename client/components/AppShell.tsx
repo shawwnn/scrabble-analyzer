@@ -16,11 +16,6 @@ const analyzerNav = [
   { to: "/analyzer/upload", label: "Analyze screenshot", end: false },
 ];
 
-const authenticatedAnalyzerNav = [
-  ...analyzerNav,
-  { to: "/analyzer/interview-prep", label: "Interview Prep", end: false },
-];
-
 const privateNav = [
   { to: "/games", label: "Ongoing Games", end: true },
   { to: "/games/new", label: "New Game", end: true },
@@ -50,7 +45,6 @@ function getPageTitle(pathname: string, isOwner: boolean): string {
   if (pathname === "/analyzer")
     return "Dashboard / Practice Hub / Analysis History";
   if (pathname === "/analyzer/manual") return "Manual board";
-  if (pathname === "/analyzer/interview-prep") return "Interview Prep";
   if (pathname === "/analyzer/references/single-turn") return "Single-Turn References";
   if (pathname === "/analyzer/references/multi-turn") return "Multi-Turn References";
   if (pathname === "/analyzer/upload") return "Upload screenshot";
@@ -150,7 +144,7 @@ export default function AppShell() {
         </div>
         <nav className="min-h-0 flex-1 overflow-y-auto px-4 py-7" aria-label="Primary navigation">
           <div className="space-y-2">
-            {(user ? authenticatedAnalyzerNav : analyzerNav).map(
+            {analyzerNav.map(
               ({ to, label, end }) => (
                 <NavLink
                   key={to}

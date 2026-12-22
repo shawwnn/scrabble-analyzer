@@ -28,7 +28,6 @@ import SingleTurnReferences from "./pages/SingleTurnReferences";
 import AnalyzerManual from "./pages/AnalyzerManual";
 import MultiTurnReferences from "./pages/MultiTurnReferences";
 import AnalyzerHome from "./pages/AnalyzerHome";
-import InterviewPrep from "./pages/InterviewPrep";
 import { AuthProvider, useAuth } from "./auth/AuthProvider";
 import { ThemeProvider } from "next-themes";
 
@@ -76,7 +75,6 @@ const App = () => (
                 <Route path="/" element={<Navigate to="/analyzer" replace />} />
                 <Route path="/analyzer" element={<AnalyzerLayout />}>
                   <Route index element={<AnalyzerHome />} />
-                  <Route path="interview-prep" element={<InterviewPrep />} />
                   <Route path="upload" element={<AnalyzerUpload />} />
                   <Route path="references/single-turn" element={<SignedInReference>
                     <SingleTurnReferences />

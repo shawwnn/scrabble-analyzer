@@ -1369,18 +1369,3 @@
 .tablet-shell .tablet-settings > section {
   padding: 1.25rem;
 }
-
-.tablet-shell .tablet-interview .tablet-interview-layout {
-  gap: 1rem;
-}
-
-.tablet-shell .tablet-interview-layout section {
-  padding: 1rem;
-}
-
-@media (min-width: 1000px) and (orientation: landscape) {
-  .tablet-shell .tablet-interview-layout {
-    grid-template-columns: minmax(0, 1fr) minmax(230px, 0.4fr);
-    align-items: start;
-  }
-}

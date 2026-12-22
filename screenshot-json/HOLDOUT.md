@@ -21,3 +21,11 @@ The user's direct answer matched the transcription after normalizing lowercase `
 ## Pairs 20 and 21
 
 These screenshots show successive positions against Jen213ess. Keep both in the holdout set and count them as one game when measuring independence.
+
+## Pair 22
+
+The screenshot transcription matched the user's verified JSON on all 60 board tiles, all seven rack positions (`LD?ANUN`), and the assigned blank at `H3` displaying `N`. Pair 22 shares all 35 tiles from pair 15 and shows a later position against Jazmine. Count them as one game when measuring independence. The manual transcription comparison does not measure the automated recognizer.
+
+## Pair 23
+
+The transcription matched the user's verified JSON on all 84 board tiles, seven rack positions (`ERINAWO`), and both assigned blanks (`D10` = `R`, `D14` = `S`). Pair 23 shares all 40 tiles from pair 17 and belongs to the same game as pairs 2–4 and 17. It is a development pair and is grouped with those screenshots for game holdout evaluation.

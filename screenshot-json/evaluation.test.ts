@@ -11,11 +11,11 @@ import { loadFixtures, loadHoldoutFixtures } from "./fixtures.ts";
 describe("screenshot-to-JSON fixture foundation", () => {
   it("loads all direct labels and keeps assigned blanks separate", () => {
     const fixtures = loadFixtures();
-    expect(fixtures).toHaveLength(9);
-    expect(fixtures.map((item) => item.id)).toEqual([1, 2, 3, 4, 5, 8, 9, 17, 18]);
-    expect(fixtures.reduce((total, item) => total + Object.keys(item.expected.board).length, 0)).toBe(307);
-    expect(fixtures.reduce((total, item) => total + item.expected.rack.length, 0)).toBe(63);
-    expect(fixtures.flatMap((item) => item.wildcardCoordinates)).toHaveLength(13);
+    expect(fixtures).toHaveLength(10);
+    expect(fixtures.map((item) => item.id)).toEqual([1, 2, 3, 4, 5, 8, 9, 17, 18, 23]);
+    expect(fixtures.reduce((total, item) => total + Object.keys(item.expected.board).length, 0)).toBe(391);
+    expect(fixtures.reduce((total, item) => total + item.expected.rack.length, 0)).toBe(70);
+    expect(fixtures.flatMap((item) => item.wildcardCoordinates)).toHaveLength(15);
     expect(fixtures[4].expected.board.L7).toBe("U");
     expect(fixtures[4].wildcardCoordinates).toEqual(["L7"]);
     expect(fixtures[5].expected.board.H5).toBe("J");
@@ -26,13 +26,15 @@ describe("screenshot-to-JSON fixture foundation", () => {
     expect(fixtures[6].expected.board.E12).toBe("W");
     expect(fixtures[6].expected.rack).toBe("ELIIISN");
     expect(fixtures[6].wildcardCoordinates).toEqual(["E7", "J7"]);
+    expect(fixtures[9].expected.rack).toBe("ERINAWO");
+    expect(fixtures[9].wildcardCoordinates).toEqual(["D10", "D14"]);
   });
 
   it("keeps holdouts out of development fixtures", () => {
-    expect(loadFixtures()).toHaveLength(9);
+    expect(loadFixtures()).toHaveLength(10);
     const holdout = loadHoldoutFixtures();
-    expect(holdout).toHaveLength(12);
-    expect(holdout.map((item) => item.id)).toEqual([6, 7, 10, 11, 12, 13, 14, 15, 16, 19, 20, 21]);
+    expect(holdout).toHaveLength(13);
+    expect(holdout.map((item) => item.id)).toEqual([6, 7, 10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22]);
     expect(holdout[0].expected).toEqual({
       board: { H7: "D", H8: "I", H9: "F", H10: "F", I10: "O", J10: "B" },
       rack: "SOASWYI",

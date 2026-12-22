@@ -287,7 +287,7 @@ async function checkLetters() {
   for (const testCase of cases) {
     const training = cases.filter((item) => item.id !== testCase.id)
       .flatMap((item) => item.samples.map(({ letter, mask }) => ({ letter, mask })));
-    const gameGroup = (id: number) => (id >= 2 && id <= 4) || id === 17 ? 2 : id === 18 ? 5 : id;
+    const gameGroup = (id: number) => (id >= 2 && id <= 4) || id === 17 || id === 23 ? 2 : id === 18 ? 5 : id;
     const otherGames = cases.filter((item) => gameGroup(item.id) !== gameGroup(testCase.id))
       .flatMap((item) => item.samples.map(({ letter, mask }) => ({ letter, mask })));
     const otherGameLetters = new Set(otherGames.map((item) => item.letter));
@@ -342,7 +342,7 @@ async function checkLetters() {
     }
   }
   const sampleCount = cases.reduce((count, item) => count + item.samples.length, 0);
-  letterBatch.textContent = `${exemplars.length} exemplar letters, ${sampleCount} labeled development tiles\nTemplates include development tiles: ${includedCorrect} correct, ${includedWrong} wrong, ${includedUnknown} unknown\nLeave one screenshot out: ${heldCorrect} correct, ${heldWrong} wrong, ${heldUnknown} unknown\nLeave one game out (pairs 2–4 and 17 together, pair 18 with 5): ${gameCorrect} correct, ${gameWrong} wrong, ${gameUnknown} unknown\n${holdoutResults.join("\n")}\n${[...unknowns, ...errors].join("\n")}`;
+  letterBatch.textContent = `${exemplars.length} exemplar letters, ${sampleCount} labeled development tiles\nTemplates include development tiles: ${includedCorrect} correct, ${includedWrong} wrong, ${includedUnknown} unknown\nLeave one screenshot out: ${heldCorrect} correct, ${heldWrong} wrong, ${heldUnknown} unknown\nLeave one game out (pairs 2–4, 17 and 23 together, pair 18 with 5): ${gameCorrect} correct, ${gameWrong} wrong, ${gameUnknown} unknown\n${holdoutResults.join("\n")}\n${[...unknowns, ...errors].join("\n")}`;
 }
 
 caseSelect.addEventListener("change", () => { loadCase().catch(showError); });

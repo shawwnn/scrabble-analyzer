@@ -35,6 +35,7 @@ type FakeState = {
   missingTurnHookColumn: boolean;
   missingGameFinalResultColumn: boolean;
   missingHookRpc: boolean;
+  rpcError?: { message: string };
 };
 
 let state: FakeState;
@@ -335,6 +336,8 @@ function fakeSupabase() {
     },
     from: (table: keyof typeof tableMap) => queryFor(tableMap[table]),
     rpc: (_name: string, args: Record<string, any>) => {
+      if (state.rpcError)
+        return Promise.resolve({ data: null, error: state.rpcError });
       if (state.missingHookRpc && "p_hook" in args)
         return Promise.resolve({
           data: null,
@@ -820,6 +823,53 @@ describe("private annotated game routes", () => {
 
     expect(confirmed.status).toBe(200);
     expect(state.turns).toHaveLength(1);
+  });
+
+  it("saves DO with S and O drawn from the bag after a manual rack selection", async () => {
+    const tile = (letter: string, index: number) => ({
+      id: `rack-${index}`, letter, points: letter === "D" ? 2 : 1,
+    });
+    const rack = [..."RELODAE"].map(tile);
+    const bag = [
+      { id: "bag-s", letter: "S", points: 1 },
+      { id: "bag-o", letter: "O", points: 1 },
+      ...Array.from({ length: 91 }, (_, i) => ({ id: `unseen-${i}`, letter: "E", points: 1 })),
+    ];
+    state.gamePlayers[0].rack = rack;
+    state.games[0].bag = bag;
+    state.games[0].tile_state = { physicalBagCount: 86, opponentRackCount: 7, initialUserSlots: 0 };
+    const input = {
+      type: "play", playerId: userPlayerId, manualRack: true,
+      placements: [
+        { row: 7, col: 7, tileId: rack[4].id, letter: "D" },
+        { row: 8, col: 7, tileId: rack[3].id, letter: "O" },
+      ],
+    };
+    const needsDraw = await request(`/api/games/${gameId}/actions`, input);
+    expect(needsDraw.status).toBe(409);
+    expect(await needsDraw.json()).toMatchObject({ code: "replenishment_required", replacementCount: 2 });
+    const saved = await request(`/api/games/${gameId}/actions`, {
+      ...input, replacementTileIds: ["bag-s", "bag-o"],
+    });
+    expect(saved.status).toBe(200);
+    expect(state.gamePlayers[0].rack).toEqual([
+      ...rack.filter((_, i) => i !== 3 && i !== 4), bag[0], bag[1],
+    ]);
+    expect(state.games[0].tile_state).toEqual({
+      physicalBagCount: 84, opponentRackCount: 7, initialUserSlots: 0,
+    });
+    expect(state.turns).toHaveLength(1);
+    expect(state.turns[0].words).toEqual(["DO"]);
+  });
+
+  it("returns a JSON conflict when persistence rejects a stale turn", async () => {
+    state.rpcError = { message: "turn_conflict: expected turn number 2" };
+    const response = await request(`/api/games/${gameId}/actions`, {
+      type: "pass", playerId: userPlayerId,
+    });
+    expect(response.status).toBe(409);
+    expect(await response.json()).toMatchObject({ error: expect.stringContaining("Reload") });
+    expect(state.turns).toHaveLength(0);
   });
 
   it("checks the word before requiring manual replenishment", async () => {

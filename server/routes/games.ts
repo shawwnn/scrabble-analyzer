@@ -992,7 +992,7 @@ router.post("/:gameId/actions", async (req, res) => {
             "This pass will end the game because both players have passed twice in succession.",
         });
       }
-      return persistTurnAction({
+      return await persistTurnAction({
         res,
         game,
         player,
@@ -1117,7 +1117,7 @@ router.post("/:gameId/actions", async (req, res) => {
         });
       }
 
-      return persistTurnAction({
+      return await persistTurnAction({
         res,
         game,
         player,
@@ -1295,7 +1295,7 @@ router.post("/:gameId/actions", async (req, res) => {
       player.role === "opponent" && nextTileState
         ? nextTileState.opponentRackCount === 0 : input.observedRackEmpty === true,
     );
-    return persistTurnAction({
+    return await persistTurnAction({
       res,
       game,
       player,
@@ -1337,7 +1337,9 @@ router.post("/:gameId/actions", async (req, res) => {
 });
 
 function isActionConflict(error: unknown): boolean {
-  const message = error instanceof Error ? error.message : String(error);
+  const message = error && typeof error === "object" && "message" in error
+    ? String(error.message)
+    : String(error);
   return (
     message.includes("game_state_conflict") ||
     message.includes("turn_conflict") ||

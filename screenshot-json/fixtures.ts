@@ -31,7 +31,9 @@ function splitIds(directory: string, split: "development" | "holdout"): number[]
   const holdout = (raw as Record<string, unknown>).holdout;
   const pending = (raw as Record<string, unknown>).pending ?? [];
   if (!Array.isArray(development) || !Array.isArray(holdout) || !Array.isArray(pending)) throw new Error("Fixture splits must be arrays.");
-  const all = [...development, ...holdout, ...pending];
+  const release = (raw as Record<string, unknown>).release ?? [];
+  if (!Array.isArray(release)) throw new Error("Release split must be an array.");
+  const all = [...development, ...holdout, ...pending, ...release];
   if (!all.length || all.some((id) => !Number.isInteger(id) || id < 1) || new Set(all).size !== all.length) {
     throw new Error("Fixture split IDs must be unique positive integers.");
   }

@@ -14,7 +14,7 @@ export default function AnalyzerProcessing() {
       <PageHeader
         eyebrow="Screenshot analysis"
         title="Processing screenshot"
-        description="We are reading the board and preparing suggestions."
+        description="Your screenshot is being read on this device."
       />
       <section
         className={[

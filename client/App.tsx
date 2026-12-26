@@ -21,6 +21,7 @@ import Settings from "./pages/Settings";
 import NotFound from "./pages/NotFound";
 import AnalyzerLayout from "./components/analyzer/AnalyzerLayout";
 import AnalyzerUpload from "./pages/AnalyzerUpload";
+import AnalyzerReview from "./pages/AnalyzerReview";
 import AnalyzerProcessing from "./pages/AnalyzerProcessing";
 import AnalyzerResults from "./pages/AnalyzerResults";
 import AnalyzerError from "./pages/AnalyzerError";
@@ -87,6 +88,7 @@ const App = () => (
                   <Route path="gameplay" element={<ReferenceRedirect destination="multi-turn" />} />
                   <Route path="manual" element={<AnalyzerManual />} />
                   <Route path="processing" element={<AnalyzerProcessing />} />
+                  <Route path="review" element={<AnalyzerReview />} />
                   <Route path="results" element={<AnalyzerResults />} />
                   <Route path="error" element={<AnalyzerError />} />
                 </Route>

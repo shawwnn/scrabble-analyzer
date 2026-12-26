@@ -1,0 +1,561 @@
+{
+  "date": "2026-12-27",
+  "device": "iPhone 17 Pro Simulator",
+  "ios": "26.3",
+  "browser": "Safari",
+  "rows": [
+    {
+      "id": 1,
+      "exact": true,
+      "board": true,
+      "rack": true,
+      "differences": [],
+      "flags": 0,
+      "method": "native",
+      "diagnostics": {
+        "width": 588,
+        "height": 1280,
+        "decodeMs": 45.00000000000003,
+        "workerRoundTripMs": 99.99999999999997,
+        "totalMs": 145
+      }
+    },
+    {
+      "id": 2,
+      "exact": true,
+      "board": true,
+      "rack": true,
+      "differences": [],
+      "flags": 1,
+      "method": "native",
+      "diagnostics": {
+        "width": 588,
+        "height": 1280,
+        "decodeMs": 25,
+        "workerRoundTripMs": 98,
+        "totalMs": 123
+      }
+    },
+    {
+      "id": 3,
+      "exact": true,
+      "board": true,
+      "rack": true,
+      "differences": [],
+      "flags": 1,
+      "method": "native",
+      "diagnostics": {
+        "width": 588,
+        "height": 1280,
+        "decodeMs": 25,
+        "workerRoundTripMs": 98,
+        "totalMs": 123
+      }
+    },
+    {
+      "id": 4,
+      "exact": true,
+      "board": true,
+      "rack": true,
+      "differences": [],
+      "flags": 1,
+      "method": "native",
+      "diagnostics": {
+        "width": 588,
+        "height": 1280,
+        "decodeMs": 25,
+        "workerRoundTripMs": 107,
+        "totalMs": 132
+      }
+    },
+    {
+      "id": 5,
+      "exact": true,
+      "board": true,
+      "rack": true,
+      "differences": [],
+      "flags": 2,
+      "method": "native",
+      "diagnostics": {
+        "width": 588,
+        "height": 1280,
+        "decodeMs": 25,
+        "workerRoundTripMs": 92,
+        "totalMs": 117
+      }
+    },
+    {
+      "id": 6,
+      "exact": true,
+      "board": true,
+      "rack": true,
+      "differences": [],
+      "flags": 1,
+      "method": "native",
+      "diagnostics": {
+        "width": 588,
+        "height": 1280,
+        "decodeMs": 22.000000000000227,
+        "workerRoundTripMs": 70.99999999999977,
+        "totalMs": 93
+      }
+    },
+    {
+      "id": 7,
+      "exact": true,
+      "board": true,
+      "rack": true,
+      "differences": [],
+      "flags": 7,
+      "method": "native",
+      "diagnostics": {
+        "width": 588,
+        "height": 1280,
+        "decodeMs": 21.000000000000227,
+        "workerRoundTripMs": 113.99999999999977,
+        "totalMs": 135
+      }
+    },
+    {
+      "id": 8,
+      "exact": true,
+      "board": true,
+      "rack": true,
+      "differences": [],
+      "flags": 5,
+      "method": "native",
+      "diagnostics": {
+        "width": 588,
+        "height": 1280,
+        "decodeMs": 21.000000000000114,
+        "workerRoundTripMs": 105.99999999999989,
+        "totalMs": 127
+      }
+    },
+    {
+      "id": 9,
+      "exact": true,
+      "board": true,
+      "rack": true,
+      "differences": [],
+      "flags": 7,
+      "method": "native",
+      "diagnostics": {
+        "width": 588,
+        "height": 1280,
+        "decodeMs": 24.999999999999773,
+        "workerRoundTripMs": 133,
+        "totalMs": 157.99999999999977
+      }
+    },
+    {
+      "id": 10,
+      "exact": true,
+      "board": true,
+      "rack": true,
+      "differences": [],
+      "flags": 2,
+      "method": "native",
+      "diagnostics": {
+        "width": 588,
+        "height": 1280,
+        "decodeMs": 20.999999999999545,
+        "workerRoundTripMs": 103,
+        "totalMs": 123.99999999999955
+      }
+    },
+    {
+      "id": 11,
+      "error": "Safari reported a repeated page crash before returning a result",
+      "attempts": 2
+    },
+    {
+      "id": 12,
+      "exact": true,
+      "board": true,
+      "rack": true,
+      "differences": [],
+      "flags": 2,
+      "method": "native",
+      "diagnostics": {
+        "width": 588,
+        "height": 1280,
+        "decodeMs": 23,
+        "workerRoundTripMs": 74,
+        "totalMs": 97
+      }
+    },
+    {
+      "id": 13,
+      "error": "Safari reported a repeated page crash before returning a result",
+      "attempts": 2
+    },
+    {
+      "id": 14,
+      "exact": true,
+      "board": true,
+      "rack": true,
+      "differences": [],
+      "flags": 3,
+      "method": "native",
+      "diagnostics": {
+        "width": 588,
+        "height": 1280,
+        "decodeMs": 23,
+        "workerRoundTripMs": 91.00000000000045,
+        "totalMs": 114.00000000000045
+      }
+    },
+    {
+      "id": 15,
+      "exact": true,
+      "board": true,
+      "rack": true,
+      "differences": [],
+      "flags": 5,
+      "method": "native",
+      "diagnostics": {
+        "width": 588,
+        "height": 1280,
+        "decodeMs": 20,
+        "workerRoundTripMs": 96.00000000000045,
+        "totalMs": 116.00000000000045
+      }
+    },
+    {
+      "id": 16,
+      "exact": true,
+      "board": true,
+      "rack": true,
+      "differences": [],
+      "flags": 1,
+      "method": "native",
+      "diagnostics": {
+        "width": 588,
+        "height": 1280,
+        "decodeMs": 22,
+        "workerRoundTripMs": 75.00000000000045,
+        "totalMs": 97.00000000000045
+      }
+    },
+    {
+      "id": 17,
+      "exact": false,
+      "board": false,
+      "rack": true,
+      "differences": [
+        {
+          "kind": "extra-tile",
+          "location": "A15",
+          "expected": "empty",
+          "actual": "A"
+        },
+        {
+          "kind": "extra-tile",
+          "location": "B15",
+          "expected": "empty",
+          "actual": "N"
+        }
+      ],
+      "flags": 3,
+      "method": "native",
+      "diagnostics": {
+        "width": 588,
+        "height": 1280,
+        "decodeMs": 24,
+        "workerRoundTripMs": 109,
+        "totalMs": 133
+      }
+    },
+    {
+      "id": 18,
+      "exact": true,
+      "board": true,
+      "rack": true,
+      "differences": [],
+      "flags": 3,
+      "method": "native",
+      "diagnostics": {
+        "width": 588,
+        "height": 1280,
+        "decodeMs": 22,
+        "workerRoundTripMs": 99,
+        "totalMs": 121
+      }
+    },
+    {
+      "id": 19,
+      "exact": true,
+      "board": true,
+      "rack": true,
+      "differences": [],
+      "flags": 7,
+      "method": "native",
+      "diagnostics": {
+        "width": 588,
+        "height": 1280,
+        "decodeMs": 22,
+        "workerRoundTripMs": 135,
+        "totalMs": 157
+      }
+    },
+    {
+      "id": 20,
+      "exact": true,
+      "board": true,
+      "rack": true,
+      "differences": [],
+      "flags": 1,
+      "method": "native",
+      "diagnostics": {
+        "width": 588,
+        "height": 1280,
+        "decodeMs": 22.000000000000455,
+        "workerRoundTripMs": 123.99999999999955,
+        "totalMs": 146
+      }
+    },
+    {
+      "id": 21,
+      "exact": true,
+      "board": true,
+      "rack": true,
+      "differences": [],
+      "flags": 1,
+      "method": "native",
+      "diagnostics": {
+        "width": 588,
+        "height": 1280,
+        "decodeMs": 22,
+        "workerRoundTripMs": 128,
+        "totalMs": 150
+      }
+    },
+    {
+      "id": 22,
+      "exact": true,
+      "board": true,
+      "rack": true,
+      "differences": [],
+      "flags": 8,
+      "method": "native",
+      "diagnostics": {
+        "width": 588,
+        "height": 1280,
+        "decodeMs": 23,
+        "workerRoundTripMs": 121,
+        "totalMs": 144
+      }
+    },
+    {
+      "id": 23,
+      "exact": true,
+      "board": true,
+      "rack": true,
+      "differences": [],
+      "flags": 6,
+      "method": "native",
+      "diagnostics": {
+        "width": 588,
+        "height": 1280,
+        "decodeMs": 24,
+        "workerRoundTripMs": 150,
+        "totalMs": 174
+      }
+    },
+    {
+      "id": 24,
+      "exact": false,
+      "board": true,
+      "rack": false,
+      "differences": [
+        {
+          "kind": "rack-letter",
+          "location": "rack 7",
+          "expected": "I",
+          "actual": "J"
+        }
+      ],
+      "flags": 5,
+      "method": "native",
+      "diagnostics": {
+        "width": 588,
+        "height": 1280,
+        "decodeMs": 21.999999999999545,
+        "workerRoundTripMs": 91,
+        "totalMs": 112.99999999999955
+      }
+    },
+    {
+      "id": 26,
+      "exact": true,
+      "board": true,
+      "rack": true,
+      "differences": [],
+      "flags": 7,
+      "method": "native",
+      "diagnostics": {
+        "width": 588,
+        "height": 1280,
+        "decodeMs": 21.999999999999545,
+        "workerRoundTripMs": 152,
+        "totalMs": 173.99999999999955
+      }
+    },
+    {
+      "id": 27,
+      "exact": true,
+      "board": true,
+      "rack": true,
+      "differences": [],
+      "flags": 9,
+      "method": "native",
+      "diagnostics": {
+        "width": 588,
+        "height": 1280,
+        "decodeMs": 22,
+        "workerRoundTripMs": 132.99999999999955,
+        "totalMs": 154.99999999999955
+      }
+    },
+    {
+      "id": 28,
+      "exact": true,
+      "board": true,
+      "rack": true,
+      "differences": [],
+      "flags": 1,
+      "method": "native",
+      "diagnostics": {
+        "width": 588,
+        "height": 1280,
+        "decodeMs": 21,
+        "workerRoundTripMs": 105.99999999999955,
+        "totalMs": 126.99999999999955
+      }
+    },
+    {
+      "id": 29,
+      "exact": true,
+      "board": true,
+      "rack": true,
+      "differences": [],
+      "flags": 7,
+      "method": "native",
+      "diagnostics": {
+        "width": 588,
+        "height": 1280,
+        "decodeMs": 21.99999999999909,
+        "workerRoundTripMs": 119.00000000000091,
+        "totalMs": 141
+      }
+    },
+    {
+      "id": 30,
+      "exact": true,
+      "board": true,
+      "rack": true,
+      "differences": [],
+      "flags": 1,
+      "method": "native",
+      "diagnostics": {
+        "width": 588,
+        "height": 1280,
+        "decodeMs": 21,
+        "workerRoundTripMs": 67,
+        "totalMs": 88
+      }
+    },
+    {
+      "id": 32,
+      "exact": false,
+      "board": false,
+      "rack": true,
+      "differences": [
+        {
+          "kind": "wrong-blank",
+          "location": "O15",
+          "expected": "normal",
+          "actual": "blank"
+        }
+      ],
+      "flags": 5,
+      "method": "native",
+      "diagnostics": {
+        "width": 588,
+        "height": 1280,
+        "decodeMs": 21,
+        "workerRoundTripMs": 127,
+        "totalMs": 148
+      }
+    },
+    {
+      "id": 33,
+      "exact": true,
+      "board": true,
+      "rack": true,
+      "differences": [],
+      "flags": 7,
+      "method": "native",
+      "diagnostics": {
+        "width": 588,
+        "height": 1280,
+        "decodeMs": 21,
+        "workerRoundTripMs": 134,
+        "totalMs": 155
+      }
+    },
+    {
+      "id": 34,
+      "exact": false,
+      "board": true,
+      "rack": false,
+      "differences": [
+        {
+          "kind": "rack-letter",
+          "location": "rack 7",
+          "expected": "G",
+          "actual": "Q"
+        }
+      ],
+      "flags": 6,
+      "method": "native",
+      "diagnostics": {
+        "width": 588,
+        "height": 1280,
+        "decodeMs": 21,
+        "workerRoundTripMs": 71,
+        "totalMs": 92
+      }
+    },
+    {
+      "id": 35,
+      "exact": false,
+      "board": false,
+      "rack": false,
+      "differences": [
+        {
+          "kind": "wrong-blank",
+          "location": "O15",
+          "expected": "normal",
+          "actual": "blank"
+        },
+        {
+          "kind": "rack-letter",
+          "location": "rack 7",
+          "expected": "G",
+          "actual": "Q"
+        }
+      ],
+      "flags": 5,
+      "method": "native",
+      "diagnostics": {
+        "width": 588,
+        "height": 1280,
+        "decodeMs": 51,
+        "workerRoundTripMs": 166,
+        "totalMs": 217
+      }
+    }
+  ]
+}

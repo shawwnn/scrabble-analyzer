@@ -30,3 +30,9 @@ export function subscribeToSelectedScreenshot(listener: () => void): () => void 
     listeners.delete(listener);
   };
 }
+
+/** Release the image while keeping the analysis response available to Results. */
+export function releaseScreenshot(): void {
+  selectedScreenshot = null;
+  listeners.forEach((listener) => listener());
+}

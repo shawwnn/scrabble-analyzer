@@ -3,7 +3,7 @@ import type { ImageAnalyzeErrorCode } from "@shared/api";
 
 const messages: Record<ImageAnalyzeErrorCode, { title: string; detail: string }> = {
   GEMINI_API_ERROR: { title: "AI service unavailable", detail: "The image service could not be reached. Please try again shortly." },
-  IMAGE_NOT_RECOGNIZED: { title: "Scrabble board not recognized", detail: "Use a clear image showing the full board and all seven rack tiles." },
+  IMAGE_NOT_RECOGNIZED: { title: "Scrabble board not recognized", detail: "Use a portrait screenshot showing the full board and the entire rack." },
   OCR_EXTRACTION_FAILED: { title: "Board details could not be extracted", detail: "The image was received, but the board or rack data was incomplete. Try again with a clearer image." },
   ANALYSIS_FAILED: { title: "Move analysis failed", detail: "The board was received, but the move payload could not be analyzed. Try again or enter the board manually." },
 };

@@ -33,3 +33,49 @@ The transcription matched the user's verified JSON on all 84 board tiles, seven 
 ## Pending pair 25
 
 The screenshot was transcribed for review. The draft has 66 board tiles, rack `EBIURAW`, and assigned blanks `I8` = `D` and `G10` = `M`. It shares all 38 tiles with holdout pair 10. Keep it out of evaluation until the user verifies the JSON, then move it from `pending` to `holdout` and count both as one game.
+
+## Verified pair 26
+
+The user supplied the reference JSON. The initial transcription omitted `K14–N14` (`BIER`); these tiles were added. The verified position has 92 board tiles, rack `NBSIPOO`, and assigned blanks `I8` = `D` and `G10` = `M`. Pair 26 contains all tiles from pair 25 and appears to show a later position in the same game. Count them as one game when measuring independence.
+
+## Verified pair 27
+
+The user supplied the reference JSON. It matches the transcription on all 74 board tiles, rack `ZYMPODB`, and assigned blanks `H3` = `N` and `H10` = `S`.
+
+Pair 27 contains all 60 tiles from pair 22 and all 35 from pair 15. These screenshots appear to show successive positions in the same game against Jazmine. Count them as one game when measuring independence.
+
+## Verified pair 28
+
+The screenshot transcription contains 49 board tiles, rack `APILNMN` and no visible assigned blanks. The user supplied matching JSON for all 49 board tiles, the rack and the empty wildcard map. Pair 28 contains all six tiles from pair 1 and shows the same opponent. Count them as one game.
+
+## Verified pair 29
+
+The draft contains the screenshot transcription and rack `IYNADAE`. Assigned blanks appear at `N12` = `N` and `J15` = `Y`. The user supplied matching JSON for all 55 tiles, the rack and both assigned blanks. The opponent matches earlier pairs 20 and 21; verify game independence before counting it.
+
+## Verified pair 30
+
+The user supplied matching JSON for all five board tiles, rack `REAELSO`, and no assigned blanks.
+
+## Pending pair 31
+
+The screenshot transcription has 35 board tiles, rack `IUDAHNA`, and no visible assigned blanks. Keep it pending until the user verifies the JSON.
+
+## Verified pair 32
+
+The user supplied matching JSON for all 66 board tiles, rack `EBOIUEF`, and the assigned blank `G11` = `E`.
+
+## Verified pair 33
+
+The user supplied the reference JSON. The initial transcription included an extra `N` at `H5`, which was removed. The verified position has 77 board tiles, rack `LWITVSO`, and an assigned blank at `L7` = `U`.
+
+## Verified pair 34
+
+The user supplied matching JSON for all 15 board tiles, rack `AZE?ING` (an unassigned blank in slot 4), and no assigned board blanks. It appears to show a later position in the game from pair 30 against Donnie2809. Count them as one game.
+
+## Verified pair 35
+
+The user supplied matching JSON for all 54 board tiles, rack `UNELING`, and no assigned blanks.
+
+## Pending pair 36
+
+The screenshot transcription has 56 board tiles, rack `XARZENH`, and an assigned blank at `L3` = `N`. Keep it pending until the user verifies the JSON.

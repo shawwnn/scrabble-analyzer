@@ -3,11 +3,13 @@ import PageHeader from "@/components/PageHeader";
 import UploadErrorNotice from "@/components/analyzer/UploadErrorNotice";
 import { useSyncExternalStore } from "react";
 import {
+  getAnalysisError,
   getAnalysisErrorCode,
   subscribeToSelectedScreenshot,
 } from "@/lib/analyzer-upload-store";
 
 export default function AnalyzerError() {
+  const detail = useSyncExternalStore(subscribeToSelectedScreenshot, getAnalysisError);
   const code = useSyncExternalStore(
     subscribeToSelectedScreenshot,
     getAnalysisErrorCode,
@@ -27,6 +29,7 @@ export default function AnalyzerError() {
       >
         <div className="w-full max-w-xl">
           <UploadErrorNotice code={code} />
+          {detail && <p className="mt-3 text-left text-sm">{detail}</p>}
         </div>
         <Link
           to="/analyzer/upload"
@@ -37,6 +40,7 @@ export default function AnalyzerError() {
         >
           Try again
         </Link>
+        <Link to="/analyzer/manual" className="text-sm font-medium underline">Enter the board manually</Link>
       </section>
     </div>
   );

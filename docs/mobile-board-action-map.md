@@ -948,3 +948,20 @@ for fast tile entry and keep **Browse bag** available for visual selection.
 - Moved rack editing, keyboard controls, reviewed fixtures, and mobile results
   from bottom sheets to the shared Drawer standard. Desktop results remain in
   the existing right-side sheet.
+
+## Screenshot review
+
+The screenshot review page keeps the board first and the rack directly below it.
+These controls are local to screenshot review and do not change the Manual Board
+or Ongoing Game action bars.
+
+| Action ID | Icon and surface | States and return path |
+| --- | --- | --- |
+| `scan-square` | No icon, board square | Selects a square and opens its letter and wildcard controls below the rack. Orange outlines mark flags. |
+| `scan-save-square` | No icon, inline button | Saves the selected letter and wildcard status and resolves its flag. A letter is required. Remains in review. |
+| `scan-clear-square` | No icon, inline button | Clears the selected square and resolves its flag. Remains in review. |
+| `scan-confirm-rack` | No icon, inline button | Shown for flagged rack tiles. Confirms the edited rack and resolves rack flags. Requires 1–7 valid tiles. |
+| `scan-analyze` | No icon, primary button | Disabled until flags are resolved and the position is confirmed. Opens Results after analysis. Errors remain in review. |
+| `scan-save-json` | No icon, secondary button | Requires a confirmed position. Downloads the board, rack and wildcard map. Remains in review. |
+| `scan-reselect` | No icon, secondary button | Returns to upload and releases the screenshot. Disabled during move analysis. |
+| `scan-diagnostics` | Disclosure below review controls | Shows local scan timings and geometry method. Opens and closes in place. |

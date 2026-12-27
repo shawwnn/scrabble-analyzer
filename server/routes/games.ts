@@ -70,6 +70,7 @@ type SavedTurnRow = {
   hook: string | null;
   score: number;
   board_after: unknown;
+  rack_before?: unknown;
   pass_streak_after: number;
   created_at: string;
 };
@@ -215,18 +216,21 @@ function isMissingColumnError(
   );
 }
 
-async function loadGameTurns(gameId: string): Promise<SavedTurnRow[]> {
+async function loadGameTurns(gameId: string, includeRack = false): Promise<SavedTurnRow[]> {
   const supabase = getSupabase();
   const turnsWithHooks = await supabase
     .from("turns")
     .select(
-      "id,player_id,turn_number,action_type,move,words,hook,score,board_after,pass_streak_after,created_at",
+      "id,player_id,turn_number,action_type,move,words,hook,score,board_after,pass_streak_after,created_at" +
+        (includeRack ? ",rack_before" : ""),
     )
     .eq("game_id", gameId)
     .order("turn_number", { ascending: false });
 
   if (!turnsWithHooks.error)
-    return (turnsWithHooks.data ?? []) as SavedTurnRow[];
+    return (turnsWithHooks.data ?? []) as unknown as SavedTurnRow[];
+  if (includeRack && isMissingColumnError(turnsWithHooks.error, "turns", "rack_before"))
+    return loadGameTurns(gameId, false);
   if (!isMissingColumnError(turnsWithHooks.error, "turns", "hook"))
     throw turnsWithHooks.error;
 
@@ -348,7 +352,7 @@ async function loadGame(gameId: string, currentOwnerId?: string) {
       names.set(player.id as string, player.name as string);
   }
 
-  const turns = await loadGameTurns(gameId);
+  const turns = await loadGameTurns(gameId, Boolean(currentOwnerId));
   const bag = Array.isArray(game.bag) ? game.bag.filter(isRackTile) : [];
 
   return {
@@ -402,6 +406,9 @@ async function loadGame(gameId: string, currentOwnerId?: string) {
         score: turn.score,
         actionType: turn.action_type,
         boardAfter,
+        ...(currentOwnerId ? {
+          rackBefore: Array.isArray(turn.rack_before) ? turn.rack_before.filter(isRackTile) : null,
+        } : {}),
         passStreakAfter: turn.pass_streak_after,
         createdAt: turn.created_at,
       };

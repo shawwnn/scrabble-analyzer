@@ -3,6 +3,8 @@ import { useHookDetector } from "@/hooks/useHookDetector";
 import { HookDetectorSelection, HookDetectorSurface, HookDetectorTrigger } from "@/components/analyzer/HookDetector";
 import { useBoardHints } from "@/hooks/useBoardHints";
 import { gameHintPosition } from "@/lib/game-hint-position";
+import { historicalHintSource } from "@/lib/historical-hint-position";
+import HistoricalPractice from "@/components/HistoricalPractice";
 import { analysisPositionKey } from "@/lib/shared-analysis-cache";
 import { initialAnalysis } from "@/lib/initial-analysis";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -483,6 +485,7 @@ function PersistedActionGameShell({
   const [actionLoading, setActionLoading] = useState(false);
   const [feedback, setFeedback] = useState("");
   const [replayPosition, setReplayPosition] = useState(0);
+  const [practiceTurnId, setPracticeTurnId] = useState<string | null>(null);
   const boardRef = useRef<HTMLDivElement>(null);
   const {
     preview: tileSelectionPreview,
@@ -592,11 +595,12 @@ function PersistedActionGameShell({
           ? `${currentPlayer.name}'s Turn`
           : "Game in Progress";
 
+  const pageTitle = practiceTurnId ? "Historical practice" : turnTitle;
   useEffect(() => {
     if (!game) return;
-    setPageTitle(turnTitle);
+    setPageTitle(pageTitle);
     return () => setPageTitle(null);
-  }, [game, setPageTitle, turnTitle]);
+  }, [game, setPageTitle, pageTitle]);
 
   const displayedBoard =
     game && navigation.isCurrent
@@ -2226,6 +2230,15 @@ function PersistedActionGameShell({
     />
   );
 
+  const practiceSource = (game.status === "ongoing" || game.status === "completed") && practiceTurnId
+    ? historicalHintSource(game, practiceTurnId) : null;
+  if (practiceSource) return (
+    <HistoricalPractice key={practiceSource.turn.id} gameId={game.id} source={practiceSource}
+      onExit={() => setPracticeTurnId(null)} />
+  );
+  const historicalSource = (game.status === "completed" || (game.status === "ongoing" && navigation.isHistorical))
+    ? historicalHintSource(game, orderedTurns[navigation.position]?.id ?? "") : null;
+
   return (
     <div className="space-y-4 sm:space-y-5 xl:pb-6">
       <TileSelectionPreview preview={tileSelectionPreview} />
@@ -2534,6 +2547,12 @@ function PersistedActionGameShell({
             : "Go to latest turn"
         }
       />
+      {historicalSource && (
+        <Button variant="outline" data-action-id="practice-history"
+          onClick={() => setPracticeTurnId(historicalSource.turn.id)}>
+          Practice this turn
+        </Button>
+      )}
       {orderedTurns.length > 0 && (
         <div
           className={

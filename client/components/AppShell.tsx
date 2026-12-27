@@ -1,4 +1,4 @@
-import { Menu, RefreshCw } from "lucide-react";
+import { Menu, RefreshCw, ScanLine } from "lucide-react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 import { useCallback, useEffect, useRef, useState } from "react";
 import AuthButton from "@/components/auth/AuthButton";
@@ -12,8 +12,8 @@ import {
 } from "@/lib/guest-practice-store";
 
 const analyzerNav = [
-  { to: "/analyzer/manual", label: "Manual board", end: false },
   { to: "/analyzer/upload", label: "Analyze screenshot", end: false },
+  { to: "/analyzer/manual", label: "Manual board", end: false },
 ];
 
 const privateNav = [
@@ -152,9 +152,10 @@ export default function AppShell() {
                   end={end}
                   onClick={() => setMobileOpen(false)}
                   className={({ isActive }) =>
-                    `flex h-12 w-full items-center rounded-xl border px-3 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar ${isActive ? "border-sidebar-primary bg-sidebar-primary text-sidebar-primary-foreground shadow-lg shadow-sidebar-primary/20" : "border-sidebar-border bg-sidebar-accent text-sidebar-foreground/70 hover:border-sidebar-primary/60 hover:text-sidebar-primary"}`
+                    `flex h-12 w-full items-center gap-2 rounded-xl border px-3 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar ${to === "/analyzer/upload" ? (isActive ? "border-amber-300 bg-amber-300 text-amber-950" : "border-amber-400/70 bg-amber-400/20 text-amber-200 hover:bg-amber-400/25") : isActive ? "border-sidebar-primary bg-sidebar-primary text-sidebar-primary-foreground shadow-lg shadow-sidebar-primary/20" : "border-sidebar-border bg-sidebar-accent text-sidebar-foreground/70 hover:border-sidebar-primary/60 hover:text-sidebar-primary"}`
                   }
                 >
+                  {to === "/analyzer/upload" && <ScanLine className="h-5 w-5 shrink-0" aria-hidden="true" />}
                   {label}
                 </NavLink>
               ),

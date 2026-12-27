@@ -5,7 +5,8 @@ import { useBoardHints } from "@/hooks/useBoardHints";
 import { manualHintPosition, markRackDraft } from "@/lib/manual-hint-position";
 import { analysisPositionKey } from "@/lib/shared-analysis-cache";
 import { initialAnalysis, loadInitialAnalysis } from "@/lib/initial-analysis";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { PULL_REFRESH_THRESHOLD, usePullToRefresh } from "@/hooks/usePullToRefresh";
 import {
   Anchor,
   ArrowLeft,
@@ -117,39 +118,6 @@ type ManualRestoreState = {
   rack?: string;
   source?: "screenshot";
 };
-
-const MANUAL_PULL_REFRESH_THRESHOLD = 72;
-const MANUAL_PULL_REFRESH_MAX = 112;
-const MANUAL_PULL_REFRESH_START_SLOP = 4;
-const MANUAL_PULL_REFRESH_START_ZONE = 0.5;
-
-type ManualPullRefreshState = "idle" | "pulling" | "ready" | "refreshing";
-
-function isPullRefreshInteractiveTarget(
-  target: EventTarget | null,
-  allowBoardCells: boolean,
-): boolean {
-  if (!(target instanceof Element)) return false;
-  if (target.closest("[data-manual-pull-refresh-header='true']")) {
-    return false;
-  }
-  if (allowBoardCells && target.closest("[data-board-cell='true']")) {
-    return false;
-  }
-  return Boolean(
-    target.closest(
-      "button, a, input, textarea, select, [contenteditable='true']",
-    ),
-  );
-}
-
-function getDocumentScrollTop(): number {
-  return document.scrollingElement?.scrollTop ?? window.scrollY;
-}
-
-function isPullRefreshStartZone(touch: Touch): boolean {
-  return touch.clientY <= window.innerHeight * MANUAL_PULL_REFRESH_START_ZONE;
-}
 
 type SelectedForesightPreview = {
   data: AnalyzeResponse;
@@ -352,13 +320,8 @@ export default function AnalyzerManual() {
   const [confirmation, setConfirmation] = useState<
     "clear" | "refresh" | "fixture" | null
   >(null);
-  const [pullDistance, setPullDistance] = useState(0);
-  const [pullRefreshState, setPullRefreshState] =
-    useState<ManualPullRefreshState>("idle");
   const manualSectionRef = useRef<HTMLElement>(null);
-  const pullRefreshTimeoutRef = useRef<number | null>(null);
-  const pullRefreshRearmTimeoutRef = useRef<number | null>(null);
-  const pullRefreshingRef = useRef(false);
+  const confirmRefresh = useCallback(() => setConfirmation("refresh"), []);
   const hasUnsavedPosition = hasRack || hasBoardTiles || Boolean(jsonDraft);
 
   const pullRefreshBlocked =
@@ -374,145 +337,14 @@ export default function AnalyzerManual() {
     dictionaryOverrideIssues.length > 0 ||
     confirmation !== null;
 
-  useEffect(
-    () => () => {
-      if (pullRefreshTimeoutRef.current !== null) {
-        window.clearTimeout(pullRefreshTimeoutRef.current);
-      }
-      if (pullRefreshRearmTimeoutRef.current !== null) {
-        window.clearTimeout(pullRefreshRearmTimeoutRef.current);
-      }
-    },
-    [],
-  );
-
-  useEffect(() => {
-    // The shell header is inside main. The board drawers are portaled outside
-    // it, so touching a drawer or its backdrop cannot start a board refresh.
-    const surface = manualSectionRef.current?.closest("main");
-    if (!isCompact || !surface || pullRefreshBlocked) return;
-
-    let start: Touch | undefined;
-    let distance = 0;
-
-    function resetPull(): void {
-      start = undefined;
-      distance = 0;
-      pullRefreshingRef.current = false;
-      if (pullRefreshRearmTimeoutRef.current !== null) {
-        window.clearTimeout(pullRefreshRearmTimeoutRef.current);
-        pullRefreshRearmTimeoutRef.current = null;
-      }
-      setPullDistance(0);
-      setPullRefreshState("idle");
-    }
-
-    function handleStart(event: TouchEvent): void {
-      if (pullRefreshingRef.current) return;
-      if (start) resetPull();
-      const touch = event.touches[0];
-      if (
-        event.touches.length !== 1 ||
-        !touch ||
-        getDocumentScrollTop() > 1 ||
-        !isPullRefreshStartZone(touch) ||
-        isPullRefreshInteractiveTarget(event.target, hasCoarsePointer)
-      ) {
-        return;
-      }
-      start = event.touches[0];
-    }
-
-    function handleMove(event: TouchEvent): void {
-      if (!start) return;
-      const touch = event.touches[0];
-      if (
-        event.touches.length !== 1 ||
-        touch.identifier !== start.identifier ||
-        getDocumentScrollTop() > 1 ||
-        !event.cancelable
-      ) {
-        resetPull();
-        return;
-      }
-
-      const deltaX = touch.clientX - start.clientX;
-      const deltaY = touch.clientY - start.clientY;
-      if (
-        !distance &&
-        Math.max(Math.abs(deltaX), Math.abs(deltaY)) <
-          MANUAL_PULL_REFRESH_START_SLOP
-      ) {
-        return;
-      }
-      if (deltaY <= 0 || (!distance && Math.abs(deltaX) > deltaY)) {
-        resetPull();
-        return;
-      }
-
-      // Cancel native scrolling only after recognizing a downward pull.
-      event.preventDefault();
-      distance = Math.min(MANUAL_PULL_REFRESH_MAX, Math.round(deltaY * 0.55));
-      setPullDistance(distance);
-      setPullRefreshState(
-        distance >= MANUAL_PULL_REFRESH_THRESHOLD ? "ready" : "pulling",
-      );
-    }
-
-    function handleEnd(event: TouchEvent): void {
-      if (!start) return;
-      if (
-        event.touches.length > 0 ||
-        getDocumentScrollTop() > 1 ||
-        distance < MANUAL_PULL_REFRESH_THRESHOLD
-      ) {
-        resetPull();
-        return;
-      }
-
-      start = undefined;
-      if (hasUnsavedPosition) {
-        resetPull();
-        setConfirmation("refresh");
-        return;
-      }
-
-      setPullDistance(MANUAL_PULL_REFRESH_THRESHOLD);
-      setPullRefreshState("refreshing");
-      pullRefreshingRef.current = true;
-      pullRefreshTimeoutRef.current = window.setTimeout(() => {
-        pullRefreshTimeoutRef.current = null;
-        window.location.reload();
-
-        // A standalone PWA can occasionally keep the current document alive
-        // while the service worker serves the same entry document. Do not
-        // leave the gesture permanently locked in that case.
-        pullRefreshRearmTimeoutRef.current = window.setTimeout(() => {
-          if (!pullRefreshingRef.current) return;
-          pullRefreshingRef.current = false;
-          pullRefreshRearmTimeoutRef.current = null;
-          setPullDistance(0);
-          setPullRefreshState("idle");
-        }, 1_200);
-      }, 180);
-    }
-
-    function handleCancel(): void {
-      if (start) resetPull();
-    }
-
-    surface.addEventListener("touchstart", handleStart, { passive: true });
-    surface.addEventListener("touchmove", handleMove, { passive: false });
-    surface.addEventListener("touchend", handleEnd, { passive: true });
-    surface.addEventListener("touchcancel", handleCancel, { passive: true });
-    return () => {
-      surface.removeEventListener("touchstart", handleStart);
-      surface.removeEventListener("touchmove", handleMove);
-      surface.removeEventListener("touchend", handleEnd);
-      surface.removeEventListener("touchcancel", handleCancel);
-      if (start) resetPull();
-    };
-  }, [hasCoarsePointer, hasUnsavedPosition, isCompact, pullRefreshBlocked]);
+  const { distance: pullDistance, state: pullRefreshState } = usePullToRefresh({
+    sectionRef: manualSectionRef,
+    enabled: isCompact,
+    blocked: pullRefreshBlocked,
+    allowBoardCells: hasCoarsePointer,
+    hasUnsavedChanges: hasUnsavedPosition,
+    onConfirm: confirmRefresh,
+  });
 
   function loadPosition(board: Record<string, BoardTile>, rack: string) {
     analysis.reset();
@@ -979,7 +811,7 @@ export default function AnalyzerManual() {
         <div
           className="mx-auto flex items-center gap-2 self-end pb-3 text-xs font-bold text-muted-foreground"
           style={{
-            opacity: Math.min(1, pullDistance / MANUAL_PULL_REFRESH_THRESHOLD),
+            opacity: Math.min(1, pullDistance / PULL_REFRESH_THRESHOLD),
           }}
         >
           <RefreshCw

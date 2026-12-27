@@ -24,6 +24,6 @@ describe("screenshot game counting", () => {
     const games = groups.filter((group: { pairs: number[] }) => group.pairs.some(id => tested.has(id)));
     expect(games).toHaveLength(22);
     expect(games.find((group: { pairs: number[] }) => group.pairs.includes(38)).pairs).toEqual([36, 38]);
-    expect(games.find((group: { pairs: number[] }) => group.pairs.includes(35)).pairs).toEqual([6, 16, 28, 35, 39]);
+    expect(games.find((group: { pairs: number[] }) => group.pairs.includes(35)).pairs).toEqual([6, 16, 28, 35, 39, 45]);
   });
 });

@@ -1,6 +1,20 @@
 import { describe, expect, it } from "vitest";
 import { parseAnalyzerJson } from "./analyzer-json";
 
+describe("screenshot wildcard JSON", () => {
+  it("preserves assigned wildcards from a screenshot export", () => {
+    const result = parseAnalyzerJson(JSON.stringify({ board: { H8: "A", I8: "T" }, rack: "IEIENRD", wildcards: { I8: "T" } }));
+    expect(result.board["7,7"]).toMatchObject({ letter: "A", points: 1 });
+    expect(result.board["7,8"]).toMatchObject({ letter: "T", points: 0, wildcard: true });
+  });
+
+  it("rejects missing or conflicting wildcard tiles", () => {
+    for (const wildcards of [{ I8: "A" }, { H8: "T" }]) {
+      expect(() => parseAnalyzerJson(JSON.stringify({ board: { H8: "A" }, rack: "ABC", wildcards }))).toThrow(/Wildcard/);
+    }
+  });
+});
+
 describe("parseAnalyzerJson", () => {
   it("converts human board coordinates and a rack string", () => {
     const result = parseAnalyzerJson(

@@ -41,6 +41,8 @@ type Props = {
   hookTileKeys?: string[];
   moveScore?: number;
   dragState?: DragState | null;
+  reviewSelectedKey?: string;
+  reviewFlaggedKeys?: ReadonlySet<string>;
 };
 
 export default function ScrabbleBoard({
@@ -66,6 +68,8 @@ export default function ScrabbleBoard({
   hookTileKeys = [],
   moveScore = 0,
   dragState = null,
+  reviewSelectedKey,
+  reviewFlaggedKeys,
 }: Props) {
   const hasCoarsePointer = useHasCoarsePointer();
   const directManipulationEnabled = !hasCoarsePointer;
@@ -134,15 +138,17 @@ export default function ScrabbleBoard({
                 key={key}
                 data-coordinate={coordinate}
                 data-board-cell="true"
+                data-action-id={reviewSelectedKey === undefined ? undefined : "scan-square"}
                 data-board-key={key}
                 data-drag-letter={tile?.letter}
                 data-drag-points={tile?.points}
                 data-drag-wildcard={tile?.wildcard ? "true" : undefined}
-                aria-label={
+                aria-label={(
                   tile
                     ? `${tile.letter} at ${coordinate} (zero-based row ${row}, column ${col})${isPending ? ", pending" : isPreview ? ", analysis preview" : ""}`
                     : `Empty board square ${coordinate} (zero-based row ${row}, column ${col})`
-                }
+                ) + (reviewFlaggedKeys?.has(key) ? ", needs review" : "")}
+                aria-pressed={reviewSelectedKey === undefined ? undefined : reviewSelectedKey === key}
                 onClick={() => {
                   if (shouldSuppressClick?.()) return;
                   onCellClick?.(row, col);
@@ -185,6 +191,8 @@ export default function ScrabbleBoard({
                     </small>
                   </span>
                 )}
+                {reviewFlaggedKeys?.has(key) && <span aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 rounded-[var(--scrabble-board-cell-radius)] ring-2 ring-inset ring-orange-500" />}
+                {reviewSelectedKey === key && <span aria-hidden="true" className="pointer-events-none absolute inset-0 z-20 rounded-[var(--scrabble-board-cell-radius)] outline outline-2 outline-primary" />}
                 {(hookOpenSet.has(key) || hookTileSet.has(key)) && (
                   <span aria-hidden="true" className={`pointer-events-none absolute inset-0 z-10 rounded-[var(--scrabble-board-cell-radius)] ${hookOpenSet.has(key) ? "bg-cyan-400/30 ring-2 ring-inset ring-cyan-500" : "ring-2 ring-inset ring-violet-500"}`} />
                 )}

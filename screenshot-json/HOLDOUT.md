@@ -53,3 +53,7 @@ The user supplied reference JSON with 59 board tiles and rack `YINABEA`. The scr
 ## Verified pair 44
 
 The user supplied reference JSON with 50 board tiles and rack `IEIENRD`. No assigned blanks are visible. Pair 44 contains all 44 tiles from pair 40 against Judor. Count them as one game and use pair 44 as the verified representative.
+
+## Verified pair 45
+
+The user supplied reference JSON with 72 board tiles and rack `NESEAIU`. The screenshot shows assigned blanks at `J4` = `L` and `J8` = `S`. Pair 45 contains all 62 tiles from pair 39 against Fazile. Count them as one game and use pair 45 as the verified representative.

@@ -3,7 +3,7 @@
     { "id": "g01", "pairs": [1], "representative": 1 },
     { "id": "g02", "pairs": [2, 3, 4, 17, 23], "representative": 23 },
     { "id": "g03", "pairs": [5, 18, 33], "representative": 18 },
-    { "id": "g04", "pairs": [6, 16, 28, 35, 39], "representative": 39 },
+    { "id": "g04", "pairs": [6, 16, 28, 35, 39, 45], "representative": 45 },
     { "id": "g05", "pairs": [7], "representative": 7 },
     { "id": "g06", "pairs": [8], "representative": 8 },
     { "id": "g07", "pairs": [9], "representative": 9 },

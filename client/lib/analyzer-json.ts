@@ -39,6 +39,7 @@ export type AnalyzerJsonInput = {
   board?: Record<string, AnalyzerJsonTile> | AnalyzerJsonListTile[];
   occupied_tiles?: Record<string, AnalyzerJsonTile>;
   rack: AnalyzerJsonRack;
+  wildcards?: Record<string, string>;
   coordinateSystem?: "zero-based" | "one-based";
 };
 
@@ -262,6 +263,20 @@ export function parseAnalyzerJson(text: string): ParsedAnalyzerJson {
     throw new Error("JSON must contain a board and a rack.");
   const base = readCoordinateSystem(value);
   const { entries, sourceFormat } = readBoardEntries(value, base);
+  const wildcards = new Map<string, string>();
+  if (value.wildcards !== undefined) {
+    if (!isRecord(value.wildcards)) throw new Error('"wildcards" must map coordinates to letters.');
+    for (const [location, letter] of Object.entries(value.wildcards)) {
+      const parsed = parseCoordinate(location);
+      if (!parsed || typeof letter !== "string" || !/^[A-Z]$/.test(letter)) {
+        throw new Error(`Invalid wildcard at ${location}.`);
+      }
+      const coordinate = formatCoordinate(parsed.row, parsed.col);
+      if (wildcards.has(coordinate)) throw new Error(`Duplicate wildcard at ${coordinate}.`);
+      wildcards.set(coordinate, letter);
+    }
+  }
+  const seenWildcards = new Set<string>();
   const board: Record<string, BoardTile> = {};
   const coordinates: string[] = [];
 
@@ -276,6 +291,13 @@ export function parseAnalyzerJson(text: string): ParsedAnalyzerJson {
     if (board[key])
       throw new Error(`Duplicate board coordinate "${coordinate}".`);
     const tile = readBoardTile(rawTile, coordinate);
+    if (wildcards.has(coordinate)) {
+      if (wildcards.get(coordinate) !== tile.letter || (isRecord(rawTile) && rawTile.blank === false)) {
+        throw new Error(`Wildcard at ${coordinate} does not match the board tile.`);
+      }
+      tile.blank = true;
+      seenWildcards.add(coordinate);
+    }
     board[key] = {
       letter: tile.letter,
       points: tile.blank ? 0 : (tilePoints[tile.letter] ?? 0),
@@ -283,6 +305,10 @@ export function parseAnalyzerJson(text: string): ParsedAnalyzerJson {
     };
     coordinates.push(coordinate);
   });
+
+  for (const coordinate of wildcards.keys()) {
+    if (!seenWildcards.has(coordinate)) throw new Error(`Wildcard at ${coordinate} needs a board tile.`);
+  }
 
   return { board, rack: readRack(value.rack), coordinates, sourceFormat };
 }

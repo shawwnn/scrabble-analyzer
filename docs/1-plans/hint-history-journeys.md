@@ -87,5 +87,17 @@ Safari on the iPhone 17 Pro simulator with iOS 26.3 opened a guest historical tu
 requesting a hint, revealing the saved pass and reopening practice worked. Holding Hint for two seconds
 on an empty draft showed the expected “Place a move first.” message.
 
-The page heading still showed the live “Opponent's Turn” while the practice card identified the past
-turn as “You.” Review the heading in a follow-up. Signed-in games and a physical iPhone remain unverified.
+The page heading showed the live “Opponent's Turn” while the practice card identified the past
+turn as “You.” The heading now reads “Historical practice” during practice and restores on exit.
+Signed-in games and a physical iPhone remain unverified.
+
+### Completed-game review
+
+Completed games already have a turn navigator and saved board snapshots. The current practice entry
+is limited to ongoing games. The last completed turn is selected even when the navigator does not
+mark it historical, so a future entry must include that turn explicitly.
+
+Recommend offering Practice this turn on the selected completed turn first. Reuse the isolated board,
+rack fallback, Hint, Check and Reveal. Keep the saved final result and history unchanged. A separate
+sequence of challenges can be considered if selecting turns proves insufficient. This remains deferred
+until the player approves completed-game work.

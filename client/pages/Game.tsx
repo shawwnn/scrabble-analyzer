@@ -595,11 +595,12 @@ function PersistedActionGameShell({
           ? `${currentPlayer.name}'s Turn`
           : "Game in Progress";
 
+  const pageTitle = practiceTurnId ? "Historical practice" : turnTitle;
   useEffect(() => {
     if (!game) return;
-    setPageTitle(turnTitle);
+    setPageTitle(pageTitle);
     return () => setPageTitle(null);
-  }, [game, setPageTitle, turnTitle]);
+  }, [game, setPageTitle, pageTitle]);
 
   const displayedBoard =
     game && navigation.isCurrent

@@ -1,5 +1,7 @@
 # Release readiness
 
+See the [dataset and independence audit](./INDEPENDENCE-AUDIT.md) for source locations and suggested uses.
+
 ## Current decision
 
 Plan B remains the candidate. Automatic submission is disabled. The scanner has been tested on the retained dataset, and the independent release gate remains unapproved.

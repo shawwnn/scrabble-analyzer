@@ -18,7 +18,7 @@
     { "id": "g16", "pairs": [24], "representative": 24 },
     { "id": "g17", "pairs": [29], "representative": 29 },
     { "id": "g18", "pairs": [30, 34], "representative": 34 },
-    { "id": "g19", "pairs": [31], "representative": 31 },
+    { "id": "g19", "pairs": [31, 40], "representative": 40 },
     { "id": "g20", "pairs": [36, 38], "representative": 38 },
     { "id": "g21", "pairs": [37], "representative": 37 }
   ],

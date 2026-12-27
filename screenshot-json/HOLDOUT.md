@@ -33,3 +33,7 @@ The user supplied matching JSON for all 62 board tiles and rack `IXARENS`. The s
 ## Verified pair 39
 
 The user supplied matching JSON for all 62 board tiles, rack `NEENAUU`, and no assigned blanks. It appears to be a later position in the same game as pair 35 against Fazile. Pair 39 is the verified representative of this group.
+
+## Verified pair 40
+
+The user supplied reference JSON with 44 board tiles, rack `IQDUNRD`, and no assigned blanks. It contains all 35 tiles from pending pair 31 against Judor. Count them as one game and use pair 40 as the verified representative.

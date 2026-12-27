@@ -115,6 +115,7 @@ type FixtureResponse = { name: string; fixture: AnalyzerFixture };
 type ManualRestoreState = {
   board?: Array<{ row: number; col: number; letter: string; blank?: boolean }>;
   rack?: string;
+  source?: "screenshot";
 };
 
 const MANUAL_PULL_REFRESH_THRESHOLD = 72;
@@ -574,6 +575,9 @@ export default function AnalyzerManual() {
     setDictionaryOverrideIssues([]);
     setSelectedFixture("");
     setLoadedFixture("");
+    if (restore.source === "screenshot") {
+      setStatus("Screenshot position loaded. Press Analyze when ready.");
+    }
     navigate(location.pathname, { replace: true, state: null });
   }, [location.key]);
 

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "@/auth/AuthProvider";
 import PageHeader from "@/components/PageHeader";
 import ScrabbleBoard from "@/components/ScrabbleBoard";
 import { useObjectUrl } from "@/hooks/useObjectUrl";
@@ -10,6 +11,8 @@ import { initialAnalysis, loadInitialAnalysis } from "@/lib/initial-analysis";
 import type { ScanPosition } from "@/lib/screenshot-scanner/scan";
 import { replaceReviewedRackLetter } from "@/lib/rack-review";
 import { screenshotReviewChecks } from "@/lib/screenshot-review";
+import { screenshotManualTransfer } from "@/lib/screenshot-manual-transfer";
+import { saveScreenshotReference, screenshotReferenceData, newScreenshotReferenceId } from "@/lib/screenshot-reference";
 import { parseCoordinate } from "@shared/coordinates";
 import { tilePoints } from "@shared/tiles";
 
@@ -20,6 +23,7 @@ function boardKey(coordinate: string) {
 
 export default function AnalyzerReview() {
   const navigate = useNavigate();
+  const { user, loading: authLoading } = useAuth();
   const [scan] = useState(getScan);
   const [file] = useState(getSelectedScreenshot);
   const preview = useObjectUrl(file);
@@ -31,13 +35,23 @@ export default function AnalyzerReview() {
   const [confirmed, setConfirmed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [copyMessage, setCopyMessage] = useState("");
-  const [manualCopy, setManualCopy] = useState(false);
+  const [transferring, setTransferring] = useState(false);
+  const transferFrame = useRef<number | null>(null);
+  const [referenceTitle, setReferenceTitle] = useState<string | null>(null);
+  const [savingReference, setSavingReference] = useState(false);
+  const [referenceError, setReferenceError] = useState("");
+  const [savedReference, setSavedReference] = useState<{ id: string; title: string } | null>(null);
+  const referenceAttempt = useRef<{ key: string; id: string } | null>(null);
   const mounted = useRef(true);
   useEffect(() => {
     if (!scan) navigate("/analyzer/upload", { replace: true });
     mounted.current = true;
-    return () => { mounted.current = false; releaseScreenshot(); setScan(null); };
+    return () => {
+      mounted.current = false;
+      if (transferFrame.current !== null) cancelAnimationFrame(transferFrame.current);
+      releaseScreenshot();
+      setScan(null);
+    };
   }, [navigate, scan]);
 
   const checks = position ? screenshotReviewChecks(position, flags) : null;
@@ -53,9 +67,9 @@ export default function AnalyzerReview() {
 
   function invalidate() {
     setConfirmed(false);
-    setCopyMessage("");
-    setManualCopy(false);
     setError("");
+    setSavedReference(null);
+    setReferenceError("");
   }
 
   function updatedSquare(clear = false): ScanPosition | null {
@@ -127,32 +141,55 @@ export default function AnalyzerReview() {
     } finally { if (mounted.current) setBusy(false); }
   }
 
-  function saveJson() {
-    if (!position || !canExport) return;
-    const url = URL.createObjectURL(new Blob([JSON.stringify(position, null, 2)], { type: "application/json" }));
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "scrabble-position.json";
-    link.click();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  async function saveReference() {
+    if (!position || !canExport || !user || savingReference || savedReference) return;
+    const data = screenshotReferenceData(position, referenceTitle ?? position.rack);
+    const key = JSON.stringify(data);
+    if (referenceAttempt.current?.key !== key) {
+      referenceAttempt.current = { key, id: newScreenshotReferenceId(data.title) };
+    }
+    const id = referenceAttempt.current.id;
+    setSavingReference(true);
+    setReferenceError("");
+    try {
+      await saveScreenshotReference(id, data);
+      if (mounted.current) setSavedReference({ id, title: data.title });
+    } catch (reason) {
+      if (mounted.current) setReferenceError(reason instanceof TypeError
+        ? "The save could not be confirmed. Retry to check the same reference."
+        : reason instanceof Error ? reason.message : "The reference could not be saved. Please try again.");
+    } finally { if (mounted.current) setSavingReference(false); }
   }
 
-  async function copyJson() {
-    if (!position || !canExport) return;
+  function transferToManual() {
+    if (!position || !canExport || transferring) return;
     try {
-      await navigator.clipboard.writeText(JSON.stringify(position, null, 2));
-      setCopyMessage("JSON copied.");
-    } catch {
-      setManualCopy(true);
-      setCopyMessage("Clipboard unavailable. Select and copy the JSON below.");
+      const state = screenshotManualTransfer(position);
+      setTransferring(true);
+      // Allow the opening indicator to paint before switching routes.
+      transferFrame.current = requestAnimationFrame(() => {
+        transferFrame.current = requestAnimationFrame(() => {
+          transferFrame.current = null;
+          navigate("/analyzer/manual", { replace: true, state });
+        });
+      });
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "The position could not be transferred.");
     }
   }
 
   if (!position || !checks) return null;
   return (
     <div className="space-y-6">
-      <PageHeader eyebrow="Screenshot analysis" title="Review the board" description="Check the detected tiles against your screenshot before copying or analyzing." />
+      {transferring && <div role="status" aria-live="polite" className="fixed inset-0 z-50 grid place-items-center bg-background/80">
+        <div className="flex items-center gap-3 rounded-xl border border-border bg-card px-5 py-4 shadow">
+          <span aria-hidden="true" className="h-5 w-5 rounded-full border-2 border-muted border-t-primary motion-safe:animate-spin" />
+          <span className="font-medium">Opening Manual Board…</span>
+        </div>
+      </div>}
+      <PageHeader eyebrow="Screenshot analysis" title="Review the board" description="Check the detected tiles against your screenshot before saving, copying or analyzing." />
       <section className="space-y-4 rounded-2xl border border-border bg-card p-3 md:p-6">
+        <fieldset disabled={savingReference || transferring} className="min-w-0 space-y-4">
         <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)]">
           <div className="min-w-0 space-y-3">
             <p className="text-sm text-muted-foreground">Select a square to edit it. Orange outlines need review.</p>
@@ -214,26 +251,47 @@ export default function AnalyzerReview() {
             else selectSquare(flag);
           }}>{flag}</button>)}
         </div>}
-        <div aria-live="polite" className="space-y-1 rounded-xl border border-border p-3 text-sm">
+        <div className="space-y-4 rounded-xl border border-border bg-background/50 p-3 md:p-4">
+        <div aria-live="polite" className="space-y-1 text-sm">
           <p>Board · {checks.boardPassed}/{checks.boardTotal} passed</p>
           <p>Rack · {checks.rackPassed}/{checks.rackTotal} passed</p>
           <p className="text-muted-foreground">Counts cover detected tiles. Compare every tile with the screenshot to catch missed or misread letters.</p>
         </div>
         {draftChanged && <p className="text-sm text-muted-foreground">Save, clear or discard the selected edit before confirming.</p>}
         <label className="flex items-start gap-2 text-sm"><input type="checkbox" checked={confirmed} disabled={!checks.complete || draftChanged || busy}
-          onChange={event => { setConfirmed(event.target.checked); setCopyMessage(""); setManualCopy(false); }} />
+          onChange={event => { setConfirmed(event.target.checked); }} />
           I checked the board, rack and wildcards against the screenshot.
         </label>
         {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-        <div className="flex flex-wrap gap-3">
-          <button type="button" disabled={!canExport} data-action-id="scan-analyze" onClick={() => void analyze()} className="rounded bg-primary px-4 py-2 text-primary-foreground disabled:opacity-50">{busy ? "Analyzing…" : "Analyze moves"}</button>
-          <button type="button" disabled={!canExport} data-action-id="scan-copy-json" onClick={() => void copyJson()} className="rounded border border-border px-4 py-2 disabled:opacity-50">Copy JSON</button>
-          <button type="button" disabled={!canExport} data-action-id="scan-save-json" onClick={saveJson} className="rounded border border-border px-4 py-2 disabled:opacity-50">Save JSON</button>
-          <button type="button" disabled={busy} data-action-id="scan-reselect" onClick={() => navigate("/analyzer/upload")} className="rounded border border-border px-4 py-2">Choose another screenshot</button>
+        <button type="button" disabled={!canExport} data-action-id="scan-transfer-manual" onClick={transferToManual}
+          className="min-h-[48px] w-full rounded-lg bg-primary px-5 py-3 text-base font-semibold text-primary-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-50 md:w-auto">
+          Transfer to Manual Board
+        </button>
+        <div className="space-y-3 border-t border-border pt-3">
+        <div className="space-y-1">
+          <label htmlFor="reference-title" className="block text-sm font-medium">Reference name</label>
+          <input id="reference-title" maxLength={80} value={referenceTitle ?? position.rack} placeholder={position.rack}
+            onChange={event => { setReferenceTitle(event.target.value); setSavedReference(null); setReferenceError(""); }}
+            className="w-full rounded border border-input bg-background p-2 md:max-w-sm" />
         </div>
-        {copyMessage && <p role="status" className="text-sm">{copyMessage}</p>}
-        {manualCopy && <textarea aria-label="Reviewed JSON" readOnly value={JSON.stringify(position, null, 2)} onFocus={event => event.currentTarget.select()}
-          className="min-h-40 w-full rounded border border-input bg-background p-3 font-mono text-xs" />}
+        <div className="flex flex-wrap gap-3">
+          <button type="button" disabled={!canExport} data-action-id="scan-analyze" onClick={() => void analyze()} className="min-h-[44px] rounded-lg border border-border px-4 py-2 text-sm font-medium disabled:opacity-50">{busy ? "Analyzing…" : "Analyze moves"}</button>
+          <button type="button" disabled={!canExport || !user || authLoading || Boolean(savedReference)} data-action-id="scan-save-reference"
+            onClick={() => void saveReference()} className="min-h-11 rounded border border-border px-3 py-2 disabled:opacity-50">
+            {savingReference ? "Saving…" : "Save to Single-Turn References"}
+          </button>
+          <button type="button" disabled={busy} data-action-id="scan-reselect" onClick={() => navigate("/analyzer/upload")} className="min-h-11 rounded-lg px-4 py-2 text-sm text-muted-foreground">Choose another screenshot</button>
+        </div>
+        </div>
+        {!authLoading && !user && <p className="text-sm text-muted-foreground">Sign in as the owner before uploading to save a reference.</p>}
+        {referenceError && <p role="alert" className="text-sm text-destructive">{referenceError}</p>}
+        {savedReference && <div role="status" className="space-y-1 text-sm">
+          <p className="font-medium">Saved to Single-Turn References · {savedReference.title}</p>
+          <Link className="inline-block text-primary underline" to={`/analyzer/references/single-turn?fixture=${encodeURIComponent(savedReference.id)}`}>Open reference</Link>
+          <p className="text-muted-foreground">The reference is saved as unreviewed.</p>
+        </div>}
+        </div>
+        </fieldset>
       </section>
       {scan && <details className="rounded-xl border border-border p-3 text-sm" data-action-id="scan-diagnostics">
         <summary className="cursor-pointer font-medium">Scan diagnostics</summary>

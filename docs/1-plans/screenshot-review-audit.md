@@ -33,16 +33,16 @@ Board actions are recorded in `docs/mobile-board-action-map.md`.
 
 The user answered yes to all four questions.
 
-1. **Copy JSON** — Revised by the user. Copy only after all board and rack checks pass and the position is reviewed. Show separate board and rack counts, such as `Board 57/57 passed` and `Rack 7/7 passed`. Use the same JSON structure as download. The earlier approval to copy unreviewed results is superseded.
+1. **Transfer to Manual Board** — The user replaced Copy JSON with a transfer action. It requires completed checks and confirmation, then loads the reviewed board, rack and wildcards in Manual Board. No clipboard interaction is needed.
 2. **Board appearance** — Reuse the Manual Board and Game Mode board, colors and zoom, with review markers added.
 3. **Square edits** — Save a valid edit when another square is selected. Clearing a square remains explicit. Invalid drafts stay visible until corrected or discarded.
 4. **Original screenshot** — Collapse it on phones and show it beside the board on wider screens when space allows.
 
 ## Check counts and confirmation
 
-5. **Meaning of passed** — Approved. Count detected occupied board coordinates and rack slots that pass checks without unresolved warnings. Require explicit review confirmation before enabling Copy JSON. A passing count cannot prove the scanner found every tile or read every letter correctly. Individual taps on every tile are not required.
+5. **Meaning of passed** — Approved. Count detected occupied board coordinates and rack slots that pass checks without unresolved warnings. Require explicit review confirmation before enabling transfer. A passing count cannot prove the scanner found every tile or read every letter correctly. Individual taps on every tile are not required.
 
-An active edit or correction invalidates the review confirmation. Finish the edit and confirm again before copying. Copy uses the reviewed position and offers selectable JSON if clipboard access fails. Import preserves assigned wildcards from the exported map and rejects conflicting entries.
+An active edit or correction invalidates the review confirmation. Finish the edit and confirm again before transferring. Manual Board waits for an explicit Analyze action. The opening indicator appears during the route transition and Manual Board confirms the loaded position. JSON import preserves assigned wildcards from the exported map and rejects conflicting entries.
 
 ## Follow-up verification
 
@@ -57,3 +57,30 @@ An active edit or correction invalidates the review confirmation. Finish the edi
 Client tests passed, along with type checking and the production build. A local browser check using a synthetic review position verified warning resolution, counts, confirmation, copying, edit invalidation and square switching. The narrow-phone layout was also inspected. This does not establish scanner accuracy or physical-device performance.
 
 The isolated release check repeated the client tests, typecheck and build. The browser did not grant permission to upload the supplied screenshot, so its full upload-to-copy flow remains unverified in that check.
+
+## Save to Single-Turn References
+
+The user approved replacing the JSON download with a direct reference save. The
+review page now sends the confirmed board, rack and assigned wildcards through
+the owner-protected fixture creation endpoint. The reference name defaults to
+the rack and can be edited. New references remain unreviewed until reviewed in
+Single-Turn References.
+
+Production uses Supabase `reference_documents` when configured. Local
+development without Supabase writes a JSON file under
+`server/gameplay-references/single-turn/`. The screenshot image is not saved.
+After the server confirms creation, the page shows the saved name and a link to
+the exact reference. Failed requests can be retried with the same ID to avoid
+creating duplicates after a lost response.
+
+Verification passed type checking, the production build, all client tests and
+the reference API tests. The API test checks creation, readback and inclusion
+in the unreviewed list using a mocked store. Live Supabase writes were not
+performed during verification.
+
+## Transfer action layout
+
+The user chose the inline layout. Transfer to Manual Board is the primary
+action in the review panel. It spans the available width on phones and uses
+content width on tablets and desktops. Analyze and reference saving remain
+secondary. The action stays below confirmation and never overlays the board.

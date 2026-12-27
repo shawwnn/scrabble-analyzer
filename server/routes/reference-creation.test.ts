@@ -63,6 +63,25 @@ it("requires authentication and creates an unreviewed single-turn reference once
   expect((await (await fetch(`${path}/rack-ae`)).json()).fixture.reviewed).toBe(false);
 });
 
+it("makes a screenshot reference and its wildcards available to the single-turn list", async () => {
+  const path = `${baseUrl}/api/fixtures`;
+  const body = {
+    id: "screenshot-ne-seaiu", title: "NESEAIU",
+    occupied_tiles: { H8: "A", I8: { letter: "T", blank: true } },
+    rack: ["N", "E", "S", "E", "A", "I", "U"],
+  };
+  const created = await fetch(path, { method: "POST", headers: {
+    "Content-Type": "application/json", Authorization: "Bearer valid",
+  }, body: JSON.stringify(body) });
+  expect(created.status).toBe(201);
+  const saved = await (await fetch(`${path}/${body.id}`)).json();
+  expect(saved.fixture).toMatchObject({
+    title: body.title, occupied_tiles: body.occupied_tiles, rack: body.rack, reviewed: false,
+  });
+  const list = await (await fetch(`${path}?status=not-reviewed`)).json();
+  expect(list.fixtures).toContain(body.id);
+});
+
 it("creates and saves a multi-turn draft", async () => {
   const path = `${baseUrl}/api/gameplay-references`;
   const game = { gameId: "full-game-001", title: "Game", turns: [] };

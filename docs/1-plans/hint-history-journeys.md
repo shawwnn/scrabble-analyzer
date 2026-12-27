@@ -80,3 +80,12 @@ Reveal shows the saved action and score. The original decision log remains uncha
 Local phone-sized Chrome verification covered a missing rack, Hint, return and resume, Check, Reveal,
 and unchanged guest game data. Typecheck and 568 tests passed. Signed-in data and physical devices
 remain unverified. Progress uses browser session storage.
+
+### iPhone simulator review
+
+Safari on the iPhone 17 Pro simulator with iOS 26.3 opened a guest historical turn. Entering JOINERS,
+requesting a hint, revealing the saved pass and reopening practice worked. Holding Hint for two seconds
+on an empty draft showed the expected “Place a move first.” message.
+
+The page heading still showed the live “Opponent's Turn” while the practice card identified the past
+turn as “You.” Review the heading in a follow-up. Signed-in games and a physical iPhone remain unverified.

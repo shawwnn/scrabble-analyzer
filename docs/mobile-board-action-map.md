@@ -12,6 +12,7 @@ entry before Hint and Check become available. The practice board uses the compac
 gesture, with separate desktop Hint and Check buttons. Loading and dictionary warnings follow the
 existing Hint flow. Reset clears the attempt. Reveal original opens the saved result, and Return to
 history exits practice. No practice action submits a turn or changes saved game history.
+The entry appears below the replay banner, including on read-only views with a usable snapshot.
 Completed-game practice remains deferred.
 
 ## Why this document exists

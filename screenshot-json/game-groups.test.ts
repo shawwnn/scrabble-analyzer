@@ -22,7 +22,8 @@ describe("screenshot game counting", () => {
     const splits = read("splits");
     const tested = new Set<number>([...splits.development, ...splits.holdout]);
     const games = groups.filter((group: { pairs: number[] }) => group.pairs.some(id => tested.has(id)));
-    expect(games).toHaveLength(18);
-    expect(games.find((group: { pairs: number[] }) => group.pairs.includes(35)).pairs).toEqual([6, 16, 28, 35]);
+    expect(games).toHaveLength(20);
+    expect(games.find((group: { pairs: number[] }) => group.pairs.includes(38)).pairs).toEqual([36, 38]);
+    expect(games.find((group: { pairs: number[] }) => group.pairs.includes(35)).pairs).toEqual([6, 16, 28, 35, 39]);
   });
 });

@@ -3,7 +3,7 @@
     { "id": "g01", "pairs": [1], "representative": 1 },
     { "id": "g02", "pairs": [2, 3, 4, 17, 23], "representative": 23 },
     { "id": "g03", "pairs": [5, 18, 33], "representative": 18 },
-    { "id": "g04", "pairs": [6, 16, 28, 35], "representative": 35 },
+    { "id": "g04", "pairs": [6, 16, 28, 35, 39], "representative": 39 },
     { "id": "g05", "pairs": [7], "representative": 7 },
     { "id": "g06", "pairs": [8], "representative": 8 },
     { "id": "g07", "pairs": [9], "representative": 9 },
@@ -19,7 +19,8 @@
     { "id": "g17", "pairs": [29], "representative": 29 },
     { "id": "g18", "pairs": [30, 34], "representative": 34 },
     { "id": "g19", "pairs": [31], "representative": 31 },
-    { "id": "g20", "pairs": [36], "representative": 36 }
+    { "id": "g20", "pairs": [36, 38], "representative": 38 },
+    { "id": "g21", "pairs": [37], "representative": 37 }
   ],
   "untrackedRepeatedPairs": [6, 10, 12, 15, 16, 20, 22, 25, 28, 30, 33]
 }

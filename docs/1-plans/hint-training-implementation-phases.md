@@ -653,11 +653,13 @@ Group I remains separate. S1–S3.1 resolved the live dictionary warning and ref
 
 ## I — Historical turns and completed games (next pipeline)
 
-Start after Groups A–H are implemented, verified and accepted. Keep these questions deferred until then.
+Groups A–H are complete. Review the [historical practice journeys](hint-history-journeys.md) before coding.
+The approved order is historical turns first, then assess whether completed games need a separate experience.
 
-- [ ] I1 (0) Inspect pre-move board and rack availability in saved games, guest games and older records.
-- [ ] I2 (0) Ask the player the questions below and record their decisions before designing replay.
-- [ ] I3 (0) Break implementation into tested phases for historical turns and completed games based on I2.
+- [x] I1 (0) Inspect pre-move board and rack availability in saved games, guest games and older records.
+  See the journey document for code findings. Live records and deployed permissions remain unverified.
+- [x] I2 (0) Record the approved historical choices. Completed-game decisions remain deferred.
+- [x] I3 (0) Break historical practice into tested phases based on I2. Assess completed games afterward.
   Keep replay attempts separate from live turns. Preserve saved moves, scores, rack, bag and game history.
 
 ### Questions for I2 only
@@ -732,3 +734,14 @@ With CAT across H8–J8 and JOINERS, the clues instead suggest the right half, a
 - Local guest Chrome at 360 × 800 verified the JOINERS sequence and recap on Manual and the live opponent turn.
   Each fresh page made one Analyze request. All three clues fit without scrolling.
 - No physical device or production testing. Group I remains deferred.
+
+### I4 — Historical practice implementation
+
+H1–H3 and H5 were approved together. See the [journey record](hint-history-journeys.md).
+I4.1–I4.7 add authorized rack snapshots, reconstruct the pre-turn board, and connect isolated practice.
+The compact hold and desktop Check reuse the live Hint computation. Reveal opens the saved result.
+Progress resumes within the browser session. Leaving practice discards the tile draft.
+
+Typecheck and 568 tests passed. Local Chrome at phone width verified missing-rack entry, Hint resume,
+Check, Reveal and unchanged guest game data. Signed-in data and physical devices remain unverified.
+Completed-game sessions remain deferred for review after historical practice.

@@ -745,3 +745,11 @@ Progress resumes within the browser session. Leaving practice discards the tile 
 Typecheck and 568 tests passed. Local Chrome at phone width verified missing-rack entry, Hint resume,
 Check, Reveal and unchanged guest game data. Signed-in data and physical devices remain unverified.
 Completed-game sessions remain deferred for review after historical practice.
+
+### I7 — Selected-turn practice in completed games
+
+The player approved reusing historical practice for completed games. The entry includes the final
+turn and earlier selected turns. Separate challenge sequences remain deferred.
+
+Typecheck and all 568 tests passed. Local mobile-width Chrome verified final and earlier turns,
+Hint, Reveal, return and unchanged guest game data. Signed-in completed games remain unverified.

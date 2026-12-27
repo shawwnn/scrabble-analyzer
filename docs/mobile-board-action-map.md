@@ -6,14 +6,14 @@ Scope: mobile and tablet board interactions for Manual Board and Ongoing Game, p
 
 ## Historical practice
 
-On an ongoing game's past turn, Practice this turn (`practice-history`, text button) opens an isolated
-board and rack. It is available when the preceding board can be reconstructed. Missing racks require
+On a past turn or selected completed-game turn, Practice this turn (`practice-history`, text button) opens
+an isolated board and rack. It is available when the preceding board can be reconstructed. Missing racks require
 entry before Hint and Check become available. The practice board uses the compact Hint bulb and hold
 gesture, with separate desktop Hint and Check buttons. Loading and dictionary warnings follow the
 existing Hint flow. Reset clears the attempt. Reveal original opens the saved result, and Return to
 history exits practice. No practice action submits a turn or changes saved game history.
 The entry appears below the replay banner, including on read-only views with a usable snapshot.
-Completed-game practice remains deferred.
+Completed games include the selected final turn. The saved result remains unchanged.
 
 ## Why this document exists
 

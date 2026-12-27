@@ -2230,13 +2230,13 @@ function PersistedActionGameShell({
     />
   );
 
-  const practiceSource = game.status === "ongoing" && practiceTurnId
+  const practiceSource = (game.status === "ongoing" || game.status === "completed") && practiceTurnId
     ? historicalHintSource(game, practiceTurnId) : null;
   if (practiceSource) return (
     <HistoricalPractice key={practiceSource.turn.id} gameId={game.id} source={practiceSource}
       onExit={() => setPracticeTurnId(null)} />
   );
-  const historicalSource = game.status === "ongoing" && navigation.isHistorical
+  const historicalSource = (game.status === "completed" || (game.status === "ongoing" && navigation.isHistorical))
     ? historicalHintSource(game, orderedTurns[navigation.position]?.id ?? "") : null;
 
   return (

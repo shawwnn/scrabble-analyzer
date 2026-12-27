@@ -3,7 +3,7 @@
 ## Scope and status
 
 Historical practice is implemented on `codex/historical-hint-practice`. Both players are supported
-when the board can be reconstructed. Completed-game practice remains deferred for review.
+when the board can be reconstructed. Completed games use the same selected-turn practice flow.
 
 ## Journey 1 — Practice a historical turn
 
@@ -50,12 +50,12 @@ If the source data cannot establish a valid position, explain why practice is un
 
 This inspection covers code paths. No live database records or deployed permissions were inspected.
 
-## Journey 2 — Completed games, if needed
+## Journey 2 — Completed games
 
-After Journey 1 is verified, review whether selecting a turn in a completed game already meets the goal.
-If it does, reuse that entry point. If a sequence is useful, review a separate session with next and previous
-turns, a clear exit and an explicit reveal for each turn. Decide how to handle skipped turns and saved
-progress before building it. Completed game results and history stay unchanged.
+Open a completed game and select a saved turn, including the final turn. Choose Practice this turn.
+The same isolated practice board, rack entry, Hint, Check and Reveal are available. Return to history
+restores the selected turn and leaves the saved final result unchanged. A separate challenge sequence
+remains deferred until selecting individual turns proves insufficient.
 
 ## Decision record
 
@@ -64,7 +64,7 @@ progress before building it. Completed game results and history stay unchanged.
 | H1 | Whose historical turns can be practiced? | Approved. Both players when data and access permit. |
 | H2 | What if the original rack is missing? | Approved. Allow a clearly labeled typed practice rack. |
 | H3 | When should the saved move and score appear? | Approved. Only after an explicit Reveal action. |
-| H4 | Should completed games offer a sequence? | Deferred. Assess after historical practice review. |
+| H4 | Should completed games offer a sequence? | Approved. Practice the selected turn using the existing flow. |
 | H5 | Should progress persist? | Approved. Resume per game and turn within the browser session. |
 
 Reveal shows the saved action and score. The original decision log remains unchanged.
@@ -75,7 +75,7 @@ Reveal shows the saved action and score. The original decision log remains uncha
 2. H1–H3 and H5 were approved together. Historical practice was split into I4.1–I4.7.
 3. Verify no writes to game history, no answer leaks, correct hint progression and Check before reveal.
 4. Test missing data, blanks, non-play turns, navigation and return to live or history views.
-5. Review H4 with the player after historical practice is verified. Plan completed games only if needed.
+5. H4 was approved for selected-turn practice. A separate sequence remains deferred.
 
 Local phone-sized Chrome verification covered a missing rack, Hint, return and resume, Check, Reveal,
 and unchanged guest game data. Typecheck and 568 tests passed. Signed-in data and physical devices
@@ -93,11 +93,10 @@ Signed-in games and a physical iPhone remain unverified.
 
 ### Completed-game review
 
-Completed games already have a turn navigator and saved board snapshots. The current practice entry
-is limited to ongoing games. The last completed turn is selected even when the navigator does not
-mark it historical, so a future entry must include that turn explicitly.
+The approved flow includes the last completed turn, even when the navigator does not mark it historical.
+The isolated board, rack fallback, Hint, Check and Reveal are shared with historical practice.
+The saved final result and history remain unchanged. A separate sequence of challenges can be
+considered if selecting individual turns proves insufficient.
 
-Recommend offering Practice this turn on the selected completed turn first. Reuse the isolated board,
-rack fallback, Hint, Check and Reveal. Keep the saved final result and history unchanged. A separate
-sequence of challenges can be considered if selecting turns proves insufficient. This remains deferred
-until the player approves completed-game work.
+Local mobile-width Chrome verified the final and an earlier turn in a completed guest game.
+The saved game data remained unchanged. Signed-in completed games remain unverified.

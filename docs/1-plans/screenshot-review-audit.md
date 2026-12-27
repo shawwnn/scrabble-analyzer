@@ -10,6 +10,11 @@
 
 The review page no longer offers Copy JSON or a JSON download. The screenshot itself is not saved with the reference. Scan state is temporary and is released when leaving review.
 
+**Analyze screenshot** appears first in the analyzer navigation. On mobile and
+tablet, the upload page supports pulling down from the top of the page to
+refresh. If a screenshot is selected, the app asks for confirmation before
+reloading and discarding it. Interactive controls retain their own gestures.
+
 ## Review and interaction rules
 
 - The board uses the shared Scrabble board and zoom. On mobile and tablet the board comes first and the rack directly below it. The original screenshot can be expanded on phones and appears beside the board on wider screens.

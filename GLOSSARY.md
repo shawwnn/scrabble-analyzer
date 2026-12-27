@@ -15,3 +15,6 @@ _Avoid_: Raw scan
 **Assigned wildcard**:
 A played tile that displays a chosen letter and has zero tile value.
 _Avoid_: Regular letter tile
+
+**Single-Turn Reference**:
+A saved board and rack position for one turn. Its reference review status is separate from confirmation of a screenshot scan.

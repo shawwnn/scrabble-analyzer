@@ -1,6 +1,11 @@
 import type { ScanPosition } from "@/lib/screenshot-scanner/scan";
 import { positionToRequest } from "@/lib/screenshot-scanner/browser";
 
+/** Rack edits can shift slots, so old indexed suggestions are no longer safe. */
+export function screenshotRackEditFlags(flags: readonly string[]): string[] {
+  return [...flags.filter(flag => !flag.startsWith("rack-")), "rack-review"];
+}
+
 /** Counts checks on detected tiles only. They cannot establish image accuracy. */
 export function screenshotReviewChecks(position: ScanPosition, flags: readonly string[]) {
   const flagged = new Set(flags);

@@ -80,6 +80,7 @@ it("makes a screenshot reference and its wildcards available to the single-turn 
   });
   const list = await (await fetch(`${path}?status=not-reviewed`)).json();
   expect(list.fixtures).toContain(body.id);
+  expect(list.titles[body.id]).toBe(body.title);
 });
 
 it("creates and saves a multi-turn draft", async () => {

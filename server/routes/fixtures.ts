@@ -13,10 +13,12 @@ export const handleFixtures: RequestHandler = async (req, res) => {
       return;
     }
     const documents = await listReferenceDocuments("fixture");
-    const filtered = documents.map(({ id, data }) => ({ name: id, reviewed: data.reviewed === true }))
+    const filtered = documents.map(({ id, data }) => ({ name: id, reviewed: data.reviewed === true,
+      title: typeof data.title === "string" ? data.title.trim() : "" }))
       .filter(({ reviewed }) => status === "all" || (status === "reviewed" ? reviewed : !reviewed));
-    const sorted = filtered.map(({ name, reviewed }) => ({ name, reviewed })).sort((a, b) => a.name.localeCompare(b.name));
-    res.json({ fixtures: sorted.map(({ name }) => name), reviewed: Object.fromEntries(sorted.map(({ name, reviewed }) => [name, reviewed])) });
+    const sorted = filtered.sort((a, b) => a.name.localeCompare(b.name));
+    res.json({ fixtures: sorted.map(({ name }) => name), reviewed: Object.fromEntries(sorted.map(({ name, reviewed }) => [name, reviewed])),
+      titles: Object.fromEntries(sorted.filter(({ title }) => title).map(({ name, title }) => [name, title])) });
   } catch {
     res.status(500).json({ error: "Fixtures are unavailable." });
   }

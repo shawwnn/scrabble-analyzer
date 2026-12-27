@@ -47,11 +47,11 @@ export async function saveScreenshotReference(id: string, data: ReferenceData,
   });
   if (response.status === 409) {
     const existing = await read(`/api/fixtures/${encodeURIComponent(id)}`);
-    if (existing.ok) {
-      const body = await existing.json();
-      if (sameReference(body.fixture, data)) return;
-    }
-    throw new Error("A reference with this name already exists. Change the reference name and try again.");
+    if (!existing.ok) throw new Error("The save could not be confirmed. Retry to check the same reference.");
+    const body = await existing.json().catch(() => null) as { fixture?: unknown } | null;
+    if (!body?.fixture) throw new Error("The save could not be confirmed. Retry to check the same reference.");
+    if (sameReference(body.fixture, data)) return;
+    throw new Error("A reference with this ID already exists. Change the reference name and try again.");
   }
   if (!response.ok) {
     const body = await response.json().catch(() => null) as { error?: string } | null;

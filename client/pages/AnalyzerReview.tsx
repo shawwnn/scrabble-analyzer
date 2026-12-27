@@ -10,7 +10,7 @@ import { positionToRequest } from "@/lib/screenshot-scanner/browser";
 import { initialAnalysis, loadInitialAnalysis } from "@/lib/initial-analysis";
 import type { ScanPosition } from "@/lib/screenshot-scanner/scan";
 import { replaceReviewedRackLetter } from "@/lib/rack-review";
-import { screenshotReviewChecks } from "@/lib/screenshot-review";
+import { screenshotRackEditFlags, screenshotReviewChecks } from "@/lib/screenshot-review";
 import { screenshotManualTransfer } from "@/lib/screenshot-manual-transfer";
 import { saveScreenshotReference, screenshotReferenceData, newScreenshotReferenceId } from "@/lib/screenshot-reference";
 import { parseCoordinate } from "@shared/coordinates";
@@ -187,9 +187,9 @@ export default function AnalyzerReview() {
           <span className="font-medium">Opening Manual Board…</span>
         </div>
       </div>}
-      <PageHeader eyebrow="Screenshot analysis" title="Review the board" description="Check the detected tiles against your screenshot before saving, copying or analyzing." />
+      <PageHeader eyebrow="Screenshot analysis" title="Review the board" description="Check the detected tiles against your screenshot before transferring, saving or analyzing." />
       <section className="space-y-4 rounded-2xl border border-border bg-card p-3 md:p-6">
-        <fieldset disabled={savingReference || transferring} className="min-w-0 space-y-4">
+        <fieldset disabled={busy || savingReference || transferring} className="min-w-0 space-y-4">
         <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)]">
           <div className="min-w-0 space-y-3">
             <p className="text-sm text-muted-foreground">Select a square to edit it. Orange outlines need review.</p>
@@ -199,6 +199,7 @@ export default function AnalyzerReview() {
               <label htmlFor="review-rack" className="block font-medium">Rack, left to right</label>
               <input id="review-rack" value={position.rack} maxLength={7} onChange={event => {
                 setPosition({ ...position, rack: event.target.value.toUpperCase().replace(/[^A-Z?]/g, "") });
+                setFlags(screenshotRackEditFlags);
                 invalidate();
               }} className="w-full rounded border border-input bg-background p-2 font-mono uppercase" />
               <p className="text-sm text-muted-foreground">Use ? for an unassigned blank.</p>
@@ -249,7 +250,7 @@ export default function AnalyzerReview() {
           {flags.map(flag => <button key={flag} type="button" className="rounded border border-orange-500 px-3 py-2 text-sm" onClick={() => {
             if (flag.startsWith("rack-")) document.getElementById("review-rack")?.focus();
             else selectSquare(flag);
-          }}>{flag}</button>)}
+          }}>{flag === "rack-review" ? "Check rack" : flag}</button>)}
         </div>}
         <div className="space-y-4 rounded-xl border border-border bg-background/50 p-3 md:p-4">
         <div aria-live="polite" className="space-y-1 text-sm">
@@ -283,7 +284,7 @@ export default function AnalyzerReview() {
           <button type="button" disabled={busy} data-action-id="scan-reselect" onClick={() => navigate("/analyzer/upload")} className="min-h-11 rounded-lg px-4 py-2 text-sm text-muted-foreground">Choose another screenshot</button>
         </div>
         </div>
-        {!authLoading && !user && <p className="text-sm text-muted-foreground">Sign in as the owner before uploading to save a reference.</p>}
+        {!authLoading && !user && <p className="text-sm text-muted-foreground">Sign in as the owner to save a reference.</p>}
         {referenceError && <p role="alert" className="text-sm text-destructive">{referenceError}</p>}
         {savedReference && <div role="status" className="space-y-1 text-sm">
           <p className="font-medium">Saved to Single-Turn References · {savedReference.title}</p>

@@ -972,10 +972,13 @@ or Ongoing Game action bars.
 | `scan-save-square` | No icon, inline button | Saves the selected letter and wildcard status and resolves its flag. A letter is required. Remains in review. |
 | `scan-clear-square` | No icon, inline button | Clears the selected square and resolves its flag. Remains in review. |
 | `scan-discard-square` | No icon, inline button | Discards the active unsaved edit without changing the board. Remains in review. |
-| `scan-confirm-rack` | No icon, inline button | Shown for flagged rack tiles. Confirms the edited rack and resolves rack flags. Requires 1–7 valid tiles. |
+| `scan-confirm-rack` | No icon, inline button | Shown for flagged rack tiles or after a rack text edit. Confirms the entire edited rack and resolves rack flags. Requires 1–7 valid tiles. Editing text discards old indexed suggestions because tile positions may shift. |
 | `scan-rack-suggestion` | No icon, inline buttons under the rack | For an uncertain rack letter, shows up to three ranked choices. Selecting one updates that slot and resolves its flag. The position still requires confirmation before analysis or saving. |
 | `scan-analyze` | No icon, secondary button | Disabled until flags are resolved and the position is confirmed. Opens Results after analysis. Errors remain in review. |
 | `scan-transfer-manual` | No icon, inline primary button | Full width on phones, content width in the tablet and desktop review panel. Disabled until checks pass and the user confirms the screenshot. Shows an opening indicator and loads the board, rack and wildcards in Manual Board. Manual Board waits for the user to press Analyze. |
 | `scan-save-reference` | No icon, secondary button | Requires a confirmed position and owner sign-in. Saves the named board, rack and wildcards as an unreviewed Single-Turn Reference. Shows progress, errors or a link to the exact saved reference. Remains in screenshot review until the link is opened. |
 | `scan-reselect` | No icon, secondary button | Returns to upload and releases the screenshot. Disabled during move analysis. |
 | `scan-diagnostics` | Disclosure below review controls | Shows local scan timings and geometry method. Opens and closes in place. |
+
+Review controls are disabled while analysis, transfer or reference saving is pending.
+The reference list displays a saved title when present and falls back to its ID.

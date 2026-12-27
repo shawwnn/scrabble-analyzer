@@ -21,11 +21,12 @@ import { useReferenceAutosave } from "@/hooks/useReferenceAutosave";
 import { referenceNetworkError, referenceSaveError } from "@/lib/reference-save-error";
 import { useSearchParams } from "react-router-dom";
 
-type FixtureListResponse = { fixtures: string[] };
+type FixtureListResponse = { fixtures: string[]; titles?: Record<string, string> };
 type FixtureResponse = { name: string; fixture: AnalyzerFixture };
 
 export default function SingleTurnReferences() {
   const [names, setNames] = useState<string[]>([]);
+  const [titles, setTitles] = useState<Record<string, string>>({});
   const [isCreating, setIsCreating] = useState(false);
   const [draftTitle, setDraftTitle] = useState("");
   const [titleEdited, setTitleEdited] = useState(false);
@@ -54,8 +55,9 @@ export default function SingleTurnReferences() {
   useEffect(() => {
     fetch(`/api/fixtures?status=${reviewFilter}`)
       .then((response) => response.json() as Promise<FixtureListResponse>)
-      .then(({ fixtures }) => {
+      .then(({ fixtures, titles: nextTitles }) => {
         setNames(fixtures);
+        setTitles(nextTitles ?? {});
         const requested = searchParams.get("fixture");
         const initial = requested && fixtures.includes(requested) ? requested : fixtures[0] ?? "";
         setSelected(initial);
@@ -148,6 +150,7 @@ export default function SingleTurnReferences() {
       skipReload.current = id;
       setFixture(created.fixture);
       setNames((current) => [...current, id].sort());
+      setTitles((current) => ({ ...current, [id]: title }));
       setReviewFilter("all");
       setIsCreating(false);
       setSelected(id);
@@ -174,8 +177,9 @@ export default function SingleTurnReferences() {
     const status = reviewFilter === "not-reviewed" ? "all" : reviewFilter;
     const response = await fetch(`/api/fixtures?status=${status}`);
     if (!response.ok) throw new Error("Fixture list refresh failed");
-    const { fixtures } = await response.json() as FixtureListResponse;
+    const { fixtures, titles: nextTitles } = await response.json() as FixtureListResponse;
     setNames(fixtures);
+    setTitles(nextTitles ?? {});
     const nextSelection = preferredSelection && fixtures.includes(preferredSelection) ? preferredSelection : fixtures[0] ?? "";
     setSelected(nextSelection);
     if (nextSelection) setSearchParams({ fixture: nextSelection }, { replace: true });
@@ -369,7 +373,7 @@ export default function SingleTurnReferences() {
           <label className="block text-sm font-semibold">Review status<select value={reviewFilter} onChange={(event) => setReviewFilter(event.target.value)} className="mt-2 h-10 w-full rounded-lg border border-input bg-background px-3 text-sm"><option value="all">All references</option><option value="reviewed">Reviewed</option><option value="not-reviewed">Not reviewed</option></select></label>
           <label className="block text-sm font-semibold">Position reference<select value={selected} onChange={(event) => { const next = event.target.value; setSelected(next); setSearchParams({ fixture: next }); }} className="mt-2 h-11 w-full rounded-xl border border-input bg-background px-3 text-sm" disabled={!names.length}>
             {!names.length && <option>Loading references…</option>}
-            {names.map((name) => <option key={name} value={name}>{name}</option>)}
+            {names.map((name) => <option key={name} value={name}>{titles[name] || name}</option>)}
           </select></label>
           {(fixture || isCreating) && <button type="button" onClick={exportReference}
             className="w-full rounded-lg border border-primary p-2">Download JSON</button>}
@@ -433,7 +437,7 @@ export default function SingleTurnReferences() {
               setSearchParams({ fixture: event.target.value });
               setMobilePanel(null);
             }} className="mt-2 w-full rounded-lg border border-input bg-background p-3">
-              {names.map((name) => <option key={name} value={name}>{name}</option>)}
+              {names.map((name) => <option key={name} value={name}>{titles[name] || name}</option>)}
             </select>
           </label>}
           {isCreating && <label className="block text-sm font-semibold">Reference name

@@ -35,6 +35,12 @@ describe("screenshot references", () => {
     await expect(saveScreenshotReference("position-abc", data, request, read)).rejects.toThrow(/already exists/);
   });
 
+  it("keeps a failed duplicate read retryable", async () => {
+    const request = vi.fn(async () => Response.json({}, { status: 409 }));
+    const read = vi.fn(async () => Response.json({}, { status: 500 }));
+    await expect(saveScreenshotReference("position-abc", data, request, read)).rejects.toThrow(/retry to check the same reference/i);
+  });
+
   it("reports rejected saves", async () => {
     const request = vi.fn(async () => Response.json({ error: "Owner required." }, { status: 403 }));
     await expect(saveScreenshotReference("position-abc", data, request)).rejects.toThrow("Owner required.");

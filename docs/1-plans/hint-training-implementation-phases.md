@@ -752,4 +752,13 @@ The player approved reusing historical practice for completed games. The entry i
 turn and earlier selected turns. Separate challenge sequences remain deferred.
 
 Typecheck and all 568 tests passed. Local mobile-width Chrome verified final and earlier turns,
-Hint, Reveal, return and unchanged guest game data. Signed-in completed games remain unverified.
+Hint, Reveal, return and unchanged guest game data.
+
+On 2026-12-27 the in-app browser verified one signed-in production game. The final turn's
+Reveal, earlier turn's temporary rack, hold-to-Check invalid-word feedback, Hint recap and
+unchanged saved score and turn count all worked. See the [journey record](hint-history-journeys.md).
+Physical iPhone verification remains open.
+
+The iPhone 16e Xcode simulator on iOS 26.3 also verified production Manual Board Hint
+and hold-to-Check with JOINERS in Guest mode. Signed-in historical practice was verified
+in the in-app browser. The simulator was not signed in.

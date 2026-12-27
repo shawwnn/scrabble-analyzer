@@ -99,4 +99,22 @@ The saved final result and history remain unchanged. A separate sequence of chal
 considered if selecting individual turns proves insufficient.
 
 Local mobile-width Chrome verified the final and an earlier turn in a completed guest game.
-The saved game data remained unchanged. Signed-in completed games remain unverified.
+The saved game data remained unchanged in the guest review.
+
+### Signed-in production review — 2026-12-27
+
+The in-app browser opened a signed-in completed game. Turn 19 opened in practice and
+Reveal showed the saved REALTOR play for 7 points. Turn 18 required an entered practice
+rack. A temporary tile placement followed by a two-second Hint hold produced invalid-word
+feedback. After reset, Hint showed a clue and the unlocked-hints drawer reopened on recap.
+Returning to history showed the same 19 turns, final play and 355–133 score.
+
+The review covered one saved game in the in-app browser. A physical iPhone remains unverified.
+
+### Xcode simulator follow-up — 2026-12-27
+
+Safari on the iPhone 16e simulator (iOS 26.3) opened the production Manual Board in
+Guest mode. With JOINERS, Hint showed a clue, an empty-draft hold showed “Place a move
+first,” and holding after placing JOINERS showed “JOINERS · 80 pts · Top 3 ✓”. No turn
+was submitted. Signed-in historical practice was checked in the in-app browser above;
+the simulator was not signed in.

@@ -16,9 +16,9 @@
     { "id": "g14", "pairs": [19], "representative": 19 },
     { "id": "g15", "pairs": [20, 21], "representative": 21 },
     { "id": "g16", "pairs": [24], "representative": 24 },
-    { "id": "g17", "pairs": [29], "representative": 29 },
+    { "id": "g17", "pairs": [29, 43], "representative": 43 },
     { "id": "g18", "pairs": [30, 34, 42], "representative": 42 },
-    { "id": "g19", "pairs": [31, 40], "representative": 40 },
+    { "id": "g19", "pairs": [31, 40, 44], "representative": 44 },
     { "id": "g20", "pairs": [36, 38], "representative": 38 },
     { "id": "g21", "pairs": [37], "representative": 37 },
     { "id": "g22", "pairs": [41], "representative": 41 }

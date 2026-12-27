@@ -45,3 +45,11 @@ The user supplied reference JSON with 45 board tiles, rack `OORSUDR`, and no ass
 ## Verified pair 42
 
 The user supplied matching JSON for all 54 board tiles and rack `VNUBRDH`. The screenshot shows an assigned blank at `E5` = `R`. It appears to be a later position in the same game as pairs 30 and 34 against Donnie2809. Pair 42 is the verified representative of this group.
+
+## Verified pair 43
+
+The user supplied reference JSON with 59 board tiles and rack `YINABEA`. The screenshot shows assigned blanks at `N12` = `N` and `J15` = `Y`, as in pair 29. Pair 43 contains all 55 tiles from pair 29 against Jen213ess. Count them as one game and use pair 43 as the verified representative.
+
+## Verified pair 44
+
+The user supplied reference JSON with 50 board tiles and rack `IEIENRD`. No assigned blanks are visible. Pair 44 contains all 44 tiles from pair 40 against Judor. Count them as one game and use pair 44 as the verified representative.

@@ -84,6 +84,7 @@ export type PersistedGame = {
     hook: string | null;
     actionType: "play" | "exchange" | "pass";
     boardAfter: Record<string, BoardTile>;
+    rackBefore?: Array<{ id: string; letter: string; points: number; wildcard?: boolean }> | null;
     passStreakAfter: number;
     createdAt: string;
   }>;

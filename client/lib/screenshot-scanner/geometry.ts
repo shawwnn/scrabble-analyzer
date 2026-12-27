@@ -131,6 +131,26 @@ function locateBoard(image: PixelImage): {
   throw new GeometryError("board-not-found", "Could not find a consistent 15 × 15 board from the red premium squares.");
 }
 
+// The board bounds can clip the outer rack tiles during color detection. Using
+// the clipped width as the glyph scale also clips the right side of letters.
+export function regularizeRackEdges(slots: Rectangle[], imageWidth: number): Rectangle[] {
+  if (slots.length < 4) return slots;
+  const inner = slots.slice(1, -1);
+  const median = (values: number[]) => [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)];
+  const width = median(inner.map(slot => slot.width));
+  const height = median(inner.map(slot => slot.height));
+  const firstCenter = inner[0].left + inner[0].width / 2;
+  const last = inner[inner.length - 1];
+  const pitch = (last.left + last.width / 2 - firstCenter) / (inner.length - 1);
+  if (pitch < width * 0.9 || pitch > width * 1.3) return slots;
+  return slots.map((slot, index) => {
+    if ((index !== 0 && index !== slots.length - 1) || slot.width >= width * 0.94) return slot;
+    const left = Math.round(firstCenter + (index - 1) * pitch - width / 2);
+    if (left < 0 || left + width > imageWidth || Math.abs(left - slot.left) > width * 0.2) return slot;
+    return { ...slot, left, width, height };
+  });
+}
+
 export function locateRack(image: PixelImage, board: Rectangle): { slots: Rectangle[]; band: Run } {
   const cell = board.width / 15;
   const afterBoard = Math.ceil(board.top + board.height + cell * 0.25);
@@ -163,7 +183,7 @@ export function locateRack(image: PixelImage, board: Rectangle): { slots: Rectan
     });
     if (slots.some((slot) => Math.abs(slot.height - size(band)) > cell * 0.5)) continue;
     if (slots.some((slot) => slot.left < 0 || slot.left + slot.width > image.width || slot.top + slot.height > image.height)) continue;
-    return { slots, band };
+    return { slots: regularizeRackEdges(slots, image.width), band };
   }
   throw new GeometryError("rack-not-found", "Could not locate one to seven rack tiles below the board.");
 }

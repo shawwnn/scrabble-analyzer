@@ -1,8 +1,8 @@
 {
   "status": "frozen-for-independent-testing",
-  "scannerSha256": "e7ae70c49b78d14fd613fdb0833ed72cac54129b8e03d0ccd3beb72e241f6525",
-  "datasetSha256": "161bff9aed1feacab07cc45716330324a62ae1e79a3355d1639c89fe396a7e52",
+  "scannerSha256": "2bbb6b1a8a01a06c4eeacf8fe0e0f0565f3fdb05d2cdcfe66be0c28ac7343a47",
+  "datasetSha256": "81603d3bc1257e0b37c6dec9e76e5eb175093181297d1365f8cc0cb8aed2d567",
   "evidencePath": "screenshot-json/ios-simulator-results-assisted.json",
-  "evidenceSha256": "57524765d0d750a1998b332aa747ab69c353408e732d21b7392087664996fbec",
+  "evidenceSha256": "f8cce22d2d70d528523adc2bab849fcaa549b1e5685ac4e60016f07035e2cb27",
   "releaseApproved": false
 }

@@ -4,9 +4,9 @@
 
 ## Current inventory
 
-- 25 tracked pairs remain. Ten are development examples, 13 are historical evaluation examples and two are pending verification.
-- The 23 tested positions represent 18 estimated games. The development examples cover five of these games and the historical evaluation representatives cover 13.
-- Pairs 31 and 36 remain pending. They are excluded from accuracy and verified game counts.
+- 29 tracked pairs remain. Ten are development examples, 17 are historical evaluation examples and two are pending verification.
+- The 27 tested positions represent 21 estimated games. Development examples cover five games and historical evaluation representatives cover 16 more.
+- Pairs 31 and 36 remain pending as individual references. Verified later positions 40 and 38 represent their respective groups.
 - Eleven repeated historical positions were removed from Git tracking and the active splits. Their local files are ignored and remain on disk. The group file retains their IDs for provenance.
 - Development positions from the same game remain available because the existing template generator uses them. They count as one game per group.
 
@@ -16,7 +16,7 @@ The representative is a single retained position used for game-level reporting. 
 
 Run `node scripts/count-screenshot-games.mjs --results` to count games and score representatives using the latest simulator results. Run without `--results` for the inventory alone.
 
-The current result is 15/18 exact representative positions. The 23 retained positions score 20/23 exact in both assisted-review simulator runs. See [Release readiness](./RELEASE-READINESS.md) for limitations.
+The current result is 19/21 exact representative positions. The 27 tested positions score 24/27 exact in both assisted-review simulator runs. See [Release readiness](./RELEASE-READINESS.md) for limitations.
 
 ## Adding a pair
 
@@ -28,7 +28,7 @@ The user supplied reference JSON with 71 board tiles, rack `UIULRRI`, and no ass
 
 ## Verified pair 38
 
-The user supplied matching JSON for all 62 board tiles and rack `IXARENS`. The screenshot shows an assigned blank at `L3` = `N`, which the reference lists as a letter. It appears to be a later position in the same game as pair 36 against Martin R. Count them as one game.
+The user supplied matching JSON for all 62 board tiles and rack `IXARENS`. The screenshot shows an assigned blank at `L3` = `N`, which the reference lists as a letter. It appears to be a later position in the same game as pair 36 against Martin R. Count them as one game. Pair 38 is the tested representative of this group.
 
 ## Verified pair 39
 
@@ -37,3 +37,11 @@ The user supplied matching JSON for all 62 board tiles, rack `NEENAUU`, and no a
 ## Verified pair 40
 
 The user supplied reference JSON with 44 board tiles, rack `IQDUNRD`, and no assigned blanks. It contains all 35 tiles from pending pair 31 against Judor. Count them as one game and use pair 40 as the verified representative.
+
+## Verified pair 41
+
+The user supplied reference JSON with 45 board tiles, rack `OORSUDR`, and no assigned blanks. No matching earlier position was found in the retained dataset. It is recorded as a separate historical game.
+
+## Verified pair 42
+
+The user supplied matching JSON for all 54 board tiles and rack `VNUBRDH`. The screenshot shows an assigned blank at `E5` = `R`. It appears to be a later position in the same game as pairs 30 and 34 against Donnie2809. Pair 42 is the verified representative of this group.

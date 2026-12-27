@@ -24,8 +24,7 @@ No historical files were restored to the active dataset.
 1. Use the numbered pairs for scanner regression checks. Pair 39 belongs to the
    same estimated game as 35, so it adds a position rather than a game. Its
    saved JSON is in [pair 39](./39-board-rack-json.json) with the
-   [screenshot](./39-board-rack-screenshot.jpg). The saved assisted simulator
-   report on main does not yet include pair 39.
+   [screenshot](./39-board-rack-screenshot.jpg). Pairs 39 and 40 are included in the refreshed assisted simulator report. Pair 40 represents the group containing pending pair 31.
 2. Use the single-turn JSON and simulated endgames to test conversion,
    coordinates, blanks and continuity. Keep those tests separate from real
    screenshot accuracy measurements.
@@ -48,7 +47,7 @@ Local simulator runs on the frozen candidate found both exact. Pair 38 shares
 all 56 board tiles with pending pair 36. Confirm whether either game was used
 for tuning outside the repository before treating it as independent. Their
 results have been viewed, so they cannot be presented as still-blind tests.
-Pair 39 is related to historical pair 35 and does not add an independent game.
+Pair 39 is related to historical pair 35 and does not add an independent game. Pair 40 is related to pending pair 31 and also adds no distinct game.
 
 The release manifest has no attested games. A frozen-candidate evaluation could
 consider 37 and 38 after provenance confirmation, with eight additional distinct

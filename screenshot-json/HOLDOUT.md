@@ -21,3 +21,11 @@ The current result is 15/18 exact representative positions. The 23 retained posi
 ## Adding a pair
 
 Add the image, JSON and wildcard labels using the numbered convention. Record its group in `game-groups.json`. If it is another turn of a known game, update that group and count it once. Keep a useful new development position when needed. For an independent release test, reserve a previously untouched game and record its provenance in the release manifest. The group file retains historical IDs so removed positions cannot be reused as fresh release data.
+
+## Verified pair 37
+
+The user supplied reference JSON with 71 board tiles, rack `UIULRRI`, and no assigned blanks. Saved in the historical holdout.
+
+## Verified pair 38
+
+The user supplied matching JSON for all 62 board tiles and rack `IXARENS`. The screenshot shows an assigned blank at `L3` = `N`, which the reference lists as a letter. It appears to be a later position in the same game as pair 36 against Martin R. Count them as one game.

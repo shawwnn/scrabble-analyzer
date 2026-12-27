@@ -3,33 +3,33 @@
   "device": "iPhone 17 Pro Simulator",
   "ios": "26.3",
   "browser": "Safari",
-  "scannerSha256": "e7ae70c49b78d14fd613fdb0833ed72cac54129b8e03d0ccd3beb72e241f6525",
-  "datasetSha256": "161bff9aed1feacab07cc45716330324a62ae1e79a3355d1639c89fe396a7e52",
+  "scannerSha256": "2bbb6b1a8a01a06c4eeacf8fe0e0f0565f3fdb05d2cdcfe66be0c28ac7343a47",
+  "datasetSha256": "81603d3bc1257e0b37c6dec9e76e5eb175093181297d1365f8cc0cb8aed2d567",
   "consistent": true,
   "summary": {
-    "total": 23,
-    "completed": 23,
-    "exact": 20,
-    "boardExact": 23,
-    "rackExact": 20,
+    "total": 27,
+    "completed": 27,
+    "exact": 24,
+    "boardExact": 27,
+    "rackExact": 24,
     "unflaggedDifferences": 0,
-    "medianMs": 153,
-    "p95Ms": 191.00000000000045,
-    "maxMs": 197.00000000000045
+    "medianMs": 197,
+    "p95Ms": 305,
+    "maxMs": 492
   },
   "iterations": [
     {
-      "run": "assisted-1",
+      "run": "final-1",
       "summary": {
-        "total": 23,
-        "completed": 23,
-        "exact": 20,
-        "boardExact": 23,
-        "rackExact": 20,
+        "total": 27,
+        "completed": 27,
+        "exact": 24,
+        "boardExact": 27,
+        "rackExact": 24,
         "unflaggedDifferences": 0,
-        "medianMs": 156,
-        "p95Ms": 183,
-        "maxMs": 206
+        "medianMs": 187,
+        "p95Ms": 243,
+        "maxMs": 280
       },
       "correctionChecks": [
         {
@@ -87,6 +87,14 @@
             }
           ],
           "choices": [
+            {
+              "location": "rack-1",
+              "alternatives": [
+                "U",
+                "L",
+                "D"
+              ]
+            },
             {
               "location": "rack-7",
               "alternatives": [
@@ -101,17 +109,17 @@
       ]
     },
     {
-      "run": "assisted-2",
+      "run": "final-2",
       "summary": {
-        "total": 23,
-        "completed": 23,
-        "exact": 20,
-        "boardExact": 23,
-        "rackExact": 20,
+        "total": 27,
+        "completed": 27,
+        "exact": 24,
+        "boardExact": 27,
+        "rackExact": 24,
         "unflaggedDifferences": 0,
-        "medianMs": 153,
-        "p95Ms": 191.00000000000045,
-        "maxMs": 197.00000000000045
+        "medianMs": 197,
+        "p95Ms": 305,
+        "maxMs": 492
       },
       "correctionChecks": [
         {
@@ -169,6 +177,14 @@
             }
           ],
           "choices": [
+            {
+              "location": "rack-1",
+              "alternatives": [
+                "U",
+                "L",
+                "D"
+              ]
+            },
             {
               "location": "rack-7",
               "alternatives": [
@@ -198,9 +214,9 @@
       "diagnostics": {
         "width": 588,
         "height": 1280,
-        "decodeMs": 36,
-        "workerRoundTripMs": 128,
-        "totalMs": 164
+        "decodeMs": 62,
+        "workerRoundTripMs": 243,
+        "totalMs": 305
       }
     },
     {
@@ -219,9 +235,9 @@
       "diagnostics": {
         "width": 588,
         "height": 1280,
-        "decodeMs": 25.000000000000057,
-        "workerRoundTripMs": 110.99999999999994,
-        "totalMs": 136
+        "decodeMs": 27,
+        "workerRoundTripMs": 148,
+        "totalMs": 175
       }
     },
     {
@@ -240,9 +256,9 @@
       "diagnostics": {
         "width": 588,
         "height": 1280,
-        "decodeMs": 24,
-        "workerRoundTripMs": 111,
-        "totalMs": 135
+        "decodeMs": 25,
+        "workerRoundTripMs": 139,
+        "totalMs": 164
       }
     },
     {
@@ -261,9 +277,9 @@
       "diagnostics": {
         "width": 588,
         "height": 1280,
-        "decodeMs": 22,
-        "workerRoundTripMs": 118,
-        "totalMs": 140
+        "decodeMs": 30.000000000000114,
+        "workerRoundTripMs": 147.9999999999999,
+        "totalMs": 178
       }
     },
     {
@@ -283,9 +299,9 @@
       "diagnostics": {
         "width": 588,
         "height": 1280,
-        "decodeMs": 23,
-        "workerRoundTripMs": 114.00000000000011,
-        "totalMs": 137.0000000000001
+        "decodeMs": 25,
+        "workerRoundTripMs": 134,
+        "totalMs": 159
       }
     },
     {
@@ -307,9 +323,9 @@
       "diagnostics": {
         "width": 588,
         "height": 1280,
-        "decodeMs": 23,
-        "workerRoundTripMs": 124,
-        "totalMs": 147
+        "decodeMs": 31.999999999999773,
+        "workerRoundTripMs": 160,
+        "totalMs": 191.99999999999977
       }
     },
     {
@@ -334,9 +350,9 @@
       "diagnostics": {
         "width": 588,
         "height": 1280,
-        "decodeMs": 22,
-        "workerRoundTripMs": 147,
-        "totalMs": 169
+        "decodeMs": 26.000000000000227,
+        "workerRoundTripMs": 170.99999999999977,
+        "totalMs": 197
       }
     },
     {
@@ -357,9 +373,9 @@
       "diagnostics": {
         "width": 588,
         "height": 1280,
-        "decodeMs": 24,
-        "workerRoundTripMs": 125,
-        "totalMs": 149
+        "decodeMs": 23,
+        "workerRoundTripMs": 131,
+        "totalMs": 154
       }
     },
     {
@@ -380,9 +396,9 @@
       "diagnostics": {
         "width": 588,
         "height": 1280,
-        "decodeMs": 21,
-        "workerRoundTripMs": 109,
-        "totalMs": 130
+        "decodeMs": 24,
+        "workerRoundTripMs": 129,
+        "totalMs": 153
       }
     },
     {
@@ -406,9 +422,9 @@
       "diagnostics": {
         "width": 588,
         "height": 1280,
-        "decodeMs": 22,
-        "workerRoundTripMs": 153,
-        "totalMs": 175
+        "decodeMs": 25,
+        "workerRoundTripMs": 180.00000000000045,
+        "totalMs": 205.00000000000045
       }
     },
     {
@@ -443,8 +459,8 @@
         "width": 588,
         "height": 1280,
         "decodeMs": 22,
-        "workerRoundTripMs": 127,
-        "totalMs": 149
+        "workerRoundTripMs": 143,
+        "totalMs": 165
       }
     },
     {
@@ -480,9 +496,9 @@
       "diagnostics": {
         "width": 588,
         "height": 1280,
-        "decodeMs": 21,
-        "workerRoundTripMs": 176.00000000000045,
-        "totalMs": 197.00000000000045
+        "decodeMs": 22,
+        "workerRoundTripMs": 202,
+        "totalMs": 224
       }
     },
     {
@@ -504,9 +520,9 @@
       "diagnostics": {
         "width": 588,
         "height": 1280,
-        "decodeMs": 22,
-        "workerRoundTripMs": 156,
-        "totalMs": 178
+        "decodeMs": 23,
+        "workerRoundTripMs": 176,
+        "totalMs": 199
       }
     },
     {
@@ -535,9 +551,9 @@
       "diagnostics": {
         "width": 588,
         "height": 1280,
-        "decodeMs": 20.999999999999545,
-        "workerRoundTripMs": 109,
-        "totalMs": 129.99999999999955
+        "decodeMs": 28,
+        "workerRoundTripMs": 121,
+        "totalMs": 149
       }
     },
     {
@@ -578,9 +594,9 @@
       "diagnostics": {
         "width": 588,
         "height": 1280,
-        "decodeMs": 21,
-        "workerRoundTripMs": 146,
-        "totalMs": 167
+        "decodeMs": 22.000000000000455,
+        "workerRoundTripMs": 177.99999999999955,
+        "totalMs": 200
       }
     },
     {
@@ -599,9 +615,9 @@
       "diagnostics": {
         "width": 588,
         "height": 1280,
-        "decodeMs": 22,
-        "workerRoundTripMs": 147.00000000000045,
-        "totalMs": 169.00000000000045
+        "decodeMs": 29,
+        "workerRoundTripMs": 184,
+        "totalMs": 213
       }
     },
     {
@@ -632,9 +648,9 @@
       "diagnostics": {
         "width": 588,
         "height": 1280,
-        "decodeMs": 22.999999999999545,
-        "workerRoundTripMs": 112,
-        "totalMs": 134.99999999999955
+        "decodeMs": 25,
+        "workerRoundTripMs": 135.00000000000045,
+        "totalMs": 160.00000000000045
       }
     },
     {
@@ -659,9 +675,9 @@
       "diagnostics": {
         "width": 588,
         "height": 1280,
-        "decodeMs": 22,
-        "workerRoundTripMs": 169.00000000000045,
-        "totalMs": 191.00000000000045
+        "decodeMs": 26,
+        "workerRoundTripMs": 183,
+        "totalMs": 209
       }
     },
     {
@@ -696,9 +712,9 @@
       "diagnostics": {
         "width": 588,
         "height": 1280,
-        "decodeMs": 20.999999999999545,
-        "workerRoundTripMs": 146,
-        "totalMs": 166.99999999999955
+        "decodeMs": 27,
+        "workerRoundTripMs": 195,
+        "totalMs": 222
       }
     },
     {
@@ -739,9 +755,9 @@
       "diagnostics": {
         "width": 588,
         "height": 1280,
-        "decodeMs": 21,
-        "workerRoundTripMs": 151,
-        "totalMs": 172
+        "decodeMs": 30,
+        "workerRoundTripMs": 169,
+        "totalMs": 199
       }
     },
     {
@@ -772,9 +788,9 @@
       "diagnostics": {
         "width": 588,
         "height": 1280,
-        "decodeMs": 21,
-        "workerRoundTripMs": 144,
-        "totalMs": 165
+        "decodeMs": 26,
+        "workerRoundTripMs": 171,
+        "totalMs": 197
       }
     },
     {
@@ -813,9 +829,9 @@
       "diagnostics": {
         "width": 588,
         "height": 1280,
-        "decodeMs": 20.000000000000455,
-        "workerRoundTripMs": 88.99999999999955,
-        "totalMs": 109
+        "decodeMs": 28,
+        "workerRoundTripMs": 118,
+        "totalMs": 146
       }
     },
     {
@@ -861,9 +877,144 @@
       "diagnostics": {
         "width": 588,
         "height": 1280,
-        "decodeMs": 21.00000000000091,
-        "workerRoundTripMs": 131.9999999999991,
-        "totalMs": 153
+        "decodeMs": 27,
+        "workerRoundTripMs": 163,
+        "totalMs": 190
+      }
+    },
+    {
+      "id": 37,
+      "exact": true,
+      "board": true,
+      "rack": true,
+      "differences": [],
+      "flags": 6,
+      "flaggedLocations": [
+        "D6",
+        "I7",
+        "K7",
+        "O8",
+        "I13",
+        "rack-1"
+      ],
+      "unflaggedDifferences": [],
+      "rackSuggestions": [
+        {
+          "location": "rack-1",
+          "alternatives": [
+            "U",
+            "L",
+            "D"
+          ]
+        }
+      ],
+      "method": "native",
+      "diagnostics": {
+        "width": 588,
+        "height": 1280,
+        "decodeMs": 26,
+        "workerRoundTripMs": 190,
+        "totalMs": 216
+      }
+    },
+    {
+      "id": 38,
+      "exact": true,
+      "board": true,
+      "rack": true,
+      "differences": [],
+      "flags": 4,
+      "flaggedLocations": [
+        "L4",
+        "I5",
+        "F7",
+        "E9"
+      ],
+      "unflaggedDifferences": [],
+      "rackSuggestions": [],
+      "method": "markers",
+      "diagnostics": {
+        "width": 588,
+        "height": 1280,
+        "decodeMs": 26,
+        "workerRoundTripMs": 185,
+        "totalMs": 211
+      }
+    },
+    {
+      "id": 39,
+      "exact": true,
+      "board": true,
+      "rack": true,
+      "differences": [],
+      "flags": 4,
+      "flaggedLocations": [
+        "D7",
+        "B13",
+        "A15",
+        "rack-7"
+      ],
+      "unflaggedDifferences": [],
+      "rackSuggestions": [
+        {
+          "location": "rack-7",
+          "alternatives": [
+            "U",
+            "L",
+            "O"
+          ]
+        }
+      ],
+      "method": "markers",
+      "diagnostics": {
+        "width": 588,
+        "height": 1280,
+        "decodeMs": 31.00000000000091,
+        "workerRoundTripMs": 460.9999999999991,
+        "totalMs": 492
+      }
+    },
+    {
+      "id": 40,
+      "exact": true,
+      "board": true,
+      "rack": true,
+      "differences": [],
+      "flags": 6,
+      "flaggedLocations": [
+        "N1",
+        "B3",
+        "K3",
+        "G7",
+        "rack-2",
+        "rack-7"
+      ],
+      "unflaggedDifferences": [],
+      "rackSuggestions": [
+        {
+          "location": "rack-2",
+          "alternatives": [
+            "Q",
+            "O",
+            "G"
+          ]
+        },
+        {
+          "location": "rack-7",
+          "alternatives": [
+            "D",
+            "O",
+            "B"
+          ]
+        }
+      ],
+      "method": "native",
+      "diagnostics": {
+        "width": 588,
+        "height": 1280,
+        "decodeMs": 25,
+        "workerRoundTripMs": 140,
+        "totalMs": 165
       }
     }
   ]

@@ -6,7 +6,7 @@ Board keys run from A1 to O15. Values are displayed letters. Rack text preserves
 
 ## Current results
 
-The retained dataset has 25 pairs, including two pending pairs. The 23 tested positions cover 18 estimated games. The simulator read 20/23 positions exactly and 15/18 game representatives exactly. See [Release readiness](./RELEASE-READINESS.md) for limitations.
+The retained dataset has 29 pairs, including two pending pairs. The 27 tested positions cover 21 estimated games. The simulator read 24/27 positions exactly and 19/21 game representatives exactly. See [Release readiness](./RELEASE-READINESS.md) for limitations.
 
 Repeated historical positions were untracked from Git and remain locally ignored. Development examples are retained for template reproducibility. See [game grouping](./HOLDOUT.md).
 

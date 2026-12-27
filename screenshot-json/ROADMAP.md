@@ -2,7 +2,7 @@
 
 Current inventory and game-level results are in [Release readiness](./RELEASE-READINESS.md) and [game grouping](./HOLDOUT.md). Earlier counts below are historical.
 
-The current decision and execution checklist are in [Release readiness](./RELEASE-READINESS.md). Plan B is frozen for independent testing. The latest simulator run scored 30/33 exact positions after the pair 17 reference correction. Automatic submission remains disabled.
+The current decision and execution checklist are in [Release readiness](./RELEASE-READINESS.md). Plan B is frozen for independent testing. The latest simulator runs scored 24/27 exact positions, with 19/21 exact game representatives. Automatic submission remains disabled.
 
 Status: Plan B's native-first OpenCV geometry fallback is implemented for the review flow. Automatic submission remains disabled. See [Plan B report](PLAN-B-REPORT.md) for measurements and reproduction instructions.
 

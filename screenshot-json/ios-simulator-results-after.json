@@ -1,0 +1,815 @@
+{
+  "date": "2026-12-27",
+  "device": "iPhone 17 Pro Simulator",
+  "ios": "26.3",
+  "browser": "Safari",
+  "scannerSha256": "f2bb0e459abd65145f3f07a0d7f7037835b2c9e258979caca9082b784794e16d",
+  "summary": {
+    "total": 33,
+    "completed": 33,
+    "exact": 29,
+    "boardExact": 32,
+    "rackExact": 30,
+    "unflaggedScans": 2,
+    "unflaggedDifferences": 2,
+    "medianMs": 344,
+    "p95Ms": 546,
+    "maxMs": 595
+  },
+  "rows": [
+    {
+      "id": 1,
+      "exact": true,
+      "board": true,
+      "rack": true,
+      "differences": [],
+      "flags": 0,
+      "flaggedLocations": [],
+      "unflaggedDifferences": [],
+      "method": "native",
+      "diagnostics": {
+        "width": 588,
+        "height": 1280,
+        "decodeMs": 39,
+        "workerRoundTripMs": 351,
+        "totalMs": 390
+      }
+    },
+    {
+      "id": 2,
+      "exact": true,
+      "board": true,
+      "rack": true,
+      "differences": [],
+      "flags": 1,
+      "flaggedLocations": [
+        "D7"
+      ],
+      "unflaggedDifferences": [],
+      "method": "native",
+      "diagnostics": {
+        "width": 588,
+        "height": 1280,
+        "decodeMs": 35,
+        "workerRoundTripMs": 262,
+        "totalMs": 297
+      }
+    },
+    {
+      "id": 3,
+      "exact": true,
+      "board": true,
+      "rack": true,
+      "differences": [],
+      "flags": 1,
+      "flaggedLocations": [
+        "D7"
+      ],
+      "unflaggedDifferences": [],
+      "method": "native",
+      "diagnostics": {
+        "width": 588,
+        "height": 1280,
+        "decodeMs": 37.999999999999886,
+        "workerRoundTripMs": 341,
+        "totalMs": 378.9999999999999
+      }
+    },
+    {
+      "id": 4,
+      "exact": true,
+      "board": true,
+      "rack": true,
+      "differences": [],
+      "flags": 1,
+      "flaggedLocations": [
+        "D7"
+      ],
+      "unflaggedDifferences": [],
+      "method": "native",
+      "diagnostics": {
+        "width": 588,
+        "height": 1280,
+        "decodeMs": 33.00000000000023,
+        "workerRoundTripMs": 333.9999999999998,
+        "totalMs": 367
+      }
+    },
+    {
+      "id": 5,
+      "exact": true,
+      "board": true,
+      "rack": true,
+      "differences": [],
+      "flags": 2,
+      "flaggedLocations": [
+        "N6",
+        "H7"
+      ],
+      "unflaggedDifferences": [],
+      "method": "native",
+      "diagnostics": {
+        "width": 588,
+        "height": 1280,
+        "decodeMs": 32.99999999999977,
+        "workerRoundTripMs": 293,
+        "totalMs": 325.9999999999998
+      }
+    },
+    {
+      "id": 8,
+      "exact": true,
+      "board": true,
+      "rack": true,
+      "differences": [],
+      "flags": 4,
+      "flaggedLocations": [
+        "F5",
+        "G5",
+        "F11",
+        "I11"
+      ],
+      "unflaggedDifferences": [],
+      "method": "native",
+      "diagnostics": {
+        "width": 588,
+        "height": 1280,
+        "decodeMs": 33,
+        "workerRoundTripMs": 311,
+        "totalMs": 344
+      }
+    },
+    {
+      "id": 9,
+      "exact": true,
+      "board": true,
+      "rack": true,
+      "differences": [],
+      "flags": 7,
+      "flaggedLocations": [
+        "F2",
+        "E3",
+        "I5",
+        "E7",
+        "D11",
+        "E11",
+        "L15"
+      ],
+      "unflaggedDifferences": [],
+      "method": "native",
+      "diagnostics": {
+        "width": 588,
+        "height": 1280,
+        "decodeMs": 48,
+        "workerRoundTripMs": 351,
+        "totalMs": 399
+      }
+    },
+    {
+      "id": 17,
+      "exact": false,
+      "board": false,
+      "rack": true,
+      "differences": [
+        {
+          "kind": "extra-tile",
+          "location": "A15",
+          "expected": "empty",
+          "actual": "A"
+        },
+        {
+          "kind": "extra-tile",
+          "location": "B15",
+          "expected": "empty",
+          "actual": "N"
+        }
+      ],
+      "flags": 3,
+      "flaggedLocations": [
+        "D7",
+        "D10",
+        "C11"
+      ],
+      "unflaggedDifferences": [
+        {
+          "kind": "extra-tile",
+          "location": "A15",
+          "expected": "empty",
+          "actual": "A"
+        },
+        {
+          "kind": "extra-tile",
+          "location": "B15",
+          "expected": "empty",
+          "actual": "N"
+        }
+      ],
+      "method": "native",
+      "diagnostics": {
+        "width": 588,
+        "height": 1280,
+        "decodeMs": 31,
+        "workerRoundTripMs": 242,
+        "totalMs": 273
+      }
+    },
+    {
+      "id": 18,
+      "exact": true,
+      "board": true,
+      "rack": true,
+      "differences": [],
+      "flags": 3,
+      "flaggedLocations": [
+        "G5",
+        "N6",
+        "H7"
+      ],
+      "unflaggedDifferences": [],
+      "method": "native",
+      "diagnostics": {
+        "width": 588,
+        "height": 1280,
+        "decodeMs": 31.000000000000455,
+        "workerRoundTripMs": 286,
+        "totalMs": 317.00000000000045
+      }
+    },
+    {
+      "id": 23,
+      "exact": true,
+      "board": true,
+      "rack": true,
+      "differences": [],
+      "flags": 6,
+      "flaggedLocations": [
+        "J3",
+        "K3",
+        "D7",
+        "M7",
+        "D10",
+        "C11"
+      ],
+      "unflaggedDifferences": [],
+      "method": "native",
+      "diagnostics": {
+        "width": 588,
+        "height": 1280,
+        "decodeMs": 28,
+        "workerRoundTripMs": 518,
+        "totalMs": 546
+      }
+    },
+    {
+      "id": 6,
+      "exact": true,
+      "board": true,
+      "rack": true,
+      "differences": [],
+      "flags": 1,
+      "flaggedLocations": [
+        "rack-1"
+      ],
+      "unflaggedDifferences": [],
+      "method": "native",
+      "diagnostics": {
+        "width": 588,
+        "height": 1280,
+        "decodeMs": 31,
+        "workerRoundTripMs": 234,
+        "totalMs": 265
+      }
+    },
+    {
+      "id": 7,
+      "exact": true,
+      "board": true,
+      "rack": true,
+      "differences": [],
+      "flags": 7,
+      "flaggedLocations": [
+        "D4",
+        "C5",
+        "H7",
+        "F9",
+        "E11",
+        "I13",
+        "rack-1"
+      ],
+      "unflaggedDifferences": [],
+      "method": "native",
+      "diagnostics": {
+        "width": 588,
+        "height": 1280,
+        "decodeMs": 32,
+        "workerRoundTripMs": 317,
+        "totalMs": 349
+      }
+    },
+    {
+      "id": 10,
+      "exact": true,
+      "board": true,
+      "rack": true,
+      "differences": [],
+      "flags": 2,
+      "flaggedLocations": [
+        "I3",
+        "E15"
+      ],
+      "unflaggedDifferences": [],
+      "method": "native",
+      "diagnostics": {
+        "width": 588,
+        "height": 1280,
+        "decodeMs": 31,
+        "workerRoundTripMs": 300,
+        "totalMs": 331
+      }
+    },
+    {
+      "id": 11,
+      "exact": true,
+      "board": true,
+      "rack": true,
+      "differences": [],
+      "flags": 9,
+      "flaggedLocations": [
+        "K1",
+        "F2",
+        "D5",
+        "E7",
+        "J9",
+        "J10",
+        "I14",
+        "F15",
+        "rack-7"
+      ],
+      "unflaggedDifferences": [],
+      "method": "markers",
+      "diagnostics": {
+        "width": 588,
+        "height": 1280,
+        "decodeMs": 40,
+        "workerRoundTripMs": 555,
+        "totalMs": 595
+      }
+    },
+    {
+      "id": 12,
+      "exact": true,
+      "board": true,
+      "rack": true,
+      "differences": [],
+      "flags": 1,
+      "flaggedLocations": [
+        "rack-1"
+      ],
+      "unflaggedDifferences": [],
+      "method": "native",
+      "diagnostics": {
+        "width": 588,
+        "height": 1280,
+        "decodeMs": 32,
+        "workerRoundTripMs": 263,
+        "totalMs": 295
+      }
+    },
+    {
+      "id": 13,
+      "exact": true,
+      "board": true,
+      "rack": true,
+      "differences": [],
+      "flags": 4,
+      "flaggedLocations": [
+        "A1",
+        "F5",
+        "J10",
+        "F11"
+      ],
+      "unflaggedDifferences": [],
+      "method": "markers",
+      "diagnostics": {
+        "width": 588,
+        "height": 1280,
+        "decodeMs": 33.00000000000091,
+        "workerRoundTripMs": 360.9999999999991,
+        "totalMs": 394
+      }
+    },
+    {
+      "id": 14,
+      "exact": true,
+      "board": true,
+      "rack": true,
+      "differences": [],
+      "flags": 2,
+      "flaggedLocations": [
+        "rack-1",
+        "rack-3"
+      ],
+      "unflaggedDifferences": [],
+      "method": "native",
+      "diagnostics": {
+        "width": 588,
+        "height": 1280,
+        "decodeMs": 32,
+        "workerRoundTripMs": 253,
+        "totalMs": 285
+      }
+    },
+    {
+      "id": 15,
+      "exact": true,
+      "board": true,
+      "rack": true,
+      "differences": [],
+      "flags": 4,
+      "flaggedLocations": [
+        "I5",
+        "D7",
+        "G9",
+        "B11"
+      ],
+      "unflaggedDifferences": [],
+      "method": "native",
+      "diagnostics": {
+        "width": 588,
+        "height": 1280,
+        "decodeMs": 33,
+        "workerRoundTripMs": 340,
+        "totalMs": 373
+      }
+    },
+    {
+      "id": 16,
+      "exact": true,
+      "board": true,
+      "rack": true,
+      "differences": [],
+      "flags": 1,
+      "flaggedLocations": [
+        "rack-1"
+      ],
+      "unflaggedDifferences": [],
+      "method": "native",
+      "diagnostics": {
+        "width": 588,
+        "height": 1280,
+        "decodeMs": 48.00000000000091,
+        "workerRoundTripMs": 269.9999999999991,
+        "totalMs": 318
+      }
+    },
+    {
+      "id": 19,
+      "exact": true,
+      "board": true,
+      "rack": true,
+      "differences": [],
+      "flags": 6,
+      "flaggedLocations": [
+        "L2",
+        "I7",
+        "G9",
+        "D15",
+        "rack-1",
+        "rack-7"
+      ],
+      "unflaggedDifferences": [],
+      "method": "native",
+      "diagnostics": {
+        "width": 588,
+        "height": 1280,
+        "decodeMs": 32,
+        "workerRoundTripMs": 287.0000000000009,
+        "totalMs": 319.0000000000009
+      }
+    },
+    {
+      "id": 20,
+      "exact": true,
+      "board": true,
+      "rack": true,
+      "differences": [],
+      "flags": 1,
+      "flaggedLocations": [
+        "G9"
+      ],
+      "unflaggedDifferences": [],
+      "method": "native",
+      "diagnostics": {
+        "width": 588,
+        "height": 1280,
+        "decodeMs": 33.00000000000182,
+        "workerRoundTripMs": 362.9999999999991,
+        "totalMs": 396.0000000000009
+      }
+    },
+    {
+      "id": 21,
+      "exact": true,
+      "board": true,
+      "rack": true,
+      "differences": [],
+      "flags": 1,
+      "flaggedLocations": [
+        "G9"
+      ],
+      "unflaggedDifferences": [],
+      "method": "native",
+      "diagnostics": {
+        "width": 588,
+        "height": 1280,
+        "decodeMs": 52,
+        "workerRoundTripMs": 322,
+        "totalMs": 374
+      }
+    },
+    {
+      "id": 22,
+      "exact": true,
+      "board": true,
+      "rack": true,
+      "differences": [],
+      "flags": 8,
+      "flaggedLocations": [
+        "D3",
+        "I5",
+        "J5",
+        "J6",
+        "D7",
+        "G9",
+        "B11",
+        "rack-3"
+      ],
+      "unflaggedDifferences": [],
+      "method": "native",
+      "diagnostics": {
+        "width": 588,
+        "height": 1280,
+        "decodeMs": 33,
+        "workerRoundTripMs": 363,
+        "totalMs": 396
+      }
+    },
+    {
+      "id": 24,
+      "exact": true,
+      "board": true,
+      "rack": true,
+      "differences": [],
+      "flags": 4,
+      "flaggedLocations": [
+        "H5",
+        "I5",
+        "E7",
+        "rack-1"
+      ],
+      "unflaggedDifferences": [],
+      "method": "native",
+      "diagnostics": {
+        "width": 588,
+        "height": 1280,
+        "decodeMs": 32,
+        "workerRoundTripMs": 246,
+        "totalMs": 278
+      }
+    },
+    {
+      "id": 26,
+      "exact": true,
+      "board": true,
+      "rack": true,
+      "differences": [],
+      "flags": 7,
+      "flaggedLocations": [
+        "D3",
+        "I3",
+        "E5",
+        "B7",
+        "I8",
+        "N14",
+        "E15"
+      ],
+      "unflaggedDifferences": [],
+      "method": "native",
+      "diagnostics": {
+        "width": 588,
+        "height": 1280,
+        "decodeMs": 55,
+        "workerRoundTripMs": 422,
+        "totalMs": 477
+      }
+    },
+    {
+      "id": 27,
+      "exact": true,
+      "board": true,
+      "rack": true,
+      "differences": [],
+      "flags": 8,
+      "flaggedLocations": [
+        "D3",
+        "I5",
+        "J5",
+        "J6",
+        "D7",
+        "G9",
+        "B11",
+        "rack-1"
+      ],
+      "unflaggedDifferences": [],
+      "method": "native",
+      "diagnostics": {
+        "width": 588,
+        "height": 1280,
+        "decodeMs": 32,
+        "workerRoundTripMs": 410,
+        "totalMs": 442
+      }
+    },
+    {
+      "id": 28,
+      "exact": true,
+      "board": true,
+      "rack": true,
+      "differences": [],
+      "flags": 0,
+      "flaggedLocations": [],
+      "unflaggedDifferences": [],
+      "method": "native",
+      "diagnostics": {
+        "width": 588,
+        "height": 1280,
+        "decodeMs": 32,
+        "workerRoundTripMs": 291.9999999999982,
+        "totalMs": 323.9999999999982
+      }
+    },
+    {
+      "id": 29,
+      "exact": false,
+      "board": true,
+      "rack": false,
+      "differences": [
+        {
+          "kind": "rack-letter",
+          "location": "rack 7",
+          "expected": "E",
+          "actual": "B"
+        }
+      ],
+      "flags": 7,
+      "flaggedLocations": [
+        "K5",
+        "L5",
+        "G9",
+        "F11",
+        "H12",
+        "J13",
+        "rack-7"
+      ],
+      "unflaggedDifferences": [],
+      "method": "native",
+      "diagnostics": {
+        "width": 588,
+        "height": 1280,
+        "decodeMs": 40,
+        "workerRoundTripMs": 407,
+        "totalMs": 447
+      }
+    },
+    {
+      "id": 30,
+      "exact": true,
+      "board": true,
+      "rack": true,
+      "differences": [],
+      "flags": 1,
+      "flaggedLocations": [
+        "rack-1"
+      ],
+      "unflaggedDifferences": [],
+      "method": "native",
+      "diagnostics": {
+        "width": 588,
+        "height": 1280,
+        "decodeMs": 31,
+        "workerRoundTripMs": 269,
+        "totalMs": 300
+      }
+    },
+    {
+      "id": 32,
+      "exact": true,
+      "board": true,
+      "rack": true,
+      "differences": [],
+      "flags": 4,
+      "flaggedLocations": [
+        "G9",
+        "L12",
+        "O15",
+        "rack-7"
+      ],
+      "unflaggedDifferences": [],
+      "method": "native",
+      "diagnostics": {
+        "width": 588,
+        "height": 1280,
+        "decodeMs": 31.00000000000182,
+        "workerRoundTripMs": 417.9999999999982,
+        "totalMs": 449
+      }
+    },
+    {
+      "id": 33,
+      "exact": true,
+      "board": true,
+      "rack": true,
+      "differences": [],
+      "flags": 7,
+      "flaggedLocations": [
+        "H3",
+        "J3",
+        "H4",
+        "L4",
+        "N6",
+        "H7",
+        "M13"
+      ],
+      "unflaggedDifferences": [],
+      "method": "native",
+      "diagnostics": {
+        "width": 588,
+        "height": 1280,
+        "decodeMs": 64,
+        "workerRoundTripMs": 257,
+        "totalMs": 321
+      }
+    },
+    {
+      "id": 34,
+      "exact": false,
+      "board": true,
+      "rack": false,
+      "differences": [
+        {
+          "kind": "rack-letter",
+          "location": "rack 7",
+          "expected": "G",
+          "actual": "Q"
+        }
+      ],
+      "flags": 5,
+      "flaggedLocations": [
+        "I7",
+        "F9",
+        "H9",
+        "rack-4",
+        "rack-7"
+      ],
+      "unflaggedDifferences": [],
+      "method": "native",
+      "diagnostics": {
+        "width": 588,
+        "height": 1280,
+        "decodeMs": 38,
+        "workerRoundTripMs": 117,
+        "totalMs": 155
+      }
+    },
+    {
+      "id": 35,
+      "exact": false,
+      "board": true,
+      "rack": false,
+      "differences": [
+        {
+          "kind": "rack-letter",
+          "location": "rack 7",
+          "expected": "G",
+          "actual": "Q"
+        }
+      ],
+      "flags": 4,
+      "flaggedLocations": [
+        "D7",
+        "O15",
+        "rack-1",
+        "rack-7"
+      ],
+      "unflaggedDifferences": [],
+      "method": "native",
+      "diagnostics": {
+        "width": 588,
+        "height": 1280,
+        "decodeMs": 36.99999999999818,
+        "workerRoundTripMs": 168,
+        "totalMs": 204.99999999999818
+      }
+    }
+  ]
+}

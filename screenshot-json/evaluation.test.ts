@@ -13,7 +13,7 @@ describe("screenshot-to-JSON fixture foundation", () => {
     const fixtures = loadFixtures();
     expect(fixtures).toHaveLength(10);
     expect(fixtures.map((item) => item.id)).toEqual([1, 2, 3, 4, 5, 8, 9, 17, 18, 23]);
-    expect(fixtures.reduce((total, item) => total + Object.keys(item.expected.board).length, 0)).toBe(391);
+    expect(fixtures.reduce((total, item) => total + Object.keys(item.expected.board).length, 0)).toBe(393);
     expect(fixtures.reduce((total, item) => total + item.expected.rack.length, 0)).toBe(70);
     expect(fixtures.flatMap((item) => item.wildcardCoordinates)).toHaveLength(15);
     expect(fixtures[4].expected.board.L7).toBe("U");
@@ -33,25 +33,20 @@ describe("screenshot-to-JSON fixture foundation", () => {
   it("keeps holdouts out of development fixtures", () => {
     expect(loadFixtures()).toHaveLength(10);
     const holdout = loadHoldoutFixtures();
-    expect(holdout).toHaveLength(16);
-    expect(holdout.map((item) => item.id)).toEqual([6, 7, 10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 24, 26, 27]);
-    expect(holdout[0].expected).toEqual({
-      board: { H7: "D", H8: "I", H9: "F", H10: "F", I10: "O", J10: "B" },
-      rack: "SOASWYI",
-    });
-    expect(holdout[0].wildcardCoordinates).toEqual([]);
-    expect(Object.keys(holdout[1].expected.board)).toHaveLength(52);
-    expect(holdout[1].expected.board.J6).toBe("J");
-    expect(holdout[1].expected.board.H7).toBe("W");
-    expect(holdout[1].expected.rack).toBe("CATNLOY");
-    expect(holdout[1].wildcardCoordinates).toEqual(["I8"]);
-    expect(Object.keys(holdout[2].expected.board)).toHaveLength(38);
-    expect(holdout[2].expected.board.I8).toBe("D");
-    expect(holdout[2].expected.board.G10).toBe("M");
-    expect(holdout[2].expected.rack).toBe("GIRFECO");
-    expect(holdout[2].wildcardCoordinates).toEqual(["I8", "G10"]);
-    expect(holdout[3].expected.rack).toBe("ESEOIYD");
-    expect(holdout[3].wildcardCoordinates).toEqual(["E11", "H12"]);
+    expect(holdout.map((item) => item.id)).toEqual([7, 11, 13, 14, 19, 21, 24, 26, 27, 29, 32, 34, 35]);
+    const developmentIds = new Set(loadFixtures().map((item) => item.id));
+    expect(holdout.every((item) => !developmentIds.has(item.id))).toBe(true);
+    expect(Object.keys(holdout[0].expected.board)).toHaveLength(52);
+    expect(holdout[0].expected.board.J6).toBe("J");
+    expect(holdout[0].expected.board.H7).toBe("W");
+    expect(holdout[0].expected.rack).toBe("CATNLOY");
+    expect(holdout[0].wildcardCoordinates).toEqual(["I8"]);
+    expect(holdout[1].expected.rack).toBe("ESEOIYD");
+    expect(holdout[1].wildcardCoordinates).toEqual(["E11", "H12"]);
+    const pair26 = holdout.find(item => item.id === 26)!;
+    expect(pair26.expected.board.I8).toBe("D");
+    expect(pair26.expected.board.G10).toBe("M");
+    expect(pair26.wildcardCoordinates).toEqual(["I8", "G10"]);
   });
 
   it("finds changed occupancy, letter, blank flag, and rack slot", () => {

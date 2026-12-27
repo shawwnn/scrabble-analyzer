@@ -15,7 +15,7 @@ const release = split === "release" ? validateReleaseManifest() : null;
 const ids = release?.ids ?? JSON.parse(readFileSync("screenshot-json/splits.json", "utf8"))[split];
 const blanks = JSON.parse(readFileSync("screenshot-json/wildcards.json", "utf8"));
 let exact = 0, unflagged = 0, unflaggedWrong = 0, failed = 0, boardExact = 0, rackExact = 0;
-let nativeCount = 0, opencvCount = 0;
+let nativeCount = 0, markerCount = 0, opencvCount = 0;
 const times = [];
 for (const id of ids) {
   try {
@@ -34,11 +34,13 @@ for (const id of ids) {
     if (evaluation.exactBoard) boardExact++;
     if (evaluation.exactRack) rackExact++;
     if (!result.flags.length) { unflagged++; if (!correct) unflaggedWrong++; }
-    if (result.geometryMethod === "opencv") opencvCount++; else nativeCount++;
+    if (result.geometryMethod === "opencv") opencvCount++;
+    else if (result.geometryMethod === "markers") markerCount++;
+    else nativeCount++;
     times.push(elapsed);
     console.log(`Pair ${id}: ${result.geometryMethod} board=${evaluation.exactBoard} rack=${evaluation.exactRack} flags=${result.flags.length} differences=${evaluation.differences.length} ms=${elapsed.toFixed(0)}`);
   } catch (error) { failed++; console.log(`Pair ${id}: failed: ${error.message}`); }
 }
 const accuracyGatePassed = release ? exact === ids.length && unflaggedWrong === 0 && failed === 0 : undefined;
-console.log(JSON.stringify({ split, method, total: ids.length, exact, boardExact, rackExact, unflagged, unflaggedWrong, failed, nativeCount, opencvCount, maxMs: Math.max(0, ...times).toFixed(0), ...(release ? { independentGames: release.games, accuracyGatePassed } : {}) }, null, 2));
+console.log(JSON.stringify({ split, method, total: ids.length, exact, boardExact, rackExact, unflagged, unflaggedWrong, failed, nativeCount, markerCount, opencvCount, maxMs: Math.max(0, ...times).toFixed(0), ...(release ? { independentGames: release.games, accuracyGatePassed } : {}) }, null, 2));
 if (release && !accuracyGatePassed) process.exitCode = 1;

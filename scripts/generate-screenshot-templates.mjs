@@ -29,10 +29,18 @@ if (process.argv[1] && import.meta.url === new URL(process.argv[1], "file:").hre
   for (const { image, geometry, label } of images.values()) {
     if (geometry.rackSlots.length !== label.rack.length) throw Error("Rack geometry does not match label");
     [...label.rack].forEach((letter, index) => {
-      if (letter === "?" || (counts[letter] ?? 0) >= 2) return;
+      if (letter === "?") return;
       rack.push({ letter, mask: [...extractRackGlyph(image, geometry.rackSlots[index])] });
       counts[letter] = (counts[letter] ?? 0) + 1;
     });
+  }
+  // Add a few board examples for letters with sparse rack examples.
+  for (const { image, geometry, label } of images.values()) {
+    for (const [coordinate, letter] of Object.entries(label.board)) {
+      if ((counts[letter] ?? 0) >= 4) continue;
+      rack.push({ letter, mask: [...extractBoardGlyph(image, geometry, coordinate)] });
+      counts[letter] = (counts[letter] ?? 0) + 1;
+    }
   }
   writeFileSync("client/lib/screenshot-scanner/templates.json", JSON.stringify({ board, rack }, null, 0) + "\n");
   console.log(`Generated ${board.length} board and ${rack.length} rack templates.`);

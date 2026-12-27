@@ -1,0 +1,25 @@
+{
+  "groups": [
+    { "id": "g01", "pairs": [1], "representative": 1 },
+    { "id": "g02", "pairs": [2, 3, 4, 17, 23], "representative": 23 },
+    { "id": "g03", "pairs": [5, 18, 33], "representative": 18 },
+    { "id": "g04", "pairs": [6, 16, 28, 35], "representative": 35 },
+    { "id": "g05", "pairs": [7], "representative": 7 },
+    { "id": "g06", "pairs": [8], "representative": 8 },
+    { "id": "g07", "pairs": [9], "representative": 9 },
+    { "id": "g08", "pairs": [10, 25, 26], "representative": 26 },
+    { "id": "g09", "pairs": [11], "representative": 11 },
+    { "id": "g10", "pairs": [12, 32], "representative": 32 },
+    { "id": "g11", "pairs": [13], "representative": 13 },
+    { "id": "g12", "pairs": [14], "representative": 14 },
+    { "id": "g13", "pairs": [15, 22, 27], "representative": 27 },
+    { "id": "g14", "pairs": [19], "representative": 19 },
+    { "id": "g15", "pairs": [20, 21], "representative": 21 },
+    { "id": "g16", "pairs": [24], "representative": 24 },
+    { "id": "g17", "pairs": [29], "representative": 29 },
+    { "id": "g18", "pairs": [30, 34], "representative": 34 },
+    { "id": "g19", "pairs": [31], "representative": 31 },
+    { "id": "g20", "pairs": [36], "representative": 36 }
+  ],
+  "untrackedRepeatedPairs": [6, 10, 12, 15, 16, 20, 22, 25, 28, 30, 33]
+}

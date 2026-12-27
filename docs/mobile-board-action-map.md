@@ -961,6 +961,7 @@ or Ongoing Game action bars.
 | `scan-save-square` | No icon, inline button | Saves the selected letter and wildcard status and resolves its flag. A letter is required. Remains in review. |
 | `scan-clear-square` | No icon, inline button | Clears the selected square and resolves its flag. Remains in review. |
 | `scan-confirm-rack` | No icon, inline button | Shown for flagged rack tiles. Confirms the edited rack and resolves rack flags. Requires 1–7 valid tiles. |
+| `scan-rack-suggestion` | No icon, inline buttons under the rack | For an uncertain rack letter, shows up to three ranked choices. Selecting one updates that slot and resolves its flag. The position still requires confirmation before analysis or saving. |
 | `scan-analyze` | No icon, primary button | Disabled until flags are resolved and the position is confirmed. Opens Results after analysis. Errors remain in review. |
 | `scan-save-json` | No icon, secondary button | Requires a confirmed position. Downloads the board, rack and wildcard map. Remains in review. |
 | `scan-reselect` | No icon, secondary button | Returns to upload and releases the screenshot. Disabled during move analysis. |

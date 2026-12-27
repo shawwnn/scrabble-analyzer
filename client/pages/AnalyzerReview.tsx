@@ -7,6 +7,7 @@ import { getScan, setScan } from "@/lib/screenshot-scanner/session";
 import { positionToRequest } from "@/lib/screenshot-scanner/browser";
 import { initialAnalysis, loadInitialAnalysis } from "@/lib/initial-analysis";
 import type { ScanPosition } from "@/lib/screenshot-scanner/scan";
+import { replaceReviewedRackLetter } from "@/lib/rack-review";
 
 const coordinates = Array.from({ length: 225 }, (_, i) => `${String.fromCharCode(65 + i % 15)}${Math.floor(i / 15) + 1}`);
 
@@ -53,6 +54,16 @@ export default function AnalyzerReview() {
     setPosition({ ...position, board, wildcards });
     if (clear) { setLetter(""); setBlank(false); }
     setFlags((current) => current.filter((location) => location !== selected));
+    setConfirmed(false);
+    setError("");
+  }
+
+  function confirmRackSuggestion(location: string, letter: string) {
+    if (!position) return;
+    const rack = replaceReviewedRackLetter(position.rack, location, letter);
+    if (rack === null) return;
+    setPosition({ ...position, rack });
+    setFlags(current => current.filter(flag => flag !== location));
     setConfirmed(false);
     setError("");
   }
@@ -119,6 +130,17 @@ export default function AnalyzerReview() {
             setConfirmed(false);
           }} className="rounded border border-input bg-background p-2 font-mono uppercase" />
           <p className="text-sm text-muted-foreground">Use ? for an unassigned blank.</p>
+          {scan?.flags.filter(flag => flags.includes(flag.location) && flag.location.startsWith("rack-") && flag.alternatives?.length).map(flag => {
+            const index = Number(flag.location.slice(5)) - 1;
+            if (index < 0 || index >= position.rack.length) return null;
+            return <div key={flag.location} className="flex flex-wrap items-center gap-2">
+              <span className="text-sm">Check rack tile {index + 1}</span>
+              {flag.alternatives?.map(letter => <button key={letter} type="button" data-action-id="scan-rack-suggestion"
+                aria-label={`Confirm rack tile ${index + 1} as ${letter}`}
+                className="rounded border border-orange-500 px-3 py-1 text-sm"
+                onClick={() => confirmRackSuggestion(flag.location, letter)}>{letter}</button>)}
+            </div>;
+          })}
           {flags.some((flag) => flag.startsWith("rack-")) && <button data-action-id="scan-confirm-rack" type="button" className="rounded border border-border px-3 py-2 text-sm" onClick={() => {
             if (!/^[A-Z?]{1,7}$/.test(position.rack)) { setError("Check the rack first."); return; }
             setFlags((current) => current.filter((flag) => !flag.startsWith("rack-"))); setError("");
@@ -150,7 +172,7 @@ export default function AnalyzerReview() {
       {scan && <details className="rounded-xl border border-border p-3 text-sm" data-action-id="scan-diagnostics">
         <summary className="cursor-pointer font-medium">Scan diagnostics</summary>
         <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
-          <dt>Geometry</dt><dd>{scan.geometryMethod === "opencv" ? "OpenCV fallback" : "Native"}</dd>
+          <dt>Geometry</dt><dd>{scan.geometryMethod === "markers" ? "Marker fallback" : "Native"}</dd>
           <dt>Working image</dt><dd>{scan.diagnostics.width} × {scan.diagnostics.height}</dd>
           <dt>Decode</dt><dd>{Math.round(scan.diagnostics.decodeMs)} ms</dd>
           <dt>Worker round trip</dt><dd>{Math.round(scan.diagnostics.workerRoundTripMs)} ms</dd>

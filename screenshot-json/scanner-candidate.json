@@ -1,0 +1,8 @@
+{
+  "status": "frozen-for-independent-testing",
+  "scannerSha256": "e7ae70c49b78d14fd613fdb0833ed72cac54129b8e03d0ccd3beb72e241f6525",
+  "datasetSha256": "161bff9aed1feacab07cc45716330324a62ae1e79a3355d1639c89fe396a7e52",
+  "evidencePath": "screenshot-json/ios-simulator-results-assisted.json",
+  "evidenceSha256": "57524765d0d750a1998b332aa747ab69c353408e732d21b7392087664996fbec",
+  "releaseApproved": false
+}

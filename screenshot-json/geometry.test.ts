@@ -25,7 +25,7 @@ function syntheticBoard(withRack = true, withBottomRight = true, withBottomCente
       square(x, y, 32, 180, 45, 80);
     }
   }
-  if (withRack) for (let slot = 0; slot < 7; slot++) square(30 + slot * 95, 1120, 76, 250, 237, 195);
+  if (withRack) for (let slot = 0; slot < 7; slot++) square(64 + slot * 84, 1120, 76, 250, 237, 195);
   return { width, height, data };
 }
 
@@ -37,13 +37,13 @@ describe("native screenshot geometry", () => {
     expect(result.cellWidth).toBeCloseTo(40);
     expect(result.cellHeight).toBeCloseTo(40);
     expect(result.rackSlots).toHaveLength(7);
-    expect(result.rackSlots[0].left).toBe(28);
-    expect(result.rackSlots[6].left).toBe(598);
+    expect(result.rackSlots[0].left).toBe(62);
+    expect(result.rackSlots[6].left).toBe(566);
   });
 
   it("rejects an incomplete board or missing rack instead of returning shifted coordinates", () => {
     expect(() => locateBoardAndRack(syntheticBoard(true, false, false, true, false))).toThrow(GeometryError);
-    expect(() => locateBoardAndRack(syntheticBoard(false))).toThrow(/seven evenly spaced rack tiles/);
+    expect(() => locateBoardAndRack(syntheticBoard(false))).toThrow(/one to seven rack tiles/);
   });
 
   it("locates the board when a played tile covers the bottom-center red marker", () => {

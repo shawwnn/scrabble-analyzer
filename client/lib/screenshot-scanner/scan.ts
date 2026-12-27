@@ -9,7 +9,7 @@ export type ScanPosition = {
   rack: string;
   wildcards: Record<string, string>;
 };
-export type ScanFlag = { location: string; reason: string };
+export type ScanFlag = { location: string; reason: string; alternatives?: string[] };
 export type ScanResult = { position: ScanPosition; flags: ScanFlag[]; elapsedMs: number };
 
 const boardTemplates: GlyphTemplate[] = templates.board.map(({ letter, mask }) => ({ letter, mask: Uint8Array.from(mask) }));
@@ -51,7 +51,7 @@ export function scanPixels(image: PixelImage, located?: LocatedGeometry): ScanRe
     }
     const match = matchBoardGlyph(mask, rackTemplates);
     position.rack += match.letter ?? match.best;
-    if (!match.letter) flags.push({ location: `rack-${index + 1}`, reason: "Rack letter is uncertain" });
+    if (!match.letter) flags.push({ location: `rack-${index + 1}`, reason: "Rack letter is uncertain", alternatives: match.alternatives });
   }
   return { position, flags, elapsedMs: performance.now() - start };
 }

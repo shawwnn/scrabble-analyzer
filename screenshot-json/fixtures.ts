@@ -42,8 +42,11 @@ function splitIds(directory: string, split: "development" | "holdout"): number[]
     .filter((match): match is RegExpExecArray => match !== null)
     .map((match) => Number(match[1]))
     .sort((a, b) => a - b);
-  if (fileIds.length !== all.length || fileIds.some((id, index) => id !== index + 1 || !all.includes(id))) {
-    throw new Error(`Expected all numbered screenshot/JSON pairs to appear once in splits.json in ${directory}.`);
+  const groups = JSON.parse(readFileSync(join(directory, "game-groups.json"), "utf8"));
+  const archived = new Set<number>(groups.untrackedRepeatedPairs);
+  const activeFiles = fileIds.filter(id => !archived.has(id));
+  if (all.some(id => archived.has(id)) || activeFiles.length !== all.length || activeFiles.some(id => !all.includes(id))) {
+    throw new Error(`Expected each active screenshot/JSON pair to appear once in splits.json in ${directory}.`);
   }
   return (split === "development" ? development : holdout) as number[];
 }

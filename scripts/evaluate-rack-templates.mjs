@@ -36,7 +36,7 @@ function normalize(mask) {
   }
   return out;
 }
-for(const mode of ["cap2","all","normalized"]) {
+for(const mode of ["cap2","all","normalized","combined"]) {
   let correct=0,total=0,wrongAccepted=0,flagged=0,exact=0;
   for(const group of groups){
     const training=groups.filter(g=>g!==group).flat();
@@ -47,7 +47,11 @@ for(const mode of ["cap2","all","normalized"]) {
       counts[sample.letter]=(counts[sample.letter]??0)+1;
     }
     for(const sample of training.flatMap(s=>s.board)){
-      if(!counts[sample.letter]){templates.push({letter:sample.letter,mask:mode==="normalized"?normalize(sample.mask):sample.mask});counts[sample.letter]=1;}
+      const count=counts[sample.letter]??0;
+      if(mode==="combined" ? count<4 : count===0){
+        templates.push({letter:sample.letter,mask:mode==="normalized"?normalize(sample.mask):sample.mask});
+        counts[sample.letter]=count+1;
+      }
     }
     for(const sample of group){
       let allCorrect=true;

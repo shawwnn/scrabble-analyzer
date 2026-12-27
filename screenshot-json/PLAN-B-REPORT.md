@@ -1,5 +1,9 @@
 # Screenshot recognition — Plan B report
 
+This report preserves earlier experiments. Some repeated inputs are no longer tracked. See [Release readiness](./RELEASE-READINESS.md) for the current dataset and results.
+
+The latest results and remaining limitations are in the [Safari follow-up](./PLAN-B-SAFARI-FOLLOWUP.md). The production fallback now uses JavaScript markers. The sections below record earlier experiments.
+
 The [iPhone Simulator report](./IOS-SIMULATOR-REPORT.md) records the 2026-12-27 Safari run, including two repeated page crashes and the remaining recognition differences. Physical iPhone performance remains unmeasured.
 
 ## Rack investigation and readiness — 2026-12-27

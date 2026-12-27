@@ -39,6 +39,8 @@ export function validateReleaseManifest() {
   if (ids.length === 0) throw Error("No independent release pairs are registered.");
   if (new Set(ids).size !== ids.length || ids.some(id => !Number.isInteger(id) || id < 1)) throw Error("Release pair IDs must be unique positive integers.");
   const previous = new Set([...(splits.development ?? []), ...(splits.holdout ?? []), ...(splits.pending ?? [])]);
+  const groups = JSON.parse(readFileSync("screenshot-json/game-groups.json", "utf8"));
+  for (const id of groups.untrackedRepeatedPairs) previous.add(id);
   if (ids.some(id => previous.has(id))) throw Error("Release pairs must be separate from development, historical and pending pairs.");
   const entries = manifest.games;
   if (entries.length !== ids.length || new Set(entries.map(entry => entry.pairId)).size !== ids.length ||

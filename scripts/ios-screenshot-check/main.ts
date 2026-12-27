@@ -24,7 +24,14 @@ for (const id of ids) {
     const result = await scanScreenshot(new File([blob], `${id}.jpg`, { type: "image/jpeg" }), new AbortController().signal);
     const board = Object.fromEntries(Object.entries(result.position.board).map(([key, letter]) => [key, result.position.wildcards[key] ? { letter, blank: true } : letter]));
     const comparison = evaluatePosition(expected, blanks[id] ?? [], { board, rack: result.position.rack });
-    rows.push({ id, exact: comparison.exactBoard && comparison.exactRack, board: comparison.exactBoard, rack: comparison.exactRack, differences: comparison.differences, flags: result.flags.length, method: result.geometryMethod, diagnostics: result.diagnostics });
+    const flaggedLocations = [...new Set(result.flags.map(flag => flag.location))];
+    const unflaggedDifferences = comparison.differences.filter(diff => {
+      const location = diff.kind === "rack-letter" ? diff.location.replace("rack ", "rack-") : diff.location;
+      return !flaggedLocations.includes(location);
+    });
+    const rackSuggestions = result.flags.filter(flag => flag.location.startsWith("rack-") && flag.alternatives)
+      .map(flag => ({ location: flag.location, alternatives: flag.alternatives }));
+    rows.push({ id, exact: comparison.exactBoard && comparison.exactRack, board: comparison.exactBoard, rack: comparison.exactRack, differences: comparison.differences, flags: result.flags.length, flaggedLocations, unflaggedDifferences, rackSuggestions, method: result.geometryMethod, diagnostics: result.diagnostics });
   } catch (error) { rows.push({ id, error: String(error) }); }
   await report(rows.at(-1)!);
 }

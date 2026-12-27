@@ -18,11 +18,13 @@ export function extractRackGlyph(image: PixelImage, slot: Rectangle): GlyphMask 
 export function boardBlueInk(image: PixelImage, cell: Rectangle): "blank" | "normal" | "uncertain" {
   let blue = 0;
   let dark = 0;
-  for (let y = Math.max(0, Math.ceil(cell.top + cell.height * 0.19)); y < Math.min(image.height, cell.top + cell.height * 0.74); y++) {
-    for (let x = Math.max(0, Math.ceil(cell.left + cell.width * 0.22)); x < Math.min(image.width, cell.left + cell.width * 0.78); x++) {
+  // Score bubbles sit near cell corners and use a darker, more saturated blue
+  // than the letter ink. Sample the glyph area and count only the lighter ink.
+  for (let y = Math.max(0, Math.ceil(cell.top + cell.height * 0.23)); y < Math.min(image.height, cell.top + cell.height * 0.69); y++) {
+    for (let x = Math.max(0, Math.ceil(cell.left + cell.width * 0.28)); x < Math.min(image.width, cell.left + cell.width * 0.72); x++) {
       const i = (y * image.width + x) * 4;
       const [r, g, b] = [image.data[i], image.data[i + 1], image.data[i + 2]];
-      if (b > r + 25 && b > g + 15 && r < 180) blue++;
+      if (b > r + 25 && b > g + 15 && r >= 65 && r < 180 && g >= 145) blue++;
       else if (r < 150 && g < 150 && b < 150) dark++;
     }
   }

@@ -36,3 +36,27 @@ build/
 
 # Project-specific
 scrbl/
+
+# Repeated screenshot positions retained only in the local archive.
+/screenshot-json/6-board-rack-screenshot.jpg
+/screenshot-json/6-board-rack-json.json
+/screenshot-json/10-board-rack-screenshot.jpg
+/screenshot-json/10-board-rack-json.json
+/screenshot-json/12-board-rack-screenshot.jpg
+/screenshot-json/12-board-rack-json.json
+/screenshot-json/15-board-rack-screenshot.jpg
+/screenshot-json/15-board-rack-json.json
+/screenshot-json/16-board-rack-screenshot.jpg
+/screenshot-json/16-board-rack-json.json
+/screenshot-json/20-board-rack-screenshot.jpg
+/screenshot-json/20-board-rack-json.json
+/screenshot-json/22-board-rack-screenshot.jpg
+/screenshot-json/22-board-rack-json.json
+/screenshot-json/25-board-rack-screenshot.jpg
+/screenshot-json/25-board-rack-json.json
+/screenshot-json/28-board-rack-screenshot.jpg
+/screenshot-json/28-board-rack-json.json
+/screenshot-json/30-board-rack-screenshot.jpg
+/screenshot-json/30-board-rack-json.json
+/screenshot-json/33-board-rack-screenshot.jpg
+/screenshot-json/33-board-rack-json.json

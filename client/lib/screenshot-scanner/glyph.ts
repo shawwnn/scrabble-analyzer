@@ -2,7 +2,7 @@ import type { LocatedGeometry, PixelImage } from "./geometry.ts";
 
 export type GlyphMask = Uint8Array;
 export type GlyphTemplate = { letter: string; mask: GlyphMask };
-export type GlyphMatch = { letter: string | null; best: string; distance: number; margin: number };
+export type GlyphMatch = { letter: string | null; best: string; distance: number; margin: number; alternatives: string[] };
 
 const SIDE = 20;
 
@@ -58,5 +58,6 @@ export function matchBoardGlyph(mask: GlyphMask, templates: readonly GlyphTempla
   if (candidates.length < 2) throw new Error("At least two distinct letter templates are required.");
   const [best, next] = candidates;
   const margin = next[1] - best[1];
-  return { letter: best[1] <= 0.085 && margin >= 0.02 ? best[0] : null, best: best[0], distance: best[1], margin };
+  return { letter: best[1] <= 0.085 && margin >= 0.02 ? best[0] : null, best: best[0], distance: best[1], margin,
+    alternatives: candidates.slice(0, 3).map(([letter]) => letter) };
 }

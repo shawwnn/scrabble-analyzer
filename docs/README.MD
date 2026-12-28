@@ -120,7 +120,7 @@ Reference documents use Supabase when `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_
 
 ## Portfolio readiness
 
-The core portfolio story is complete with three screens:
+The [portfolio asset index](../portfolio-screenshots/README.md) groups desktop, mobile and tablet captures by scene. The core story starts with three screens:
 
 1. **Manual board** — responsive board setup, rack entry, Hotkeys, Quick Place, and fixture loading.
 2. **Results and badge ranking** — ranked move recommendations, points, sorting, filtering, and visual rank badges.

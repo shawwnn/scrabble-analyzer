@@ -37,6 +37,9 @@ build/
 # Project-specific
 scrbl/
 
+# Local portfolio capture contains an account email.
+/portfolio-screenshots/assets/screenshots/desktop/single-turn-reference-review.png
+
 # Repeated screenshot positions retained only in the local archive.
 /screenshot-json/6-board-rack-screenshot.jpg
 /screenshot-json/6-board-rack-json.json

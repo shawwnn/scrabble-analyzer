@@ -428,7 +428,7 @@ export default function FloatingWorkspace() {
     (path) => path !== WORKSPACE_PICKER_PATH,
   ).length;
 
-  if (!enabled) return null;
+  if (!device || !enabled) return null;
 
   const edgeLeft = (side: WorkspacePosition["side"]) =>
     side === "left"

@@ -2,7 +2,7 @@
 
 ## Behavior
 
-The floating workspace opens a second interactive Scrabble Analyzer page on phones and tablets. It is off by default and enabled in Settings. Desktop hides both the setting and the bubble.
+The floating workspace opens a second interactive Scrabble Analyzer page on supported touch phones and tablets. It is off by default and enabled in Settings. Desktop, iPhone, iPad and iPod touch hide both the setting and the bubble. The Android companion uses its native overlay instead.
 
 Tap the bubble to choose an accessible page. The workspace has its own navigation and retains each visited page’s state when switching pages. Collapse it to keep the page alive, or close it to discard it after confirmation. The background page remains mounted. On phones the panel uses most of the screen. On tablets it can be moved and resized. Drag the bubble to either screen edge to save its position on this device.
 
@@ -25,7 +25,7 @@ The main components are `FloatingWorkspace.tsx` and `WorkspaceShell.tsx`. Dockin
 
 ## Verification
 
-Check the setting and bubble on touch phones and tablets, desktop and narrow desktop windows, edge dragging, panel sizing, page navigation, collapse and reopen, close confirmation, and keyboard and reduced-motion behavior.
+Check the setting and bubble on supported touch phones and tablets, desktop and narrow desktop windows, edge dragging, panel sizing, page navigation, collapse and reopen, close confirmation, and keyboard and reduced-motion behavior. Verify that iOS and iPadOS hide the setting and bubble even with a saved enabled preference, including iPad desktop browsing mode.
 
 Browser verification used isolated Chrome sessions with touch emulation for a phone and tablet, plus a desktop and a narrow desktop window. Checks covered enabling the setting, page switching, separate rack drafts, collapse and reopen, close confirmation, saved position, dragging and resizing.
 

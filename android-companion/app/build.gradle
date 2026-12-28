@@ -1,0 +1,39 @@
+import groovy.json.JsonOutput
+
+plugins {
+    id 'com.android.application'
+}
+
+def configuredOrigin = providers.gradleProperty("webOrigin").getOrElse("https://scrabble-analyzer.vercel.app")
+def origin = new URI(configuredOrigin)
+if (origin.scheme != "https" || !origin.host || origin.userInfo || origin.query || origin.fragment ||
+        (origin.path && origin.path != "/")) {
+    throw new GradleException("webOrigin must be an HTTPS origin without a path, query or credentials")
+}
+def normalizedOrigin = "https://" + origin.host + (origin.port == -1 ? "" : ":" + origin.port)
+
+android {
+    namespace 'com.scrabbleanalyzer.companion'
+    compileSdk 35
+    buildToolsVersion "35.0.0"
+
+    defaultConfig {
+        applicationId 'com.scrabbleanalyzer.companion'
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName '1.0'
+        buildConfigField 'String', 'WEB_ORIGIN', JsonOutput.toJson(normalizedOrigin)
+    }
+    buildFeatures {
+        buildConfig true
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+}

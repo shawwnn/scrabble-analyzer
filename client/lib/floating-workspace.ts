@@ -67,14 +67,31 @@ function subscribeDevice(listener: () => void) {
   return () => media.removeEventListener("change", listener);
 }
 
-export function useWorkspaceDevice() {
-  return useSyncExternalStore(
-    subscribeDevice,
-    () =>
-      !isAndroidCompanion() &&
-      window.matchMedia(WORKSPACE_DEVICE_QUERY).matches,
-    () => false,
+export function isAppleMobileDevice(
+  agent: string,
+  platform: string,
+  touchPoints: number,
+): boolean {
+  return (
+    /iPhone|iPad|iPod/i.test(agent) ||
+    ((platform === "MacIntel" || /Macintosh/i.test(agent)) && touchPoints > 1)
   );
+}
+
+export function isWorkspaceDevice(): boolean {
+  return (
+    !isAndroidCompanion() &&
+    !isAppleMobileDevice(
+      navigator.userAgent,
+      navigator.platform,
+      navigator.maxTouchPoints ?? 0,
+    ) &&
+    window.matchMedia(WORKSPACE_DEVICE_QUERY).matches
+  );
+}
+
+export function useWorkspaceDevice() {
+  return useSyncExternalStore(subscribeDevice, isWorkspaceDevice, () => false);
 }
 
 export type WorkspacePosition = { side: "left" | "right"; y: number };

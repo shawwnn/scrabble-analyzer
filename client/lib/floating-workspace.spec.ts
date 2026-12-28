@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   initialWorkspacePath,
+  isAppleMobileDevice,
+  isWorkspaceDevice,
   isWorkspaceFrame,
   isWorkspacePagePath,
   readWorkspacePosition,
@@ -98,5 +100,34 @@ describe("floating workspace preferences", () => {
   it("does not treat a top-level URL as a workspace frame", () => {
     browser.location.search = "?floating-workspace=1";
     expect(isWorkspaceFrame()).toBe(false);
+  });
+});
+
+describe("floating workspace device availability", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it.each([
+    ["iPhone", "iPhone", 5],
+    ["iPad", "iPad", 5],
+    ["iPod", "iPod", 1],
+    ["Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15)", "MacIntel", 5],
+  ])("recognizes Apple mobile browsers on %s", (agent, platform, touches) => {
+    expect(isAppleMobileDevice(agent, platform, touches)).toBe(true);
+  });
+
+  it("keeps desktop Macs with a trackpad classified as desktop", () => {
+    expect(isAppleMobileDevice("Macintosh", "MacIntel", 0)).toBe(false);
+  });
+
+  it.each([
+    ["iPhone", "iPhone", 5, true, false],
+    ["Macintosh", "MacIntel", 5, true, false],
+    ["Android", "Linux arm", 5, true, true],
+    ["Android ScrabbleAnalyzerAndroid/1", "Linux arm", 5, true, false],
+    ["Macintosh", "MacIntel", 0, false, false],
+  ])("gates the workspace on %s", (agent, platform, touches, matches, expected) => {
+    vi.stubGlobal("navigator", { userAgent: agent, platform, maxTouchPoints: touches });
+    vi.stubGlobal("window", { matchMedia: () => ({ matches }) });
+    expect(isWorkspaceDevice()).toBe(expected);
   });
 });

@@ -13,6 +13,11 @@ import {
   supabase,
 } from "@/lib/supabase";
 import { readOAuthCallbackError } from "@/lib/auth-config";
+import {
+  ANDROID_AUTH_CALLBACK,
+  isAndroidCompanion,
+  takeAndroidAuthCallback,
+} from "@/lib/android-companion";
 import { clearGuestPracticeSession } from "@/lib/guest-practice-store";
 
 type AuthContextValue = {
@@ -127,6 +132,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
+  useEffect(() => {
+    if (!supabase || !isAndroidCompanion()) return;
+    const handleCallback = () => {
+      const callback = takeAndroidAuthCallback();
+      if (!callback) return;
+      if (callback.error) {
+        setError(callback.error);
+      } else if (callback.code) {
+        void supabase.auth
+          .exchangeCodeForSession(callback.code)
+          .then(({ error }) => {
+            if (error) setError(error.message);
+          })
+          .catch((error: unknown) =>
+            setError(errorMessage(error, "Unable to finish sign-in.")),
+          );
+      }
+    };
+    window.addEventListener("scrabble-android-auth", handleCallback);
+    handleCallback();
+    return () =>
+      window.removeEventListener("scrabble-android-auth", handleCallback);
+  }, []);
+
   const value = useMemo<AuthContextValue>(
     () => ({
       configured: hasBrowserSupabaseConfig,
@@ -140,14 +169,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
         setError(null);
         try {
-          const { error: signInError } = await supabase.auth.signInWithOAuth({
-            provider: "google",
-            options: {
-              redirectTo: getAuthRedirectUrl(),
-              queryParams: { prompt: "select_account" },
-            },
-          });
+          const android = isAndroidCompanion();
+          const { data, error: signInError } =
+            await supabase.auth.signInWithOAuth({
+              provider: "google",
+              options: {
+                redirectTo: android
+                  ? ANDROID_AUTH_CALLBACK
+                  : getAuthRedirectUrl(),
+                skipBrowserRedirect: android,
+                queryParams: { prompt: "select_account" },
+              },
+            });
           if (signInError) setError(signInError.message);
+          else if (android && data.url) window.location.assign(data.url);
         } catch (signInError) {
           setError(
             errorMessage(

@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { isAndroidCompanion } from "./android-companion";
 
 export const WORKSPACE_DEVICE_QUERY =
   "(pointer: coarse) and (max-width: 1366px)";
@@ -69,7 +70,9 @@ function subscribeDevice(listener: () => void) {
 export function useWorkspaceDevice() {
   return useSyncExternalStore(
     subscribeDevice,
-    () => window.matchMedia(WORKSPACE_DEVICE_QUERY).matches,
+    () =>
+      !isAndroidCompanion() &&
+      window.matchMedia(WORKSPACE_DEVICE_QUERY).matches,
     () => false,
   );
 }

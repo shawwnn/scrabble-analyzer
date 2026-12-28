@@ -74,6 +74,10 @@ export default function AppShell() {
   const location = useLocation();
   const { user } = useAuth();
   const isManualAnalyzer = location.pathname === "/analyzer/manual";
+  const hasPageHeader = [
+    "/games", "/settings", "/analyzer/upload", "/analyzer/review",
+    "/analyzer/processing", "/analyzer/error",
+  ].includes(location.pathname);
   const mobileBreakpoint = "lg:hidden";
   const defaultPageTitle = getPageTitle(location.pathname, Boolean(user));
   const pageTitle =
@@ -249,7 +253,7 @@ export default function AppShell() {
             data-manual-pull-refresh-header={
               isManualAnalyzer ? "true" : undefined
             }
-            className="mb-2 flex items-center gap-3 md:mb-6"
+            className={`mb-2 flex items-center gap-3 md:mb-6 ${hasPageHeader ? "lg:hidden" : ""}`}
           >
             <button
               ref={navigationButtonRef}
@@ -262,9 +266,11 @@ export default function AppShell() {
             >
               <Menu className="h-5 w-5" />
             </button>
-            <h1 className="min-w-0 text-2xl font-extrabold tracking-tight">
-              {pageTitle}
-            </h1>
+            {hasPageHeader ? (
+              <p className="min-w-0 text-2xl font-extrabold tracking-tight">{pageTitle}</p>
+            ) : (
+              <h1 className="min-w-0 text-2xl font-extrabold tracking-tight">{pageTitle}</h1>
+            )}
             {isManualAnalyzer && (
               <button
                 type="button"

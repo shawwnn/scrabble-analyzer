@@ -1369,3 +1369,44 @@
 .tablet-shell .tablet-settings > section {
   padding: 1.25rem;
 }
+
+/* Desktop navigation uses compact rows so the board gets the visual emphasis. */
+@media (min-width: 1024px) {
+  #app-sidebar nav {
+    padding-top: 1.25rem;
+    padding-bottom: 1.25rem;
+  }
+
+  #app-sidebar nav a {
+    min-height: 2.375rem;
+    height: 2.375rem;
+    border-color: transparent;
+    border-radius: 0.5rem;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  #app-sidebar nav a:hover {
+    background: hsl(var(--sidebar-accent));
+    color: hsl(var(--sidebar-foreground));
+  }
+
+  #app-sidebar nav a[aria-current="page"] {
+    background: hsl(var(--sidebar-primary));
+    color: hsl(var(--sidebar-primary-foreground));
+  }
+
+  #app-sidebar nav a[href="/analyzer/upload"]:not([aria-current="page"]) {
+    color: #ffe19a;
+    background: rgb(255 194 69 / 12%);
+  }
+
+  #app-sidebar nav .space-y-2 > :not([hidden]) ~ :not([hidden]) {
+    margin-top: 0.25rem;
+  }
+
+  #app-sidebar nav .border-t {
+    margin-top: 1rem;
+    padding-top: 1rem;
+  }
+}

@@ -27,14 +27,14 @@ export default function PageHeader({
         {eyebrow && (
           <p className="text-sm font-semibold text-primary">{eyebrow}</p>
         )}
-        <h2
+        <h1
           className={cn(
             "font-extrabold tracking-tight",
             eyebrow && "mt-2 text-2xl",
           )}
         >
           {title}
-        </h2>
+        </h1>
         {description && (
           <p className="mt-2 text-muted-foreground">{description}</p>
         )}

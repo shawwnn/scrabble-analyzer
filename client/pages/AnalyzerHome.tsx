@@ -4,16 +4,16 @@ import { cn } from "@/lib/utils";
 
 const actions = [
   {
+    to: "/analyzer/upload",
+    label: "Analyze Screenshot",
+    detail: "Upload a board image and analyze it without signing in.",
+    icon: Upload,
+  },
+  {
     to: "/analyzer/manual",
     label: "Open Manual Board",
     detail: "Build a position and find the best play.",
     icon: ScanLine,
-  },
-  {
-    to: "/analyzer/upload",
-    label: "Analyze Screenshot",
-    detail: "Upload a board image and continue to analysis.",
-    icon: Upload,
   },
   {
     to: "/games",

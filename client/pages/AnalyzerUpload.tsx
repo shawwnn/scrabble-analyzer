@@ -24,6 +24,7 @@ export default function AnalyzerUpload() {
   const selectedFile = useSyncExternalStore(
     subscribeToSelectedScreenshot,
     getSelectedScreenshot,
+    () => null,
   );
   const previewUrl = useObjectUrl(selectedFile);
   const [error, setError] = useState<string | null>(null);
@@ -75,7 +76,7 @@ export default function AnalyzerUpload() {
       <PageHeader
         eyebrow="Screenshot analysis"
         title="Upload a board"
-        description="Choose a clear board screenshot to start analysis."
+        description="Choose a clear board screenshot to start analysis. No sign-in is required."
       />
       <section
         className={[

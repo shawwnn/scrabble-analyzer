@@ -26,6 +26,7 @@ import {
   isWorkspacePagePath,
   type WorkspacePosition,
 } from "@/lib/floating-workspace";
+import { workspacePageIcon } from "@/lib/workspace-pages";
 import "./floating-workspace.css";
 
 type Bounds = { x: number; y: number; width: number; height: number };
@@ -77,6 +78,7 @@ export default function FloatingWorkspace() {
       string,
       {
         title: string;
+        path: string;
         isPicker: boolean;
         canGoBack: boolean;
         pickerOpen: boolean;
@@ -176,11 +178,12 @@ export default function FloatingWorkspace() {
         typeof event.data.title === "string" &&
         typeof event.data.isPicker === "boolean"
       ) {
-        const { title, isPicker, canGoBack, pickerOpen } = event.data;
+        const { title, path, isPicker, canGoBack, pickerOpen } = event.data;
         setHeaders((current) => ({
           ...current,
           [sender]: {
             title,
+            path: typeof path === "string" ? path : sender,
             isPicker,
             canGoBack: Boolean(canGoBack),
             pickerOpen: Boolean(pickerOpen),
@@ -326,6 +329,11 @@ export default function FloatingWorkspace() {
     header?.title ??
     (activePage === WORKSPACE_PICKER_PATH ? "Choose a page" : "Loading page…");
 
+  const BubbleIcon = workspacePageIcon(header?.path ?? activePage);
+  const retainedCount = visitedPages.filter(
+    (path) => path !== WORKSPACE_PICKER_PATH,
+  ).length;
+
   if (!enabled) return null;
 
   const bubbleTop = clamp(
@@ -341,7 +349,12 @@ export default function FloatingWorkspace() {
           type="button"
           className="workspace-bubble"
           aria-label="Open floating workspace"
-          title="Open floating workspace"
+          title={
+            retainedCount
+              ? `Open floating workspace · ${title}`
+              : "Open floating workspace"
+          }
+          aria-describedby="workspace-bubble-description"
           style={{
             top: bubbleTop,
             [position.side]: `max(8px, env(safe-area-inset-${position.side}))`,
@@ -359,7 +372,16 @@ export default function FloatingWorkspace() {
             setOpen(true);
           }}
         >
-          <Layers aria-hidden="true" />
+          <BubbleIcon aria-hidden="true" />
+          {retainedCount > 1 && (
+            <span className="workspace-bubble-count" aria-hidden="true">
+              {retainedCount}
+            </span>
+          )}
+          <span id="workspace-bubble-description" className="sr-only">
+            {title}. {retainedCount} {retainedCount === 1 ? "page" : "pages"}{" "}
+            retained.
+          </span>
         </button>
       )}
       {started && (

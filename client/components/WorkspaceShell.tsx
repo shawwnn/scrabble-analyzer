@@ -1,19 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import {
-  type LucideIcon,
-  ScanLine,
-  Grid2X2,
-  Gamepad2,
-  Plus,
-  History,
-  BookOpen,
-  Layers,
-  Settings2,
-} from "lucide-react";
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/auth/AuthProvider";
 import type { AppShellOutletContext } from "@/components/AppShell";
 import GuestModeNotice from "@/components/GuestModeNotice";
+import { workspacePages } from "@/lib/workspace-pages";
 import {
   initialWorkspacePath,
   requestWorkspacePage,
@@ -39,29 +29,6 @@ export function workspaceTitle(path: string): string {
   return "Scrabble Analyzer";
 }
 
-type Page = { path: string; label: string; icon: LucideIcon; owner?: boolean };
-
-const pages: Page[] = [
-  { path: "/analyzer/upload", label: "Analyze screenshot", icon: ScanLine },
-  { path: "/analyzer/manual", label: "Manual board", icon: Grid2X2 },
-  { path: "/games", label: "Ongoing games", icon: Gamepad2 },
-  { path: "/games/new", label: "New game", icon: Plus },
-  { path: "/history", label: "Game history", icon: History },
-  {
-    path: "/analyzer/references/single-turn",
-    label: "Single-Turn References",
-    icon: BookOpen,
-    owner: true,
-  },
-  {
-    path: "/analyzer/references/multi-turn",
-    label: "Multi-Turn References",
-    icon: Layers,
-    owner: true,
-  },
-  { path: "/settings", label: "Settings", icon: Settings2 },
-];
-
 export function WorkspacePagePicker({
   onSelect,
   showHeading = false,
@@ -74,7 +41,7 @@ export function WorkspacePagePicker({
     <section aria-label="Choose a page" className="space-y-4">
       {showHeading && <h2 className="text-xl font-bold">Choose a page</h2>}
       <div className="grid gap-2 sm:grid-cols-2">
-        {pages
+        {workspacePages
           .filter((page) => !page.owner || user)
           .map(({ path, label, icon: Icon }) => (
             <Link
@@ -137,6 +104,7 @@ export default function WorkspaceShell() {
       {
         type: "scrabble-workspace-header",
         title,
+        path: location.pathname,
         isPicker,
         canGoBack: !isPicker && location.pathname !== initialWorkspacePath(),
         pickerOpen,

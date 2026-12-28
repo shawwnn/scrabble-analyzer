@@ -21,3 +21,7 @@ Browser verification used isolated Chrome sessions with touch emulation for a ph
 ## Phase 1 — Workspace header
 
 The header shows the active page title and provides Pages, Collapse and Close in one place. Back appears when navigating within a page. Pages opens a focused page picker over the current page without unmounting its draft. Escape returns to the page before collapsing the workspace.
+
+## Phase 2 — Context-aware bubble
+
+The collapsed bubble shows the active page’s icon. A count appears when more than one page is retained. The accessible description includes the page title and retained count. The page picker and bubble share the same icon definitions.

@@ -134,7 +134,7 @@ export default function AnalyzerResults() {
   return (
     <section className="min-w-0 space-y-6 pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-0">
       {isLoading && (
-        <div className="flex justify-center py-10">
+        <div role="status" aria-label="Loading analysis" className="flex justify-center py-10">
           <ProcessingSpinner />
         </div>
       )}

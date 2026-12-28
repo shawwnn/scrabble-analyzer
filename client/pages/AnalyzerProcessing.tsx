@@ -1,45 +1,28 @@
-import ProcessingProgress from "@/components/analyzer/ProcessingProgress";
+import PageHeader from "@/components/PageHeader";
 import ProcessingSpinner from "@/components/analyzer/ProcessingSpinner";
-import ProcessingStepper from "@/components/analyzer/ProcessingStepper";
-import StageToast from "@/components/analyzer/StageToast";
 import { useAnalyzerProcessing } from "@/hooks/useAnalyzerProcessing";
-import { PROCESSING_STAGES } from "@/lib/analyzer-processing";
 
 export default function AnalyzerProcessing() {
-  const activeIndex = useAnalyzerProcessing();
-  const total = PROCESSING_STAGES.length;
+  useAnalyzerProcessing();
 
   return (
-    <div className="tablet-status-page space-y-6">
+    <div className="space-y-6">
       <PageHeader
         eyebrow="Screenshot analysis"
-        title="Processing screenshot"
-        description="Your screenshot is being read on this device."
+        title="Reading your screenshot"
+        description="Your screenshot is processed on this device."
       />
       <section
-        className={[
-          "flex flex-col items-center gap-8 rounded-2xl border border-border bg-card",
-          "px-2 py-10 text-center shadow-sm md:py-14",
-        ].join(" ")}
+        role="status"
+        aria-live="polite"
+        className="flex items-center gap-4 rounded-2xl border border-border bg-card p-5 md:p-6"
       >
         <ProcessingSpinner />
-        <div className="w-full max-w-xl rounded-2xl border border-border bg-background p-5 text-left shadow-sm md:p-6">
-          <h2 className="mb-5 font-semibold">Processing steps</h2>
-          <ProcessingStepper activeIndex={activeIndex} />
-          <div className="mt-6 border-t border-border pt-5">
-            <ProcessingProgress />
-          </div>
+        <div>
+          <p className="font-semibold">Detecting board and rack tiles</p>
+          <p className="mt-1 text-sm text-muted-foreground">The review will open when the scan is ready.</p>
         </div>
-        {activeIndex < total && (
-          <StageToast
-            key={activeIndex}
-            stage={PROCESSING_STAGES[activeIndex]}
-            step={activeIndex + 1}
-            total={total}
-          />
-        )}
       </section>
     </div>
   );
 }
-import PageHeader from "@/components/PageHeader";

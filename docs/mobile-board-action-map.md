@@ -968,12 +968,15 @@ or Ongoing Game action bars.
 
 | Action ID | Icon and surface | States and return path |
 | --- | --- | --- |
-| `scan-square` | No icon, shared board square | Selects a square and opens its letter and wildcard controls below the rack. Orange outlines mark flags. Selecting another square saves a valid edit. Invalid edits must be corrected, cleared or discarded. The board supports shared zoom. |
-| `scan-save-square` | No icon, inline button | Saves the selected letter and wildcard status and resolves its flag. A letter is required. Remains in review. |
-| `scan-clear-square` | No icon, inline button | Clears the selected square and resolves its flag. Remains in review. |
+| `scan-square` | No icon, shared board square | Selects a square. Phones and touch tablets open the tile drawer, while desktop shows the editor below the board. Orange outlines mark flagged squares and letters exceeding the standard distribution. Selecting another square retains a valid edit. The board supports shared zoom. |
+| `scan-preview` | Scan line icon, disclosure above the board on compact screens | Opens and closes the original screenshot in place. Desktop also shows the screenshot beside the board. |
+| `scan-next-tile` | Chevron icon beside the board, text button in the tile drawer | Cycles through scanner warnings and tiles exceeding the distribution. Opens the square editor or focuses the rack. Hidden when there are no tiles to check. |
+| `scan-letter-choice` | No icon, letter buttons in the tile drawer | Changes the selected letter in the review. Returns to the board through the drawer close control or Back to board. |
+| `scan-close-editor` | No icon, primary drawer button | Returns to the board and retains a valid edit. Closing the drawer also returns to the board. |
+| `scan-save-all` | No icon, primary button | Fixed above the bottom edge on compact screens until saved. Saves the active edit and confirms the whole board, rack and wildcards. Requires a valid position within the standard 100-tile distribution. Remains in review and enables the output actions. Further edits require saving again. |
+| `scan-clear-square` | No icon, inline or drawer button | Clears the selected square in the review and closes the drawer if open. Remains in review until all corrections are saved. |
 | `scan-discard-square` | No icon, inline button | Discards the active unsaved edit without changing the board. Remains in review. |
-| `scan-confirm-rack` | No icon, inline button | Shown for flagged rack tiles or after a rack text edit. Confirms the entire edited rack and resolves rack flags. Requires 1–7 valid tiles. Editing text discards old indexed suggestions because tile positions may shift. |
-| `scan-rack-suggestion` | No icon, inline buttons under the rack | For an uncertain rack letter, shows up to three ranked choices. Selecting one updates that slot and resolves its flag. The position still requires confirmation before analysis or saving. |
+| `scan-rack-suggestion` | No icon, inline buttons under the rack | For an uncertain rack letter, shows up to three ranked choices. Selecting one updates that slot. Save all corrections confirms the position. |
 | `scan-analyze` | No icon, secondary button | Disabled until flags are resolved and the position is confirmed. Opens Results after analysis. Errors remain in review. |
 | `scan-transfer-manual` | No icon, inline primary button | Full width on phones, content width in the tablet and desktop review panel. Disabled until checks pass and the user confirms the screenshot. Shows an opening indicator and loads the board, rack and wildcards in Manual Board. Manual Board waits for the user to press Analyze. |
 | `scan-save-reference` | No icon, secondary button | Requires a confirmed position and owner sign-in. Saves the named board, rack and wildcards as an unreviewed Single-Turn Reference. Shows progress, errors or a link to the exact saved reference. Remains in screenshot review until the link is opened. |

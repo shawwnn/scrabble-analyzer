@@ -1,9 +1,8 @@
 export default function ProcessingSpinner() {
   return (
-    <div
-      role="status"
-      aria-label="Processing screenshot"
-      className="h-16 w-16 animate-spin rounded-full border-[5px] border-muted border-t-primary"
+    <span
+      aria-hidden="true"
+      className="h-8 w-8 shrink-0 rounded-full border-[3px] border-muted border-t-primary motion-safe:animate-spin"
     />
   );
 }

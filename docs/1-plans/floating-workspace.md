@@ -12,6 +12,17 @@ The application uses its existing primary color for the bubble and a compact hea
 
 Each visited page runs in a retained same-origin frame with a memory router. This isolates page-local state, screenshot stores, dialogs and keyboard handling. Existing authentication and authorization continue to apply. Navigation within a page follows the existing page flows and unsaved-change behavior. Closing the workspace discards all retained pages after confirmation.
 
+## Tech stack
+
+- React 18 and TypeScript implement the bubble, panel and page picker.
+- React Router 6 uses a memory router in each retained same-origin iframe. The main browser route stays in place.
+- Tailwind CSS, workspace CSS and Lucide React provide the responsive layout, icons and reduced-motion styling.
+- Browser Pointer Events handle dragging and resizing. `postMessage` carries workspace navigation and header updates between frames.
+- Local storage remembers the setting and dock position. Resize and mutation observers recheck the visible board, rack and action bar.
+- Vitest covers preferences and docking calculations. Vite builds the client. The workspace uses the existing Express API without adding endpoints.
+
+The main components are `FloatingWorkspace.tsx` and `WorkspaceShell.tsx`. Docking logic lives in `client/lib/workspace-docking.ts` and page definitions in `client/lib/workspace-pages.ts`.
+
 ## Verification
 
 Check the setting and bubble on touch phones and tablets, desktop and narrow desktop windows, edge dragging, panel sizing, page navigation, collapse and reopen, close confirmation, and keyboard and reduced-motion behavior.
@@ -25,3 +36,7 @@ The header shows the active page title and provides Pages, Collapse and Close in
 ## Phase 2 — Context-aware bubble
 
 The collapsed bubble shows the active page’s icon. A count appears when more than one page is retained. The accessible description includes the page title and retained count. The page picker and bubble share the same icon definitions.
+
+## Phase 3 — Edge docking
+
+While dragging, the bubble follows the pointer and a dashed outline previews its docking position. Release snaps it to the closest available edge position, avoiding the visible board, rack and action bar where space permits. Scrolling and resizing recheck those surfaces. The saved preference remains the user's chosen docking position. Reduced motion disables the snap transition.

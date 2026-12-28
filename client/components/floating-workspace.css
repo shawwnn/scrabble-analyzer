@@ -202,3 +202,27 @@
   font-weight: 700;
   line-height: 1;
 }
+
+.workspace-bubble {
+  transition:
+    left 180ms ease-out,
+    top 180ms ease-out;
+}
+.workspace-bubble[data-dragging="true"] {
+  transition: none;
+}
+.workspace-dock-preview {
+  position: fixed;
+  z-index: 79;
+  width: 56px;
+  height: 56px;
+  border: 2px dashed hsl(var(--primary));
+  border-radius: 50%;
+  background: hsl(var(--primary) / 0.1);
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .workspace-bubble {
+    transition: none;
+  }
+}

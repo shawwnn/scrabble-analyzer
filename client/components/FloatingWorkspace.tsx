@@ -27,6 +27,14 @@ import {
   type WorkspacePosition,
 } from "@/lib/floating-workspace";
 import { workspacePageIcon } from "@/lib/workspace-pages";
+import {
+  BUBBLE_SIZE,
+  DOCK_MARGIN,
+  dockTop,
+  resolveWorkspaceDock,
+  visibleDockRects,
+  type DockRect,
+} from "@/lib/workspace-docking";
 import "./floating-workspace.css";
 
 type Bounds = { x: number; y: number; width: number; height: number };
@@ -88,6 +96,14 @@ export default function FloatingWorkspace() {
   const [bounds, setBounds] = useState<Bounds>(() => initialBounds());
   const [wide, setWide] = useState(() => window.innerWidth >= 768);
   const [dragging, setDragging] = useState(false);
+  const [dockPosition, setDockPosition] = useState(position);
+  const [dragPoint, setDragPoint] = useState<{ x: number; y: number } | null>(
+    null,
+  );
+  const [dockPreview, setDockPreview] = useState<WorkspacePosition | null>(
+    null,
+  );
+  const protectedRects = useRef<DockRect[]>([]);
   const frames = useRef(new Map<string, HTMLIFrameElement>());
   const activePageRef = useRef(activePage);
   const bubble = useRef<HTMLButtonElement>(null);
@@ -128,6 +144,49 @@ export default function FloatingWorkspace() {
     setHeaders({});
     requestAnimationFrame(() => bubble.current?.focus({ preventScroll: true }));
   }, [canDiscard]);
+
+  useEffect(() => {
+    if (!enabled || !device || open || dragPoint) return;
+    const root = document.getElementById("workspace-background");
+    let frame = 0;
+    const update = () => {
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        const viewport = {
+          width: window.innerWidth,
+          height: window.innerHeight,
+        };
+        const next = resolveWorkspaceDock(
+          position,
+          viewport,
+          visibleDockRects(root, viewport),
+        );
+        setDockPosition((current) =>
+          current.side === next.side && Math.abs(current.y - next.y) < 0.001
+            ? current
+            : next,
+        );
+      });
+    };
+    update();
+    window.addEventListener("resize", update);
+    window.addEventListener("scroll", update, true);
+    const observer = root ? new MutationObserver(update) : null;
+    if (root) observer?.observe(root, { childList: true, subtree: true });
+    const resizeObserver =
+      root && typeof ResizeObserver !== "undefined"
+        ? new ResizeObserver(update)
+        : null;
+    if (root) resizeObserver?.observe(root);
+    return () => {
+      window.removeEventListener("resize", update);
+      window.removeEventListener("scroll", update, true);
+      observer?.disconnect();
+      resizeObserver?.disconnect();
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, [enabled, device, open, position, dragPoint]);
 
   useEffect(() => {
     const resize = () => {
@@ -246,6 +305,7 @@ export default function FloatingWorkspace() {
     kind: "bubble" | "panel" | "resize",
   ) {
     if (event.button !== 0) return;
+    if (kind === "bubble") suppressClick.current = false;
     gesture.current = {
       kind,
       id: event.pointerId,
@@ -255,6 +315,13 @@ export default function FloatingWorkspace() {
       bounds,
     };
     event.currentTarget.setPointerCapture(event.pointerId);
+    if (kind === "bubble") {
+      const viewport = { width: window.innerWidth, height: window.innerHeight };
+      protectedRects.current = visibleDockRects(
+        document.getElementById("workspace-background"),
+        viewport,
+      );
+    }
   }
 
   function move(event: ReactPointerEvent<HTMLElement>) {
@@ -266,14 +333,33 @@ export default function FloatingWorkspace() {
     current.moved = true;
     setDragging(true);
     if (current.kind === "bubble") {
-      setPosition({
-        side: event.clientX < window.innerWidth / 2 ? "left" : "right",
-        y: clamp(
-          (event.clientY - 28) / Math.max(1, window.innerHeight - 56),
+      setDragPoint({
+        x: clamp(
+          event.clientX - BUBBLE_SIZE / 2,
           0,
-          1,
+          window.innerWidth - BUBBLE_SIZE,
+        ),
+        y: clamp(
+          event.clientY - BUBBLE_SIZE / 2,
+          0,
+          window.innerHeight - BUBBLE_SIZE,
         ),
       });
+      setDockPreview(
+        resolveWorkspaceDock(
+          {
+            side: event.clientX < window.innerWidth / 2 ? "left" : "right",
+            y: clamp(
+              (event.clientY - BUBBLE_SIZE / 2) /
+                Math.max(1, window.innerHeight - BUBBLE_SIZE),
+              0,
+              1,
+            ),
+          },
+          { width: window.innerWidth, height: window.innerHeight },
+          protectedRects.current,
+        ),
+      );
     } else if (current.kind === "panel") {
       setBounds(
         fitBounds({
@@ -303,18 +389,26 @@ export default function FloatingWorkspace() {
     ) {
       suppressClick.current = true;
       // Compute from the release point so the final position is saved even before React renders.
-      const next: WorkspacePosition = {
-        side: event.clientX < window.innerWidth / 2 ? "left" : "right",
-        y: clamp(
-          (event.clientY - 28) / Math.max(1, window.innerHeight - 56),
-          0,
-          1,
-        ),
-      };
+      const next = resolveWorkspaceDock(
+        {
+          side: event.clientX < window.innerWidth / 2 ? "left" : "right",
+          y: clamp(
+            (event.clientY - BUBBLE_SIZE / 2) /
+              Math.max(1, window.innerHeight - BUBBLE_SIZE),
+            0,
+            1,
+          ),
+        },
+        { width: window.innerWidth, height: window.innerHeight },
+        protectedRects.current,
+      );
+      setDockPosition(next);
       setPosition(next);
       saveWorkspacePosition(next);
     }
     gesture.current = null;
+    setDragPoint(null);
+    setDockPreview(null);
     setDragging(false);
   }
 
@@ -336,13 +430,23 @@ export default function FloatingWorkspace() {
 
   if (!enabled) return null;
 
-  const bubbleTop = clamp(
-    position.y * (window.innerHeight - 56),
-    8,
-    window.innerHeight - 64,
-  );
+  const edgeLeft = (side: WorkspacePosition["side"]) =>
+    side === "left"
+      ? `max(${DOCK_MARGIN}px, env(safe-area-inset-left))`
+      : `calc(100vw - ${BUBBLE_SIZE}px - max(${DOCK_MARGIN}px, env(safe-area-inset-right)))`;
+  const bubbleTop = dockTop(dockPosition, window.innerHeight);
   return (
     <>
+      {device && !open && dockPreview && (
+        <div
+          className="workspace-dock-preview"
+          aria-hidden="true"
+          style={{
+            left: edgeLeft(dockPreview.side),
+            top: dockTop(dockPreview, window.innerHeight),
+          }}
+        />
+      )}
       {device && !open && (
         <button
           ref={bubble}
@@ -355,9 +459,10 @@ export default function FloatingWorkspace() {
               : "Open floating workspace"
           }
           aria-describedby="workspace-bubble-description"
+          data-dragging={Boolean(dragPoint)}
           style={{
-            top: bubbleTop,
-            [position.side]: `max(8px, env(safe-area-inset-${position.side}))`,
+            top: dragPoint?.y ?? bubbleTop,
+            left: dragPoint?.x ?? edgeLeft(dockPosition.side),
           }}
           onPointerDown={(event) => start(event, "bubble")}
           onPointerMove={move}

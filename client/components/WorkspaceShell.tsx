@@ -1,7 +1,5 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  ArrowLeft,
-  LayoutGrid,
   type LucideIcon,
   ScanLine,
   Grid2X2,
@@ -22,7 +20,7 @@ import {
   WORKSPACE_PICKER_PATH,
 } from "@/lib/floating-workspace";
 
-function workspaceTitle(path: string): string {
+export function workspaceTitle(path: string): string {
   if (path === "/analyzer/manual") return "Manual board";
   if (path === "/analyzer/upload") return "Upload screenshot";
   if (path === "/analyzer/processing") return "Processing";
@@ -64,16 +62,17 @@ const pages: Page[] = [
   { path: "/settings", label: "Settings", icon: Settings2 },
 ];
 
-export function WorkspacePagePicker({ onSelect }: { onSelect?: () => void }) {
+export function WorkspacePagePicker({
+  onSelect,
+  showHeading = false,
+}: {
+  onSelect?: () => void;
+  showHeading?: boolean;
+}) {
   const { user } = useAuth();
   return (
     <section aria-label="Choose a page" className="space-y-4">
-      <div>
-        <h2 className="text-xl font-bold">Choose a page</h2>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Open a page in your floating workspace.
-        </p>
-      </div>
+      {showHeading && <h2 className="text-xl font-bold">Choose a page</h2>}
       <div className="grid gap-2 sm:grid-cols-2">
         {pages
           .filter((page) => !page.owner || user)
@@ -105,6 +104,8 @@ export default function WorkspaceShell() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const [pickerOpen, setPickerOpen] = useState(false);
+  const pickerRef = useRef<HTMLDivElement>(null);
+  const pageRef = useRef<HTMLDivElement>(null);
   const [override, setOverride] = useState<{
     path: string;
     title: string;
@@ -115,14 +116,55 @@ export default function WorkspaceShell() {
     },
     [location.pathname],
   );
-  const isPicker = location.pathname === "/workspace-picker";
+  const isPicker = location.pathname === WORKSPACE_PICKER_PATH;
   const title = isPicker
-    ? "Floating workspace"
+    ? "Choose a page"
     : override?.path === location.pathname
       ? override.title
       : workspaceTitle(location.pathname);
 
   useEffect(() => {
+    if (!pickerOpen) return;
+    if (pageRef.current) pageRef.current.inert = true;
+    pickerRef.current?.querySelector("a")?.focus();
+    return () => {
+      if (pageRef.current) pageRef.current.inert = false;
+    };
+  }, [pickerOpen]);
+
+  useEffect(() => {
+    window.parent.postMessage(
+      {
+        type: "scrabble-workspace-header",
+        title,
+        isPicker,
+        canGoBack: !isPicker && location.pathname !== initialWorkspacePath(),
+        pickerOpen,
+      },
+      window.location.origin,
+    );
+  }, [title, isPicker, location.pathname, pickerOpen]);
+
+  useEffect(() => {
+    const command = (event: MessageEvent) => {
+      if (
+        event.origin !== window.location.origin ||
+        event.source !== window.parent
+      )
+        return;
+      if (
+        event.data?.type === "scrabble-workspace-toggle-picker" &&
+        !isPicker
+      ) {
+        setPickerOpen((current) => !current);
+      }
+      if (event.data?.type === "scrabble-workspace-back") {
+        if (pickerOpen) setPickerOpen(false);
+        else if (location.pathname === initialWorkspacePath())
+          requestWorkspacePage(WORKSPACE_PICKER_PATH);
+        else navigate(-1);
+      }
+    };
     const escape = (event: KeyboardEvent) => {
       if (
         event.key !== "Escape" ||
@@ -132,58 +174,53 @@ export default function WorkspaceShell() {
         )
       )
         return;
-      window.parent.postMessage(
-        { type: "scrabble-workspace-collapse" },
-        window.location.origin,
-      );
+      if (pickerOpen) {
+        event.preventDefault();
+        setPickerOpen(false);
+      } else {
+        window.parent.postMessage(
+          { type: "scrabble-workspace-collapse" },
+          window.location.origin,
+        );
+      }
     };
+    window.addEventListener("message", command);
     window.addEventListener("keydown", escape);
-    return () => window.removeEventListener("keydown", escape);
-  }, []);
+    return () => {
+      window.removeEventListener("message", command);
+      window.removeEventListener("keydown", escape);
+    };
+  }, [isPicker, location.pathname, navigate, pickerOpen]);
 
   return (
     <main className="app-shell-main mx-auto min-h-screen w-full min-w-0 bg-background text-foreground">
-      <header className="mb-4 flex items-center gap-2 border-b border-border pb-3">
-        {!isPicker && (
-          <button
-            type="button"
-            aria-label="Go back"
-            title="Go back"
-            onClick={() => {
-              if (location.pathname === initialWorkspacePath())
-                requestWorkspacePage(WORKSPACE_PICKER_PATH);
-              else navigate(-1);
-            }}
-            className="grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-border focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            <ArrowLeft className="h-5 w-5" />
-          </button>
-        )}
-        <h1 className="min-w-0 flex-1 truncate text-lg font-bold">{title}</h1>
-        {!isPicker && (
-          <button
-            type="button"
-            onClick={() => setPickerOpen(true)}
-            className="flex h-10 shrink-0 items-center gap-2 rounded-lg border border-border px-3 text-sm font-semibold focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            <LayoutGrid className="h-4 w-4" /> Pages
-          </button>
-        )}
-      </header>
       {pickerOpen && !isPicker && (
-        <div className="mb-4 rounded-xl border border-border bg-background p-4">
-          <WorkspacePagePicker onSelect={() => setPickerOpen(false)} />
-          <button
-            type="button"
-            onClick={() => setPickerOpen(false)}
-            className="mt-4 min-h-10 rounded-lg px-3 text-sm font-semibold text-primary"
-          >
-            Return to page
-          </button>
+        <div
+          ref={pickerRef}
+          role="dialog"
+          aria-label="Choose a page"
+          aria-modal="true"
+          className="workspace-picker-overlay"
+        >
+          <div className="workspace-picker-content">
+            <WorkspacePagePicker
+              showHeading
+              onSelect={() => setPickerOpen(false)}
+            />
+            <button
+              type="button"
+              onClick={() => setPickerOpen(false)}
+              className="mt-4 min-h-10 rounded-lg px-3 text-sm font-semibold text-primary"
+            >
+              Return to page
+            </button>
+          </div>
         </div>
       )}
-      <Outlet context={{ setPageTitle }} />
-      {!user && <GuestModeNotice />}
+      <div ref={pageRef}>
+        <Outlet context={{ setPageTitle }} />
+        {!user && <GuestModeNotice />}
+      </div>
     </main>
   );
 }

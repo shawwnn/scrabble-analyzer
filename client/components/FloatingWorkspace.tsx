@@ -5,7 +5,15 @@ import {
   useState,
   type PointerEvent as ReactPointerEvent,
 } from "react";
-import { Layers, Minus, X, Grip, Maximize2 } from "lucide-react";
+import {
+  ArrowLeft,
+  LayoutGrid,
+  Layers,
+  Minus,
+  X,
+  Grip,
+  Maximize2,
+} from "lucide-react";
 import {
   readWorkspacePosition,
   saveWorkspacePosition,
@@ -64,6 +72,17 @@ export default function FloatingWorkspace() {
   const [visitedPages, setVisitedPages] = useState<string[]>([
     WORKSPACE_PICKER_PATH,
   ]);
+  const [headers, setHeaders] = useState<
+    Record<
+      string,
+      {
+        title: string;
+        isPicker: boolean;
+        canGoBack: boolean;
+        pickerOpen: boolean;
+      }
+    >
+  >({});
   const [bounds, setBounds] = useState<Bounds>(() => initialBounds());
   const [wide, setWide] = useState(() => window.innerWidth >= 768);
   const [dragging, setDragging] = useState(false);
@@ -104,6 +123,7 @@ export default function FloatingWorkspace() {
     setStarted(false);
     setActivePage(WORKSPACE_PICKER_PATH);
     setVisitedPages([WORKSPACE_PICKER_PATH]);
+    setHeaders({});
     requestAnimationFrame(() => bubble.current?.focus({ preventScroll: true }));
   }, [canDiscard]);
 
@@ -136,6 +156,7 @@ export default function FloatingWorkspace() {
       setStarted(false);
       setActivePage(WORKSPACE_PICKER_PATH);
       setVisitedPages([WORKSPACE_PICKER_PATH]);
+      setHeaders({});
     }
   }, [enabled]);
 
@@ -145,12 +166,29 @@ export default function FloatingWorkspace() {
 
   useEffect(() => {
     const message = (event: MessageEvent) => {
+      if (event.origin !== window.location.origin) return;
+      const sender = [...frames.current].find(
+        ([, node]) => node.contentWindow === event.source,
+      )?.[0];
+      if (!sender) return;
       if (
-        event.origin !== window.location.origin ||
-        event.source !==
-          frames.current.get(activePageRef.current)?.contentWindow
-      )
+        event.data?.type === "scrabble-workspace-header" &&
+        typeof event.data.title === "string" &&
+        typeof event.data.isPicker === "boolean"
+      ) {
+        const { title, isPicker, canGoBack, pickerOpen } = event.data;
+        setHeaders((current) => ({
+          ...current,
+          [sender]: {
+            title,
+            isPicker,
+            canGoBack: Boolean(canGoBack),
+            pickerOpen: Boolean(pickerOpen),
+          },
+        }));
         return;
+      }
+      if (sender !== activePageRef.current) return;
       if (event.data?.type === "scrabble-workspace-open-page") {
         const path = event.data.path;
         if (path === WORKSPACE_PICKER_PATH || isWorkspacePagePath(path)) {
@@ -277,6 +315,17 @@ export default function FloatingWorkspace() {
     setDragging(false);
   }
 
+  function sendCommand(type: string) {
+    frames.current
+      .get(activePage)
+      ?.contentWindow?.postMessage({ type }, window.location.origin);
+  }
+
+  const header = headers[activePage];
+  const title =
+    header?.title ??
+    (activePage === WORKSPACE_PICKER_PATH ? "Choose a page" : "Loading page…");
+
   if (!enabled) return null;
 
   const bubbleTop = clamp(
@@ -345,6 +394,16 @@ export default function FloatingWorkspace() {
             }
           >
             <header className="workspace-panel-header">
+              {header?.canGoBack && (
+                <button
+                  type="button"
+                  aria-label="Go back"
+                  title="Go back"
+                  onClick={() => sendCommand("scrabble-workspace-back")}
+                >
+                  <ArrowLeft />
+                </button>
+              )}
               <div
                 className="workspace-panel-grip"
                 title={wide ? "Drag to move workspace" : undefined}
@@ -356,8 +415,21 @@ export default function FloatingWorkspace() {
                 onPointerCancel={finish}
               >
                 <Grip aria-hidden="true" />
-                <span>Floating workspace</span>
+                <h1 className="workspace-panel-title">{title}</h1>
               </div>
+              {activePage !== WORKSPACE_PICKER_PATH && (
+                <button
+                  type="button"
+                  aria-label={header?.pickerOpen ? "Return to page" : "Pages"}
+                  title={header?.pickerOpen ? "Return to page" : "Pages"}
+                  aria-pressed={Boolean(header?.pickerOpen)}
+                  onClick={() =>
+                    sendCommand("scrabble-workspace-toggle-picker")
+                  }
+                >
+                  <LayoutGrid />
+                </button>
+              )}
               <button
                 ref={collapseButton}
                 type="button"

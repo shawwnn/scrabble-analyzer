@@ -157,3 +157,31 @@
 .workspace-frame[hidden] {
   display: none !important;
 }
+
+.workspace-panel-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 1rem;
+  font-weight: 700;
+}
+.workspace-panel-header button[aria-pressed="true"] {
+  background: hsl(var(--primary) / 0.12);
+  color: hsl(var(--primary));
+}
+.workspace-picker-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  overflow-y: auto;
+  background: hsl(var(--background));
+}
+.workspace-picker-content {
+  padding: 1.25rem 8px;
+}
+@media (min-width: 768px) {
+  .workspace-picker-content {
+    padding: 2.25rem;
+  }
+}

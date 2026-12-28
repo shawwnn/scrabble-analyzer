@@ -36,7 +36,10 @@ import FloatingWorkspace from "@/components/FloatingWorkspace";
 import WorkspaceShell, {
   WorkspacePagePicker,
 } from "@/components/WorkspaceShell";
-import { isWorkspaceFrame } from "@/lib/floating-workspace";
+import {
+  initialWorkspacePath,
+  isWorkspaceFrame,
+} from "@/lib/floating-workspace";
 
 function ReferenceRedirect({
   destination,
@@ -145,14 +148,16 @@ const App = () => (
           <Toaster />
           <Sonner />
           {isWorkspaceFrame() ? (
-            <MemoryRouter initialEntries={["/workspace-picker"]}>
+            <MemoryRouter initialEntries={[initialWorkspacePath()]}>
               <AppRoutes />
             </MemoryRouter>
           ) : (
             <>
-              <BrowserRouter>
-                <AppRoutes />
-              </BrowserRouter>
+              <div id="workspace-background">
+                <BrowserRouter>
+                  <AppRoutes />
+                </BrowserRouter>
+              </div>
               <FloatingWorkspace />
             </>
           )}

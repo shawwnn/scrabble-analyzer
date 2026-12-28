@@ -153,3 +153,7 @@
     animation: none;
   }
 }
+
+.workspace-frame[hidden] {
+  display: none !important;
+}

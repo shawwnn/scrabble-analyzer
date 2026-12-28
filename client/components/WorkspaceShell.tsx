@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   ArrowLeft,
   LayoutGrid,
@@ -16,6 +16,11 @@ import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/auth/AuthProvider";
 import type { AppShellOutletContext } from "@/components/AppShell";
 import GuestModeNotice from "@/components/GuestModeNotice";
+import {
+  initialWorkspacePath,
+  requestWorkspacePage,
+  WORKSPACE_PICKER_PATH,
+} from "@/lib/floating-workspace";
 
 function workspaceTitle(path: string): string {
   if (path === "/analyzer/manual") return "Manual board";
@@ -56,7 +61,7 @@ const pages: Page[] = [
     icon: Layers,
     owner: true,
   },
-  { path: "/settings", label: "Settings", icon: Settings2, owner: true },
+  { path: "/settings", label: "Settings", icon: Settings2 },
 ];
 
 export function WorkspacePagePicker({ onSelect }: { onSelect?: () => void }) {
@@ -76,7 +81,11 @@ export function WorkspacePagePicker({ onSelect }: { onSelect?: () => void }) {
             <Link
               key={path}
               to={path}
-              onClick={onSelect}
+              onClick={(event) => {
+                event.preventDefault();
+                onSelect?.();
+                requestWorkspacePage(path);
+              }}
               className="flex min-h-12 items-center gap-3 rounded-xl border border-border bg-card px-4 py-3 text-sm font-semibold hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <Icon
@@ -100,9 +109,12 @@ export default function WorkspaceShell() {
     path: string;
     title: string;
   } | null>(null);
-  const setPageTitle: AppShellOutletContext["setPageTitle"] = (title) => {
-    setOverride(title ? { path: location.pathname, title } : null);
-  };
+  const setPageTitle = useCallback<AppShellOutletContext["setPageTitle"]>(
+    (title) => {
+      setOverride(title ? { path: location.pathname, title } : null);
+    },
+    [location.pathname],
+  );
   const isPicker = location.pathname === "/workspace-picker";
   const title = isPicker
     ? "Floating workspace"
@@ -129,13 +141,6 @@ export default function WorkspaceShell() {
     return () => window.removeEventListener("keydown", escape);
   }, []);
 
-  useEffect(() => {
-    window.parent.postMessage(
-      { type: "scrabble-workspace-route", hasPage: !isPicker },
-      window.location.origin,
-    );
-  }, [isPicker, location.pathname]);
-
   return (
     <main className="app-shell-main mx-auto min-h-screen w-full min-w-0 bg-background text-foreground">
       <header className="mb-4 flex items-center gap-2 border-b border-border pb-3">
@@ -144,7 +149,11 @@ export default function WorkspaceShell() {
             type="button"
             aria-label="Go back"
             title="Go back"
-            onClick={() => navigate(-1)}
+            onClick={() => {
+              if (location.pathname === initialWorkspacePath())
+                requestWorkspacePage(WORKSPACE_PICKER_PATH);
+              else navigate(-1);
+            }}
             className="grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-border focus-visible:ring-2 focus-visible:ring-ring"
           >
             <ArrowLeft className="h-5 w-5" />

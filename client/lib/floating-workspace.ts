@@ -101,3 +101,38 @@ export function saveWorkspacePosition(position: WorkspacePosition) {
     /* Storage is optional. */
   }
 }
+
+export const WORKSPACE_PICKER_PATH = "/workspace-picker";
+export const WORKSPACE_PAGE_PARAM = "workspace-page";
+export const WORKSPACE_PAGE_PATHS = [
+  "/analyzer/upload",
+  "/analyzer/manual",
+  "/games",
+  "/games/new",
+  "/history",
+  "/analyzer/references/single-turn",
+  "/analyzer/references/multi-turn",
+  "/settings",
+] as const;
+
+export function isWorkspacePagePath(path: unknown): path is string {
+  return (
+    typeof path === "string" &&
+    (WORKSPACE_PAGE_PATHS as readonly string[]).includes(path)
+  );
+}
+
+export function initialWorkspacePath(): string {
+  const path = new URLSearchParams(window.location.search).get(
+    WORKSPACE_PAGE_PARAM,
+  );
+  return isWorkspacePagePath(path) ? path : WORKSPACE_PICKER_PATH;
+}
+
+export function requestWorkspacePage(path: string) {
+  if (!isWorkspacePagePath(path) && path !== WORKSPACE_PICKER_PATH) return;
+  window.parent.postMessage(
+    { type: "scrabble-workspace-open-page", path },
+    window.location.origin,
+  );
+}

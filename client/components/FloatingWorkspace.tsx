@@ -13,6 +13,9 @@ import {
   useWorkspaceDevice,
   useWorkspaceEnabled,
   WORKSPACE_FRAME_PARAM,
+  WORKSPACE_PAGE_PARAM,
+  WORKSPACE_PICKER_PATH,
+  isWorkspacePagePath,
   type WorkspacePosition,
 } from "@/lib/floating-workspace";
 import "./floating-workspace.css";
@@ -57,14 +60,18 @@ export default function FloatingWorkspace() {
   const [position, setPosition] = useState(readWorkspacePosition);
   const [open, setOpen] = useState(false);
   const [started, setStarted] = useState(false);
-  const [hasPage, setHasPage] = useState(false);
+  const [activePage, setActivePage] = useState(WORKSPACE_PICKER_PATH);
+  const [visitedPages, setVisitedPages] = useState<string[]>([
+    WORKSPACE_PICKER_PATH,
+  ]);
   const [bounds, setBounds] = useState<Bounds>(() => initialBounds());
   const [wide, setWide] = useState(() => window.innerWidth >= 768);
   const [dragging, setDragging] = useState(false);
-  const frame = useRef<HTMLIFrameElement>(null);
+  const frames = useRef(new Map<string, HTMLIFrameElement>());
+  const activePageRef = useRef(activePage);
   const bubble = useRef<HTMLButtonElement>(null);
-  const openRef = useRef(open);
-  const pageRef = useRef(hasPage);
+  const collapseButton = useRef<HTMLButtonElement>(null);
+  const pageRef = useRef(false);
   const gesture = useRef<{
     kind: "bubble" | "panel" | "resize";
     id: number;
@@ -74,8 +81,8 @@ export default function FloatingWorkspace() {
     bounds: Bounds;
   } | null>(null);
   const suppressClick = useRef(false);
-  openRef.current = open;
-  pageRef.current = hasPage;
+  activePageRef.current = activePage;
+  pageRef.current = visitedPages.some((path) => path !== WORKSPACE_PICKER_PATH);
 
   const collapse = useCallback(() => {
     setOpen(false);
@@ -95,7 +102,8 @@ export default function FloatingWorkspace() {
     if (!canDiscard()) return;
     setOpen(false);
     setStarted(false);
-    setHasPage(false);
+    setActivePage(WORKSPACE_PICKER_PATH);
+    setVisitedPages([WORKSPACE_PICKER_PATH]);
     requestAnimationFrame(() => bubble.current?.focus({ preventScroll: true }));
   }, [canDiscard]);
 
@@ -126,7 +134,8 @@ export default function FloatingWorkspace() {
     if (!enabled) {
       setOpen(false);
       setStarted(false);
-      setHasPage(false);
+      setActivePage(WORKSPACE_PICKER_PATH);
+      setVisitedPages([WORKSPACE_PICKER_PATH]);
     }
   }, [enabled]);
 
@@ -138,11 +147,19 @@ export default function FloatingWorkspace() {
     const message = (event: MessageEvent) => {
       if (
         event.origin !== window.location.origin ||
-        event.source !== frame.current?.contentWindow
+        event.source !==
+          frames.current.get(activePageRef.current)?.contentWindow
       )
         return;
-      if (event.data?.type === "scrabble-workspace-route")
-        setHasPage(Boolean(event.data.hasPage));
+      if (event.data?.type === "scrabble-workspace-open-page") {
+        const path = event.data.path;
+        if (path === WORKSPACE_PICKER_PATH || isWorkspacePagePath(path)) {
+          setVisitedPages((pages) =>
+            pages.includes(path) ? pages : [...pages, path],
+          );
+          setActivePage(path);
+        }
+      }
       if (event.data?.type === "scrabble-workspace-collapse") collapse();
       if (
         event.data?.type === "scrabble-workspace-set-enabled" &&
@@ -163,6 +180,16 @@ export default function FloatingWorkspace() {
       window.removeEventListener("storage", preference);
     };
   }, [collapse]);
+
+  useEffect(() => {
+    if (!open || !device) return;
+    collapseButton.current?.focus({ preventScroll: true });
+    const background = document.getElementById("workspace-background");
+    if (!wide && background) background.inert = true;
+    return () => {
+      if (background) background.inert = false;
+    };
+  }, [open, device, wide]);
 
   useEffect(() => {
     if (!open || !device) return;
@@ -228,7 +255,11 @@ export default function FloatingWorkspace() {
   function finish(event: ReactPointerEvent<HTMLElement>) {
     const current = gesture.current;
     if (!current || current.id !== event.pointerId) return;
-    if (current.kind === "bubble" && current.moved) {
+    if (
+      current.kind === "bubble" &&
+      current.moved &&
+      event.type !== "pointercancel"
+    ) {
       suppressClick.current = true;
       // Compute from the release point so the final position is saved even before React renders.
       const next: WorkspacePosition = {
@@ -264,7 +295,7 @@ export default function FloatingWorkspace() {
           title="Open floating workspace"
           style={{
             top: bubbleTop,
-            [position.side]: "max(8px, env(safe-area-inset-left))",
+            [position.side]: `max(8px, env(safe-area-inset-${position.side}))`,
           }}
           onPointerDown={(event) => start(event, "bubble")}
           onPointerMove={move}
@@ -328,6 +359,7 @@ export default function FloatingWorkspace() {
                 <span>Floating workspace</span>
               </div>
               <button
+                ref={collapseButton}
                 type="button"
                 aria-label="Collapse floating workspace"
                 title="Collapse"
@@ -344,12 +376,19 @@ export default function FloatingWorkspace() {
                 <X />
               </button>
             </header>
-            <iframe
-              ref={frame}
-              title="Floating workspace page"
-              src={`/?${WORKSPACE_FRAME_PARAM}=1`}
-              className="workspace-frame"
-            />
+            {visitedPages.map((path) => (
+              <iframe
+                key={path}
+                ref={(node) => {
+                  if (node) frames.current.set(path, node);
+                  else frames.current.delete(path);
+                }}
+                title="Floating workspace page"
+                src={`/?${WORKSPACE_FRAME_PARAM}=1${path === WORKSPACE_PICKER_PATH ? "" : `&${WORKSPACE_PAGE_PARAM}=${encodeURIComponent(path)}`}`}
+                className="workspace-frame"
+                hidden={path !== activePage}
+              />
+            ))}
             {wide && (
               <button
                 type="button"

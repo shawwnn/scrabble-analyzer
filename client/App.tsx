@@ -7,6 +7,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   BrowserRouter,
+  MemoryRouter,
   Navigate,
   Route,
   Routes,
@@ -31,12 +32,24 @@ import MultiTurnReferences from "./pages/MultiTurnReferences";
 import AnalyzerHome from "./pages/AnalyzerHome";
 import { AuthProvider, useAuth } from "./auth/AuthProvider";
 import { ThemeProvider } from "next-themes";
+import FloatingWorkspace from "@/components/FloatingWorkspace";
+import WorkspaceShell, {
+  WorkspacePagePicker,
+} from "@/components/WorkspaceShell";
+import { isWorkspaceFrame } from "@/lib/floating-workspace";
 
-function ReferenceRedirect({ destination }: { destination: "single-turn" | "multi-turn" }) {
+function ReferenceRedirect({
+  destination,
+}: {
+  destination: "single-turn" | "multi-turn";
+}) {
   const location = useLocation();
   return (
     <Navigate
-      to={{ pathname: `/analyzer/references/${destination}`, search: location.search }}
+      to={{
+        pathname: `/analyzer/references/${destination}`,
+        search: location.search,
+      }}
       replace
     />
   );
@@ -58,6 +71,67 @@ if (import.meta.env.PROD && "serviceWorker" in navigator) {
   });
 }
 
+function AppRoutes() {
+  return (
+    <Routes>
+      <Route element={isWorkspaceFrame() ? <WorkspaceShell /> : <AppShell />}>
+        {isWorkspaceFrame() && (
+          <Route path="/workspace-picker" element={<WorkspacePagePicker />} />
+        )}
+        <Route path="/" element={<Navigate to="/analyzer" replace />} />
+        <Route path="/analyzer" element={<AnalyzerLayout />}>
+          <Route index element={<AnalyzerHome />} />
+          <Route path="upload" element={<AnalyzerUpload />} />
+          <Route
+            path="references/single-turn"
+            element={
+              <SignedInReference>
+                <SingleTurnReferences />
+              </SignedInReference>
+            }
+          />
+          <Route
+            path="references/multi-turn"
+            element={
+              <SignedInReference>
+                <MultiTurnReferences />
+              </SignedInReference>
+            }
+          />
+          <Route
+            path="fixtures"
+            element={<ReferenceRedirect destination="single-turn" />}
+          />
+          <Route
+            path="references"
+            element={<ReferenceRedirect destination="multi-turn" />}
+          />
+          <Route
+            path="gameplay"
+            element={<ReferenceRedirect destination="multi-turn" />}
+          />
+          <Route path="manual" element={<AnalyzerManual />} />
+          <Route path="processing" element={<AnalyzerProcessing />} />
+          <Route path="review" element={<AnalyzerReview />} />
+          <Route path="results" element={<AnalyzerResults />} />
+          <Route path="error" element={<AnalyzerError />} />
+        </Route>
+        <Route
+          path="/new-game"
+          element={<Navigate to="/games/new" replace />}
+        />
+        <Route path="/games" element={<OngoingGames />} />
+        <Route path="/games/new" element={<GameSetup />} />
+        <Route path="/games/:gameId" element={<Game />} />
+        <Route path="/history" element={<History />} />
+        <Route path="/history/:gameId" element={<Game />} />
+        <Route path="/settings" element={<Settings />} />
+        <Route path="*" element={<NotFound />} />
+      </Route>
+    </Routes>
+  );
+}
+
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <ThemeProvider
@@ -70,42 +144,18 @@ const App = () => (
         <TooltipProvider>
           <Toaster />
           <Sonner />
-          <BrowserRouter>
-            <Routes>
-              <Route element={<AppShell />}>
-                <Route path="/" element={<Navigate to="/analyzer" replace />} />
-                <Route path="/analyzer" element={<AnalyzerLayout />}>
-                  <Route index element={<AnalyzerHome />} />
-                  <Route path="upload" element={<AnalyzerUpload />} />
-                  <Route path="references/single-turn" element={<SignedInReference>
-                    <SingleTurnReferences />
-                  </SignedInReference>} />
-                  <Route path="references/multi-turn" element={<SignedInReference>
-                    <MultiTurnReferences />
-                  </SignedInReference>} />
-                  <Route path="fixtures" element={<ReferenceRedirect destination="single-turn" />} />
-                  <Route path="references" element={<ReferenceRedirect destination="multi-turn" />} />
-                  <Route path="gameplay" element={<ReferenceRedirect destination="multi-turn" />} />
-                  <Route path="manual" element={<AnalyzerManual />} />
-                  <Route path="processing" element={<AnalyzerProcessing />} />
-                  <Route path="review" element={<AnalyzerReview />} />
-                  <Route path="results" element={<AnalyzerResults />} />
-                  <Route path="error" element={<AnalyzerError />} />
-                </Route>
-                <Route
-                  path="/new-game"
-                  element={<Navigate to="/games/new" replace />}
-                />
-                <Route path="/games" element={<OngoingGames />} />
-                <Route path="/games/new" element={<GameSetup />} />
-                <Route path="/games/:gameId" element={<Game />} />
-                <Route path="/history" element={<History />} />
-                <Route path="/history/:gameId" element={<Game />} />
-                <Route path="/settings" element={<Settings />} />
-                <Route path="*" element={<NotFound />} />
-              </Route>
-            </Routes>
-          </BrowserRouter>
+          {isWorkspaceFrame() ? (
+            <MemoryRouter initialEntries={["/workspace-picker"]}>
+              <AppRoutes />
+            </MemoryRouter>
+          ) : (
+            <>
+              <BrowserRouter>
+                <AppRoutes />
+              </BrowserRouter>
+              <FloatingWorkspace />
+            </>
+          )}
         </TooltipProvider>
       </AuthProvider>
     </ThemeProvider>

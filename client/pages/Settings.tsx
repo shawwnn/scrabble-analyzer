@@ -1,9 +1,17 @@
-import { Check, Moon, Palette, Sun } from "lucide-react";
+import { Check, Layers, Moon, Palette, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
 import PageHeader from "@/components/PageHeader";
+import { Switch } from "@/components/ui/switch";
+import {
+  setWorkspaceEnabled,
+  useWorkspaceDevice,
+  useWorkspaceEnabled,
+} from "@/lib/floating-workspace";
 
 export default function Settings() {
   const { theme, setTheme } = useTheme();
+  const workspaceAvailable = useWorkspaceDevice();
+  const workspaceEnabled = useWorkspaceEnabled();
 
   return (
     <div className="tablet-settings mx-auto max-w-3xl space-y-8">
@@ -55,6 +63,33 @@ export default function Settings() {
           ))}
         </div>
       </section>
+      {workspaceAvailable && (
+        <section className="rounded-2xl border border-border bg-card p-6">
+          <div className="flex items-start gap-4">
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
+              <Layers className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <div className="min-w-0 flex-1">
+              <label htmlFor="floating-workspace-setting" className="font-bold">
+                Floating workspace
+              </label>
+              <p
+                id="floating-workspace-description"
+                className="mt-1 text-sm text-muted-foreground"
+              >
+                Open another page from a movable bubble while keeping this page
+                in place.
+              </p>
+            </div>
+            <Switch
+              id="floating-workspace-setting"
+              aria-describedby="floating-workspace-description"
+              checked={workspaceEnabled}
+              onCheckedChange={setWorkspaceEnabled}
+            />
+          </div>
+        </section>
+      )}
       <p className="text-center text-xs text-muted-foreground">
         New annotated games check both NWL and CSW automatically.
       </p>

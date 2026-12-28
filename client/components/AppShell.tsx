@@ -6,6 +6,7 @@ import GuestModeNotice from "@/components/GuestModeNotice";
 import { useAuth } from "@/auth/AuthProvider";
 import BrandLockup from "@/components/BrandLockup";
 import { useIsTablet } from "@/hooks/use-tablet";
+import { useWorkspaceDevice } from "@/lib/floating-workspace";
 import {
   ensureGuestPracticeSession,
   touchGuestPracticeSession,
@@ -62,6 +63,7 @@ function getPageTitle(pathname: string, isOwner: boolean): string {
 
 export default function AppShell() {
   const isTablet = useIsTablet();
+  const workspaceDevice = useWorkspaceDevice();
   const navigationButtonRef = useRef<HTMLButtonElement>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
@@ -219,6 +221,12 @@ export default function AppShell() {
                   </NavLink>
                 ))}
               </div>
+            )}
+            {!user && workspaceDevice && (
+              <NavLink to="/settings" onClick={() => setMobileOpen(false)}
+                className="flex h-12 w-full items-center rounded-xl border border-sidebar-border bg-sidebar-accent px-3 text-sm font-semibold text-sidebar-foreground/70">
+                Settings
+              </NavLink>
             )}
           </div>
         </nav>

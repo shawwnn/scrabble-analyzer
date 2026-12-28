@@ -1,0 +1,155 @@
+.workspace-bubble {
+  position: fixed;
+  z-index: 80;
+  display: grid;
+  width: 56px;
+  height: 56px;
+  place-items: center;
+  border: 2px solid hsl(var(--primary-foreground) / 0.65);
+  border-radius: 50%;
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+  box-shadow: 0 4px 14px hsl(var(--foreground) / 0.24);
+  touch-action: none;
+  animation: workspace-appear 180ms ease-out both;
+}
+.workspace-bubble svg {
+  width: 25px;
+  height: 25px;
+}
+.workspace-bubble:focus-visible,
+.workspace-panel button:focus-visible {
+  outline: 3px solid hsl(var(--ring));
+  outline-offset: 3px;
+}
+.workspace-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+}
+.workspace-layer[hidden] {
+  display: none !important;
+}
+.workspace-backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  background: hsl(var(--foreground) / 0.3);
+  pointer-events: auto;
+}
+.workspace-panel {
+  position: absolute;
+  inset: max(12px, env(safe-area-inset-top)) 8px
+    max(12px, env(safe-area-inset-bottom));
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid hsl(var(--border));
+  border-radius: 18px;
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+  box-shadow: 0 12px 36px hsl(var(--foreground) / 0.24);
+  pointer-events: auto;
+  transform-origin: bottom right;
+  animation: workspace-panel-in 180ms ease-out both;
+}
+.workspace-layer[data-wide="true"] .workspace-panel {
+  inset: auto;
+}
+.workspace-panel-header {
+  display: flex;
+  min-height: 48px;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-bottom: 1px solid hsl(var(--border));
+  background: hsl(var(--card));
+}
+.workspace-panel-grip {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+.workspace-layer[data-wide="true"] .workspace-panel-grip {
+  cursor: grab;
+  touch-action: none;
+}
+.workspace-panel-grip svg {
+  width: 18px;
+  height: 18px;
+  color: hsl(var(--muted-foreground));
+}
+.workspace-panel-header button,
+.workspace-resize {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 9px;
+  color: hsl(var(--muted-foreground));
+}
+.workspace-panel-header button:hover,
+.workspace-resize:hover {
+  background: hsl(var(--muted));
+}
+.workspace-panel-header button svg,
+.workspace-resize svg {
+  width: 18px;
+  height: 18px;
+}
+.workspace-frame {
+  width: 100%;
+  min-height: 0;
+  flex: 1;
+  border: 0;
+  background: hsl(var(--background));
+}
+.workspace-resize {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 28px;
+  height: 28px;
+  border: 1px solid hsl(var(--border));
+  background: hsl(var(--card));
+  cursor: nwse-resize;
+  touch-action: none;
+}
+.workspace-layer[data-dragging="true"] .workspace-frame {
+  pointer-events: none;
+}
+@keyframes workspace-appear {
+  from {
+    opacity: 0;
+    transform: scale(0.75);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes workspace-panel-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .workspace-bubble,
+  .workspace-panel {
+    animation: none;
+  }
+}

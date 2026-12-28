@@ -1170,6 +1170,19 @@ export default function AnalyzerManual() {
                 }
                 readOnly={hasDisplayedPreview}
                 selectedIndex={editor.selectedRackIndex}
+                draggedIndex={editor.draggedRackIndex}
+                dragTarget={editor.dragState?.target}
+                onPointerDown={(index, event) =>
+                  editor.startPointerDrag({ kind: "rack", index }, event)
+                }
+                onDragStart={editor.setDraggedRackIndex}
+                onDragEnd={() => editor.setDraggedRackIndex(null)}
+                onMoveIndex={editor.moveRackTile}
+                onDropIndex={(index) => {
+                  if (editor.draggedRackIndex !== null) {
+                    editor.moveRackTile(editor.draggedRackIndex, index);
+                  }
+                }}
                 onSelectIndex={(index) => {
                   editor.setSelectedLetter("");
                   editor.setSelectedRackIndex(

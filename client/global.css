@@ -1420,3 +1420,80 @@
     padding-right: 8rem;
   }
 }
+
+/* Give the manual board the available width before adding the tool column. */
+@media (min-width: 1024px) and (pointer: fine), (min-width: 1024px) and (pointer: none), (min-width: 1280px) {
+  .manual-analyzer {
+    container-type: inline-size;
+    --scrabble-board-width: 800px;
+    --scrabble-board-max-width: 800px;
+  }
+
+  .manual-analyzer > .grid {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .manual-analyzer > .grid > .order-last {
+    order: 0;
+    grid-row: 1;
+    grid-column: 1;
+    justify-content: flex-start;
+  }
+
+  .manual-analyzer > .grid > aside {
+    position: static;
+    order: 0;
+    grid-row: 2;
+    grid-column: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+    border-width: 1px;
+  }
+
+  .manual-analyzer > .grid > aside > * {
+    margin-top: 0;
+    margin-bottom: 0;
+  }
+
+  .manual-analyzer > .grid > aside > [aria-label="Load board and rack JSON"] {
+    order: 2;
+  }
+
+  .manual-analyzer > .grid > aside > .rack-tile-row {
+    display: none;
+  }
+
+  .manual-analyzer > .grid > .order-last > .scrabble-board-width {
+    gap: 0.5rem;
+  }
+
+  .manual-analyzer > .grid > .order-last > .scrabble-board-width > section {
+    display: block;
+  }
+
+  .manual-analyzer > .grid > .order-last > .scrabble-board-width > div:has(> [aria-label="Load fixture controls"]) {
+    order: 3;
+  }
+
+  .manual-analyzer > .grid > .order-last > .scrabble-board-width > section {
+    order: 2;
+  }
+
+  .manual-analyzer > .grid > .order-last > .scrabble-board-width > div:has(> .board-shell),
+  .manual-analyzer > .grid > .order-last > .scrabble-board-width > div:has(> .scrabble-board-width) {
+    order: 1;
+  }
+
+  @container (min-width: 840px) {
+    .manual-analyzer > .grid {
+      grid-template-columns: minmax(0, 1fr) minmax(280px, 320px);
+    }
+
+    .manual-analyzer > .grid > aside {
+      grid-row: 1;
+      grid-column: 2;
+    }
+  }
+}

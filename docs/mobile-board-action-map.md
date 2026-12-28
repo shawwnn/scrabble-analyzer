@@ -985,3 +985,18 @@ or Ongoing Game action bars.
 
 Review controls are disabled while analysis, transfer or reference saving is pending.
 The reference list displays a saved title when present and falls back to its ID.
+
+### Desktop manual board workspace
+
+The desktop workspace places the board and rack together on the left and
+setup and analysis controls on the right when space permits. At narrower
+desktop widths the controls follow the board. Compact action bars, drawers,
+confirmation flows and return paths remain unchanged.
+
+| Action ID | Icon and surface | States and return path |
+| --- | --- | --- |
+| `edit-rack` | Keyboard, rack editor and sidebar input | Opens the existing rack editor where applicable. Applying the rack returns to the board; preview racks are read-only. |
+| `quick-place` | Hand, board controls | Opens the existing tile picker. Choosing a tile returns to the board; undo requires a placement. |
+| `analyze` | Sparkles, desktop controls | Requires a rack. Shows loading while analyzing and opens the results sheet. Dismissing results returns to the board. |
+| `tile-bag` | Tile bag, desktop controls | Opens read-only inventory. Closing returns to the board. |
+| `manual-results` | Arrow left, below board | Available after analysis. Reopens results; closing returns to the board. |

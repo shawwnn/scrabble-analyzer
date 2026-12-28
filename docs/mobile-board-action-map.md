@@ -1000,3 +1000,13 @@ confirmation flows and return paths remain unchanged.
 | `analyze` | Sparkles, desktop controls | Requires a rack. Shows loading while analyzing and opens the results sheet. Dismissing results returns to the board. |
 | `tile-bag` | Tile bag, desktop controls | Opens read-only inventory. Closing returns to the board. |
 | `manual-results` | Arrow left, below board | Available after analysis. Reopens results; closing returns to the board. |
+
+### Desktop multi-turn reference controls
+
+The title and reference actions share a row on desktop. Game and turn
+selectors remain above the board. Delete moves into the reference actions
+menu and retains its confirmation dialog. Compact navigation is unchanged.
+
+| Action ID | Icon and surface | States and return path |
+| --- | --- | --- |
+| `game-reference-delete` | Trash, reference actions menu | Disabled while creating or saving and for protected references. Opens the destructive confirmation. Cancel returns to the same turn. Confirm returns to the next available reference or the empty state. |

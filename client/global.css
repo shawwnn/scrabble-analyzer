@@ -1497,3 +1497,51 @@
     }
   }
 }
+
+.reference-multi-heading {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .app-shell-content:has(.reference-multi-heading) > .app-shell-main > header {
+    display: none;
+  }
+
+  .reference-multi-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .multi-turn-reference {
+    container-type: inline-size;
+    --scrabble-board-width: 800px;
+    --scrabble-board-max-width: 800px;
+  }
+
+  .multi-turn-reference > * + * {
+    margin-top: 1rem;
+    margin-bottom: 0;
+  }
+
+  .multi-turn-reference .reference-board-stack.grid {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+
+  @container (min-width: 840px) {
+    .multi-turn-reference .reference-board-stack.grid {
+      grid-template-columns: minmax(0, 800px) minmax(240px, 1fr);
+    }
+  }
+}
+
+.tablet-shell .reference-multi-heading {
+  display: none;
+}
+
+.tablet-shell .app-shell-content > .app-shell-main > header {
+  display: flex;
+}

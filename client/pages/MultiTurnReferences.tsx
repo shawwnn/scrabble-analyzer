@@ -23,9 +23,10 @@ import ReferenceMobileActions from "@/components/ReferenceMobileActions";
 import TabletDisclosure from "@/components/TabletDisclosure";
 import ReferenceQuickEditor, { type ReferencePanel } from "@/components/ReferenceQuickEditor";
 import { ArrowLeft, ArrowRight, Download, FileText, ListPlus, Pencil,
-  RotateCcw, ShieldCheck, Trash2, Type } from "lucide-react";
+  MoreHorizontal, RotateCcw, ShieldCheck, Trash2, Type } from "lucide-react";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import ReferenceNotesEditor from "@/components/ReferenceNotesEditor";
 import { useReferenceAutosave } from "@/hooks/useReferenceAutosave";
 import { referenceNetworkError, referenceSaveError } from "@/lib/reference-save-error";
@@ -475,13 +476,31 @@ export default function MultiTurnReferences() {
     Boolean(creating && reference && (dirty || metadataDirty)), saveGameDraft);
 
   return (
-    <div className="reference-mobile-editor space-y-6">
-      <button type="button" onClick={startNewGame} className="rounded-lg bg-primary p-2 text-primary-foreground">
-        Create Game Reference
-      </button>
-      {!creating && reference &&
-        <button type="button" onClick={editReference}
-          className="rounded-lg border border-primary p-2">Edit reference</button>}
+    <div className="reference-mobile-editor multi-turn-reference space-y-6">
+      <div className="reference-multi-heading">
+        <h1 className="text-2xl font-extrabold tracking-tight">Multi-Turn References</h1>
+        <div className="flex flex-wrap items-center gap-2">
+          <button type="button" onClick={startNewGame} className="rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground">
+            Create Game Reference
+          </button>
+          {!creating && reference &&
+            <button type="button" onClick={editReference}
+              className="rounded-lg border border-border bg-card px-3 py-2 text-sm font-semibold">Edit reference</button>}
+          {reference && <button type="button" onClick={exportGame}
+            className="rounded-lg border border-border bg-card px-3 py-2 text-sm font-semibold">Download game-data.json</button>}
+          {!creating && reference && <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button type="button" aria-label="Reference actions"
+                className="rounded-lg border border-border bg-card p-2"><MoreHorizontal className="h-5 w-5" /></button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem disabled={!canDelete} onSelect={requestDelete} className="text-destructive">
+                <Trash2 className="mr-2 h-4 w-4" /> Delete reference
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>}
+        </div>
+      </div>
       {creating && <button type="button" onClick={() => addRestart("empty")}
         className="rounded-lg border border-primary p-2">Restart from empty board</button>}
       {creating && <button type="button" onClick={() => addRestart("free-form")}
@@ -500,8 +519,6 @@ export default function MultiTurnReferences() {
       {orderWarning && <p role="status" className="reference-desktop-fields rounded-lg border border-amber-400 p-2">
         {orderWarning}
       </p>}
-      {reference && <button type="button" onClick={exportGame}
-        className="rounded-lg border border-primary p-2">Download game-data.json</button>}
       {creating && <button type="button" onClick={() => void flushGameDraft()} disabled={saveState === "saving"}
         className="rounded-lg bg-primary p-2 text-primary-foreground">Save game draft</button>}
       {creating && <section className="reference-desktop-fields space-y-2 rounded-xl border border-border p-3">
@@ -642,14 +659,6 @@ export default function MultiTurnReferences() {
           </select>
         </label>
       </section>
-
-      <div className="reference-desktop-fields hidden justify-end lg:flex">
-        <button type="button" onClick={requestDelete} disabled={!canDelete}
-          className="inline-flex items-center gap-2 rounded-lg border border-destructive/30 px-3 py-2 text-sm
-            font-semibold text-destructive hover:bg-destructive/5 disabled:pointer-events-none disabled:opacity-50">
-          <Trash2 className="h-4 w-4" aria-hidden="true" /> Delete reference
-        </button>
-      </div>
 
       {(listError || detailError) && <div role="alert"
         className="space-y-2 rounded-xl border border-rose-300 bg-rose-50 p-4 text-sm text-rose-700">

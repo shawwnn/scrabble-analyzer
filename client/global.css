@@ -1486,9 +1486,9 @@
     order: 1;
   }
 
-  @container (min-width: 840px) {
+  @container (min-width: 640px) {
     .manual-analyzer > .grid {
-      grid-template-columns: minmax(0, 1fr) minmax(280px, 320px);
+      grid-template-columns: minmax(0, 1fr) minmax(240px, min(30%, 320px));
     }
 
     .manual-analyzer > .grid > aside {
@@ -1544,4 +1544,10 @@
 
 .tablet-shell .app-shell-content > .app-shell-main > header {
   display: flex;
+}
+
+@media (min-width: 1024px) {
+  #app-sidebar nav a {
+    gap: 0.625rem;
+  }
 }

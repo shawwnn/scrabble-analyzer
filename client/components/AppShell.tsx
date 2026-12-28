@@ -5,6 +5,7 @@ import AuthButton from "@/components/auth/AuthButton";
 import GuestModeNotice from "@/components/GuestModeNotice";
 import { useAuth } from "@/auth/AuthProvider";
 import BrandLockup from "@/components/BrandLockup";
+import NavigationIcon from "@/components/NavigationIcon";
 import { useIsTablet } from "@/hooks/use-tablet";
 import { useWorkspaceDevice } from "@/lib/floating-workspace";
 import {
@@ -161,7 +162,8 @@ export default function AppShell() {
                     `flex h-12 w-full items-center gap-2 rounded-xl border px-3 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar ${to === "/analyzer/upload" ? (isActive ? "border-amber-300 bg-amber-300 text-amber-950" : "border-amber-400/70 bg-amber-400/20 text-amber-200 hover:bg-amber-400/25") : isActive ? "border-sidebar-primary bg-sidebar-primary text-sidebar-primary-foreground shadow-lg shadow-sidebar-primary/20" : "border-sidebar-border bg-sidebar-accent text-sidebar-foreground/70 hover:border-sidebar-primary/60 hover:text-sidebar-primary"}`
                   }
                 >
-                  {to === "/analyzer/upload" && <ScanLine className="h-5 w-5 shrink-0" aria-hidden="true" />}
+                  {to === "/analyzer/upload" && <ScanLine className="h-5 w-5 shrink-0 lg:hidden" aria-hidden="true" />}
+                  <NavigationIcon path={to} />
                   {label}
                 </NavLink>
               ),
@@ -183,6 +185,7 @@ export default function AppShell() {
                     }`
                   }
                 >
+                  <NavigationIcon path={to} />
                   {label}
                 </NavLink>
               ))}
@@ -201,6 +204,7 @@ export default function AppShell() {
                       `flex h-12 w-full items-center rounded-xl border px-3 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring ${isActive ? "border-sidebar-primary bg-sidebar-primary text-sidebar-primary-foreground" : "border-sidebar-border bg-sidebar-accent text-sidebar-foreground/70 hover:border-sidebar-primary/60 hover:text-sidebar-primary"}`
                     }
                   >
+                    <NavigationIcon path={to} />
                     {label}
                   </NavLink>
                 ))}
@@ -221,6 +225,7 @@ export default function AppShell() {
                       `flex h-12 w-full items-center rounded-xl border px-3 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar ${isActive ? "border-sidebar-primary bg-sidebar-primary text-sidebar-primary-foreground shadow-lg shadow-sidebar-primary/20" : "border-sidebar-border bg-sidebar-accent text-sidebar-foreground/70 hover:border-sidebar-primary/60 hover:text-sidebar-primary"}`
                     }
                   >
+                    <NavigationIcon path={to} />
                     {label}
                   </NavLink>
                 ))}
@@ -229,6 +234,7 @@ export default function AppShell() {
             {!user && workspaceDevice && (
               <NavLink to="/settings" onClick={() => setMobileOpen(false)}
                 className="flex h-12 w-full items-center rounded-xl border border-sidebar-border bg-sidebar-accent px-3 text-sm font-semibold text-sidebar-foreground/70">
+                <NavigationIcon path="/settings" />
                 Settings
               </NavLink>
             )}

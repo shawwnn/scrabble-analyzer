@@ -39,7 +39,7 @@ export default function GameSetup() {
   };
 
   return (
-    <div className={`grid gap-5 pb-4 sm:gap-6 xl:grid-cols-[minmax(19rem,24rem)_minmax(0,1fr)] ${isTablet ? "tablet-game-setup" : ""}`}>
+    <div className={`grid gap-5 pb-4 sm:gap-6 xl:grid-cols-[minmax(19rem,24rem)_minmax(0,1fr)] xl:grid-rows-[auto_1fr] ${isTablet ? "tablet-game-setup" : ""}`}>
       <section className="space-y-3 px-3 sm:px-0 xl:col-start-1 xl:row-start-1">
         <GameSetupControls tablet={isTablet}>
         <div className="hidden grid-cols-2 gap-2 md:grid md:gap-3">
